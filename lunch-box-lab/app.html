@@ -1412,15 +1412,15 @@ function guide(){
   const P=S.phases;const m=i=>P[i]?`${+P[i].min||0} 分`:'';
   const rows=[
     [0,'Ankita 的簡報（大螢幕）','Ankita：Where is India? What is Diwali? Say it with me.','中師切換簡報、遞實物，觀察學生反應。'],
-    [1,'Spin（大螢幕）','中師：Here is our mission. Bring food to Ankita’s Diwali party! Say it with me.','開 Spin 按 ⛶ 全螢幕。轉 4 個字，全班唸兩次，按 ✔ △ ? 分盒子。'],
-    [2,'Wordwall（每人一台 iPad，學生入口按 1）','中師：Watch me first. … Tap number one. Now you!','先在大螢幕示範一題。巡視時看 Wordwall 結果頁，結束時把錯最多的字全班再唸。Ankita 到學生旁邊聽發音。'],
-    [3,'Party Menu（一組一台 iPad）','中師：Work with your group. Choose three foods. One from India.','選錯時畫面會問 Can you count it?，請學生自己再想，老師先不給答案。'],
-    [4,'Padlet（學生入口按 3）','中師：Tap plus. Tap the mic. Say it. Publish. … Team B, say: Yummy! I like your ___.','各組錄音貼菜單；大螢幕播放，另一組回應、Checker 問 Can you count it?，有錯就重錄。Ankita 回答 Thank you!'],
-    [5,'Impostor（大螢幕）','中師：Find the impostor! One apple, two apples. Rice? No s.','大螢幕全班一起抓 2 句。中文一句規則：數得出來的加 s，數不出來的不加。'],
-    [6,'Speed Round（大螢幕）','中師：Speed Round! Team A, Team B. Ten seconds. Say: I want some ___.','點上方選單的 Speed → 按「🎲 抽一位」→ 10 秒內說出句子 → 說對按 ✓。每人至少一次。下課前每人對 Ankita 說 I want some ___!']
+    [1,'Spin（大螢幕）','中師：今天的任務——幫 Ankita 的派對準備吃的。看到字，比給我看：會了、有點熟、還是還不熟。','開 Spin 按 ⛶ 全螢幕。轉 4 個字，全班唸兩次，按 ✔ △ ? 分盒子。'],
+    [2,'Wordwall（每人一台 iPad，學生入口按 1）','中師：先不要動，看老師做一次。……好，拿起 iPad，按 1 號。','先在大螢幕示範一題。巡視時看 Wordwall 結果頁，結束時把錯最多的字全班再唸。Ankita 到學生旁邊聽發音。'],
+    [3,'Party Menu（一組一台 iPad）','中師：一組一台。選三樣食物，其中一樣要是印度的。','選錯時畫面會問 Can you count it?，請學生自己再想，老師先不給答案。'],
+    [4,'Padlet（學生入口按 3）','中師：按加號、按麥克風、說出菜單、按發布。……B 組，說出一樣他們選的食物：Yummy! I like your ___.','各組錄音貼菜單；大螢幕播放，另一組回應、Checker 問 Can you count it?，有錯就重錄。Ankita 回答 Thank you!'],
+    [5,'Impostor（大螢幕）','中師：來抓內鬼。apples 數得出來，加 s；rice 數不出來，不加。Can you count it?','大螢幕全班一起抓 2 句。中文一句規則：數得出來的加 s，數不出來的不加。'],
+    [6,'Speed Round（大螢幕）','中師：1、3、5 號一隊，2、4、6 號一隊。抽到的人十秒內說：I want some ___.','點上方選單的 Speed → 按「🎲 抽一位」→ 10 秒內說出句子 → 說對按 ✓。每人至少一次。下課前每人對 Ankita 說 I want some ___!']
   ];
-  app.innerHTML=`<div class="view">${head('使用說明 Teacher guide','Ankita 全英語主教前 20 分鐘（簡報），中師用四學和收尾遊戲帶後 20 分鐘。下表是每一段用哪一站、說哪一句，時間跟著「教師工具」裡設定的分鐘數。')}
-  <div class="guide" tabindex="0" role="region" aria-label="教學流程表"><table><thead><tr><th>時段 Phase</th><th>用哪一站 Station</th><th>英文提示句</th><th>操作與分工</th></tr></thead><tbody>
+  app.innerHTML=`<div class="view">${head('使用說明 Teacher guide','Ankita 全英語主教前 20 分鐘（簡報），中師用四學和收尾遊戲帶後 20 分鐘（中文引導，英語留給要學的句子）。下表是每一段用哪一站、說哪一句，時間跟著「教師工具」裡設定的分鐘數。')}
+  <div class="guide" tabindex="0" role="region" aria-label="教學流程表"><table><thead><tr><th>時段 Phase</th><th>用哪一站 Station</th><th>提示句</th><th>操作與分工</th></tr></thead><tbody>
   ${rows.map(([i,st,en,zh])=>`<tr><td><b>${esc(P[i]?P[i].name:'')}</b><br><span class="min">${m(i)}</span></td><td>${esc(st)}</td><td class="en">${esc(en)}</td><td>${esc(zh)}</td></tr>`).join('')}
   </tbody></table></div>
   <section class="panel"><h2>The two rules (for Ankita)</h2>

@@ -70,6 +70,17 @@ const ok = (c, m) => { if (!c) fail.push(m); };
   // 往回按也回得去
   await p.keyboard.press('ArrowLeft'); await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(500);
   ok(await p.evaluate(() => window.__talk.cur) === n - 2, '按 ← 沒有回到前一頁');
+  // ↓ 跳過一頁；5 分鐘版自動略過標了 data-long 的頁
+  await p.evaluate(() => window.__talk.go(0)); await p.keyboard.press('ArrowDown'); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => window.__talk.cur) === 1, '按 ↓ 應該直接到下一頁');
+  await p.evaluate(() => window.__talk.go(0)); await p.keyboard.press('s'); await p.waitForTimeout(200);
+  const shortSeen = [0];
+  for (let g = 0; g < 60; g++) { await p.keyboard.press('ArrowRight'); await p.waitForTimeout(120);
+    const c = await p.evaluate(() => window.__talk.cur); if (shortSeen[shortSeen.length - 1] !== c) shortSeen.push(c);
+    if (c === n - 1 && await p.evaluate(() => window.__talk.step === window.__talk.max(window.__talk.cur))) break; }
+  ok(shortSeen.join(',') === '0,2,3,5,6,11,12,14', `5 分鐘版應該只講第 1、3、4、6、7、12、13、15 頁，實際走過 ${shortSeen.map(x => x + 1).join(',')}`);
+  await p.keyboard.press('s'); await p.waitForTimeout(200);
+  ok(await p.evaluate(() => window.__talk.short) === false, '再按一次 S 應該回到完整版');
   ok(!errs.length, '簡報有錯誤：' + errs.join(' | '));
   console.log('walk ok  presses', presses);
 
@@ -80,6 +91,7 @@ const ok = (c, m) => { if (!c) fail.push(m); };
   const cards = await nt.$$eval('.nc', a => a.map(c => c.innerText.length));
   ok(cards.length === n && cards.every(x => x > 30), `講稿應該每一頁都有內容：${cards.join(',')}`);
   ok((await nt.$$eval('.qa', a => a.length)) >= 5, '講稿後面的「可能被問到的問題」不見了');
+  ok((await nt.$$eval('#nskel li', a => a.length)) === n, '講稿最上面的骨架應該每一頁一行');
   await p.evaluate(() => window.__talk.go(3)); await nt.waitForTimeout(500);
   ok(await nt.evaluate(() => (document.querySelector('.nc.cur') || { dataset: {} }).dataset.i) === '3', '講稿沒有跟著簡報換頁');
   await nt.keyboard.press('ArrowRight'); await nt.waitForTimeout(400);
