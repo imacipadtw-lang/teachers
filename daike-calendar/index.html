@@ -2956,7 +2956,7 @@ function tickClock(){
 }
 tickClock(); setInterval(tickClock, 20000);
 /* 版本號：看到這個日期＝最新版本（粉色、深色兩種模式都一樣） */
-const APP_VERSION = "專業版 2026.11.27b";
+const APP_VERSION = "專業版 2026.11.29a";
 { const v = document.getElementById("appVer"); if(v) v.textContent = APP_VERSION; document.querySelectorAll(".appfoot .ver").forEach(x => x.textContent = "代課・調課查詢 " + APP_VERSION); }
 function setTheme(t){
   const dark = t === "dark";
@@ -3806,7 +3806,7 @@ const SET_HINT = {RATE_SUB:"鐘點費支給基準表：國小每節 405 元（11
   INS_TAX:"兼職所得扣繳 5%", INS_TAXFREE:"未達 90,501 元免扣"};
 const SET_RATE_KEYS = ["RATE_SUB","RATE_COMBINED","RATE_TUTOR"], SET_INS_KEYS = ["INS_LABOR","INS_EI","INS_OCC","INS_PENSION","INS_NHI","INS_NHI_DEP","INS_SUPP","INS_MINWAGE","INS_TAX","INS_TAXFREE"];
 const INS_COLS = [["name","姓名"],["labor","勞保投保薪資"],["pension","勞退提繳工資"],["occ","職災費率(%)"],["nhi","健保投保金額"],["dep","眷屬人數"],["days","每月投保日數"],["from","加保日期"],["to","退保日期"],["note","備註"]];
-const OFF_KINDS = ["國定假日","補假","颱風假","照常上課（取消放假）","班級停課（其他班照常上課）"], OFF_SCOPES = ["全天","上午","下午"];
+const OFF_KINDS = ["國定假日","補假","颱風假","照常上課（取消放假）","班級停課（其他班照常上課）","活動日（照常計薪）"], OFF_SCOPES = ["全天","上午","下午"];
 /* 班級停課（115.11.27）：「假日與停班停課」類型寫「班級停課（其他班照常上課）」、範圍寫班級（例：六甲；一列一班）＝只有那一班停課，
  * 全校照常；合理員額老師上那班的節不計薪（PAY.heli 的 classOff）。類型裡有「照常」兩個字，舊版後端讀假日表會略過這一列，不會誤當全校放假。
  * 後端有給 classOff 就用後端的，沒有就從假日表原始列（offRows，只有管理者有）自己整理。 */
@@ -3825,6 +3825,21 @@ function classOffMap(){
   return out;
 }
 const classOffText = d => (classOffMap()[d] || []).map(c => `${c.classes.join("、")}停課（${c.name}）`).join("；");
+/* 活動日（照常計薪）（115.11.29 管理者：12/29 戶外教學當天代課正常計算，合理員額老師當天有課的要到校備課）：
+ * 只是提醒，不改金額——那天照平常上課日算（合理員額照課表計薪）。類型含「照常」，舊版後端略過這一列；範圍可以是全天或某一班。 */
+const PAID_NOTE_RE = /照常計薪/;
+function paidNoteMap(){
+  const out = {};
+  (state.offRows || []).forEach(r => {
+    if(!PAID_NOTE_RE.test(r["類型"] || "")) return;
+    const d = String(r["日期"] || "").trim().replace(/\//g, "-").replace(/^(\d{4})-(\d{1,2})-(\d{1,2})$/, (m0, y, mo, dd) => `${y}-${String(mo).padStart(2, "0")}-${String(dd).padStart(2, "0")}`);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+    const sc = String(r["範圍"] || "全天").trim();
+    (out[d] ||= []).push({ name: r["名稱"] || "活動日", scope: sc, note: r["備註"] || "" });
+  });
+  return out;
+}
+const paidNoteText = d => (paidNoteMap()[d] || []).map(c => `${c.name}${c.scope && !/^全天$/.test(c.scope) ? "（" + c.scope + "）" : ""}：照常計薪${c.note ? "，" + c.note : ""}`).join("；");
 const toInputDate = v => { const m = String(v||"").match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})$/); return m ? `${m[1]}-${m[2].padStart(2,"0")}-${m[3].padStart(2,"0")}` : ""; };
 function renderSettings(){
   const box = $("#settings"); if(!box) return;
@@ -3970,6 +3985,7 @@ function renderSettings(){
       o["來源"] = tr.dataset.src; o["登錄時間"] = tr.dataset.at; return o; }).filter(o => o["日期"] || o["名稱"] || o["備註"]);
     for(const o of rows){ if(!o["日期"]) return $("#offMsg").textContent = "✘ 有一列沒有填日期"; if(!o["名稱"]) return $("#offMsg").textContent = `✘ ${o["日期"]} 沒有填名稱`;
       const cOff = CLASS_OFF_RE.test(o["類型"]), whole = OFF_SCOPES.includes(o["範圍"]);
+      if(PAID_NOTE_RE.test(o["類型"])) continue;
       if(cOff && whole) return $("#offMsg").textContent = `✘ ${o["日期"]} 類型是班級停課，範圍請選停課的那一班（一列一班）`;
       if(!cOff && !whole) return $("#offMsg").textContent = `✘ ${o["日期"]} 範圍選了班級，類型請選「班級停課（其他班照常上課）」（不然會變成全校放假）`; }
     const dup = rows.map(o => o["日期"] + o["範圍"]).filter((n, i, a) => a.indexOf(n) !== i); if(dup.length && !confirm("同一天有兩列（" + dup[0].slice(0,10) + "），後面那列會蓋掉前面的。確定存？")) return;
@@ -4233,6 +4249,8 @@ function reportChecks(ym, evs){
   if(hol.length) add("info", "off", `本月假日／停班停課 ${hol.length} 天：${hol.map(d => fmtMD(d) + " " + state.off[d].name + (state.off[d].scope !== "全天" ? "（" + state.off[d].scope + "）" : "")).join("、")}（合理員額：國定假日、颱風假照計照給，補假和其他停課不計；校內代課當天不計）`);
   else add("warn", "off", "本月沒有登記任何假日；如果有國定假日或颱風假，請到「系統設定 → 假日」補上，否則合理員額假日照給會算不到");
   { const co = classOffMap(), cd = Object.keys(co).filter(d => d.startsWith(ym)).sort();
+    const pn = paidNoteMap(), pd = Object.keys(pn).filter(d => d.startsWith(ym)).sort();
+    if(pd.length) add("info", "off", `本月活動日（照常計薪）${pd.length} 天：${pd.map(d => fmtMD(d) + " " + paidNoteText(d)).join("、")}（照平常上課日計算，合理員額老師照課表計薪）`);
     if(cd.length) add("info", "off", `本月班級停課 ${cd.length} 天：${cd.map(d => fmtMD(d) + " " + classOffText(d)).join("、")}（只有那一班停課，全校照常；合理員額老師上那班的節不計薪）`); }
   // 三方核對
   const okAll = A.total === A.byTeacher && A.total === A.recSum && A.total === A.byLeave;
@@ -4587,7 +4605,7 @@ function renderYear(){
       if(!inTerm(key)){ cells += `<div class="d out${dow===0||dow===6?" we":""}" title="不在本學期"><span class="n">${d}</span></div>`; continue; }
       const ents = cellEntries(byDate[key]||[]), oth = otherBy[key] ? asSchool(() => cellEntries(otherBy[key])) : [];
       const has = ents.length>0 || oth.length>0, off = (state.off||{})[key], flagged = ents.some(x=>x.fl);
-      const offTxt = off ? off.name + (off.scope && off.scope!=="全天" ? "（" + off.scope + "）" : "") : "", cofTxt = classOffText(key);
+      const offTxt = off ? off.name + (off.scope && off.scope!=="全天" ? "（" + off.scope + "）" : "") : "", cofTxt = [classOffText(key), paidNoteText(key)].filter(Boolean).join("；");
       const canAdd = state.role==="admin";                 // 管理者：格子右上角「＋」直接補登（10/30；11/16 週六、週日也可以：假日研習、補休）
       // 一格一行一筆（整個月放得進一個畫面；完整內容點格子看右邊明細）：「2 甲老師代乙老師」「調5 丙老師上國語」「導 丁老師代戊老師」
       const short = x => { const per = (x.p.match(/第(\d)節/)||[])[1] || "", kind = /^調課/.test(x.p) ? "調" : /^請假/.test(x.p) ? "假" : /導師/.test(x.p) ? "導" : ""; return `<span class="cp">${esc(kind + per || "·")}</span><span class="cw">${esc(x.w.replace(/\s+/g, ""))}</span>`; };
@@ -4596,7 +4614,7 @@ function renderYear(){
         + `<div class="cell-ev more" data-total="${all.length}"${all.length > MAXL ? "" : " hidden"}>${all.length > MAXL ? `＋還有 ${all.length - MAXL} 筆` : ""}</div>`;
       cells += `<div class="d${has?" has":""}${canAdd&&!has?" canadd":""}${off?" off":""}${flagged?" flag":""}${key===today?" today":""}${dow===0||dow===6?" we":""}${key===state.selected?" sel":""}" data-date="${key}"${off||cofTxt?` title="${esc([offTxt, cofTxt].filter(Boolean).join("；"))}"`:""}>${has?`<button type="button" class="dhit" aria-label="${m+1}月${d}日，${ents.length} 則紀錄${flagged?"，有需要確認的紀錄":""}，按了看明細"></button>`:""}<span class="n">${d}</span>${canAdd?`<span class="addp" role="button" tabindex="0" data-plan="${key}" title="補登這天的調代課" aria-label="補登 ${m+1}月${d}日的調代課">＋</span>`:""}${off?`<span class="offl">${esc(offTxt)}</span>`:""}${flagged?`<span class="mk">⚠</span>`:""}${evHtml}</div>`;
       if(has || ((off || cofTxt) && dow!==0 && dow!==6)){
-        agenda += `<div class="ag-day" id="ag-${key}"><div class="ag-date">${m+1}/${d}<small>星期${DOW[dow]}</small></div><div>${off?`<div class="ag-off">${esc(offTxt)}${off.kind==="颱風假"?"：停止上課":"：放假"}</div>`:""}${cofTxt?`<div class="ag-off">${esc(cofTxt)}：其他班照常上課</div>`:""}${(byDate[key]||[]).map(e=>evRow(e)).join("")}${otherBy[key] ? `<div class="ev-other">${asSchool(() => otherBy[key].map(e=>evRow(e)).join(""))}</div>` : ""}</div></div>`;
+        agenda += `<div class="ag-day" id="ag-${key}"><div class="ag-date">${m+1}/${d}<small>星期${DOW[dow]}</small></div><div>${off?`<div class="ag-off">${esc(offTxt)}${off.kind==="颱風假"?"：停止上課":"：放假"}</div>`:""}${classOffText(key)?`<div class="ag-off">${esc(classOffText(key))}：其他班照常上課</div>`:""}${paidNoteText(key)?`<div class="ag-off">${esc(paidNoteText(key))}</div>`:""}${(byDate[key]||[]).map(e=>evRow(e)).join("")}${otherBy[key] ? `<div class="ev-other">${asSchool(() => otherBy[key].map(e=>evRow(e)).join(""))}</div>` : ""}</div></div>`;
       }
     }
     const nRows = Math.ceil((first.getDay() + days) / 7);
@@ -5166,8 +5184,8 @@ function renderPanel(date){
   else{
     const d=new Date(date+"T00:00:00"), evs=state.events.filter(e=>e.date===date && calShow(e)), oth=othersOf().filter(e=>e.date===date && calShow(e));
     $("#panelTitle").textContent=`${d.getMonth()+1} 月 ${d.getDate()} 日（${DOW[d.getDay()]}）`;
-    const cofTxt = state.role==="admin" || state.role==="acct" ? classOffText(date) : "";
-    $("#panelBody").innerHTML = (cofTxt ? `<div class="ag-off" style="margin:12px 16px 0">${esc(cofTxt)}：其他班照常上課；合理員額老師上這班的節不計薪</div>` : "") + (evs.map(e=>evRow(e)).join("") || (oth.length ? `<div class="empty">${esc(state.viewing)} 老師這天沒有紀錄</div>` : `<div class="empty">這天沒有紀錄</div>`))
+    const cofTxt = state.role==="admin" || state.role==="acct" ? classOffText(date) : "", pnTxt = state.role==="admin" || state.role==="acct" ? paidNoteText(date) : "";
+    $("#panelBody").innerHTML = (cofTxt ? `<div class="ag-off" style="margin:12px 16px 0">${esc(cofTxt)}：其他班照常上課；合理員額老師上這班的節不計薪</div>` : "") + (pnTxt ? `<div class="ag-off" style="margin:12px 16px 0">${esc(pnTxt)}</div>` : "") + (evs.map(e=>evRow(e)).join("") || (oth.length ? `<div class="empty">${esc(state.viewing)} 老師這天沒有紀錄</div>` : `<div class="empty">這天沒有紀錄</div>`))
       + (oth.length ? `<div class="ev-other"><p class="ev-other-h">其他老師的紀錄</p>${asSchool(() => oth.map(e=>evRow(e)).join(""))}</div>` : "")
       + (state.role==="admin" ? `<div style="padding:12px 16px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn small" onclick="openPlan('${date}')">＋ 這天排調代課</button>${remindItems(date).length ? `<button type="button" class="btn ghost small" onclick="openRemind('${date}')">LINE 調代課提醒</button>` : ""}</div>` : "");
     side.classList.add("open");
@@ -7793,7 +7811,7 @@ function renderHeliMine(){
   const mark = l => l.st === "self" ? (l.swap ? "調課調來" : "") : l.st === "hol" ? "假日照計" : l.st === "sub" ? `由 ${l.sub} 代（不算本人）` : l.st === "none" ? "請假未安排（不算）" : l.st === "moved" ? "調走（不算）" : l.st === "off" ? (l.cof ? "班級停課（不算）" : "停課（不算）") : "";
   const dayRows = days.map(d => { const ls = t.L.filter(l => l.date === d), o = (state.off||{})[d];
     const paid = ls.filter(l => l.st === "self" || l.st === "hol").reduce((s,l) => s + l.w, 0);
-    const cof = classOffText(d);
+    const cof = [classOffText(d), paidNoteText(d)].filter(Boolean).join("；");
     return `<tr><td class="nw">${fmtMD(d)}（${DOW[new Date(d+"T00:00:00").getDay()]}）${o ? `<br><small>${esc(o.name)}</small>` : ""}${cof ? `<br><small>${esc(cof)}</small>` : ""}</td>
       <td class="l">${ls.map(l => `<span class="ls${l.st === "self" || l.st === "hol" ? "" : " off"}">第${esc(l.p)}節 ${esc(l.subject)}-${esc(l.cls)}${l.w === 1.5 ? " <b>1.5</b>" : ""}${mark(l) ? `<small>${esc(mark(l))}</small>` : ""}</span>`).join("")}</td>
       <td class="r">${unitsText(paid)}</td></tr>`; }).join("");
