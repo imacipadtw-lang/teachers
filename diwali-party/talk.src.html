@@ -175,7 +175,7 @@ canvas.rg{position:absolute;pointer-events:none}
 /* 12 try it */
 #qr{left:1180px;top:230px;width:520px;height:520px;background:#fff;border-radius:36px;padding:40px}
 #qr img,#qr canvas{width:440px!important;height:440px!important}
-.qurl{left:1080px;top:786px;width:720px;text-align:center;font:500 24px/1.4 var(--en);color:var(--mut);word-break:break-all}
+.qurl{left:1040px;top:786px;width:800px;text-align:center;font:500 23px/1.4 var(--en);color:var(--mut);white-space:nowrap}
 
 /* 13 watch for */
 .watch{left:160px;top:330px;width:1600px;display:grid;gap:104px}
@@ -624,7 +624,7 @@ function kidLoad(){if(kidOn)return;kidOn=true;let L={};try{L=JSON.parse(localSto
 /* ---------- 12 the audience become the students ---------- */
 try{$('#home14').textContent=new URL('./',location.href).href.replace(/^https?:\/\//,'').replace(/\/$/,'');}catch(e){}
 let qrOn=false;
-function qrMake(){if(qrOn)return;qrOn=true;const u=new URL('../lunch-box-lab/index.html',location.href);u.search='';u.hash='#party';
+function qrMake(){if(qrOn)return;qrOn=true;const u=new URL('../lunch-box-lab/',location.href);u.search='';u.hash='#party';
   $('#qurl').textContent=u.href.replace(/^https?:\/\//,'');
   try{new QRCode($('#qr'),{text:u.href,width:880,height:880,correctLevel:QRCode.CorrectLevel.M});}catch(e){$('#qr').textContent='';}}
 

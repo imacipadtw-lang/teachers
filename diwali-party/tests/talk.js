@@ -66,7 +66,7 @@ const ok = (c, m) => { if (!c) fail.push(m); };
   ok(audio.includes('s_apple.mp3') && audio.includes('s_rice.mp3'), `第 4 頁沒有播 apples／rice：${audio.join(',')}`);
   ok(['zh_0.mp3', 'zh_1.mp3', 'zh_2.mp3', 'zh_3.mp3'].every(x => audio.includes(x)), '最後一頁沒有唸出「謝謝聆聽」');
   ok(await p.evaluate(() => !!document.querySelector('#qr img, #qr canvas')), 'QR code 沒有產生');
-  ok(/lunch-box-lab\/index\.html#party$/.test(await p.textContent('#qurl')), 'QR code 的網址不是 Party Menu');
+  ok(/lunch-box-lab\/#party$/.test(await p.textContent('#qurl')), 'QR code 的網址不是 Party Menu');
   // 往回按也回得去
   await p.keyboard.press('ArrowLeft'); await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(500);
   ok(await p.evaluate(() => window.__talk.cur) === n - 2, '按 ← 沒有回到前一頁');
