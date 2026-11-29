@@ -2786,6 +2786,10 @@ var PAY = (function () {
       if (!hit.length || !classes.every(function (k) { return all.indexOf(k) >= 0; })) return null;
       return { name: hit.map(function (c) { return c.name; }).filter(function (n, i, a) { return n && a.indexOf(n) === i; }).join("、") || "班級停課", kind: "班級停課", cls: true, classes: classes.slice() };
     };
+    /* 合理員額支援鐘點（115.11.29 管理者：12/19 運動會（週六）合理員額老師到校支援，要給支援的鐘點費，列在合理員額經費同一本清冊）：
+       ctx.support＝{ "2026-12-19": [{ name: "運動會", who: "○○", n: 3 }] }；每節算 1 節（不是合班、不算 1.5），和本人上課節數一起加總後再進位；
+       不受當天假日、停課影響（是管理者另外排的支援），請假代課、調課都不會對到這幾節 */
+    var sup = ctx.support || {};
     var seen = {}, swaps = all.filter(function (e) { return e.type === "swap" && !e.nofee; }).filter(function (e) { var k = [e.id, e.fromDate, e.fromPeriod, e.toDate, e.toPeriod].join("|"); if (seen[k]) return false; return (seen[k] = true); });
     var heliW = function (e) { return (e.rate || rateSub) === rateSub ? 1 : 1.5; };
     var T = heliList.map(function (name) {
@@ -2795,13 +2799,18 @@ var PAY = (function () {
         var o = offAt(date, s.p) || clsOffAt(date, s.classes);
         L.push({ date: date, p: s.p, cls: s.cls, subject: s.subject, w: s.w, st: stOf(o), why: whyOf(o), cof: !!(o && o.cls) });
       }); });
+      dates.forEach(function (date) { (sup[date] || []).forEach(function (x) {
+        if (x.who !== name || !(+x.n > 0)) return;
+        for (var i = 1; i <= Math.floor(+x.n); i++) L.push({ date: date, p: String(i), cls: "全校", subject: (x.name || "支援") + "支援", w: 1, st: "self", sup: true,
+          why: (x.name || "支援") + "支援鐘點（管理者登記 " + Math.floor(+x.n) + " 節，第 " + i + "／" + Math.floor(+x.n) + " 節）" });
+      }); });
       swaps.forEach(function (s) {
         var me = s.teacher === name ? { fd: s.fromDate, fp: s.fromPeriod, td: s.toDate, tp: s.toPeriod }
                : s.partner === name ? { fd: s.toDate, fp: s.toPeriod, td: s.fromDate, tp: s.fromPeriod } : null;
         if (!me || !me.fd || !me.fp) return;
         var slot = slotAt(me.fd, me.fp); if (!slot) return;
         if (me.fd.indexOf(r) === 0) {
-          var x = L.find(function (l) { return l.date === me.fd && l.p === String(me.fp) && l.st === "self"; });
+          var x = L.find(function (l) { return l.date === me.fd && l.p === String(me.fp) && l.st === "self" && !l.sup; });
           if (x) { x.st = "moved"; x.why = me.td && me.tp ? "調課（" + s.id + "）改到 " + fmtMD(me.td) + " 第" + me.tp + "節上" : "調課（" + s.id + "）"; }
         }
         if (me.td && me.tp && me.td.indexOf(r) === 0 && inTerm(me.td))
@@ -2809,7 +2818,7 @@ var PAY = (function () {
       });
       var lv = all.filter(function (e) { return e.type === "leave" && e.who === name && e.date.indexOf(r) === 0; });
       lv.filter(function (e) { return !e.nofee; }).concat(lv.filter(function (e) { return e.nofee; })).forEach(function (e) {
-        var x = L.find(function (l) { return l.date === e.date && l.p === String(e.period) && l.st === "self"; });
+        var x = L.find(function (l) { return l.date === e.date && l.p === String(e.period) && l.st === "self" && !l.sup; });
         if (!x) { if (!e.nofee && !offAt(e.date, e.period) && !clsOffAt(e.date, [e.cls])) warn.push(name + " " + fmtMD(e.date) + " 第" + e.period + "節的請假紀錄，對不到合理員額課表上的課（不影響本人金額，請確認）"); return; }
         x.st = e.other ? "sub" : "none"; x.sub = e.other || ""; x.lt = e.leaveType || "";
         x.why = e.other ? "請假（" + (e.leaveType || "未填假別") + "），由 " + e.other + " 代課" + (e.nofee ? "（不計費：" + (e.exempt || "不列入") + "）" : "") : "請假（" + (e.leaveType || "未填假別") + "），還沒安排代課";
@@ -2817,18 +2826,18 @@ var PAY = (function () {
       // 請假登記（假單）：請假時段裡還是「本人上課」的節＝沒有人代 → 誰都不領（教務組 10/27 確認：照規定不算，亮紅提醒）
       all.filter(function (e) { return e.type === "absent" && e.who === name && e.date.indexOf(r) === 0; }).forEach(function (e) {
         L.forEach(function (l) {
-          if (l.date !== e.date || l.st !== "self" || !absCovers(e, l.p)) return;
+          if (l.date !== e.date || l.st !== "self" || l.sup || !absCovers(e, l.p)) return;
           l.st = "none"; l.sub = ""; l.lt = e.leaveType || "";
           l.why = "請假（" + (e.leaveType || "未填假別") + "，" + absLabel(e) + "），還沒安排代課";
         });
       });
-      L.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : (+a.p) - (+b.p); });
+      L.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : (a.sup ? 1 : 0) - (b.sup ? 1 : 0) || (+a.p) - (+b.p); });
       var self = L.filter(function (l) { return l.st === "self" || l.st === "hol"; }), n1 = self.filter(function (l) { return l.w === 1; }).length, n15 = self.filter(function (l) { return l.w === 1.5; }).length;
       var units = n1 + n15 * 1.5, pay = payUnits(units), cnt = function (st) { return L.filter(function (l) { return l.st === st; }).length; };
       var offN = L.filter(function (l) { return l.st === "off" && !l.cof; }).length;
       if (offN) warn.push(name + " 有 " + offN + " 節遇到停課（不是國定假日、颱風假），目前不計，請確認要不要照給");
       return { name: name, slots: sl, weekly: sl.length, L: L, n1: n1, n15: n15, units: units, pay: pay, amt: pay * rateSub,
-               hol: cnt("hol"), off: cnt("off"), subN: cnt("sub"), none: cnt("none"), moved: cnt("moved") };
+               hol: cnt("hol"), off: cnt("off"), subN: cnt("sub"), none: cnt("none"), moved: cnt("moved"), supN: L.filter(function (l) { return l.sup; }).length };
     });
     var subs = all.filter(function (e) { return isHeliSub(e, ctx.heli || []) && payYm(e).indexOf(r) === 0 && !e.nofee; }).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : (+a.period || 0) - (+b.period || 0); });
     var S = {};
@@ -2843,6 +2852,7 @@ var PAY = (function () {
     });
     Object.keys(S).forEach(function (n) { S[n].pay = payUnits(S[n].units); S[n].amt = S[n].pay * rateSub; });
     T.forEach(function (t) { if (t.none) warn.push(t.name + " 有 " + t.none + " 節請假還沒安排代課"); });
+    if (!only) dates.forEach(function (date) { (sup[date] || []).forEach(function (x) { if ((ctx.heli || []).indexOf(x.who) < 0) warn.push(fmtMD(date) + " " + (x.name || "") + "支援鐘點登記的「" + x.who + "」不是合理員額代課教師，沒有計入（一般老師的支援鐘點請另案處理）"); }); });
     var selfTotal = T.reduce(function (s, t) { return s + t.amt; }, 0), subTotal = Object.keys(S).reduce(function (s, n) { return s + S[n].amt; }, 0);
     var g = {};
     T.forEach(function (t) { t.L.forEach(function (l) { if (l.st === "self" || l.st === "hol") g["本人|" + t.name] = (g["本人|" + t.name] || 0) + l.w; }); });
@@ -2956,7 +2966,7 @@ function tickClock(){
 }
 tickClock(); setInterval(tickClock, 20000);
 /* 版本號：看到這個日期＝最新版本（粉色、深色兩種模式都一樣） */
-const APP_VERSION = "專業版 2026.11.29a";
+const APP_VERSION = "專業版 2026.11.29b";
 { const v = document.getElementById("appVer"); if(v) v.textContent = APP_VERSION; document.querySelectorAll(".appfoot .ver").forEach(x => x.textContent = "代課・調課查詢 " + APP_VERSION); }
 function setTheme(t){
   const dark = t === "dark";
@@ -3606,7 +3616,7 @@ function applyData(d){
   $("#openFind").hidden = state.role!=="admin" && state.role!=="acct";   // 11/20 用序號查詢
   state.reports = d.reports || []; state.notify = d.notify; state.auto = d.auto || null; autoNotice();
   state.off = d.off || {}; state.audit = d.audit || []; state.typhoon = d.typhoon || null; state.heli = d.heli || state.heli || []; if(d.ins) state.ins = d.ins; if(d.meta) state.meta = d.meta;
-  if(d.offRows) state.offRows = d.offRows; if(d.classOff) state.classOff = d.classOff; if(d.settings) applySettings(d.settings);   // 費率等設定（管理者可在網站改）
+  if(d.offRows) state.offRows = d.offRows; if(d.classOff) state.classOff = d.classOff; if(d.support) state.support = d.support; if(d.settings) applySettings(d.settings);   // 費率等設定（管理者可在網站改）
   if(d.closes) state.closes = d.closes;                                                // 月結紀錄（報帳前檢查用）
   state.deduct = d.deduct || [];                                                      // 扣款調整（出納、會計填的）
   state.liveUrl = d.liveUrl || "";
@@ -3806,7 +3816,7 @@ const SET_HINT = {RATE_SUB:"鐘點費支給基準表：國小每節 405 元（11
   INS_TAX:"兼職所得扣繳 5%", INS_TAXFREE:"未達 90,501 元免扣"};
 const SET_RATE_KEYS = ["RATE_SUB","RATE_COMBINED","RATE_TUTOR"], SET_INS_KEYS = ["INS_LABOR","INS_EI","INS_OCC","INS_PENSION","INS_NHI","INS_NHI_DEP","INS_SUPP","INS_MINWAGE","INS_TAX","INS_TAXFREE"];
 const INS_COLS = [["name","姓名"],["labor","勞保投保薪資"],["pension","勞退提繳工資"],["occ","職災費率(%)"],["nhi","健保投保金額"],["dep","眷屬人數"],["days","每月投保日數"],["from","加保日期"],["to","退保日期"],["note","備註"]];
-const OFF_KINDS = ["國定假日","補假","颱風假","照常上課（取消放假）","班級停課（其他班照常上課）","活動日（照常計薪）"], OFF_SCOPES = ["全天","上午","下午"];
+const OFF_KINDS = ["國定假日","補假","颱風假","照常上課（取消放假）","班級停課（其他班照常上課）","活動日（照常計薪）","合理員額支援鐘點（照常上課）"], OFF_SCOPES = ["全天","上午","下午"];
 /* 班級停課（115.11.27）：「假日與停班停課」類型寫「班級停課（其他班照常上課）」、範圍寫班級（例：六甲；一列一班）＝只有那一班停課，
  * 全校照常；合理員額老師上那班的節不計薪（PAY.heli 的 classOff）。類型裡有「照常」兩個字，舊版後端讀假日表會略過這一列，不會誤當全校放假。
  * 後端有給 classOff 就用後端的，沒有就從假日表原始列（offRows，只有管理者有）自己整理。 */
@@ -3839,6 +3849,24 @@ function paidNoteMap(){
   });
   return out;
 }
+/* 合理員額支援鐘點（115.11.29 管理者：12/19 運動會合理員額老師到校支援，要給支援的鐘點費，列在合理員額經費同一本清冊）：
+ * 假日表類型「合理員額支援鐘點（照常上課）」、範圍「姓名 n節」（一列一位老師）。類型含「照常」，舊版後端略過這一列，不會誤當放假。
+ * 後端有給 support 就用後端的，沒有就從假日表原始列（offRows，只有管理者有）自己整理。 */
+const SUPPORT_RE = /支援鐘點/;
+const SUP_SCOPE_RE = /^(.+?)\s*(\d+)\s*節$/;
+const normOffDate = v => String(v || "").trim().replace(/\//g, "-").replace(/^(\d{4})-(\d{1,2})-(\d{1,2})$/, (m0, y, mo, dd) => `${y}-${String(mo).padStart(2, "0")}-${String(dd).padStart(2, "0")}`);
+function supportMap(){
+  if(!(state.offRows || []).length) return state.support || {};
+  const out = {};
+  (state.offRows || []).forEach(r => {
+    if(!SUPPORT_RE.test(r["類型"] || "")) return;
+    const d = normOffDate(r["日期"]), m = String(r["範圍"] || "").trim().match(SUP_SCOPE_RE);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d) || !m || !(+m[2] > 0)) return;
+    (out[d] ||= []).push({ name: String(r["名稱"] || "支援").replace(/支援(鐘點)?$/, "") || "支援", who: m[1].trim(), n: +m[2], note: r["備註"] || "" });
+  });
+  return out;
+}
+const supportText = d => (supportMap()[d] || []).map(x => `${x.name}支援：${x.who} ${x.n} 節`).join("、");
 const paidNoteText = d => (paidNoteMap()[d] || []).map(c => `${c.name}${c.scope && !/^全天$/.test(c.scope) ? "（" + c.scope + "）" : ""}：照常計薪${c.note ? "，" + c.note : ""}`).join("；");
 const toInputDate = v => { const m = String(v||"").match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})$/); return m ? `${m[1]}-${m[2].padStart(2,"0")}-${m[3].padStart(2,"0")}` : ""; };
 function renderSettings(){
@@ -3868,7 +3896,7 @@ function renderSettings(){
     <div class="set-sec" id="secIns"><h4>4. 投保資料（資料表「保險設定」分頁）<small>每人一列。每月投保日數留空＝整月 30 天；填了加保／退保日期才會按天數比例算</small></h4>
       <div class="set-tbl" tabindex="0" aria-label="表格（可左右捲動）"><table id="insTbl"><thead><tr>${INS_COLS.map(c => `<th>${c[1]}</th>`).join("")}<th><span class="sr">操作</span></th></tr></thead><tbody></tbody></table></div>
       <div class="mrow set-act"><button class="btn ghost small" type="button" id="insAdd">＋ 新增一列</button><button class="btn" type="button" id="insSave">儲存投保資料</button><span class="set-msg" id="insMsg"></span></div></div>
-    <div class="set-sec" id="secOff"><h4>5. 假日與停班停課（資料表「假日與停班停課」分頁）<small>國定假日、補假、颱風假；要取消某天的假就選「照常上課」。合理員額教師：國定假日、颱風假照計照給；補假和其他停課不計</small></h4>
+    <div class="set-sec" id="secOff"><h4>5. 假日與停班停課（資料表「假日與停班停課」分頁）<small>國定假日、補假、颱風假；要取消某天的假就選「照常上課」。合理員額教師：國定假日、颱風假照計照給；補假和其他停課不計。合理員額老師到校支援（例：週六運動會）要給鐘點費：類型選「合理員額支援鐘點（照常上課）」、範圍選「老師 幾節」，一列一位老師</small></h4>
       <div class="set-tbl" tabindex="0" aria-label="表格（可左右捲動）"><table id="offTbl"><thead><tr><th>日期</th><th>名稱</th><th>類型</th><th>範圍</th><th>備註</th><th>來源</th><th><span class="sr">操作</span></th></tr></thead><tbody></tbody></table></div>
       <div class="mrow set-act"><button class="btn ghost small" type="button" id="offAdd">＋ 新增一列</button><button class="btn" type="button" id="offSave">儲存假日</button><span class="set-msg" id="offMsg"></span></div></div>
     <div class="set-sec" id="secDed"><h4>6. 扣款調整（資料表「扣款調整」分頁）<small>出納、會計要多扣或少扣的項目：所得稅、補充保費、代扣款、退還（負數）…。網站、清冊、Excel 的「其他扣款」和實領都會跟著算</small></h4>
@@ -3966,12 +3994,14 @@ function renderSettings(){
   };
   // 5. 假日表
   const offBody = box.querySelector("#offTbl tbody");
+  const supScopes = cur => { const H = (state.heli || []).slice(), m = String(cur || "").match(SUP_SCOPE_RE); if(m && !H.includes(m[1].trim())) H.push(m[1].trim());
+    return H.map(t => [t, Array.from({length: 8}, (_, i) => `${t} ${i + 1}節`).concat(m && m[1].trim() === t && +m[2] > 8 ? [cur] : [])]); };
   const offRow = (r = {}) => {
     const tr = document.createElement("tr"), kinds = OFF_KINDS.slice(), kind = r["類型"] || "國定假日";
     if(!kinds.includes(kind)) kinds.unshift(kind);
     tr.innerHTML = `<td><input type="date" data-c="日期" value="${esc(toInputDate(r["日期"]))}"></td><td><input data-c="名稱" value="${esc(r["名稱"] || "")}" placeholder="例：元旦"></td>
       <td><select data-c="類型">${kinds.map(k => `<option ${k===kind?"selected":""}>${esc(k)}</option>`).join("")}</select></td>
-      <td><select data-c="範圍"><optgroup label="全校">${OFF_SCOPES.map(k => `<option ${k===(r["範圍"]||"全天")?"selected":""}>${k}</option>`).join("")}</optgroup><optgroup label="只有這一班（類型選班級停課）">${[...new Set(offClasses().concat(r["範圍"] && !OFF_SCOPES.includes(r["範圍"]) ? [r["範圍"]] : []))].map(k => `<option ${k===r["範圍"]?"selected":""}>${esc(k)}</option>`).join("")}</optgroup></select></td>
+      <td><select data-c="範圍"><optgroup label="全校">${OFF_SCOPES.map(k => `<option ${k===(r["範圍"]||"全天")?"selected":""}>${k}</option>`).join("")}</optgroup><optgroup label="只有這一班（類型選班級停課）">${[...new Set(offClasses().concat(r["範圍"] && !OFF_SCOPES.includes(r["範圍"]) && !SUP_SCOPE_RE.test(r["範圍"]) ? [r["範圍"]] : []))].map(k => `<option ${k===r["範圍"]?"selected":""}>${esc(k)}</option>`).join("")}</optgroup>${supScopes(r["範圍"]).map(([t, ks]) => `<optgroup label="${esc(t)} 支援幾節（類型選合理員額支援鐘點）">${ks.map(k => `<option ${k===r["範圍"]?"selected":""}>${esc(k)}</option>`).join("")}</optgroup>`).join("")}</select></td>
       <td><input data-c="備註" value="${esc(r["備註"] || "")}"></td><td class="src"><small>${esc(r["來源"] || (r["日期"] ? "資料表" : "新增"))}${r["登錄時間"] ? `<br>${esc(r["登錄時間"])}` : ""}</small></td>
       <td><button type="button" class="btn dghost small" data-del aria-label="刪除這列">刪</button></td>`;
     tr.dataset.src = r["來源"] || ""; tr.dataset.at = r["登錄時間"] || "";
@@ -3985,7 +4015,12 @@ function renderSettings(){
       o["來源"] = tr.dataset.src; o["登錄時間"] = tr.dataset.at; return o; }).filter(o => o["日期"] || o["名稱"] || o["備註"]);
     for(const o of rows){ if(!o["日期"]) return $("#offMsg").textContent = "✘ 有一列沒有填日期"; if(!o["名稱"]) return $("#offMsg").textContent = `✘ ${o["日期"]} 沒有填名稱`;
       const cOff = CLASS_OFF_RE.test(o["類型"]), whole = OFF_SCOPES.includes(o["範圍"]);
-      if(PAID_NOTE_RE.test(o["類型"])) continue;
+      if(PAID_NOTE_RE.test(o["類型"])){ if(SUP_SCOPE_RE.test(o["範圍"])) return $("#offMsg").textContent = `✘ ${o["日期"]} 範圍選了支援的老師，類型請選「合理員額支援鐘點（照常上課）」`; continue; }
+      const sm = o["範圍"].match(SUP_SCOPE_RE);
+      if(SUPPORT_RE.test(o["類型"]) && sm && rows.some(q => q !== o && q["日期"] === o["日期"] && SUPPORT_RE.test(q["類型"]) && (q["範圍"].match(SUP_SCOPE_RE) || [])[1] === sm[1])) return $("#offMsg").textContent = `✘ ${o["日期"]} ${sm[1]} 的支援鐘點出現兩列，請合併成一列（範圍選總節數）`;
+      if(SUPPORT_RE.test(o["類型"])){ if(!sm) return $("#offMsg").textContent = `✘ ${o["日期"]} 類型是合理員額支援鐘點，範圍請選「老師 幾節」（一列一位老師）`;
+        if(!(state.heli || []).includes(sm[1].trim())) return $("#offMsg").textContent = `✘ ${o["日期"]} ${sm[1]} 不是合理員額代課教師；支援鐘點只算合理員額老師`; continue; }
+      if(sm) return $("#offMsg").textContent = `✘ ${o["日期"]} 範圍選了「${o["範圍"]}」，類型請選「合理員額支援鐘點（照常上課）」`;
       if(cOff && whole) return $("#offMsg").textContent = `✘ ${o["日期"]} 類型是班級停課，範圍請選停課的那一班（一列一班）`;
       if(!cOff && !whole) return $("#offMsg").textContent = `✘ ${o["日期"]} 範圍選了班級，類型請選「班級停課（其他班照常上課）」（不然會變成全校放假）`; }
     const dup = rows.map(o => o["日期"] + o["範圍"]).filter((n, i, a) => a.indexOf(n) !== i); if(dup.length && !confirm("同一天有兩列（" + dup[0].slice(0,10) + "），後面那列會蓋掉前面的。確定存？")) return;
@@ -4250,6 +4285,8 @@ function reportChecks(ym, evs){
   else add("warn", "off", "本月沒有登記任何假日；如果有國定假日或颱風假，請到「系統設定 → 假日」補上，否則合理員額假日照給會算不到");
   { const co = classOffMap(), cd = Object.keys(co).filter(d => d.startsWith(ym)).sort();
     const pn = paidNoteMap(), pd = Object.keys(pn).filter(d => d.startsWith(ym)).sort();
+    const sp = supportMap(), sd = Object.keys(sp).filter(d => d.startsWith(ym)).sort();
+    if(sd.length) add("info", "off", `本月合理員額支援鐘點 ${sd.length} 天：${sd.map(d => fmtMD(d) + " " + supportText(d)).join("、")}（每節算 1 節，和本人上課節數一起加總後進位，列在合理員額印領清冊）`);
     if(pd.length) add("info", "off", `本月活動日（照常計薪）${pd.length} 天：${pd.map(d => fmtMD(d) + " " + paidNoteText(d)).join("、")}（照平常上課日計算，合理員額老師照課表計薪）`);
     if(cd.length) add("info", "off", `本月班級停課 ${cd.length} 天：${cd.map(d => fmtMD(d) + " " + classOffText(d)).join("、")}（只有那一班停課，全校照常；合理員額老師上那班的節不計薪）`); }
   // 三方核對
@@ -4605,7 +4642,7 @@ function renderYear(){
       if(!inTerm(key)){ cells += `<div class="d out${dow===0||dow===6?" we":""}" title="不在本學期"><span class="n">${d}</span></div>`; continue; }
       const ents = cellEntries(byDate[key]||[]), oth = otherBy[key] ? asSchool(() => cellEntries(otherBy[key])) : [];
       const has = ents.length>0 || oth.length>0, off = (state.off||{})[key], flagged = ents.some(x=>x.fl);
-      const offTxt = off ? off.name + (off.scope && off.scope!=="全天" ? "（" + off.scope + "）" : "") : "", cofTxt = [classOffText(key), paidNoteText(key)].filter(Boolean).join("；");
+      const offTxt = off ? off.name + (off.scope && off.scope!=="全天" ? "（" + off.scope + "）" : "") : "", supTxt = supportText(key), cofTxt = [classOffText(key), paidNoteText(key), supTxt].filter(Boolean).join("；");
       const canAdd = state.role==="admin";                 // 管理者：格子右上角「＋」直接補登（10/30；11/16 週六、週日也可以：假日研習、補休）
       // 一格一行一筆（整個月放得進一個畫面；完整內容點格子看右邊明細）：「2 甲老師代乙老師」「調5 丙老師上國語」「導 丁老師代戊老師」
       const short = x => { const per = (x.p.match(/第(\d)節/)||[])[1] || "", kind = /^調課/.test(x.p) ? "調" : /^請假/.test(x.p) ? "假" : /導師/.test(x.p) ? "導" : ""; return `<span class="cp">${esc(kind + per || "·")}</span><span class="cw">${esc(x.w.replace(/\s+/g, ""))}</span>`; };
@@ -4613,8 +4650,8 @@ function renderYear(){
       const evHtml = all.slice(0, MAXL).map(x => `<div class="cell-ev${x.o ? " other" : ""}${x.fl ? " flag" : ""}" title="${esc(x.fl || "")}">${x.h}</div>`).join("")
         + `<div class="cell-ev more" data-total="${all.length}"${all.length > MAXL ? "" : " hidden"}>${all.length > MAXL ? `＋還有 ${all.length - MAXL} 筆` : ""}</div>`;
       cells += `<div class="d${has?" has":""}${canAdd&&!has?" canadd":""}${off?" off":""}${flagged?" flag":""}${key===today?" today":""}${dow===0||dow===6?" we":""}${key===state.selected?" sel":""}" data-date="${key}"${off||cofTxt?` title="${esc([offTxt, cofTxt].filter(Boolean).join("；"))}"`:""}>${has?`<button type="button" class="dhit" aria-label="${m+1}月${d}日，${ents.length} 則紀錄${flagged?"，有需要確認的紀錄":""}，按了看明細"></button>`:""}<span class="n">${d}</span>${canAdd?`<span class="addp" role="button" tabindex="0" data-plan="${key}" title="補登這天的調代課" aria-label="補登 ${m+1}月${d}日的調代課">＋</span>`:""}${off?`<span class="offl">${esc(offTxt)}</span>`:""}${flagged?`<span class="mk">⚠</span>`:""}${evHtml}</div>`;
-      if(has || ((off || cofTxt) && dow!==0 && dow!==6)){
-        agenda += `<div class="ag-day" id="ag-${key}"><div class="ag-date">${m+1}/${d}<small>星期${DOW[dow]}</small></div><div>${off?`<div class="ag-off">${esc(offTxt)}${off.kind==="颱風假"?"：停止上課":"：放假"}</div>`:""}${classOffText(key)?`<div class="ag-off">${esc(classOffText(key))}：其他班照常上課</div>`:""}${paidNoteText(key)?`<div class="ag-off">${esc(paidNoteText(key))}</div>`:""}${(byDate[key]||[]).map(e=>evRow(e)).join("")}${otherBy[key] ? `<div class="ev-other">${asSchool(() => otherBy[key].map(e=>evRow(e)).join(""))}</div>` : ""}</div></div>`;
+      if(has || supTxt || ((off || cofTxt) && dow!==0 && dow!==6)){
+        agenda += `<div class="ag-day" id="ag-${key}"><div class="ag-date">${m+1}/${d}<small>星期${DOW[dow]}</small></div><div>${off?`<div class="ag-off">${esc(offTxt)}${off.kind==="颱風假"?"：停止上課":"：放假"}</div>`:""}${classOffText(key)?`<div class="ag-off">${esc(classOffText(key))}：其他班照常上課</div>`:""}${paidNoteText(key)?`<div class="ag-off">${esc(paidNoteText(key))}</div>`:""}${supTxt?`<div class="ag-off">${esc(supTxt)}（合理員額支援鐘點，列在合理員額印領清冊）</div>`:""}${(byDate[key]||[]).map(e=>evRow(e)).join("")}${otherBy[key] ? `<div class="ev-other">${asSchool(() => otherBy[key].map(e=>evRow(e)).join(""))}</div>` : ""}</div></div>`;
       }
     }
     const nRows = Math.ceil((first.getDay() + days) / 7);
@@ -5184,8 +5221,8 @@ function renderPanel(date){
   else{
     const d=new Date(date+"T00:00:00"), evs=state.events.filter(e=>e.date===date && calShow(e)), oth=othersOf().filter(e=>e.date===date && calShow(e));
     $("#panelTitle").textContent=`${d.getMonth()+1} 月 ${d.getDate()} 日（${DOW[d.getDay()]}）`;
-    const cofTxt = state.role==="admin" || state.role==="acct" ? classOffText(date) : "", pnTxt = state.role==="admin" || state.role==="acct" ? paidNoteText(date) : "";
-    $("#panelBody").innerHTML = (cofTxt ? `<div class="ag-off" style="margin:12px 16px 0">${esc(cofTxt)}：其他班照常上課；合理員額老師上這班的節不計薪</div>` : "") + (pnTxt ? `<div class="ag-off" style="margin:12px 16px 0">${esc(pnTxt)}</div>` : "") + (evs.map(e=>evRow(e)).join("") || (oth.length ? `<div class="empty">${esc(state.viewing)} 老師這天沒有紀錄</div>` : `<div class="empty">這天沒有紀錄</div>`))
+    const cofTxt = state.role==="admin" || state.role==="acct" ? classOffText(date) : "", pnTxt = state.role==="admin" || state.role==="acct" ? paidNoteText(date) : "", spTxt = state.role==="admin" || state.role==="acct" ? supportText(date) : "";
+    $("#panelBody").innerHTML = (spTxt ? `<div class="ag-off" style="margin:12px 16px 0">${esc(spTxt)}（合理員額支援鐘點，每節算 1 節，列在合理員額印領清冊）</div>` : "") + (cofTxt ? `<div class="ag-off" style="margin:12px 16px 0">${esc(cofTxt)}：其他班照常上課；合理員額老師上這班的節不計薪</div>` : "") + (pnTxt ? `<div class="ag-off" style="margin:12px 16px 0">${esc(pnTxt)}</div>` : "") + (evs.map(e=>evRow(e)).join("") || (oth.length ? `<div class="empty">${esc(state.viewing)} 老師這天沒有紀錄</div>` : `<div class="empty">這天沒有紀錄</div>`))
       + (oth.length ? `<div class="ev-other"><p class="ev-other-h">其他老師的紀錄</p>${asSchool(() => oth.map(e=>evRow(e)).join(""))}</div>` : "")
       + (state.role==="admin" ? `<div style="padding:12px 16px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn small" onclick="openPlan('${date}')">＋ 這天排調代課</button>${remindItems(date).length ? `<button type="button" class="btn ghost small" onclick="openRemind('${date}')">LINE 調代課提醒</button>` : ""}</div>` : "");
     side.classList.add("open");
@@ -7622,7 +7659,7 @@ const heliCls = PAY.heliCls, heliPay = PAY.payUnits, unitsText = PAY.unitsText;
 /* 某位合理員額教師每週的課：[{dow, p, cls, subject, w(1 或 1.5), co(協同老師)}]（算法在 PAY，和 Apps Script 共用） */
 function heliSlots(T){ return PAY.slots(state.meta, T); }
 /* 某月份的合理員額鐘點費：每位老師逐節（本人上、放假、調走、請假別人代）＋代合理員額教師課（算法在 PAY） */
-function heliOf(all, r, only){ return PAY.heli({events: all, meta: state.meta, heli: state.heli || [], off: state.off || {}, classOff: classOffMap(), term: state.term, rateSub: RATE_SUB, rateComb: RATE_COMB}, r, only); }
+function heliOf(all, r, only){ return PAY.heli({events: all, meta: state.meta, heli: state.heli || [], off: state.off || {}, classOff: classOffMap(), support: supportMap(), term: state.term, rateSub: RATE_SUB, rateComb: RATE_COMB}, r, only); }
 /* 課表要先讀好（管理者登入後在背景讀） */
 async function ensureMeta(){
   if(state.meta) return state.meta;
@@ -7719,8 +7756,8 @@ const heliLaws = () => [
    content: "兼職所得及非每月給付之薪資按給付額扣取 5%；每次給付未達薪資所得扣繳稅額表無配偶及受扶養親屬者之起扣標準（115 年 90,501 元）者免予扣繳，但仍應列單申報（全年合計 1,000 元以下免）。鐘點費屬所得稅法第 14 條第 1 項第 3 類薪資所得。",
    src: "全國法規資料庫 G0340013、G0340028；財政部稅務入口網", url: "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=G0340013"}
 ];
-const heliNote = () => ({
-  self: `註：1. 合理員額代課教師依課表逐節計算（明細見「逐節明細」）：合班且由一位老師上課者每節以 1.5 節計，與協同教師共同上課者以 1 節計；每人每月節數加總後進位為整數節，乘以每節 ${RATE_SUB} 元。2. 國定假日、颱風假，課表上之節次照常計算、照常給薪；調課依實際上課日期計；請假由他人代課之節次不計入本人，另列「代合理員額教師課」印領清冊。3. 依據見「法規依據」。機關補助及應扣項目由人事、出納依實際計算填入，如有扣款請更正實領金額。`,
+const heliNote = (sup) => ({
+  self: `註：1. 合理員額代課教師依課表逐節計算（明細見「逐節明細」）：合班且由一位老師上課者每節以 1.5 節計，與協同教師共同上課者以 1 節計；每人每月節數加總後進位為整數節，乘以每節 ${RATE_SUB} 元。2. 國定假日、颱風假，課表上之節次照常計算、照常給薪；調課依實際上課日期計；請假由他人代課之節次不計入本人，另列「代合理員額教師課」印領清冊。${sup ? "到校支援（例：運動會）依教務組登記之節數計，每節以 1 節計，併入當月節數。" : ""}3. 依據見「法規依據」。機關補助及應扣項目由人事、出納依實際計算填入，如有扣款請更正實領金額。`,
   sub: `註：1. 本表為合理員額代課教師請假時，由校內同仁代課之鐘點費，屬合理員額經費，不列入校內代課（公假等）鐘點費印領清冊。2. 代課教師領取該合理員額教師原本該節之節數（一般 1 節；合班且由一位老師上課 1.5 節；與協同教師共同上課 1 節），每人每月加總後進位為整數節，乘以每節 ${RATE_SUB} 元。3. 依據見「法規依據」。機關補助及應扣項目由人事、出納依實際計算填入。`
 });
 /* 列印：合理員額印領清冊（本人、代課分開兩張）＋逐節明細＋法規依據 */
@@ -7751,7 +7788,7 @@ async function printHeli(r, mode){
       return `<tr style="height:26px"><td><b>${esc(g.name)}</b></td><td>${cnt(g,1) || "-"}</td><td>${cnt(g,1.5) || "-"}</td><td>${unitsText(g.units)}</td><td><b>${g.pay}</b></td>
       <td class="r amt"><small>${g.pay}*${RATE_SUB}=</small>${f(g.amt)}</td>${xc(S ? `<small>${S.pay}*${RATE_SUB}=</small>${f(S.amt)}` : "")}<td class="r"><b>${f(A(g))}</b></td>${NO_INS ? "<td></td>".repeat(12) : `<td class="r">${c ? f(c.erLaborAll) : ""}</td><td class="r">${c ? f(c.erPension) : ""}</td><td class="r">${c ? f(c.erNhi) : ""}</td><td class="r">${f(A(g) + er)}</td>
       <td class="r">${c ? f(c.empLabor) : ""}</td><td></td><td class="r">${c ? f(c.empNhi) : ""}</td><td class="r">${c ? f(c.tax) : ""}</td><td class="r">${c ? f(c.supp) : ""}</td><td class="r">${dd ? f(dd) : ""}</td><td class="r">${c || dd ? f(emp) : ""}</td><td class="r"><b>${f(A(g) - emp)}</b></td>`}
-      <td class="l" style="font-size:10px">${g.kind === "本人" ? `合理員額代課教師（${H.T.find(t => t.name === g.name).weekly}節/週）${c && c.days && c.days < 30 ? `，投保 ${c.days} 天` : ""}${S ? `；代課他人 ${S.pay} 節（代 ${esc([...new Set(S.rows.map(x => x.owner))].join("、"))}），本月共 ${g.pay + S.pay} 節` : ""}` : "代 " + esc([...new Set(g.rows.map(x => x.owner))].join("、")) + " 的課"}${DD.length ? `。扣款：${esc(deductText(DD))}` : ""}</td></tr>`; };
+      <td class="l" style="font-size:10px">${g.kind === "本人" ? `合理員額代課教師（${H.T.find(t => t.name === g.name).weekly}節/週）${esc(supNote(H.T.find(t => t.name === g.name)))}${c && c.days && c.days < 30 ? `，投保 ${c.days} 天` : ""}${S ? `；代課他人 ${S.pay} 節（代 ${esc([...new Set(S.rows.map(x => x.owner))].join("、"))}），本月共 ${g.pay + S.pay} 節` : ""}` : "代 " + esc([...new Set(g.rows.map(x => x.owner))].join("、")) + " 的課"}${DD.length ? `。扣款：${esc(deductText(DD))}` : ""}</td></tr>`; };
     const NCw = merge ? 21 : 20;
     return `<div class="sheet land">${head(title, "")}
     <table><thead>
@@ -7764,7 +7801,7 @@ async function printHeli(r, mode){
     <p class="note">${NO_INS ? note.replace(/機關補助及應扣項目由人事、出納依實際計算填入[^。]*。/, "機關補助(B)、請領金額、應扣項目（勞保、勞退、健保等）與實領金額留白，請依實際計算填寫。") : note}</p>${stamp}</div>`;
   };
   const subOnly = subG.filter(g => !SUBOF[g.name]);
-  let html = book(`${mon}月國小合理教師員額代課教師鐘點費`, mine, heliNote().self, true);
+  let html = book(`${mon}月國小合理教師員額代課教師鐘點費`, mine, heliNote(H.T.some(t => t.supN)).self, true);
   if(subOnly.length) html += book(`${mon}月代合理員額教師課鐘點費（合理員額經費）`, subOnly, heliNote().sub, false);
   let i = 0;
   const detail = G.filter(g => g.rows.length).map(g => g.rows.map(x => `<tr${x.counted ? "" : ' style="color:#888;text-decoration:line-through"'}><td>${++i}</td><td class="nw">${rocDate(x.date)}</td><td>${DOW[new Date(x.date+"T00:00:00").getDay()]}</td><td class="nw">第${esc(x.p)}節</td><td class="nw">${esc(x.cls)}</td><td>${esc(x.subject)}</td><td class="nw">${esc(x.owner)}</td><td class="nw"><b>${esc(x.by)}</b></td><td>${x.counted ? x.w : 0}</td><td class="l" style="text-decoration:none">${esc(x.note)}</td></tr>`).join("")
@@ -7808,7 +7845,7 @@ function renderHeliMine(){
   if(!D){ box.innerHTML = ""; return; }
   const {t, ic, p, mineDD, mineDed} = D, roc = `${+r.slice(0,4)-1911} 年 ${+r.slice(5,7)} 月`;
   const days = [...new Set(t.L.map(l => l.date))].sort();
-  const mark = l => l.st === "self" ? (l.swap ? "調課調來" : "") : l.st === "hol" ? "假日照計" : l.st === "sub" ? `由 ${l.sub} 代（不算本人）` : l.st === "none" ? "請假未安排（不算）" : l.st === "moved" ? "調走（不算）" : l.st === "off" ? (l.cof ? "班級停課（不算）" : "停課（不算）") : "";
+  const mark = l => l.st === "self" ? (l.sup ? "支援鐘點" : l.swap ? "調課調來" : "") : l.st === "hol" ? "假日照計" : l.st === "sub" ? `由 ${l.sub} 代（不算本人）` : l.st === "none" ? "請假未安排（不算）" : l.st === "moved" ? "調走（不算）" : l.st === "off" ? (l.cof ? "班級停課（不算）" : "停課（不算）") : "";
   const dayRows = days.map(d => { const ls = t.L.filter(l => l.date === d), o = (state.off||{})[d];
     const paid = ls.filter(l => l.st === "self" || l.st === "hol").reduce((s,l) => s + l.w, 0);
     const cof = [classOffText(d), paidNoteText(d)].filter(Boolean).join("；");
@@ -7820,7 +7857,7 @@ function renderHeliMine(){
                      : "投保資料教務組還沒填，扣款先以 0 計";
   box.innerHTML = `<div class="monthly mine"><h3>${esc(t.name)} 的每月鐘點薪 <span>（國小合理教師員額代課教師，每週 ${t.weekly} 節）</span></h3>
     <p>依課表逐節計算，和會計室的印領清冊同一套數字。合班、只有您一位老師上的課算 1.5 節；國定假日、颱風假照常計薪；請假由別人代的那幾節不算。月份跟著上面的選單。</p>
-    <div class="acct-head"><h4>${roc}</h4><span>${t.hol ? `含國定假日、颱風假照計 ${t.hol} 節` : ""}${t.subN ? `　請假由別人代 ${t.subN} 節` : ""}${t.moved ? `　調課 ${t.moved} 節` : ""}</span></div>
+    <div class="acct-head"><h4>${roc}</h4><span>${t.hol ? `含國定假日、颱風假照計 ${t.hol} 節` : ""}${t.supN ? `　${esc(supNote(t).replace(/^；/, ""))}` : ""}${t.subN ? `　請假由別人代 ${t.subN} 節` : ""}${t.moved ? `　調課 ${t.moved} 節` : ""}</span></div>
     <div class="acct-kpi">
       <div><span class="k">上課節數</span><b>${f(t.n1 + t.n15)}<small>節</small></b><small class="kk">一般 ${t.n1}、合班 ${t.n15}</small></div>
       <div><span class="k">合計（進位）</span><b>${f(t.pay)}<small>節</small></b><small class="kk">${unitsText(t.units)} 節</small></div>
@@ -7836,6 +7873,10 @@ function renderHeliMine(){
   $("#mineSign").onclick = () => printHeliSign(r, t.name);
   $("#minePrint").onclick = () => printHeliMine(r);
 }
+/* 合理員額支援鐘點的備註：「；含支援鐘點 3 節（12/19 運動會）」 */
+const supNote = t => { const ls = t ? t.L.filter(l => l.sup) : []; if(!ls.length) return "";
+  const by = {}; ls.forEach(l => { const k = fmtMD(l.date) + " " + l.subject.replace(/支援$/, ""); by[k] = (by[k] || 0) + 1; });
+  return `；含支援鐘點 ${ls.length} 節（${Object.keys(by).map(k => Object.keys(by).length > 1 ? `${k} ${by[k]} 節` : k).join("、")}）`; };
 const H_WARN = D => D.H.warn.length ? `<ul class="heli-warn">${D.H.warn.map(w => `<li>⚠ ${esc(w)}</li>`).join("")}</ul>` : "";
 /* 列印：一位老師的鐘點費明細＋計算過程（老師自己留底，或教務組給老師核對） */
 function printHeliMine(r){
@@ -7847,7 +7888,7 @@ function printHeliMine(r){
     .concat(t.L.filter(l => l.st === "sub").map(l => `<tr style="color:#888"><td></td><td class="nw">${fmtMD(l.date)}</td><td>${DOW[new Date(l.date+"T00:00:00").getDay()]}</td><td class="nw">第${esc(l.p)}節</td><td class="nw">${esc(l.cls)}</td><td>${esc(l.subject)}</td><td>${l.w}</td><td class="r">0</td><td class="l">${esc(l.why)}（代課老師領）</td></tr>`)).join("");
   const d = ic.days, dd = d === 30 ? "" : ` × ${d}/30`, r4 = v => (Math.round(v * 100) / 100).toLocaleString("zh-TW", {maximumFractionDigits: 2});
   const a1 = ic.labor * INS.laborRate * INS.empShare * d / 30, a2 = ic.labor * INS.eiRate * INS.empShare * d / 30;
-  const calc = [`一、節數：一般 ${t.n1} 節×1＝${t.n1}；合班（只有本人上）${t.n15} 節×1.5＝${unitsText(t.n15*1.5)}；合計 ${unitsText(t.units)} 節${Number.isInteger(t.units) ? "" : ` → 進位 ${t.pay} 節（每月加總後進位）`}。`,
+  const calc = [`一、節數：一般 ${t.n1} 節×1＝${t.n1}${t.supN ? `（${supNote(t).replace(/^；/, "")}，每節算 1 節）` : ""}；合班（只有本人上）${t.n15} 節×1.5＝${unitsText(t.n15*1.5)}；合計 ${unitsText(t.units)} 節${Number.isInteger(t.units) ? "" : ` → 進位 ${t.pay} 節（每月加總後進位）`}。`,
     `二、鐘點費：${t.pay} 節 × ${RATE_SUB} 元 ＝ ${f(t.amt)} 元（公立中小學兼任及代課教師鐘點費支給基準表，國小每節 405 元，114 年 9 月 1 日生效${RATE_SUB !== 405 ? `；本系統目前設定 ${RATE_SUB} 元` : ""}）。`,
     p && ic.labor ? `三、勞保自付：${f(ic.labor)}×11.5%×20%${dd}＝${r4(a1)}→${R0(a1)}；就業保險 ${f(ic.labor)}×1%×20%${dd}＝${r4(a2)}→${R0(a2)}；合計 ${f(ic.empLabor)} 元。學校另負擔勞保＋職災 ${f(ic.erLaborAll)} 元、勞退 ${f(ic.erPension)} 元（不從薪資扣）。` : "三、保險：投保資料尚未建立，扣款以 0 計。",
     ic.nhi ? `四、健保自付：${f(ic.nhi)}×5.17%×30%×(1＋${Math.min(3, ic.dep)}）＝${f(ic.empNhi)} 元。` : `四、健保：學校不是投保單位，不扣；鐘點費屬兼職薪資，本月 ${f(t.amt)} 元${t.amt >= INS.minWage ? `達 29,500 元，扣補充保費 ${f(ic.supp)} 元` : "未達 29,500 元，免補充保費"}。`,
@@ -7881,7 +7922,7 @@ async function printHeliSign(r, only){
     const cell = (date, p) => {
       const ls = t.L.filter(l => l.date === date && l.p === p); if(!ls.length) return `<td class="x"></td>`;
       return `<td class="hs">${ls.map(l => `<div class="lb">${l.w === 1.5 ? "<b>1.5</b>" : ""}${esc(l.subject)}-${esc(l.cls)}</div>${
-        l.st==="self" ? (l.swap ? `<div class="nt">${esc(l.why)}</div>` : "") : `<div class="nt${l.st==="sub" ? " sb" : ""}">${esc(l.st==="sub" ? `由 ${l.sub} 代課` : l.st==="hol" ? `${l.why}，不用簽` : l.why)}</div>`}`).join("")}${(() => { const st = ls[0].st; return st === "self" ? `<span class="sg">（簽名）</span>` : st === "sub" ? `<span class="sg">（代課老師簽名）</span>` : ""; })()}</td>`;
+        l.st==="self" ? (l.swap || l.sup ? `<div class="nt">${esc(l.why)}</div>` : "") : `<div class="nt${l.st==="sub" ? " sb" : ""}">${esc(l.st==="sub" ? `由 ${l.sub} 代課` : l.st==="hol" ? `${l.why}，不用簽` : l.why)}</div>`}`).join("")}${(() => { const st = ls[0].st; return st === "self" ? `<span class="sg">（簽名）</span>` : st === "sub" ? `<span class="sg">（代課老師簽名）</span>` : ""; })()}</td>`;
     };
     return `<div class="sheet heli-sign"><h1>南投縣草屯鎮土城國民小學</h1>
       <p class="sub" style="font-size:15px;font-weight:700">${esc(t.name)}老師－國小合理教師員額代課教師（${t.weekly}節/週）${rocY}年${mon}月份簽到表</p>
@@ -7890,7 +7931,7 @@ async function printHeliSign(r, only){
         return `<tr style="height:${rowMM}mm"><td class="nw"><b>${fmtMD(d)}</b></td><td>${DOW[new Date(d+"T00:00:00").getDay()]}</td>${off
           ? `<td colspan="${ps.length}" class="offd">${esc(dl[0].why)}${hol ? `：課表上 ${dl.length} 節照常計薪，不用簽` : "：不用簽"}</td>`
           : ps.map(p => cell(d, p)).join("")}</tr>`; }).join("")}</tbody></table>
-      <p class="sumline">${mon}月合計：共 ＿＿＿＿ 節　　（系統計算：應計 ${t.n1 + t.n15} 節${t.hol ? `（含國定假日、颱風假照常計薪 ${t.hol} 節）` : ""}，其中合班 ${t.n15} 節算 1.5 節，合計 ${unitsText(t.units)} 節，進位請領 <b>${t.pay}</b> 節${t.subN ? `；請假由別人代 ${t.subN} 節` : ""}）</p>
+      <p class="sumline">${mon}月合計：共 ＿＿＿＿ 節　　（系統計算：應計 ${t.n1 + t.n15} 節${t.hol ? `（含國定假日、颱風假照常計薪 ${t.hol} 節）` : ""}${t.supN ? `（其中到校支援 ${t.supN} 節）` : ""}，其中合班 ${t.n15} 節算 1.5 節，合計 ${unitsText(t.units)} 節，進位請領 <b>${t.pay}</b> 節${t.subN ? `；請假由別人代 ${t.subN} 節` : ""}）</p>
       <p class="note">框起來的「1.5」是合班、只有這位老師上的課，一節算 1.5 節；合班但有協同老師一起上，一節算 1 節（依「國民小學與國民中學混齡教學及混齡編班實施辦法」第 7 條）。<b>月合計有 .5 節的，直接進位算 1 節（例：27.5 節 → 28 節）。</b>國定假日、颱風假照常計薪、不用簽；調走的課不用簽；別人代的課請代課老師簽名。</p>
       <div class="sign big"><div>教師簽名：</div><div>日期：　　　年　　　月　　　日</div></div></div>`;   /* 10/31：不放「承辦人」核章欄 */
   }).join("");
@@ -8193,7 +8234,7 @@ function buildHeliSheets(K, H, r, withIns){
       R.getCell(c(19)).value = {formula: `${L(7)}${row}-${L(18)}${row}`, result: A - empSum};          // 實領＝實支(A)−應扣；機關補助(B)是雇主負擔，不發給老師（和學校清冊一致）
       const steps = g.units ? `${n1 ? `一般 ${n1} 節×1` : ""}${n1 && n15 ? "＋" : ""}${n15 ? `合班 ${n15} 節×1.5` : ""}＝${unitsText(g.units)} 節${Number.isInteger(g.units) ? "" : ` → 進位 ${g.pay} 節`}；${g.pay}×${RATE_SUB}＝${g.amt.toLocaleString("zh-TW")}` : "本月課表上的課都由他人代課或調走，鐘點費 0";
       const subTxt = S ? `；代課他人 ${unitsText(S.units)} 節${Number.isInteger(S.units) ? "" : ` → 進位 ${S.pay} 節`}（代 ${[...new Set(S.rows.map(x => x.owner))].join("、")}）×${RATE_SUB}＝${S.amt.toLocaleString("zh-TW")}；本月共 ${g.pay + S.pay} 節、${A.toLocaleString("zh-TW")} 元` : "";
-      R.getCell(c(20)).value = (DD.length ? `扣款：${deductText(DD)}。` : "") + (g.kind === "本人" ? `合理員額代課教師（${H.T.find(t => t.name === g.name).weekly}節/週）。` : `代 ${[...new Set(g.rows.map(x => x.owner))].join("、")} 的課。`) + steps + subTxt + (ic && ic.days ? `；保費依「保險計算」（投保 ${ic.days} 天）` : "");
+      R.getCell(c(20)).value = (DD.length ? `扣款：${deductText(DD)}。` : "") + (g.kind === "本人" ? `合理員額代課教師（${H.T.find(t => t.name === g.name).weekly}節/週）${supNote(H.T.find(t => t.name === g.name))}。` : `代 ${[...new Set(g.rows.map(x => x.owner))].join("、")} 的課。`) + steps + subTxt + (ic && ic.days ? `；保費依「保險計算」（投保 ${ic.days} 天）` : "");
       R.height = 52; body.push(row); row++;
     });
     if(!list.length){ s1.mergeCells(row, 1, row, NCb); s1.getCell(row,1).value = "本月沒有資料"; s1.getCell(row,1).alignment = center; row++; }
@@ -8221,7 +8262,7 @@ function buildHeliSheets(K, H, r, withIns){
   };
   // 保險計算的列號先排好（本人四位，從第 5 列起），讓清冊公式可以指過去
   if(withIns) mine.forEach((g, i) => { insRows[g.name] = 5 + i; });
-  const trA = book("合理員額教師鐘點費", `${P.mon}月國小合理教師員額代課教師鐘點費印領清冊`, mine, heliNote().self, withIns, true);
+  const trA = book("合理員額教師鐘點費", `${P.mon}月國小合理教師員額代課教師鐘點費印領清冊`, mine, heliNote(H.T.some(t => t.supN)).self, withIns, true);
   const trB = book("代合理員額教師課", `${P.mon}月代合理員額教師課鐘點費印領清冊（合理員額經費）`, subOnly, heliNote().sub, false, false);
   const mergedSub = Object.values(SUBOF).reduce((s, x) => s + x.amt, 0), mergedPay = Object.values(SUBOF).reduce((s, x) => s + x.pay, 0);
   // ---------- 逐節明細 ----------
@@ -8323,7 +8364,7 @@ function buildCalcSheet(K, H, r, INSOUT){
     const byDow = {}; t.slots.forEach(s => (byDow[s.dow] ||= []).push(s));
     put("一、課表：" + Object.keys(byDow).map(d => `週${d} ` + byDow[d].map(s => `第${s.p}節 ${s.subject}-${s.cls}${s.w === 1.5 ? "（合班，只有本人上，算 1.5 節）" : s.co.length ? `（與 ${s.co.join("、")} 協同，算 1 節）` : ""}`).join("、")).join("；"));
     const days = [...new Set(t.L.filter(l => l.st !== "moved").map(l => l.date))].sort();
-    put(`二、本月上課日（${days.length} 天）：` + days.map(d => { const o = off[d], ls = t.L.filter(l => l.date === d); const tag = ls.some(l => l.st === "hol") ? `（${o ? o.name : "假日"}，照常計薪）` : ls.some(l => l.st === "off") ? `（${ls.filter(l => l.st === "off").map(l => "第" + l.p + "節 " + l.why).join("、")}）` : ls.some(l => l.st === "sub") ? `（請假，${ls.filter(l => l.st==="sub").map(l => "第" + l.p + "節由 " + l.sub + " 代").join("、")}）` : ls.some(l => l.st === "none") ? "（請假，未安排代課）" : ls.some(l => l.swap) ? "（調課）" : ""; return `${fmtMD(d)}${tag}`; }).join("、"));
+    put(`二、本月上課日（${days.length} 天）：` + days.map(d => { const o = off[d], ls = t.L.filter(l => l.date === d); const tag = ls.some(l => l.st === "hol") ? `（${o ? o.name : "假日"}，照常計薪）` : ls.some(l => l.st === "off") ? `（${ls.filter(l => l.st === "off").map(l => "第" + l.p + "節 " + l.why).join("、")}）` : ls.some(l => l.st === "sub") ? `（請假，${ls.filter(l => l.st==="sub").map(l => "第" + l.p + "節由 " + l.sub + " 代").join("、")}）` : ls.some(l => l.st === "none") ? "（請假，未安排代課）" : ls.some(l => l.swap) ? "（調課）" : ls.some(l => l.sup) ? `（${ls.find(l => l.sup).subject}鐘點 ${ls.filter(l => l.sup).length} 節）` : ""; return `${fmtMD(d)}${tag}`; }).join("、"));
     const moved = t.L.filter(l => l.st === "moved"); if(moved.length) put("　調走不算：" + moved.map(l => `${fmtMD(l.date)} 第${l.p}節（${l.why}）`).join("、"));
     put(t.units ? `三、節數：一般 ${t.n1} 節×1＝${t.n1}；合班 ${t.n15} 節×1.5＝${unitsText(t.n15*1.5)}；合計 ${unitsText(t.units)} 節${Number.isInteger(t.units) ? "" : ` → 進位 ${t.pay} 節（本校會計室規定：每月加總後進位）`}。鐘點費 ${t.pay} 節 × ${RATE_SUB} 元 ＝ ${f(t.amt)} 元（${RATE_SUB === 405 ? "405 元：公立中小學兼任及代課教師鐘點費支給基準表，114.9.1 生效" : `${RATE_SUB} 元：本系統「系統設定」目前設定值；法定基準表為 405 元，請確認依據`}）` : "三、節數：本月課表上的課都由他人代課或調走，本人鐘點費 0 元。");
     const x = INSOUT && INSOUT[t.name], ic = x && x.ic;
@@ -8507,7 +8548,7 @@ function buildHeliCheck(K, H, HR, r){
   let z = 5; const cnt = (g, w) => g.rows.filter(x => x.counted && x.w === w).length;
   HR.G.forEach(g => { const t = g.kind === "本人" && H.T.find(x => x.name === g.name);
     s3.getRow(z).values = [g.label, cnt(g,1), cnt(g,1.5), {formula: `B${z}+C${z}*1.5`, result: g.units}, {formula: `ROUNDUP(D${z},0)`, result: g.pay}, {formula: `E${z}*${RATE_SUB}`, result: g.amt},
-      t ? [t.hol ? `國定假日、颱風假照常計薪 ${t.hol} 節` : "", t.off ? `停課未計 ${t.off} 節` : "", t.subN ? `請假別人代 ${t.subN} 節` : "", t.none ? `請假未安排 ${t.none} 節` : "", t.moved ? `調走 ${t.moved} 節` : ""].filter(Boolean).join("、") : "列「代合理員額教師課」工作表"]; z++; });
+      t ? [t.hol ? `國定假日、颱風假照常計薪 ${t.hol} 節` : "", t.supN ? supNote(t).replace(/^；/, "") : "", t.off ? `停課未計 ${t.off} 節` : "", t.subN ? `請假別人代 ${t.subN} 節` : "", t.none ? `請假未安排 ${t.none} 節` : "", t.moved ? `調走 ${t.moved} 節` : ""].filter(Boolean).join("、") : "列「代合理員額教師課」工作表"]; z++; });
   s3.getRow(z).values = ["合計", {formula: `SUM(B5:B${z-1})`}, {formula: `SUM(C5:C${z-1})`}, {formula: `SUM(D5:D${z-1})`}, {formula: `SUM(E5:E${z-1})`}, {formula: `SUM(F5:F${z-1})`, result: H.total},
     {formula: `IF(F${z}='合理員額教師鐘點費'!H${HR.trA}+'代合理員額教師課'!F${HR.trB},"✓ 和兩張印領清冊合計相符","✗ 和印領清冊不符")`}];
   for(let i=5; i<=z; i++){ s3.getRow(i).eachCell({includeEmpty:true}, (c, cc) => { if(cc<=7){ c.font = font({bold: i===z}); if(i===z) c.fill = TOT; if(cc===6) c.numFmt = NUM; if(cc===4) c.numFmt = UN; c.alignment = cc===1 || cc===7 ? {vertical:"middle", wrapText:true} : {horizontal:"right", vertical:"middle"}; } }); }
@@ -8539,7 +8580,7 @@ function acctRangeData(all, months){
       if(t.L.length) o.m.push({ym: r, n1: t.n1, n15: t.n15, units: t.units, pay: t.pay, amt: t.amt});
       t.L.forEach(l => { const x = sl[DOW[new Date(l.date + "T00:00:00").getDay()] + "|" + l.p], counted = l.st === "self" || l.st === "hol";
         W.rows.push({ym: r, kind: "本人", date: l.date, p: l.p, cls: l.cls, subj: l.subject, owner: t.name, by: l.st === "sub" ? l.sub : l.st === "self" || l.st === "hol" ? t.name : "", w: l.w, counted,
-          rule: why(l.w, l.cls, x && x.co), note: l.st === "self" ? (l.swap ? l.why : "本人上課") : l.st === "hol" ? l.why : l.st === "sub" ? `請假，由 ${l.sub} 代課（列在 ${l.sub} 的「代課他人」）` : l.why || l.st}); });
+          rule: l.sup ? "支援鐘點，每節算 1 節" : why(l.w, l.cls, x && x.co), note: l.st === "self" ? (l.swap || l.sup ? l.why : "本人上課") : l.st === "hol" ? l.why : l.st === "sub" ? `請假，由 ${l.sub} 代課（列在 ${l.sub} 的「代課他人」）` : l.why || l.st}); });
     });
     Object.keys(H.S).forEach(n => {
       const s = H.S[n], W = who(n), o = W.sub;
