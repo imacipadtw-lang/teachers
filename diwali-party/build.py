@@ -29,3 +29,13 @@ for k, v in parts.items():
     src = src.replace(k, v)
 open(os.path.join(here, 'class.html'), 'w', encoding='utf-8').write(src)
 print('built class.html', len(src), 'bytes')
+
+# ---- talk.html: the briefing deck (說課). Only the 13 food photos are embedded. ----
+talk = rd(os.path.join(here, 'talk.src.html'))
+tneed = ['rice', 'cream', 'egg', 'hamburger', 'cake', 'apple', 'noodles', 'fish', 'dumplings', 'chicken', 'naan', 'curry', 'samosa']
+tmiss = [k for k in tneed if k not in photos]; assert not tmiss, tmiss
+tk = '/*{{TALK_PHOTOS}}*/{}'
+assert talk.count(tk) == 1
+talk = talk.replace(tk, json.dumps({k: photos[k] for k in tneed}))
+open(os.path.join(here, 'talk.html'), 'w', encoding='utf-8').write(talk)
+print('built talk.html', len(talk), 'bytes')

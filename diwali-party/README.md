@@ -7,9 +7,12 @@
 | 檔案 | 用途 |
 |---|---|
 | `index.html` | 入口頁（四個連結＋學生 iPad 用的 QR code，`qr-lab.svg`） |
+| `talk.html` | **說課簡報**（給來賓，15 頁）。**建置結果**：改 `talk.src.html` 後執行 `python3 build.py`。一直按 → 或空白鍵就能講完；第 7 頁把真的 Spin 開在簡報裡跑、第 4 頁播 AI 語音並畫出即時聲波、第 12 頁請來賓掃 QR code 玩 Party Menu、最後一頁粒子排出「謝謝聆聽」。按 `N` 開講稿視窗（同一台電腦會跟著換頁），手機直接開就是講稿。圖在 `talk-assets/`（四個教具的實際截圖） |
 | `class.html` | 上課簡報（中師後 20 分鐘，10 頁）。**建置結果，不要直接改**：改 `class.src.html` 後執行 `python3 build.py` |
-| `script.html` | 上課腳本（**書籤分頁、整頁不用下滑**）：14 個分頁，每一段按幾下、中師說哪一句、Ankita 做什麼；全英語 73 句，每一句可以按 ▶ 聽 ElevenLabs 語音。**建置結果**：改 `lines.json` 或 `make_script.py` 的 `STEPS` 後執行 `python3 make_script.py` |
-| `lines.json` | 全英語 73 句的唯一正本：`id`（＝音檔檔名）、`en`、中文提示、固定手勢。`make_script.py` 與 `make_voice.py` 都讀這一份 |
+| `script.html` | 上課腳本（**書籤分頁、整頁不用下滑**）：16 個分頁，每一段按幾下、中師用**中文**說哪一句、哪幾句用英語、Ankita 做什麼；「單字」分頁 13 個字各有單字與整句的語音，「科技怎麼講」分頁是議課時的回答。**建置結果**：改 `make_script.py` 的 `STEPS`（中文台詞）或 `lines.json`（有音檔的英語）後執行 `python3 make_script.py` |
+| `script-en.html` | **全英語版腳本（備用）**：115.11.22 的版本，73 句都有語音。由 `make_script_en.py` 讀 `lines.en.json` 產生 |
+| `lines.json` | 中文教學版裡**有音檔的英語**：`words`（13 個字，`voice/w_<id>.mp3` 單字、`voice/s_<id>.mp3` 整句）與 `phrases`（10 句課堂口令，`voice/<id>.mp3`） |
+| `lines.en.json` | 全英語版 73 句的正本（`make_script_en.py`、`make_voice.py` 讀這一份） |
 | `voice/<id>.mp3` | 73 句的 ElevenLabs 語音（Emma - Bright Kids Educator，`eleven_multilingual_v2`）。**合成語音，不是真人錄音**，畫面與文件都要這樣寫 |
 | `make_voice.py` | 語音流程：`plan` 分批並印出要錄的文字、`cut` 把錄好的批次切回每一句 |
 | `kids.html` | 學生入口：只有 1 Wordwall、2 Party Menu、3 Padlet 三個大按鈕；Wordwall／Padlet 連結從網址 `#w=…&p=…` 讀（入口頁「老師設定」產生 QR） |
@@ -27,6 +30,17 @@
 - 動畫只放在開場、遊戲與結尾；學生作業的頁面只有步驟與計時器（Mayer 的一致性原則）。尊重 `prefers-reduced-motion`。
 - 不放任何學生姓名（公開倉庫），只用座號與組別。
 
+## 上課語言（115.11.29 管理者決定）
+後 20 分鐘中師**用中文上課**，英語只用在目標語言（13 個字、`I want some ___.`、`Can you count it?`）與 10 句課堂口令；重點放在 AI 與資訊融入。上課簡報的指令、角色、自評也改成中文在前。教案把這個安排寫成「部分沉浸」，引的是英語文課綱實施要點「教師應儘量以英語進行教學……以營造完全沉浸式或部分沉浸式教學」。**教育部目前推動英語課全英語授課**（定義為「英語課堂輸出輸入最大化」），所以說課簡報第 5 頁與講稿的問答都先把語言安排講清楚；要改回全英語，`script-en.html` 與 73 句音檔都還在。
+
+## 說課簡報怎麼運作
+- 1920×1080 舞台等比例縮放，黑底、白字、一個琥珀色。每頁 `data-steps` 是要按幾下；`data-s="n"` 的元素一開始是暗的、按到第 n 下變亮，`data-f="n"` 是「現在講這一項」的聚焦。所以少按一下內容也還在。
+- 每頁要做的事寫在 `HOOK`：`paint(step)` 只畫畫面（往回按也會呼叫），`act(step)` 是往前按時才做一次的事（播聲音、轉轉盤）。
+- 第 7 頁用同網域 iframe 開 `../lunch-box-lab/index.html#spin`，按下一步就替老師按「轉！」。載入後把 iframe 裡的 `Storage.prototype.setItem` 換成空函式，**說課時的示範不會寫進上課紀錄**（`tests/talk.js` 有檢查）。iframe 在前一頁就先載入，離開兩頁後卸載。
+- 第 8 頁的格子是**示意資料**（畫面上有標），不要改成看起來像真實成績的樣子。
+- 講稿寫在每一頁的 `<aside>`，`talk.html?notes` 把它們排成一頁；用 `BroadcastChannel('dp-talk')` 和簡報同步（只限同一台電腦同一個瀏覽器）。手機寬度小於 520 直接顯示講稿，`?deck` 可強制看簡報。
+- **不放老師與學生姓名**；畫面上的數字（6 個孩子、13 個字、每人至少 3 次開口…）都對得上教案，改流程時要一起改。講稿用第一人稱、平常說話的口氣，不寫口號。
+
 ## 腳本與語音怎麼做
 - 英文句子只改 `lines.json`。改完跑 `python3 make_script.py` 重建 `script.html`；句子有變就要補錄語音，不然按 ▶ 會聽到舊句子。
 - 補錄：`python3 make_voice.py plan`（可只給幾個 id，例如 `plan c01 h04`）→ 用 ElevenLabs 連接器把每一批錄成一個檔，存成 `scratch/<bid>.mp3` → `python3 make_voice.py cut` 切回 `voice/`。`scratch/` 不進倉庫。
@@ -35,7 +49,7 @@
 - 額度是管理者付費的（每字元 1 點），錄之前先 `account_get_usage`；生成失敗不要重打同一個呼叫（會再扣一次）。115.11.22 這 73 句共 2,748＋3,211 點。
 
 ## 測試
-在倉庫根目錄 `python3 -m http.server 8791 &`，再執行 `node diwali-party/tests/script.js`（上課腳本：句子與音檔對得上、各尺寸整頁看得完、播放順序）與 `node diwali-party/tests/steps.js`（要 Playwright）：核對每一頁的步數、計時、要開哪一站，並只用「下一步」鍵從第 1 頁走到最後（一般與減少動態兩種模式），按鍵總數要等於 `script.html` 寫的 36 下。**簡報增減步驟時，`tests/steps.js` 的 `EXPECT` 和 `script.html` 的「按鍵」說明要一起改。**
+在倉庫根目錄 `python3 -m http.server 8791 &`，再執行 `node diwali-party/tests/talk.js`（說課簡報：只按下一步走完 15 頁、文字不出界、教具真的在簡報裡轉、示範不寫進紀錄、QR、講稿同步；`SHOTS=資料夾` 會存每一頁的圖）、`node diwali-party/tests/script.js`（上課腳本：句子與音檔對得上、各尺寸整頁看得完、播放順序）與 `node diwali-party/tests/steps.js`（要 Playwright）：核對每一頁的步數、計時、要開哪一站，並只用「下一步」鍵從第 1 頁走到最後（一般與減少動態兩種模式），按鍵總數要等於 `script.html` 寫的 36 下。**簡報增減步驟時，`tests/steps.js` 的 `EXPECT` 和 `script.html` 的「按鍵」說明要一起改。**
 
 115.11.18 測過：10 頁在 1180×820、1366×768、1280×720、1920×1080 逐頁檢查無破版與錯誤；三個站在 iframe 內開啟並可操作；Lunch Box Lab 載不進來時 7 秒後出現說明與「再試一次／另開分頁」，恢復後可重試；計時器開始與重設；重新整理後回到原頁；`index.html`、`script.html`、`plan.html` 在 390 寬不左右捲動。**沒有在真的教室大螢幕與 iPad Safari 上測過。**
 

@@ -1,0 +1,735 @@
+<!doctype html>
+<!-- 著作權所有 © 2026 imacipadtw-lang，保留一切權利。本檔公開可見不代表授權，見倉庫根目錄 LICENSE。 -->
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noai,noimageai">
+<title>說課｜幫 Ankita 辦一場派對</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" media="print" onload="this.media='all'">
+<style>
+/* 說課簡報。改這個檔（talk.src.html）後執行 python3 build.py 產生 talk.html。
+   一個鍵就能講完：→ 或空白鍵。N 開講稿視窗，F 全螢幕。 */
+:root{color-scheme:dark;--ink:#f5f5f7;--mut:#8e8e93;--dim:#48484a;--line:#2c2c2e;--tile:#161617;
+ --amber:#ffb340;--amber2:#ff7a2a;
+ --cn:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+ --en:"Inter","Helvetica Neue",Arial,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#000}
+body{overflow:hidden;color:var(--ink);font-family:var(--cn);-webkit-font-smoothing:antialiased;cursor:default}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;margin:-540px 0 0 -960px;transform-origin:50% 50%;background:#000;overflow:hidden}
+.slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .55s ease,visibility 0s .55s}
+.slide.on{opacity:1;visibility:visible;transition:opacity .55s ease .12s}
+.slide aside{display:none}
+/* things rise into place when a slide opens */
+.a{opacity:0;transform:translateY(26px);transition:opacity .9s cubic-bezier(.2,.7,.2,1) var(--d,0s),transform .9s cubic-bezier(.2,.7,.2,1) var(--d,0s)}
+.slide.on .a{opacity:1;transform:none}
+/* shown from the start but quiet, bright when its step comes: nothing is lost if a press is missed */
+[data-s]{opacity:.26;transition:opacity .6s ease}
+[data-s].lit{opacity:1}
+[data-s].rv{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+[data-s].rv.lit{opacity:1;transform:none}
+[data-f]{opacity:.3;transition:opacity .5s ease}
+[data-f].past{opacity:.62}
+[data-f].now{opacity:1}
+.abs{position:absolute}
+.eyebrow{font:500 30px/1.2 var(--cn);letter-spacing:.14em;color:var(--mut)}
+h1,h2,p{margin:0}
+.h1{font:700 132px/1.12 var(--cn);letter-spacing:-.01em}
+.h2{font:700 84px/1.18 var(--cn);letter-spacing:-.005em}
+.h3{font:700 60px/1.25 var(--cn)}
+.lead{font:500 42px/1.55 var(--cn);color:var(--mut)}
+.small{font:400 28px/1.5 var(--cn);color:var(--mut)}
+.en{font-family:var(--en)}
+.hl{background:linear-gradient(95deg,#ffd27a 0%,#ffa23d 55%,#ff7a2a 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.amber{color:var(--amber)}
+canvas.fx{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none}
+canvas.rg{position:absolute;pointer-events:none}
+
+/* 1 cover */
+.cover .eyebrow{left:0;right:0;top:92px;text-align:center}
+.cover .h1{left:0;right:0;top:636px;text-align:center;font-size:124px}
+.cover .sub{left:0;right:0;top:806px;text-align:center;font:500 44px/1.2 var(--en);color:var(--mut);letter-spacing:.01em}
+.cover .foot{left:0;right:0;top:912px;text-align:center;font:500 30px/1.2 var(--en);color:var(--dim);letter-spacing:.16em}
+
+/* 2 class */
+.big6{left:160px;top:196px;font:800 600px/1 var(--en);letter-spacing:-.04em}
+.big6u{left:560px;top:566px;font:700 96px/1 var(--cn)}
+.kids{left:566px;top:706px;display:flex;gap:44px}
+.kids div{display:flex;gap:14px;align-items:center}
+.kids i{width:34px;height:34px;border-radius:50%;border:3px solid var(--ink);display:block}
+.kids .b i{border-color:var(--amber)}
+.kids span{font:500 26px/1 var(--cn);color:var(--mut);margin-left:6px}
+.facts{left:1060px;top:352px;width:720px;display:grid;gap:54px}
+.facts p{font:700 56px/1.35 var(--cn)}
+.facts p small{display:block;font:400 30px/1.5 var(--cn);color:var(--mut);margin-top:6px}
+
+/* 3 thesis */
+.thesis{left:0;right:0;top:250px;text-align:center;font:700 158px/1.2 var(--cn);letter-spacing:-.01em}
+.three{left:0;right:0;top:690px;text-align:center;font:500 46px/1.5 var(--cn);color:var(--mut)}
+.three b{color:var(--ink);font:800 62px/1 var(--en);margin:0 6px;vertical-align:-4px}
+.chips{left:0;right:0;top:820px;display:flex;justify-content:center;gap:28px}
+.chips span{border:1.5px solid var(--dim);border-radius:999px;padding:14px 34px;font:500 32px/1 var(--cn);color:var(--ink)}
+.chips span i{font:600 28px/1 var(--en);font-style:normal;color:var(--mut);margin-right:14px}
+
+/* 4 sentence */
+.sent{left:0;right:0;top:310px;text-align:center;font:700 150px/1.1 var(--en);letter-spacing:-.03em;white-space:nowrap}
+.sent #slot{display:inline-block;min-width:60px;border-bottom:8px solid var(--dim);padding:0 14px 2px;transition:border-color .4s}
+.sent #slot b{font-weight:700;color:var(--amber)}
+.sent #slot.fix{border-color:var(--amber)}
+#wave{left:360px;top:560px;width:1200px;height:120px}
+.cap4{left:0;right:0;top:704px;text-align:center;font:500 44px/1.4 var(--cn);min-height:62px}
+.cap4 span{position:absolute;left:0;right:0;opacity:0;transition:opacity .5s}
+.cap4 span.on{opacity:1}
+.cap4 b{font:700 46px/1 var(--en)}
+.pics{left:0;right:0;top:850px;display:flex;justify-content:center;gap:20px}
+.pics img{width:84px;height:84px;border-radius:50%;object-fit:cover;background:#fff;opacity:.34;transform:scale(.9);transition:opacity .35s,transform .35s,box-shadow .35s}
+.pics img.on{opacity:1;transform:scale(1.22);box-shadow:0 0 0 4px #000,0 0 0 7px var(--amber)}
+.ai4{left:0;right:0;top:980px;text-align:center}
+
+/* 5 two teachers */
+.tl{left:160px;top:580px;width:1600px;height:16px;border-radius:8px;background:var(--line)}
+.tl i{position:absolute;top:0;height:16px;border-radius:8px;width:0;transition:width 1.1s cubic-bezier(.3,.7,.2,1)}
+.tl .L{left:0;background:var(--ink)}
+.tl .L.lit{width:796px}
+.tl .seg{background:var(--amber)}
+.tl .seg.lit{width:var(--w)}
+.tick{top:620px;font:600 28px/1 var(--en);color:var(--mut)}
+.who{top:336px;width:760px}
+.who b{display:block;font:700 76px/1.1 var(--cn)}
+.who span{display:block;margin-top:14px;font:500 34px/1.4 var(--cn);color:var(--mut)}
+.hand{left:660px;top:640px;width:600px;text-align:center}
+.hand i{display:block;font:500 26px/1 var(--cn);font-style:normal;color:var(--mut);letter-spacing:.2em;margin-bottom:14px}
+.hand q{display:block;font:600 40px/1.35 var(--en);quotes:none;color:var(--ink)}
+.stg{top:522px;font:500 26px/1 var(--cn);color:var(--amber);white-space:nowrap}
+.src5{left:960px;top:716px;width:800px;font:500 32px/1.6 var(--cn);color:var(--mut)}
+.src5 b{color:var(--ink);font-weight:700}
+
+/* 6 four stages */
+.cols{left:160px;top:258px;width:1600px;display:grid;grid-template-columns:repeat(4,1fr);gap:32px}
+.col{background:var(--tile);border-radius:36px;padding:44px 40px 40px;height:624px;display:flex;flex-direction:column}
+.col .t{font:600 30px/1 var(--en);color:var(--mut)}
+.col h3{margin:14px 0 0;font:700 92px/1.05 var(--cn)}
+.col .tool{margin-top:16px;font:700 38px/1.2 var(--en);color:var(--amber)}
+.col .tool small{display:block;font:500 24px/1 var(--cn);color:var(--mut);margin-top:10px}
+.col p{font:500 31px/1.5 var(--cn);color:var(--mut);margin-top:auto}
+.col p + p{margin-top:22px;color:var(--ink)}
+.col p u{text-decoration:none;display:block;font:500 22px/1 var(--cn);letter-spacing:.2em;color:#6e6e73;margin-bottom:8px}
+.foot6{left:160px;right:160px;top:924px;text-align:center}
+
+/* 7 live */
+.frame{border:2px solid #3a3a3c;border-radius:28px;overflow:hidden;background:#111}
+.frame iframe{border:0;display:block;transform-origin:0 0;background:#f4f1e8}
+#labbox{left:820px;top:150px;width:980px;height:682px}
+#labfr{width:1180px;height:822px;transform:scale(.8305)}
+#labimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;transition:opacity .5s}
+#labbox.live #labimg{opacity:0;pointer-events:none}
+.livedot{left:820px;top:856px;display:flex;align-items:center;gap:14px;font:500 28px/1 var(--cn);color:var(--mut)}
+.livedot i{width:14px;height:14px;border-radius:50%;background:#ff453a;display:block;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+
+/* 8 data */
+.grid{left:160px;top:300px;display:grid;grid-template-columns:120px repeat(10,128px);gap:10px 10px;align-items:center}
+.grid .hd{font:600 23px/1 var(--en);color:var(--mut);text-align:center;transition:color .5s}
+.grid .rw{font:500 28px/1 var(--cn);color:var(--mut)}
+.grid .c{height:66px;border-radius:14px;background:#111112;position:relative;transition:background .35s ease var(--d,0s)}
+.grid .c::after{content:"";position:absolute;inset:0;margin:auto;width:20px;height:10px;border-left:3px solid #6e6e73;border-bottom:3px solid #6e6e73;transform:rotate(-45deg) translate(2px,-3px);opacity:0;transition:opacity .35s ease var(--d,0s)}
+.grid.lit .c{background:#1f1f21}
+.grid.lit .c::after{opacity:1}
+.grid.lit .c.x{background:var(--amber)}
+.grid.lit .c.x::after{width:24px;height:24px;border:0;transform:none;background:linear-gradient(45deg,transparent 44%,#000 44% 56%,transparent 56%),linear-gradient(-45deg,transparent 44%,#000 44% 56%,transparent 56%)}
+.grid.pick .c:not(.k){opacity:.3}
+.grid.pick .hd.k{color:var(--amber)}
+.grid .c{transition:background .35s ease var(--d,0s),opacity .5s}
+.pickcap{left:160px;top:830px;font:700 56px/1.3 var(--cn)}
+.sim{left:160px;top:968px}
+
+/* 9 scaffolds */
+#kidbox{left:200px;top:150px;width:520px;height:748px;border-radius:40px;border-width:10px;border-color:#1c1c1e;box-shadow:0 0 0 2px #3a3a3c}
+#kidfr{width:820px;height:1180px;transform:scale(.6098);pointer-events:none;background:#17114A}
+.sc{left:880px;width:900px}
+.sc.e{top:210px}
+.scl{left:880px;top:300px;width:920px;display:grid;gap:56px}
+.scl p{font:700 62px/1.3 var(--cn)}
+.scl p small{display:block;font:400 30px/1.5 var(--cn);color:var(--mut);margin-top:8px}
+
+/* 10 who does what */
+.half{top:230px;width:720px}
+.half .lb{font:500 34px/1 var(--cn);letter-spacing:.14em;margin-bottom:46px}
+.half.m{left:160px}.half.m .lb{color:var(--mut)}
+.half.m p{font:500 60px/1.75 var(--cn);color:var(--mut)}
+.half.t{left:1000px}.half.t .lb{color:var(--amber)}
+.half.t p{font:700 84px/1.5 var(--cn)}
+.rule10{left:900px;top:240px;width:1px;height:470px;background:var(--line)}
+.end10{left:0;right:0;top:850px;text-align:center;font:700 58px/1.3 var(--cn)}
+
+/* 11 made it myself */
+.shots{left:160px;top:440px;width:1600px;display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+.shots figure{margin:0}
+.shots img{display:block;width:100%;aspect-ratio:1180/820;object-fit:cover;object-position:top;border-radius:18px;border:1.5px solid #3a3a3c}
+.shots figcaption{margin-top:16px;font:600 30px/1 var(--en);text-align:center}
+.shots figcaption small{display:block;margin-top:10px;font:400 24px/1 var(--cn);color:var(--mut)}
+
+/* 12 try it */
+#qr{left:1180px;top:230px;width:520px;height:520px;background:#fff;border-radius:36px;padding:40px}
+#qr img,#qr canvas{width:440px!important;height:440px!important}
+.qurl{left:1080px;top:786px;width:720px;text-align:center;font:500 24px/1.4 var(--en);color:var(--mut);word-break:break-all}
+
+/* 13 watch for */
+.watch{left:160px;top:330px;width:1600px;display:grid;gap:104px}
+.watch div{display:grid;grid-template-columns:330px 1fr;align-items:baseline}
+.watch b{font:700 104px/1 var(--en);letter-spacing:-.02em;color:var(--amber)}
+.watch p{font:700 62px/1.3 var(--cn)}
+
+/* 14 bento */
+.bento{left:160px;top:190px;width:1600px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.bt{background:var(--tile);border-radius:36px;height:330px;padding:40px 44px;display:flex;flex-direction:column;justify-content:flex-end}
+.bt b{font:800 150px/1 var(--en);letter-spacing:-.04em}
+.bt b small{font:700 54px/1 var(--cn);letter-spacing:0;margin-left:14px}
+.bt span{margin-top:16px;font:500 32px/1.35 var(--cn);color:var(--mut)}
+.foot14{left:0;right:0;top:940px;text-align:center}
+
+/* chrome */
+#bar{position:fixed;left:0;bottom:0;height:3px;width:100%;background:transparent;z-index:5}
+#bar i{display:block;height:3px;width:0;background:var(--amber);transition:width .5s ease;opacity:.85}
+#hint{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:6;background:#1c1c1e;border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:10px 22px;font:500 15px/1.4 var(--cn);white-space:nowrap;transition:opacity .6s}
+#hint kbd{font:600 13px/1 var(--en);border:1px solid var(--dim);border-radius:6px;padding:2px 7px;margin:0 3px;color:var(--ink)}
+#hint.off{opacity:0;pointer-events:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* ---------- 講稿視窗（talk.html?notes，或在手機上開） ---------- */
+#notes{display:none}
+body.notes{overflow:auto;background:#0b0b0c}
+body.notes #stage,body.notes #bar,body.notes #hint{display:none}
+body.notes #notes{display:block;max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 80px max(16px,env(safe-area-inset-left,0px));font:500 20px/1.8 var(--cn)}
+#ntop{position:sticky;top:0;z-index:3;background:#0b0b0c;padding:max(12px,env(safe-area-inset-top,0px)) 0 10px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#ntop h1{font:700 20px/1.2 var(--cn);margin-right:auto}
+#ntop b{font:700 30px/1 var(--en);font-variant-numeric:tabular-nums}
+#ntop button,#ntop a{appearance:none;border:1px solid var(--dim);background:#1c1c1e;color:var(--ink);border-radius:999px;padding:8px 14px;font:500 14px/1 var(--cn);text-decoration:none;cursor:pointer}
+#nsync{font:500 13px/1.4 var(--cn);color:var(--mut);flex-basis:100%}
+.nintro{margin:16px 0 4px;font:400 16px/1.7 var(--cn);color:var(--mut)}
+.nintro b{color:var(--ink);font-weight:700}
+.nc{border:1px solid var(--line);border-radius:18px;padding:16px 20px 18px;margin:14px 0;scroll-margin-top:110px;cursor:pointer}
+.nc.cur{border-color:var(--amber);background:#1a1206}
+.nc header{display:flex;align-items:baseline;gap:12px;margin-bottom:6px}
+.nc header i{font:700 15px/1 var(--en);font-style:normal;color:var(--amber);border:1px solid var(--amber);border-radius:999px;padding:4px 10px}
+.nc header b{font:700 19px/1.3 var(--cn)}
+.nc header span{margin-left:auto;font:500 14px/1 var(--en);color:var(--mut);white-space:nowrap}
+.nc p{margin:8px 0 0}
+.nc .cue{display:inline-block;border:1px solid var(--amber);color:var(--amber);border-radius:999px;padding:0 11px;font:700 14px/24px var(--cn);margin:0 5px;white-space:nowrap;vertical-align:2px}
+.nc em{font-style:normal;color:var(--mut);font-size:16px}
+.nc .me{display:block;margin-top:10px;font:400 15px/1.6 var(--cn);color:var(--mut);border-left:3px solid var(--dim);padding-left:10px}
+#notes h2{font:700 22px/1.3 var(--cn);margin:40px 0 6px}
+.qa{border-top:1px solid var(--line);padding:14px 0}
+.qa b{display:block;font:700 19px/1.5 var(--cn);color:var(--amber)}
+.qa p{margin:6px 0 0}
+@media print{
+ body.notes{background:#fff;color:#000}
+ #ntop{position:static;background:#fff;border-color:#bbb}#ntop button,#ntop a,#nsync{display:none}
+ .nc{border-color:#bbb;break-inside:avoid}.nc.cur{background:#fff;border-color:#bbb}
+ .nc header i,.nc .cue,.qa b{color:#000;border-color:#000}.nc em,.nc .me,.nintro,.nc header span{color:#333}
+}
+@media (prefers-reduced-motion:reduce){.a,[data-s],[data-f],.slide,.tl i,.grid .c{transition-duration:.01s!important}.livedot i{animation:none}}
+</style></head><body>
+
+<div id="stage">
+
+<!-- 1 -->
+<section class="slide cover on" data-t="封面" data-sec="25">
+ <canvas class="rg" data-seed="11" width="900" height="900" style="left:510px;top:-100px;width:900px;height:900px;opacity:.34" aria-hidden="true"></canvas>
+ <canvas class="fx" id="fx-cover" width="1920" height="1080" aria-hidden="true"></canvas>
+ <p class="abs eyebrow a">五年甲班　英語公開授課　說課</p>
+ <h1 class="abs h1 a" style="--d:.5s">幫 Ankita 辦一場派對</h1>
+ <p class="abs sub a" style="--d:.8s">Food for Ankita's Diwali Party</p>
+ <p class="abs foot a" style="--d:1.1s">土城國小　2026.12.28</p>
+ <aside>
+  <p>各位長官、各位老師好，我是五年甲班的英語老師。</p>
+  <p>等一下的 40 分鐘，我們班要幫外師 Ankita 老師辦一場排燈節的派對。上課之前，我用幾分鐘說明這堂課我是怎麼想的。</p>
+ </aside>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-t="我們班" data-sec="35">
+ <div class="abs big6 a hl">6</div>
+ <div class="abs big6u a" style="--d:.25s">個孩子</div>
+ <div class="abs kids a" style="--d:.45s"><div><i></i><i></i><i></i><span>A 組</span></div><div class="b"><i></i><i></i><i></i><span>B 組</span></div></div>
+ <div class="abs facts">
+  <p class="a" style="--d:.7s">學得比較慢<small>什麼都要一步一步來</small></p>
+  <p class="a" style="--d:1.1s">iPad 才用了幾個月</p>
+  <p class="a" style="--d:1.5s">我帶他們，也才幾個月</p>
+ </div>
+ <aside>
+  <p>先介紹我們班。我們班只有六個人，分成兩組，一組三個。</p>
+  <p>他們學得比較慢，什麼事都要一步一步來；iPad 才用了幾個月；我自己帶他們，也才幾個月。</p>
+  <p>所以這堂課，我只給自己一個要求。</p>
+ </aside>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-t="一個要求" data-steps="1" data-sec="40">
+ <h2 class="abs thesis a">每一個孩子，<br>都要<span class="hl">被聽見</span>。</h2>
+ <p class="abs three rv" data-s="1">40 分鐘裡，每個人至少<b>3</b>次，自己一個人開口說英語。</p>
+ <div class="abs chips rv" data-s="1"><span><i>30:00</i>小組錄音</span><span><i>35:00</i>搶答比賽</span><span><i>39:00</i>對 Ankita 說</span></div>
+ <aside>
+  <p>就是每一個孩子，都要被聽見。</p>
+  <p>以前全班一起跟讀，聲音很大，可是誰會、誰不會，我其實聽不出來。今天不一樣。</p>
+  <p><span class="cue">按</span>40 分鐘裡，每個孩子至少有三次，是自己一個人開口說英語：一次是小組錄音，一次是比賽，一次是下課前對 Ankita 老師說。</p>
+ </aside>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-t="一個句子" data-steps="3" data-sec="60" data-id="sent">
+ <p class="abs eyebrow a" style="left:0;right:0;top:150px;text-align:center">今天只學一個句子</p>
+ <div class="abs sent a" style="--d:.2s">I want some <span id="slot">rice</span>.</div>
+ <canvas class="abs" id="wave" width="1200" height="120" aria-hidden="true"></canvas>
+ <div class="abs cap4">
+  <span data-c="1"><b>apples</b>　數得出來，加 s</span>
+  <span data-c="2"><b>rice</b>　數不出來，不加</span>
+  <span data-c="3">孩子只要會問自己一句：<b class="amber">Can you count it?</b></span>
+ </div>
+ <div class="abs pics a" id="pics" style="--d:.5s"></div>
+ <p class="abs ai4 small rv" data-s="3">剛剛的聲音是 AI 語音（合成）。13 個字、每一句，孩子在 iPad 上聽到的都是同一個發音，可以自己重聽。</p>
+ <aside>
+  <p>今天只學一個句子：I want some…，後面放食物。難的地方只有一個。</p>
+  <p><span class="cue">按</span><em>（畫面唸 apples）</em>apples，數得出來，要加 s。</p>
+  <p><span class="cue">按</span><em>（畫面唸 rice）</em>rice，數不出來，不加。</p>
+  <p><span class="cue">按</span>我不要孩子背規則，他們只要會問自己一句話：Can you count it？數得出來嗎？</p>
+  <p>剛剛大家聽到的聲音不是我錄的，是 AI 語音。13 個字、每一個句子，孩子在 iPad 上聽到的都是同一個標準的發音，可以自己按、自己重聽，不用等我。</p>
+ </aside>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-t="兩位老師" data-steps="2" data-sec="60">
+ <h2 class="abs h2 a" style="left:160px;top:150px">兩位老師，各 20 分鐘</h2>
+ <div class="abs who" style="left:160px" data-s="1"><b>Ankita 老師</b><span>全英語。排燈節是她自己的節日。</span></div>
+ <div class="abs who" style="left:960px" data-s="2"><b>我</b><span>用中文帶。換孩子自己說。</span></div>
+ <div class="abs tl a" style="--d:.3s">
+  <i class="L" data-s="1"></i>
+  <i class="seg" data-s="2" style="left:804px;--w:76px;transition-delay:.0s;opacity:.55"></i>
+  <i class="seg" data-s="2" style="left:884px;--w:156px;transition-delay:.25s"></i>
+  <i class="seg" data-s="2" style="left:1044px;--w:156px;transition-delay:.5s;opacity:.8"></i>
+  <i class="seg" data-s="2" style="left:1204px;--w:116px;transition-delay:.75s"></i>
+  <i class="seg" data-s="2" style="left:1324px;--w:76px;transition-delay:1s;opacity:.55"></i>
+  <i class="seg" data-s="2" style="left:1404px;--w:196px;transition-delay:1.25s;opacity:.8"></i>
+ </div>
+ <span class="abs tick" style="left:160px">0:00</span><span class="abs tick" style="left:924px">20:00</span><span class="abs tick" style="left:1686px">40:00</span>
+ <span class="abs stg" style="left:1044px" data-s="2">自學</span><span class="abs stg" style="left:1204px" data-s="2">共學</span><span class="abs stg" style="left:1364px" data-s="2">互學</span><span class="abs stg" style="left:1564px" data-s="2">統整</span>
+ <div class="abs hand" style="left:160px;top:716px;width:720px;text-align:left" data-s="1"><i>20:00 交棒的那一句</i><q>What food should we bring to the party?</q></div>
+ <p class="abs src5" data-s="2">這 20 分鐘，孩子聽到的英語有三個來源：<br><b>Ankita 老師、AI 語音、同學的錄音。</b><br>我的中文，只用來交代「現在要做什麼」。</p>
+ <aside>
+  <p>這堂課是兩位老師一起上，一人 20 分鐘。</p>
+  <p><span class="cue">按</span>前半段是 Ankita 老師，全英語。排燈節是她自己的節日，她講起來是真的，孩子就泡在英語裡。講到 20 分鐘，她會問大家一句：派對要帶什麼吃的？然後交給我。</p>
+  <p><span class="cue">按</span>後半段我用中文帶。因為這時候孩子要開始拿 iPad、要分組，我不希望他們把力氣花在猜「老師現在要我做什麼」。指令用中文，英語留給今天要學的那一句。</p>
+  <p>這 20 分鐘孩子聽到的英語有三個來源：Ankita 老師、AI 語音，還有同學的錄音。</p>
+ </aside>
+</section>
+
+<!-- 6 -->
+<section class="slide" data-t="四個階段" data-steps="4" data-sec="75">
+ <h2 class="abs h2 a" style="left:160px;top:96px;font-size:72px">後 20 分鐘：四個階段，各用一個工具</h2>
+ <div class="abs cols a" style="--d:.25s">
+  <div class="col" data-f="1"><span class="t">22:00</span><h3>自學</h3><div class="tool">Wordwall</div><p><u>孩子</u>每人一台，把單字拖到對的圖片上</p><p><u>我</u>看誰、哪一個字錯</p></div>
+  <div class="col" data-f="2"><span class="t">26:00</span><h3>共學</h3><div class="tool">Party Menu<small>自製</small></div><p><u>孩子</u>三人一台，一起選三樣食物</p><p><u>我</u>聽檢查員有沒有問那一句</p></div>
+  <div class="col" data-f="3"><span class="t">30:00</span><h3>互學</h3><div class="tool">Padlet</div><p><u>孩子</u>錄音給另一組聽，有錯就重錄</p><p><u>我</u>看他們改了沒有</p></div>
+  <div class="col" data-f="4"><span class="t">35:00</span><h3>統整</h3><div class="tool">Speed Round<small>自製</small></div><p><u>孩子</u>抽到號碼，十秒內說一句</p><p><u>我</u>記每個人開口幾次</p></div>
+ </div>
+ <p class="abs foot6 small a" style="--d:.6s">單字來源：教育部酷英網　　課後紀錄：因材網　　全程不用紙本</p>
+ <aside>
+  <p>後面 20 分鐘是四個階段，每個階段只用一個工具。</p>
+  <p><span class="cue">按</span>自學，用 Wordwall。每個人一台 iPad，把單字拖到對的圖片上。這時候我看的是：誰、哪一個字錯。</p>
+  <p><span class="cue">按</span>共學，用 Party Menu，這是我自己做的。三個人一台，一起選三樣食物。檢查員只有一個工作，就是問那一句 Can you count it?</p>
+  <p><span class="cue">按</span>互學，用 Padlet。小組把菜單錄下來，另一組聽，聽到有錯就請他們改、重錄。</p>
+  <p><span class="cue">按</span>最後是 Speed Round，也是自己做的。抽到號碼的人，十秒內說一句。</p>
+  <p>這四段全程不用紙。單字是從教育部酷英網選的，下課後的紀錄會放到因材網。</p>
+ </aside>
+</section>
+
+<!-- 7 -->
+<section class="slide" data-t="直接看" data-steps="2" data-sec="45" data-id="lab">
+ <h2 class="abs h1 a" style="left:160px;top:250px;font-size:112px;line-height:1.2">這不是<br>截圖。</h2>
+ <p class="abs lead a" style="left:160px;top:560px;width:580px;--d:.3s">是孩子等一下在大螢幕上<br>看到的畫面。<br>現在，就在這份簡報裡跑。</p>
+ <div class="abs frame a" id="labbox" style="--d:.2s"><iframe id="labfr" title="Lunch Box Lab：Spin" allow="autoplay"></iframe><img id="labimg" src="talk-assets/spin.jpg" alt="Spin 的畫面"></div>
+ <div class="abs livedot a" style="--d:.6s"><i></i><span id="labstate">現場執行中</span></div>
+ <aside>
+  <p>講的不如直接看。這不是截圖，是孩子等一下在大螢幕上看到的 Spin，現在就在這份簡報裡面跑。</p>
+  <p><span class="cue">按</span><em>（轉盤會轉，然後唸出單字，大約五秒）</em>它轉到哪個字，就唸哪個字。孩子聽完跟著唸，然後用手勢告訴我：會了、有點熟，還是還不熟。</p>
+  <p><span class="cue">按</span><em>（再轉一次）</em>我按下去，它就記下來。下課的時候，每個孩子每個字的狀況都在。</p>
+  <span class="me">如果轉盤沒有動：用滑鼠點一下畫面裡紅色的「轉！」就可以，講稿照常。</span>
+ </aside>
+</section>
+
+<!-- 8 -->
+<section class="slide" data-t="我在看什麼" data-steps="2" data-sec="50" data-id="data">
+ <h2 class="abs h2 a" style="left:160px;top:96px;font-size:72px">22:00　孩子在配對，我在看這個</h2>
+ <div class="abs grid a" id="grid" style="--d:.2s"></div>
+ <p class="abs pickcap rv" data-s="2">最多人卡住的字　<span class="hl">時間一到，全班再唸兩次。</span></p>
+ <p class="abs sim small">示意畫面。實際結果以當天為準。</p>
+ <aside>
+  <p>這一頁，是整堂課我最在意的 20 秒。</p>
+  <p><span class="cue">按</span>孩子自己練習的那三分半鐘，我手上看的是這個：每個人做完，結果馬上出來。我只找一件事——</p>
+  <p><span class="cue">按</span>哪一個字，最多人卡住。時間一到，我就把那個字拿出來，全班再唸兩次。</p>
+  <p>以前要改完作業才知道的事，現在當場就知道，當場就能補。這是示意的畫面，等一下各位看到的會是真的。</p>
+ </aside>
+</section>
+
+<!-- 9 -->
+<section class="slide" data-t="慢，沒關係" data-steps="3" data-sec="55" data-id="kids">
+ <div class="abs frame a" id="kidbox"><iframe id="kidfr" title="學生入口" tabindex="-1"></iframe></div>
+ <p class="abs sc e eyebrow a" style="--d:.2s">這個班學得慢，所以我多做三件事</p>
+ <div class="abs scl">
+  <p data-f="1">學生的畫面，只有三個按鈕。<small>老師說按 1，就按 1。</small></p>
+  <p data-f="2">每個工具，我先做一次。<small>先看老師，再換你們。</small></p>
+  <p data-f="3">選錯了，我只問一句：<br><span class="en amber">Can you count it?</span></p>
+ </div>
+ <aside>
+  <p>這個班學得慢，所以我多做了三件事。左邊是學生 iPad 上真的畫面。</p>
+  <p><span class="cue">按</span>第一，學生的 iPad 上只有三個大按鈕。我說按 1 就按 1，不會迷路。</p>
+  <p><span class="cue">按</span>第二，每一個工具，我都先在大螢幕做一次給他們看，再換他們。</p>
+  <p><span class="cue">按</span>第三，孩子選錯的時候，我不講答案，只問一句 Can you count it?，讓他自己改過來。</p>
+  <p>還有，在今天之前，我們先上過一節只練 iPad 操作的課，那一節不教新東西。</p>
+  <span class="me">如果練習課還沒上，最後一句拿掉。</span>
+ </aside>
+</section>
+
+<!-- 10 -->
+<section class="slide" data-t="科技做的，我做的" data-steps="1" data-sec="40">
+ <div class="abs half m a"><div class="lb">交給科技</div><p>標準的發音<br>計時<br>抽籤<br>記錄每個人的結果</p></div>
+ <div class="abs rule10 a" style="--d:.2s"></div>
+ <div class="abs half t a" style="--d:.4s"><div class="lb">留給我</div><p>決定下一步教什麼<br>走到孩子旁邊</p></div>
+ <p class="abs end10 rv" data-s="1">所以我才有空，蹲下來，好好聽一個孩子說話。</p>
+ <aside>
+  <p>常有人問我：用這麼多科技，那老師做什麼？我的分法很簡單。</p>
+  <p>發音、計時、抽籤、記錄，這些機器做得比我好，就交給它。省下來的時間，我做兩件它做不到的事：看著結果，決定下一步教什麼；還有，走到孩子旁邊。</p>
+  <p><span class="cue">按</span>所以我才有空，蹲下來，好好聽一個孩子說話。</p>
+ </aside>
+</section>
+
+<!-- 11 -->
+<section class="slide" data-t="自己做" data-sec="45">
+ <h2 class="abs h2 a" style="left:160px;top:110px;font-size:88px">找不到剛好適合我們班的，<br>所以<span class="hl">自己做</span>。</h2>
+ <div class="abs shots">
+  <figure class="a" style="--d:.3s"><img src="talk-assets/spin.jpg" alt=""><figcaption>Spin<small>先知道自己會多少</small></figcaption></figure>
+  <figure class="a" style="--d:.45s"><img src="talk-assets/party.jpg" alt=""><figcaption>Party Menu<small>小組一起選菜單</small></figcaption></figure>
+  <figure class="a" style="--d:.6s"><img src="talk-assets/impostor.jpg" alt=""><figcaption>Impostor<small>抓出用錯的字</small></figcaption></figure>
+  <figure class="a" style="--d:.75s"><img src="talk-assets/speed.jpg" alt=""><figcaption>Speed Round<small>每個人都要開口</small></figcaption></figure>
+ </div>
+ <p class="abs lead a" style="left:160px;right:160px;top:890px;text-align:center;font-size:38px;--d:1s">我決定怎麼教，AI 幫我寫成程式。不用安裝、不用帳號，紀錄只留在教室的 iPad。</p>
+ <aside>
+  <p>剛剛看到的 Spin、Party Menu、Impostor、Speed Round，是我自己做的，因為我找不到剛好適合我們班的。</p>
+  <p>程式不是我一行一行打出來的。我做的是把「我想怎麼教」講清楚，AI 幫我寫，我再拿到班上試，不好用就改。</p>
+  <p>它不用安裝、不用帳號，紀錄只留在教室的 iPad 裡。連這份簡報也是用同樣的方法做的，所以剛剛的教具才能直接在裡面跑。</p>
+  <p>我覺得這是現在的老師做得到的事：自己的班，自己做教材。</p>
+ </aside>
+</section>
+
+<!-- 12 -->
+<section class="slide" data-t="換您試試" data-sec="40" data-id="qr">
+ <h2 class="abs h1 a" style="left:160px;top:250px">換您試試。</h2>
+ <p class="abs lead a" style="left:160px;top:470px;width:860px;--d:.3s">請拿出手機掃描。<br>這是孩子等一下要用的 Party Menu。</p>
+ <p class="abs small a" style="left:160px;top:690px;width:860px;font-size:32px;--d:.5s">選三樣食物，其中一樣要是印度的。<br>選錯的時候，它也會問您那一句。</p>
+ <div class="abs a" id="qr" style="--d:.2s" aria-label="Party Menu 的 QR code"></div>
+ <p class="abs qurl a" id="qurl" style="--d:.5s"></p>
+ <aside>
+  <p>說了這麼多，不如請各位自己試一次。</p>
+  <p>請拿出手機，掃這個 QR code。這就是孩子等一下小組共學要用的 Party Menu：選三樣食物，其中一樣要是印度的。選錯的話，它也會問您那一句。</p>
+  <p><em>（停十秒左右，讓大家掃、玩一下）</em></p>
+ </aside>
+</section>
+
+<!-- 13 -->
+<section class="slide" data-t="請看三個地方" data-steps="3" data-sec="45">
+ <h2 class="abs h2 a" style="left:160px;top:110px;font-size:72px">等一下，想請各位看三個地方</h2>
+ <div class="abs watch">
+  <div data-f="1"><b>22:00</b><p>孩子自己練習的時候，我先走向誰</p></div>
+  <div data-f="2"><b>30:00</b><p>聽完別組的錄音，他們改了沒有</p></div>
+  <div data-f="3"><b>39:00</b><p>下課前，每個孩子對 Ankita 說的那一句</p></div>
+ </div>
+ <aside>
+  <p>最後，等一下觀課，想請各位特別看三個地方。</p>
+  <p><span class="cue">按</span>22 分，孩子自己練習的時候，請看我先走向誰。</p>
+  <p><span class="cue">按</span>30 分，聽完別組的錄音之後，請看他們有沒有改。</p>
+  <p><span class="cue">按</span>最後一分鐘，請聽每一個孩子對 Ankita 老師說的那一句。</p>
+ </aside>
+</section>
+
+<!-- 14 -->
+<section class="slide" data-t="一頁回顧" data-sec="20">
+ <div class="abs bento">
+  <div class="bt a"><b>6<small>個孩子</small></b><span>兩組，一組三個人</span></div>
+  <div class="bt a" style="--d:.1s"><b>40<small>分鐘</small></b><span>外師 20 分鐘全英語，我 20 分鐘用中文帶</span></div>
+  <div class="bt a" style="--d:.2s"><b>0<small>張紙</small></b><span>每人一台 iPad</span></div>
+  <div class="bt a" style="--d:.3s"><b>13<small>個字</small></b><span>一個句子：I want some ___.</span></div>
+  <div class="bt a" style="--d:.4s"><b class="hl">3<small style="color:var(--ink);-webkit-text-fill-color:var(--ink)">次</small></b><span>每個孩子至少三次，自己開口</span></div>
+  <div class="bt a" style="--d:.5s"><b>4<small>個階段</small></b><span>自學、共學、互學、統整</span></div>
+ </div>
+ <p class="abs foot14 small a" style="--d:.8s">教案、上課腳本、上課簡報都在這裡：<span class="en" id="home14" style="color:var(--ink)"></span></p>
+ <aside>
+  <p>整理一下：六個孩子、兩位老師各 20 分鐘、不用一張紙；13 個字、一個句子；每個孩子至少三次自己開口。</p>
+ </aside>
+</section>
+
+<!-- 15 -->
+<section class="slide endslide" data-t="謝謝聆聽" data-steps="1" data-sec="10" data-id="end">
+ <canvas class="rg" data-seed="29" width="1000" height="1000" style="left:460px;top:-110px;width:1000px;height:1000px;opacity:.26" aria-hidden="true"></canvas>
+ <canvas class="fx" id="fx-end" width="1920" height="1080" aria-hidden="true"></canvas>
+ <h2 class="sr">謝謝聆聽</h2>
+ <aside>
+  <p>以上是我的說明，謝謝大家。</p>
+  <p><span class="cue">按</span><em>（畫面會唸出「謝謝聆聽」。不想要聲音就不要按。）</em></p>
+ </aside>
+</section>
+
+</div>
+<div id="bar"><i></i></div>
+<div id="hint"><kbd>→</kbd>或<kbd>空白鍵</kbd>下一步　<kbd>←</kbd>上一步　<kbd>F</kbd>全螢幕　<kbd>N</kbd>講稿視窗</div>
+
+<div id="notes">
+ <div id="ntop"><h1>說課講稿</h1><b id="nclock">0:00</b><button id="nreset">計時歸零</button><a href="talk.html" id="nopen">開簡報</a><span id="nsync">還沒有連到簡報。可以直接往下讀；要同步，在同一台電腦的簡報畫面按 N。</span></div>
+ <p class="nintro">照著唸大約 <b id="ntotal"></b>。看到 <span class="cue" style="display:inline-block;border:1px solid var(--amber);color:var(--amber);border-radius:999px;padding:0 11px;font:700 14px/24px var(--cn)">按</span> 就按一下 <b>→</b> 或空白鍵，其他都不用碰。<br>只有 5 分鐘的話，講第 <b>1、3、4、6、7、12、13</b> 頁就好。字句都可以換成你自己習慣的說法。</p>
+ <div id="nlist"></div>
+ <h2>可能被問到的問題</h2>
+ <div id="nqa">
+  <div class="qa"><b>英語課為什麼用中文上？</b><p>課綱寫的是老師應儘量用英語，營造「完全沉浸式或部分沉浸式」的教學。這堂課前 20 分鐘是外師的完全沉浸；後 20 分鐘我用中文交代步驟，英語留給要學的句子。這個班學得慢、iPad 才用幾個月，我希望他們不用猜老師要他做什麼。而且後面這 20 分鐘，說英語最多的人是孩子，不是我。</p></div>
+  <div class="qa"><b>AI 語音會不會取代老師或外師？</b><p>不會。AI 語音負責的是「每個字一樣標準、可以一直重聽」。真人的互動，前半段有 Ankita 老師；後半段她是派對主人，孩子最後是對著她說話。</p></div>
+  <div class="qa"><b>孩子的資料會不會外流？</b><p>自己做的教具不用登入，紀錄只存在教室 iPad 的瀏覽器裡。Wordwall 只輸入座號，不輸入姓名。Padlet 用的是我開給這個班的版面。</p></div>
+  <div class="qa"><b>網路斷了怎麼辦？</b><p>自己做的教具頁面先開好，之後不用網路也能跑。Wordwall、Padlet 斷線的話，腳本裡有備案：改在大螢幕全班一起做，流程不停。</p></div>
+  <div class="qa"><b>別的老師學得來嗎？</b><p>可以。Wordwall、Padlet 都是現成的。自己做教具的部分，重點不是寫程式，是先想清楚：這一段孩子要做什麼、我要看什麼。想清楚了，AI 才幫得上忙。</p></div>
+  <div class="qa"><b>怎麼知道孩子真的學會了？</b><p>三個地方：Wordwall 的結果頁（聽）、Speed Round 和離場那一句（說）、Party Menu 裡被問 Can you count it? 之後有沒有改對（想）。課前、課後各比一次 ✔ △ ?，可以看到變化。</p></div>
+ </div>
+</div>
+
+<script src="vendor/qrcode.min.js"></script>
+<script>
+(function(){
+'use strict';
+const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[].slice.call((r||document).querySelectorAll(s));
+const W=1920,H=1080,reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const PHOTOS=/*{{TALK_PHOTOS}}*/{};
+const WORDS=[['rice','rice',0,'rice'],['cream','cream',0,'cream'],['egg','eggs',1,'egg'],['hamburger','hamburgers',1,'hamburger'],['cake','cake',0,'cake'],
+ ['apple','apples',1,'apple'],['noodle','noodles',1,'noodles'],['fish','fish',0,'fish'],['dumpling','dumplings',1,'dumplings'],['chicken','chicken',0,'chicken'],
+ ['naan','naan',0,'naan'],['curry','curry',0,'curry'],['samosa','samosas',1,'samosa']];   /* id, form after "some", countable, photo key */
+const stage=$('#stage'),slides=$$('.slide'),bar=$('#bar i'),hint=$('#hint');
+const q=new URLSearchParams(location.search);
+const NOTES=q.has('notes')||(!q.has('deck')&&Math.min(innerWidth,innerHeight)<520);
+let chan=null;try{chan=new BroadcastChannel('dp-talk');}catch(e){}
+
+/* =====================================================================  講稿視窗  */
+if(NOTES){
+ document.body.classList.add('notes');document.title='說課講稿';
+ const list=$('#nlist');let tot=0;
+ slides.forEach((s,i)=>{const sec=+s.dataset.sec||0;tot+=sec;const a=$('aside',s);
+  const c=document.createElement('article');c.className='nc';c.dataset.i=i;
+  c.innerHTML='<header><i>'+(i+1)+'</i><b>'+s.dataset.t+'</b><span>約 '+sec+' 秒</span></header>'+(a?a.innerHTML:'');
+  c.onclick=()=>{mark(i);if(chan)chan.postMessage({type:'cmd',cmd:'go',i});};list.appendChild(c);});
+ $('#ntotal').textContent=Math.round(tot/60)+' 分鐘';
+ $('#nopen').href='talk.html?deck';
+ let t0=0;const clock=$('#nclock');
+ const mark=i=>{$$('.nc').forEach(c=>c.classList.toggle('cur',+c.dataset.i===i));const c=$('.nc.cur');if(c)c.scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'});};
+ setInterval(()=>{if(!t0)return;const s=Math.max(0,Math.floor((Date.now()-t0)/1000));clock.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');},500);
+ $('#nreset').onclick=()=>{t0=Date.now();clock.textContent='0:00';if(chan)chan.postMessage({type:'cmd',cmd:'reset'});};
+ if(chan){chan.onmessage=e=>{const m=e.data||{};if(m.type==='state'){$('#nsync').textContent='已連到簡報：第 '+(m.cur+1)+' 頁／共 '+m.n+' 頁。在這個視窗按 → 也可以換頁。';mark(m.cur);t0=m.t0||t0;}};
+  chan.postMessage({type:'cmd',cmd:'hello'});}
+ addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;
+  const k=e.key;if(k==='ArrowRight'||k===' '||k==='PageDown'||k==='Enter'){e.preventDefault();if(chan)chan.postMessage({type:'cmd',cmd:'next'});}
+  else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();if(chan)chan.postMessage({type:'cmd',cmd:'prev'});}});
+ return;
+}
+
+/* =====================================================================  簡報  */
+let k=1,cur=0,step=0,t0=0,scene=null;
+function fit(){k=Math.min(innerWidth/W,innerHeight/H);stage.style.transform='scale('+k+')';}
+addEventListener('resize',fit);fit();
+
+/* ---------- sound: recorded clips only (ElevenLabs), drawn as a live line ---------- */
+const player=new Audio();player.preload='auto';let AC=null,an=null,buf=null;
+function audioOn(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();const src=AC.createMediaElementSource(player);
+  an=AC.createAnalyser();an.fftSize=1024;an.smoothingTimeConstant=.6;src.connect(an);an.connect(AC.destination);buf=new Uint8Array(an.fftSize);}catch(e){AC=null;an=null;}}
+function say(id){try{audioOn();if(AC&&AC.state==='suspended')AC.resume();player.pause();player.src='voice/'+id+'.mp3';player.currentTime=0;const p=player.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
+function hush(){try{player.pause();}catch(e){}}
+const wave=$('#wave'),wx=wave.getContext('2d');let amp=0;
+function drawWave(t){const w=1200,h=120,m=h/2;wx.clearRect(0,0,w,h);let live=false;
+  if(an&&!player.paused){an.getByteTimeDomainData(buf);live=true;}
+  wx.lineWidth=4;wx.lineCap='round';wx.lineJoin='round';
+  const g=wx.createLinearGradient(0,0,w,0);g.addColorStop(0,'rgba(255,179,64,0)');g.addColorStop(.18,'#ffb340');g.addColorStop(.82,'#ff7a2a');g.addColorStop(1,'rgba(255,122,42,0)');
+  wx.strokeStyle=g;wx.beginPath();const N=160;
+  for(let i=0;i<=N;i++){const x=i/N*w;let v;
+   if(live){v=(buf[Math.floor(i/N*(buf.length-1))]-128)/128*2.6;}
+   else{v=(!player.paused?Math.sin(i*.35+t*.012)*.5:Math.sin(i*.12+t*.0016)*.035);}
+   const e=Math.sin(Math.PI*i/N);const y=m+Math.max(-1,Math.min(1,v))*e*(h*.46);i?wx.lineTo(x,y):wx.moveTo(x,y);}
+  wx.stroke();}
+
+/* ---------- 4 the sentence ---------- */
+const slot=$('#slot'),pics=$('#pics');let slotI=0,slotT=0;
+WORDS.forEach(w=>{const im=new Image();im.alt='';im.dataset.w=w[0];if(PHOTOS[w[3]])im.src=PHOTOS[w[3]];pics.appendChild(im);});
+function showWord(id,fix){const w=WORDS.find(x=>x[0]===id)||WORDS[0];
+  slot.innerHTML=w[2]?w[1].slice(0,-1)+'<b>s</b>':w[1];slot.classList.toggle('fix',!!fix);
+  $$('img',pics).forEach(im=>im.classList.toggle('on',im.dataset.w===w[0]));}
+function cycle(on){clearInterval(slotT);if(!on)return;slotT=setInterval(()=>{slotI=(slotI+1)%WORDS.length;showWord(WORDS[slotI][0],false);},1250);}
+
+/* ---------- 7 the real tool, running inside the slide ---------- */
+const labfr=$('#labfr'),labbox=$('#labbox'),lab={ok:false,loaded:false};
+function labLoad(){if(lab.loaded)return;lab.loaded=true;lab.ok=false;labbox.classList.remove('live');
+  labfr.onload=()=>{try{const w=labfr.contentWindow;if(!w||!w.document)return;
+    /* what happens in this talk stays out of the class records */
+    try{w.Storage.prototype.setItem=function(){};}catch(e){}
+    const ready=()=>{try{if(w.document.querySelector('#sp-go')){lab.ok=true;labbox.classList.add('live');return true;}}catch(e){}return false;};
+    if(!ready()){let n=0;const iv=setInterval(()=>{if(ready()||++n>40)clearInterval(iv);},150);}
+   }catch(e){labbox.classList.add('live');$('#labstate').textContent='請用滑鼠點畫面裡的「轉！」';}};
+  labfr.src='../lunch-box-lab/index.html#spin';}
+function labDrop(){if(!lab.loaded)return;lab.loaded=false;lab.ok=false;labbox.classList.remove('live');try{labfr.src='about:blank';}catch(e){}}
+function labSpin(){try{const b=labfr.contentWindow.document.querySelector('#sp-go');if(b&&!b.disabled){b.click();return true;}}catch(e){}return false;}
+
+/* ---------- 8 what I look at during self-study (illustration) ---------- */
+const grid=$('#grid'),GW=['rice','cream','egg','hamburger','cake','apple','noodles','fish','dumplings','chicken'],
+ MISS={1:['noodles'],2:['noodles','cream'],3:[],4:['noodles','dumplings'],5:['noodles'],6:['hamburger']};
+(function(){let h='<span></span>'+GW.map(w=>'<span class="hd en'+(w==='noodles'?' k':'')+'">'+w+'</span>').join('');
+  for(let s=1;s<=6;s++){h+='<span class="rw">'+s+' 號</span>';GW.forEach((w,j)=>{const x=MISS[s].indexOf(w)>=0;
+    h+='<i class="c'+(x?' x':'')+(w==='noodles'?' k':'')+'" style="--d:'+((s-1)*.34+j*.045).toFixed(2)+'s"></i>';});}
+  grid.innerHTML=h;})();
+
+/* ---------- 9 the student page, as the children see it ---------- */
+const kidfr=$('#kidfr');let kidOn=false;
+function kidLoad(){if(kidOn)return;kidOn=true;let L={};try{L=JSON.parse(localStorage.getItem('dp.links')||'{}')||{};}catch(e){}
+  const ok=u=>/^https:\/\/([a-z0-9-]+\.)*(wordwall\.net|padlet\.com|padlet\.org)\//i.test(u||'');
+  kidfr.src='kids.html#w='+encodeURIComponent(ok(L.wordwall)?L.wordwall:'https://wordwall.net/')+'&p='+encodeURIComponent(ok(L.padlet)?L.padlet:'https://padlet.com/');}
+
+/* ---------- 12 the audience become the students ---------- */
+try{$('#home14').textContent=new URL('./',location.href).href.replace(/^https?:\/\//,'').replace(/\/$/,'');}catch(e){}
+let qrOn=false;
+function qrMake(){if(qrOn)return;qrOn=true;const u=new URL('../lunch-box-lab/index.html',location.href);u.search='';u.hash='#party';
+  $('#qurl').textContent=u.href.replace(/^https?:\/\//,'');
+  try{new QRCode($('#qr'),{text:u.href,width:880,height:880,correctLevel:QRCode.CorrectLevel.M});}catch(e){$('#qr').textContent='';}}
+
+/* ---------- light: the flame on the cover, the words at the end ---------- */
+const ptr={x:0,y:0,on:false};
+const onPtr=e=>{const r=stage.getBoundingClientRect();ptr.x=(e.clientX-r.left)/k;ptr.y=(e.clientY-r.top)/k;ptr.on=ptr.x>=0&&ptr.x<=W&&ptr.y>=0&&ptr.y<=H;hover();};
+addEventListener('pointermove',onPtr);addEventListener('pointerdown',onPtr);
+function sprite(rgb){const c=document.createElement('canvas');c.width=c.height=48;const x=c.getContext('2d'),g=x.createRadialGradient(24,24,0,24,24,24);g.addColorStop(0,'rgba('+rgb+',1)');g.addColorStop(.35,'rgba('+rgb+',.5)');g.addColorStop(1,'rgba('+rgb+',0)');x.fillStyle=g;x.fillRect(0,0,48,48);return c;}
+const SPR=[sprite('255,246,205'),sprite('255,194,74'),sprite('255,122,42'),sprite('255,95,162'),sprite('183,123,255')];
+function push(p,power,radius){if(!ptr.on)return;const dx=p.x-ptr.x,dy=p.y-ptr.y,d2=dx*dx+dy*dy;if(d2<radius*radius){const d=Math.sqrt(d2)||1,f=(radius-d)/radius*power;p.vx+=dx/d*f;p.vy+=dy/d*f;}}
+function flameScene(canvas,cx,by){
+  const x=canvas.getContext('2d'),N=reduce?260:900;let P=[];
+  const wof=u=>118*Math.pow(Math.sin(Math.PI*Math.pow(u,.62)),1.15)*(1-.3*u);
+  const seed=()=>{P=Array.from({length:N},()=>({x:Math.random()*W,y:Math.random()*H,vx:0,vy:0,u:Math.random(),o:Math.random()+Math.random()-1,sp:.0026+Math.random()*.004,s:15+Math.random()*24,ph:Math.random()*6.28}));};
+  seed();
+  return {start:seed,tick(t){x.clearRect(0,0,W,H);x.globalCompositeOperation='lighter';
+    for(const p of P){
+      if(!reduce){p.u+=p.sp;if(p.u>1){p.u=0;p.o=Math.random()+Math.random()-1;p.x=cx;p.y=by;p.vx=p.vy=0;}}
+      const u=p.u,tx=cx+p.o*wof(u)+Math.sin(t*.003+u*5+p.ph*.3)*15*u,ty=by-u*380;
+      if(reduce){p.x=tx;p.y=ty;}else{p.vx=(p.vx+(tx-p.x)*.035)*.8;p.vy=(p.vy+(ty-p.y)*.035)*.8;push(p,2.4,170);p.x+=p.vx;p.y+=p.vy;}
+      const ci=u<.2?0:u<.5?1:u<.8?2:u<.93?3:4,sz=p.s*(1.2-u*.65);
+      x.globalAlpha=.5*(1-u*.5);x.drawImage(SPR[ci],p.x-sz/2,p.y-sz/2,sz,sz);}
+    x.globalAlpha=1;x.globalCompositeOperation='source-over';}};
+}
+function textScene(canvas,text,font,cy){
+  const x=canvas.getContext('2d');let P=[],ready=false,x0=0,cw=1;
+  const build=()=>{const o=document.createElement('canvas');o.width=W;o.height=H;const ox=o.getContext('2d');ox.font=font;ox.textAlign='center';ox.textBaseline='middle';ox.fillStyle='#fff';ox.fillText(text,W/2,cy);const tw=ox.measureText(text).width;x0=W/2-tw/2;cw=tw/text.length;
+    const d=ox.getImageData(0,0,W,H).data,pts=[];for(let yy=0;yy<H;yy+=6)for(let xx=0;xx<W;xx+=6)if(d[(yy*W+xx)*4+3]>130)pts.push([xx,yy]);
+    P=pts.map(([tx,ty])=>({tx,ty,ch:Math.max(0,Math.min(text.length-1,Math.floor((tx-x0)/cw))),x:W/2+(Math.random()-.5)*900,y:H+20+Math.random()*260,vx:0,vy:0,s:10+Math.random()*8,ph:Math.random()*6.28,c:Math.random()<.08?3:Math.random()<.08?4:Math.random()<.5?1:0,k:.012+Math.random()*.02}));ready=true;};
+  return {text,hot:-1,
+    hit(px,py){if(!ready||py<cy-175||py>cy+175)return -1;const i=Math.floor((px-x0)/cw);return i>=0&&i<text.length?i:-1;},
+    kick(i){for(const p of P)if(p.ch===i){p.vx+=(Math.random()-.5)*8;p.vy+=(Math.random()-.5)*8;}},
+    start(){ready=false;const go=()=>{try{build();}catch(e){}};
+      if(document.fonts&&document.fonts.load)Promise.race([document.fonts.load(font,text),new Promise(r=>setTimeout(r,1500))]).then(go,go);else go();},
+    tick(t){if(!ready)return;x.clearRect(0,0,W,H);x.globalCompositeOperation='lighter';
+      for(const p of P){const jx=Math.sin(t*.002+p.ph)*1.6,jy=Math.cos(t*.0017+p.ph)*1.6;
+        if(reduce){p.x=p.tx;p.y=p.ty;}else{p.vx=(p.vx+(p.tx+jx-p.x)*p.k)*.86;p.vy=(p.vy+(p.ty+jy-p.y)*p.k)*.86;push(p,3,150);p.x+=p.vx;p.y+=p.vy;}
+        x.globalAlpha=.78+.22*Math.sin(t*.004+p.ph);x.drawImage(SPR[p.c],p.x-p.s/2,p.y-p.s/2,p.s,p.s);}
+      x.globalAlpha=1;x.globalCompositeOperation='source-over';}};
+}
+const scenes={};
+scenes[0]=flameScene($('#fx-cover'),960,530);
+const LAST=slides.length-1;
+scenes[LAST]=textScene($('#fx-end'),'謝謝聆聽',"900 270px 'PingFang TC','Noto Sans TC','Noto Sans CJK TC','Microsoft JhengHei',sans-serif",470);
+/* a hover over each character of 謝謝聆聽 says it (recorded, ElevenLabs) */
+let hot=-1,zh=null;
+function sayZh(i){try{if(zh)zh.pause();zh=new Audio('voice/zh_'+i+'.mp3');const p=zh.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
+function hover(){const sc=scenes[LAST];if(!sc||!sc.hit)return;const i=cur===LAST&&ptr.on?sc.hit(ptr.x,ptr.y):-1;if(i===hot)return;hot=sc.hot=i;if(i>=0){sc.kick(i);sayZh(i);}}
+let thanksT=[];
+function thanks(){thanksT.forEach(clearTimeout);thanksT=[0,1,2,3].map(i=>setTimeout(()=>{if(cur!==LAST)return;scenes[LAST].kick(i);sayZh(i);},i*520));}
+
+/* rangoli: a seeded, symmetric pattern that draws itself ring by ring (warm colours only) */
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function spec(seed){const r=rng(seed),cols=['#ffc24a','#ff8a2a','#ffe2a8','#ffb340','#ff7a2a','#f5f5f7'],types=['petal','scallop','dots','diamond','spokes','petal','ring','scallop'];
+  const folds=[8,12,16][Math.floor(r()*3)],L=[];let rad=.1;
+  for(let i=0;i<8&&rad<.9;i++){const type=i===0?'petal':types[Math.floor(r()*types.length)],span=.09+r()*.08;
+    L.push({type,r0:rad,r1:Math.min(.98,rad+span),n:folds*(i>3&&r()<.5?2:1),col:cols[Math.floor(r()*cols.length)],w:.25+r()*.35});rad+=span+.018;}
+  return L;}
+function rangoli(c,L,p){const x=c.getContext('2d'),S=c.width,R=S/2-12;x.clearRect(0,0,S,S);x.save();x.translate(S/2,S/2);x.lineCap='round';x.lineJoin='round';
+  L.forEach((l,i)=>{const lp=Math.max(0,Math.min(1,p*(L.length+1.5)-i));if(lp<=0)return;
+    const r0=l.r0*R,r1=l.r1*R,m=(r0+r1)/2;x.strokeStyle=x.fillStyle=l.col;x.shadowColor=l.col;x.shadowBlur=S*.014;x.lineWidth=Math.max(1.6,S*.003);
+    const dash=len=>x.setLineDash([Math.max(.01,len*lp),1e5]);
+    if(l.type==='ring'){dash(Math.PI*2*m);x.beginPath();x.arc(0,0,m,0,6.283);x.stroke();return;}
+    for(let n=0;n<l.n;n++){x.save();x.rotate(n/l.n*Math.PI*2);
+      if(l.type==='petal'){const w=(r1-r0)*l.w*1.7;dash((r1-r0)*2.7);x.beginPath();x.moveTo(r0,0);x.quadraticCurveTo(m,w,r1,0);x.quadraticCurveTo(m,-w,r0,0);x.stroke();}
+      else if(l.type==='scallop'){const h=Math.PI/l.n;dash(r1*h*2.6);x.beginPath();x.moveTo(r0*Math.cos(-h),r0*Math.sin(-h));x.quadraticCurveTo(r1*1.1,0,r0*Math.cos(h),r0*Math.sin(h));x.stroke();}
+      else if(l.type==='dots'){if(n/l.n<=lp){x.setLineDash([]);x.beginPath();x.arc(m,0,Math.max(3,(r1-r0)*.15),0,6.283);x.fill();}}
+      else if(l.type==='diamond'){const hh=(r1-r0)/2,w=hh*.6;dash(hh*5);x.beginPath();x.moveTo(m-hh,0);x.lineTo(m,w);x.lineTo(m+hh,0);x.lineTo(m,-w);x.closePath();x.stroke();}
+      else{dash(r1-r0);x.beginPath();x.moveTo(r0,0);x.lineTo(r1,0);x.stroke();}
+      x.restore();}});
+  x.restore();}
+function drawIn(c){const L=c._L||(c._L=spec(+c.dataset.seed||1));if(reduce){rangoli(c,L,1);return;}
+  const st=performance.now(),d=3400;c._run=st;const f=n=>{if(c._run!==st)return;const p=Math.max(0,Math.min(1,(n-st)/d));rangoli(c,L,1-Math.pow(1-p,2));if(p<1)requestAnimationFrame(f);};requestAnimationFrame(f);}
+
+/* ---------- what each slide does: paint(step) sets the picture, act(step) happens once, going forward ---------- */
+const HOOK={
+ sent:{enter(){showWord(WORDS[slotI][0],false);},
+  paint(s){cycle(s===0);if(s===0)showWord(WORDS[slotI][0],false);if(s===1)showWord('apple',true);if(s>=2)showWord('rice',true);
+   $$('.cap4 span').forEach(e=>e.classList.toggle('on',+e.dataset.c===s));},
+  act(s){if(s===1)say('s_apple');if(s===2)say('s_rice');},
+  leave(){cycle(false);hush();}},
+ lab:{enter(){labLoad();},act(s){if(!labSpin())$('#labstate').textContent=lab.ok?'現場執行中':'請用滑鼠點畫面裡的「轉！」';}},
+ data:{paint(s){grid.classList.toggle('lit',s>=1);grid.classList.toggle('pick',s>=2);}},
+ kids:{enter(){kidLoad();}},
+ qr:{enter(){qrMake();}},
+ end:{act(s){if(s===1)thanks();},leave(){thanksT.forEach(clearTimeout);}}
+};
+const hk=()=>HOOK[slides[cur].dataset.id]||{};
+const maxOf=i=>+slides[i].dataset.steps||0;
+
+function paint(){const sl=slides[cur];
+  $$('[data-s]',sl).forEach(e=>e.classList.toggle('lit',+e.dataset.s<=step));
+  $$('[data-f]',sl).forEach(e=>{const n=+e.dataset.f;e.classList.toggle('now',n===step);e.classList.toggle('past',step===0||n<step);});
+  const h=hk();if(h.paint)h.paint(step);
+  const total=slides.reduce((a,_,i)=>a+1+maxOf(i),0),done=slides.slice(0,cur).reduce((a,_,i)=>a+1+maxOf(i),0)+step;
+  bar.style.width=(total>1?done/(total-1)*100:0)+'%';
+  try{history.replaceState(null,'','#'+(cur+1));}catch(e){}
+  if(chan)chan.postMessage({type:'state',cur,step,n:slides.length,t0});}
+function show(i,back){const from=cur,h0=hk();if(h0.leave&&i!==from)h0.leave();
+  slides[from].classList.remove('on');cur=i;step=back?maxOf(i):0;slides[cur].classList.add('on');
+  /* the live tool is fetched one slide early and let go once the talk has moved on */
+  const li=slides.findIndex(s=>s.dataset.id==='lab');if(cur>=li-1&&cur<=li+1)labLoad();else labDrop();
+  const ki=slides.findIndex(s=>s.dataset.id==='kids');if(cur>=ki-1&&cur<=ki)kidLoad();
+  scene=scenes[cur]||null;if(scene&&scene.start)scene.start();
+  $$('canvas.rg',slides[cur]).forEach(drawIn);
+  const h=hk();if(h.enter)h.enter();paint();}
+function next(){if(!t0)t0=Date.now();hint.classList.add('off');
+  if(step<maxOf(cur)){step++;paint();const h=hk();if(h.act)h.act(step);}
+  else if(cur<slides.length-1)show(cur+1,false);}
+function prev(){if(step>0){step--;paint();}else if(cur>0)show(cur-1,true);}
+function go(i){i=Math.max(0,Math.min(slides.length-1,i));if(i!==cur)show(i,false);}
+
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const key=e.key;
+  if(key==='ArrowRight'||key===' '||key==='PageDown'||key==='Enter'||key==='ArrowDown'){e.preventDefault();next();}
+  else if(key==='ArrowLeft'||key==='PageUp'||key==='ArrowUp'||key==='Backspace'){e.preventDefault();prev();}
+  else if(key==='Home'){go(0);}else if(key==='End'){go(slides.length-1);}
+  else if(key==='f'||key==='F'){const d=document;if(d.fullscreenElement)d.exitFullscreen();else if(d.documentElement.requestFullscreen)d.documentElement.requestFullscreen().catch(()=>{});}
+  else if(key==='n'||key==='N'){try{window.open('talk.html?notes','dp-talk-notes','width=560,height=900');}catch(er){}}});
+/* a click or tap anywhere moves on; the left edge goes back */
+stage.addEventListener('click',e=>{if(e.target.closest('#qr'))return;const r=stage.getBoundingClientRect();((e.clientX-r.left)/r.width<.18)?prev():next();});
+/* focus that wandered into the live tool comes back, so the keys keep working */
+addEventListener('blur',()=>setTimeout(()=>{try{if(document.activeElement&&document.activeElement.tagName==='IFRAME'){document.activeElement.blur();window.focus();}}catch(e){}},400));
+if(chan)chan.onmessage=e=>{const m=e.data||{};if(m.type!=='cmd')return;
+  if(m.cmd==='next')next();else if(m.cmd==='prev')prev();else if(m.cmd==='go')go(+m.i||0);else if(m.cmd==='reset'){t0=Date.now();}
+  if(chan)chan.postMessage({type:'state',cur,step,n:slides.length,t0});};
+
+function loop(t){if(scene&&scene.tick)scene.tick(t);if(slides[cur].dataset.id==='sent')drawWave(t);requestAnimationFrame(loop);}
+['s_apple','s_rice','zh_0','zh_1','zh_2','zh_3'].forEach(id=>{const a=new Audio();a.preload='auto';a.src='voice/'+id+'.mp3';});
+setTimeout(()=>hint.classList.add('off'),9000);
+const m0=/^#(\d+)$/.exec(location.hash);
+slides[0].classList.remove('on');cur=0;
+show(m0?Math.min(slides.length,Math.max(1,+m0[1]))-1:0,false);
+requestAnimationFrame(loop);
+window.__talk={next,prev,go,get cur(){return cur;},get step(){return step;},n:slides.length,max:maxOf,get lab(){return lab.ok;}};
+})();
+</script>
+</body></html>
