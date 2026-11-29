@@ -105,16 +105,17 @@ canvas.rg{position:absolute;pointer-events:none}
 .src5 b{color:var(--ink);font-weight:700}
 
 /* 6 four stages */
-.cols{left:160px;top:258px;width:1600px;display:grid;grid-template-columns:repeat(4,1fr);gap:32px}
-.col{background:var(--tile);border-radius:36px;padding:44px 40px 40px;height:624px;display:flex;flex-direction:column}
-.col .t{font:600 30px/1 var(--en);color:var(--mut)}
-.col h3{margin:14px 0 0;font:700 92px/1.05 var(--cn)}
-.col .tool{margin-top:16px;font:700 38px/1.2 var(--en);color:var(--amber)}
-.col .tool small{display:block;font:500 24px/1 var(--cn);color:var(--mut);margin-top:10px}
-.col p{font:500 31px/1.5 var(--cn);color:var(--mut);margin-top:auto}
-.col p + p{margin-top:22px;color:var(--ink)}
-.col p u{text-decoration:none;display:block;font:500 22px/1 var(--cn);letter-spacing:.2em;color:#6e6e73;margin-bottom:8px}
-.foot6{left:160px;right:160px;top:924px;text-align:center}
+.cols{left:160px;top:258px;width:1600px;display:grid;grid-template-columns:repeat(5,1fr);gap:22px}
+.col{background:var(--tile);border-radius:32px;padding:36px 26px 32px;height:604px;display:flex;flex-direction:column}
+.col.last h3{color:var(--amber)}
+.col .t{font:600 28px/1 var(--en);color:var(--mut)}
+.col h3{margin:12px 0 0;font:700 76px/1.05 var(--cn)}
+.col .tool{margin-top:14px;font:700 31px/1.2 var(--en);color:var(--amber);white-space:nowrap}
+.col .tool small{display:block;font:500 22px/1 var(--cn);color:var(--mut);margin-top:8px}
+.col p{font:500 28px/1.45 var(--cn);color:var(--mut);margin-top:auto}
+.col p + p{margin-top:20px;color:var(--ink)}
+.col p u{text-decoration:none;display:block;font:500 21px/1 var(--cn);letter-spacing:.2em;color:#8e8e93;margin-bottom:8px}
+.foot6{left:160px;right:160px;top:906px;text-align:center}
 
 /* 7 live */
 .frame{border:2px solid #3a3a3c;border-radius:28px;overflow:hidden;background:#111}
@@ -321,7 +322,7 @@ body.notes #notes{display:block;max-width:760px;margin:0 auto;padding:0 max(16px
   <i class="seg" data-s="2" style="left:1404px;--w:196px;transition-delay:1.25s;opacity:.8"></i>
  </div>
  <span class="abs tick" style="left:160px">0:00</span><span class="abs tick" style="left:924px">20:00</span><span class="abs tick" style="left:1686px">40:00</span>
- <span class="abs stg" style="left:1044px" data-s="2">自學</span><span class="abs stg" style="left:1204px" data-s="2">共學</span><span class="abs stg" style="left:1364px" data-s="2">互學</span><span class="abs stg" style="left:1564px" data-s="2">統整</span>
+ <span class="abs stg" style="left:964px" data-s="2">導學</span><span class="abs stg" style="left:1044px" data-s="2">自學</span><span class="abs stg" style="left:1204px" data-s="2">共學</span><span class="abs stg" style="left:1364px" data-s="2">互學</span><span class="abs stg" style="left:1484px" data-s="2">導學</span><span class="abs stg" style="left:1564px" data-s="2">比賽</span>
  <div class="abs hand" style="left:160px;top:716px;width:720px;text-align:left" data-s="1"><i>20:00 交棒的那一句</i><q>What food should we bring to the party?</q></div>
  <p class="abs src5" data-s="2">這 20 分鐘，孩子聽到的英語有三個來源：<br><b>Ankita 老師、AI 語音、同學的錄音。</b><br>我的中文，只用來交代「現在要做什麼」。</p>
  <aside>
@@ -333,22 +334,24 @@ body.notes #notes{display:block;max-width:760px;margin:0 auto;padding:0 max(16px
 </section>
 
 <!-- 6 -->
-<section class="slide" data-t="四個階段" data-k="自學、共學、互學、統整，各用一個工具" data-steps="4" data-sec="75">
- <h2 class="abs h2 a" style="left:160px;top:96px;font-size:72px">後 20 分鐘：四個階段，各用一個工具</h2>
+<section class="slide" data-t="四學" data-k="導學、自學、共學、互學，最後全班比賽" data-steps="5" data-sec="85">
+ <h2 class="abs h2 a" style="left:160px;top:96px;font-size:72px">後 20 分鐘：四學，再加一場比賽</h2>
  <div class="abs cols a" style="--d:.25s">
-  <div class="col" data-f="1"><span class="t">22:00</span><h3>自學</h3><div class="tool">Wordwall</div><p><u>孩子</u>每人一台，把單字拖到對的圖片上</p><p><u>我</u>看誰、哪一個字錯</p></div>
-  <div class="col" data-f="2"><span class="t">26:00</span><h3>共學</h3><div class="tool">Party Menu<small>自製</small></div><p><u>孩子</u>三人一台，一起選三樣食物</p><p><u>我</u>聽檢查員有沒有問那一句</p></div>
-  <div class="col" data-f="3"><span class="t">30:00</span><h3>互學</h3><div class="tool">Padlet</div><p><u>孩子</u>錄音給另一組聽，有錯就重錄</p><p><u>我</u>看他們改了沒有</p></div>
-  <div class="col" data-f="4"><span class="t">35:00</span><h3>統整</h3><div class="tool">Speed Round<small>自製</small></div><p><u>孩子</u>抽到號碼，十秒內說一句</p><p><u>我</u>記每個人開口幾次</p></div>
+  <div class="col" data-f="1"><span class="t">20:45</span><h3>導學</h3><div class="tool">Spin<small>自製</small></div><p><u>孩子</u>聽、跟著唸，用手勢說會不會</p><p><u>我</u>帶全班；規則留給孩子自己說</p></div>
+  <div class="col" data-f="2"><span class="t">22:00</span><h3>自學</h3><div class="tool">Wordwall</div><p><u>孩子</u>每人一台，把單字拖到圖片上</p><p><u>我</u>看誰、哪一個字錯</p></div>
+  <div class="col" data-f="3"><span class="t">26:00</span><h3>共學</h3><div class="tool">Party Menu<small>自製</small></div><p><u>孩子</u>三人一台，一起選三樣食物</p><p><u>我</u>聽檢查員有沒有問那一句</p></div>
+  <div class="col" data-f="4"><span class="t">30:00</span><h3>互學</h3><div class="tool">Padlet</div><p><u>孩子</u>錄音給另一組聽，有錯就重錄</p><p><u>我</u>看他們改了沒有</p></div>
+  <div class="col last" data-f="5"><span class="t">35:00</span><h3>比賽</h3><div class="tool">Speed Round<small>自製</small></div><p><u>孩子</u>抽到號碼，十秒內說一句</p><p><u>我</u>記每個人開口幾次</p></div>
  </div>
  <p class="abs foot6 small a" style="--d:.6s">單字來源：教育部酷英網　　課後紀錄：因材網　　全程不用紙本</p>
  <aside>
-  <p>前 20 分鐘是 Ankita 老師；後面 20 分鐘換我，分成四個階段，每個階段只用一個工具。</p>
+  <p>前 20 分鐘是 Ankita 老師；後面 20 分鐘換我，照導學、自學、共學、互學的順序走，最後是一場全班的比賽。</p>
+  <p><span class="cue">按</span>先是導學，我帶全班。用 Spin 轉出今天的字，孩子聽、跟著唸，再用手勢告訴我會不會。</p>
   <p><span class="cue">按</span>自學，用 Wordwall。每個人一台 iPad，把單字拖到對的圖片上。這時候我看的是：誰、哪一個字錯。</p>
   <p><span class="cue">按</span>共學，用 Party Menu，這是我自己做的。三個人一台，一起選三樣食物。檢查員只有一個工作，就是問那一句 Can you count it?</p>
   <p><span class="cue">按</span>互學，用 Padlet。小組把菜單錄下來，另一組聽，聽到有錯就請他們改、重錄。</p>
-  <p><span class="cue">按</span>最後是 Speed Round，也是自己做的。抽到號碼的人，十秒內說一句。</p>
-  <p>這四段全程不用紙。單字是從教育部酷英網選的，下課後的紀錄會放到因材網。</p>
+  <p><span class="cue">按</span>最後是 Speed Round，也是自己做的。抽到號碼的人，十秒內說一句，每個人都會輪到。</p>
+  <p>這幾段全程不用紙。單字是從教育部酷英網選的，下課後的紀錄會放到因材網。</p>
  </aside>
 </section>
 
@@ -468,7 +471,7 @@ body.notes #notes{display:block;max-width:760px;margin:0 auto;padding:0 max(16px
   <div class="bt a" style="--d:.2s"><b>0<small>張紙</small></b><span>每人一台 iPad</span></div>
   <div class="bt a" style="--d:.3s"><b>13<small>個字</small></b><span>一個句子：I want some ___.</span></div>
   <div class="bt a" style="--d:.4s"><b class="hl">3<small style="color:var(--ink);-webkit-text-fill-color:var(--ink)">次</small></b><span>每個孩子至少三次，自己開口</span></div>
-  <div class="bt a" style="--d:.5s"><b>4<small>個階段</small></b><span>自學、共學、互學、統整</span></div>
+  <div class="bt a" style="--d:.5s"><b>4<small>學</small></b><span>導學、自學、共學、互學</span></div>
  </div>
  <p class="abs foot14 small a" style="--d:.8s">教案、上課腳本、上課簡報都在這裡：<span class="en" id="home14" style="color:var(--ink)"></span></p>
  <aside>
