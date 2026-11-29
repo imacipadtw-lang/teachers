@@ -580,7 +580,7 @@ function drawWave(t){const w=1200,h=120,m=h/2;wx.clearRect(0,0,w,h);let live=fal
   const g=wx.createLinearGradient(0,0,w,0);g.addColorStop(0,'rgba(255,179,64,0)');g.addColorStop(.18,'#ffb340');g.addColorStop(.82,'#ff7a2a');g.addColorStop(1,'rgba(255,122,42,0)');
   wx.strokeStyle=g;wx.beginPath();const N=160;
   for(let i=0;i<=N;i++){const x=i/N*w;let v;
-   if(live){v=(buf[Math.floor(i/N*(buf.length-1))]-128)/128*2.6;}
+   if(live){v=(buf[Math.floor(i/N*(buf.length-1))]-128)/128*4.2;}
    else{v=(!player.paused?Math.sin(i*.35+t*.012)*.5:Math.sin(i*.12+t*.0016)*.035);}
    const e=Math.sin(Math.PI*i/N);const y=m+Math.max(-1,Math.min(1,v))*e*(h*.46);i?wx.lineTo(x,y):wx.moveTo(x,y);}
   wx.stroke();}
