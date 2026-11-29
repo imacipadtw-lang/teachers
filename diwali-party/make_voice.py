@@ -41,7 +41,7 @@ MODEL = "eleven_multilingual_v2"
 
 
 def lines():
-    L = json.load(open(os.path.join(HERE, "lines.json"), encoding="utf-8"))
+    L = json.load(open(os.path.join(HERE, "lines.en.json"), encoding="utf-8"))   # the 73 all-English lines
     return [(x["id"], x["en"]) for g in L["groups"] for x in g["lines"]]
 
 

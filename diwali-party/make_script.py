@@ -2,121 +2,138 @@
 # -*- coding: utf-8 -*-
 """Build script.html (the teaching script) from lines.json.
 
-lines.json is the single source of truth for every English line and for the
-audio file name (voice/<id>.mp3). The classroom choreography — which key to
-press on the deck, what the students do, what Ankita says — lives in STEPS
-below, keyed to the same line ids, so a line can never drift away from its
-recording.
+115.11.29: the lesson is taught in Chinese. English is kept for the target
+language only (the 13 food words, "I want some ___.", "Can you count it?")
+and for ten short classroom phrases the children already know.
+
+lines.json holds everything that has a recording: words (voice/w_<id>.mp3,
+voice/s_<id>.mp3) and phrases (voice/<id>.mp3). What the teacher says in
+Chinese lives in STEPS below and needs no recording.
 
     python3 make_script.py        # writes script.html
-
-After editing an English line in lines.json, re-record it (see make_voice.py)
-and run this again.
 """
-import json, os, re, html, datetime
+import json, os, html
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VERSION = "2026.11.22a"
+VERSION = "2026.11.30a"
 
 # ---------------------------------------------------------------- choreography
-# Each tab: id, label (tab text), kicker (time), title, note, and a list of
-# rows. A row is either ("say", line_id) — spoken by me, with audio — or
-# (kind, text) where kind is key / do / st / ank / tip.
+# A row is (kind, text):
+#   zh   what I say, in Chinese          en   one of the ten English phrases (text = phrase id)
+#   key  what to press on the deck       do   what I do
+#   st   what the students do            ank  Ankita's line
+#   tip  a reminder to myself            chk  a checkbox (before class)
+#   two  "label|text"                    h    a sub-heading      num  a numbered line
 STEPS = [
  dict(id="pre", label="課前", kicker="12/28 之前", title="照順序打勾", note="全部打完勾，當天只要照著後面的分頁走。",
    rows=[
     ("chk", "<b>先上一節 20 分鐘「iPad 練習課」</b>：不教新單字，只練五個動作——掃 QR 開學生入口、按 1／2／3、Wordwall 拖曳、Padlet 按 ＋ 錄音、按左上角 &lt; 回來。"),
     ("chk", "做好 Wordwall 與 Padlet（做法在 <a href=\"plan.html\">教案</a>「課前準備」），把兩個連結貼到 <a href=\"./#setup\">入口頁「老師設定」</a>，按儲存。"),
-    ("chk", "六台 iPad 掃入口頁 QR code，看得到 1、2、3 三個大按鈕。在 Padlet 按一次錄音讓 iPad 先允許麥克風。側邊靜音關掉、音量開大。"),
+    ("chk", "六台 iPad 掃入口頁 QR code，看得到 1、2、3 三個大按鈕。在 Padlet 按一次錄音，讓 iPad 先允許麥克風。側邊靜音關掉、音量開大。"),
     ("chk", "大螢幕用 Chrome 或 Edge 開 <a href=\"class.html\">上課簡報</a>，按 <kbd>F</kbd> 全螢幕，停在第 1 頁先點一下畫面。另開一個分頁登入 Wordwall 的「結果」頁。"),
     ("chk", "Spin 畫面按「🆕 新的一節課」兩下清掉舊紀錄；有人請假，到 Lunch Box Lab「教師工具」點掉座號。"),
     ("chk", "和 Ankita 對好：她講到 20:00，交棒句 <i>What food should we bring to the party?</i>；後 20 分鐘她當派對主人、發音示範、裁判。"),
-    ("tip", "這一節全英語。每一句都配一個固定動作，孩子看動作就懂；真的卡住就慢慢再說一次＋做動作＋指螢幕，說 <i>Watch me.</i> 直接示範。"),
+    ("tip", "這一節我用中文上課。英語只出現在今天要學的東西上：13 個食物、<i>I want some ___.</i>、<i>Can you count it?</i>，加上「口令」分頁那 10 句孩子本來就聽得懂的話。"),
    ]),
- dict(id="core", label="口令", kicker="整節課", title="一直重複的 22 句", note="每一句按 ▶ 聽一次、跟著唸一次。這 22 句練熟，整節課就夠用。", core=True, rows=[]),
- dict(id="s0", label="0:00 外師", kicker="0:00–20:00", title="Ankita 主教，我協助", note="她的簡報第 1–24 頁。我不翻譯。",
+ dict(id="core", label="口令", kicker="整節課", title="只有這 10 句用英語", core=True,
+   note="其他指令都用中文說。這 10 句孩子平常就在聽，配上固定的動作，不用翻譯。按 ▶ 可以聽發音。", rows=[]),
+ dict(id="words", label="單字", kicker="13 個食物", title="今天的字和句子", words=True,
+   note="每個字有兩個按鈕：單字、整句。上課時孩子在 iPad 上聽到的是同一個聲音。", rows=[]),
+ dict(id="s0", label="0:00 外師", kicker="0:00–20:00", title="Ankita 主教，我協助", note="她的簡報第 1–24 頁。這 20 分鐘是全英語，我不翻譯。",
    rows=[
-    ("do", "站在學生側後方：幫忙換頁、遞實物。孩子聽不懂時用動作、指圖片。記下兩位最需要幫忙的孩子。"),
+    ("do", "站在學生側後方：幫忙換頁、遞實物。孩子聽不懂時，我用動作、指圖片幫他，不出聲翻譯。"),
+    ("do", "順便記下兩位最需要幫忙的孩子，22:00 自學時先走到他們旁邊。"),
     ("do", "<b>18:00</b> 向 Ankita 比「2」（還有兩分鐘）。<b>19:30</b> 把大螢幕換到上課簡報第 1 頁。"),
-    ("ank", "What food should we bring to the party?"),
+    ("ank", "What food should we bring to the party?（交棒句）"),
    ]),
- dict(id="s1", label="20:00 接棒", kicker="20:00", title="任務與三個 I can", note="簡報第 1、2 頁・45 秒",
+ dict(id="s1", label="20:00 接棒", kicker="20:00", title="今天的任務", note="簡報第 1、2 頁・45 秒",
    rows=[
-    ("key", "第 1 頁<b>按一下</b>：出現問句。"),
-    ("say", "a01"),
+    ("key", "第 1 頁<b>按一下</b>：出現 Ankita 的問句。"),
+    ("zh", "謝謝 Ankita 老師。她剛剛問大家：派對要帶什麼吃的去？"),
     ("key", "<b>按一下</b>到第 2 頁，再<b>按三下</b>，一次出現一張卡。"),
-    ("say", "a02"), ("say", "a03"), ("say", "a04"), ("say", "a05"),
-    ("tip", "每出現一張卡，指著大字帶全班唸一次。"),
+    ("zh", "所以今天的任務很簡單——幫 Ankita 老師的派對準備吃的。"),
+    ("zh", "做三件事就好。第一，<b>聽</b>：聽得出是哪一種食物。第二，<b>說</b>：會說 <i>I want some ___.</i>。第三，<b>想</b>：這個東西數得出來嗎？"),
+    ("tip", "每出現一張卡，指著卡片上的大字唸一次就好，不用多解釋。"),
    ]),
- dict(id="s2", label="20:45 Spin", kicker="20:45", title="導學｜Cool English 單字＋Spin", note="第 3 頁・到 22:00",
+ dict(id="s2", label="20:45 Spin", kicker="20:45", title="導學｜先知道自己會多少", note="第 3 頁・到 22:00",
    rows=[
-    ("key", "<b>按一下</b>到第 3 頁（畫面寫 Words from Cool English），再<b>按一下</b>：出現 ✔ △ ?。"),
-    ("say", "b01"),
-    ("tip", "指著畫面那一行說一次就好，不用切到酷英網。"),
-    ("say", "b02"),
-    ("tip", "邊說邊做三個手勢，孩子跟著做一次。"),
-    ("say", "b03"),
+    ("key", "<b>按一下</b>到第 3 頁，再<b>按一下</b>：出現三個手勢。"),
+    ("zh", "今天的字，是老師從教育部的酷英網選出來的，跟課本這一課是同一批。"),
+    ("zh", "等一下看到每個字，先問自己：會了、有點熟、還是還不熟？用手比給我看。不會沒關係，今天就是來練的。"),
+    ("tip", "邊說邊做一次三個手勢：大拇指／手掌搖一搖／手放頭上。"),
     ("key", "<b>按一下</b>，再<b>按一下</b>：Spin 在簡報裡打開。"),
-    ("say", "b04"), ("say", "b05"),
-    ("do", "轉 3–4 個字，每個字都是同樣這幾句。看多數人的手勢按 ✔ △ ?（鍵盤 <kbd>3</kbd> <kbd>2</kbd> <kbd>1</kbd>）。"),
-    ("ank", "Say it with me.（第二次唸由她帶）"),
+    ("en", "c22"),
+    ("do", "轉 3–4 個字。每個字都照同一個順序：畫面先播發音 → 下面三句 → 看多數人的手勢按 ✔ △ ?（鍵盤 <kbd>3</kbd> <kbd>2</kbd> <kbd>1</kbd>）。"),
+    ("en", "c06"), ("en", "c07"), ("en", "c09"),
+    ("zh", "這個字是什麼？……對，米飯。（確認意思用中文，一句就好）"),
+    ("ank", "Say it with me.（第二次由她帶，孩子聽外師的發音）"),
     ("key", "22:00 按右下角「下一頁 →」。"),
    ]),
  dict(id="s3", label="22:00 Wordwall", kicker="22:00", title="自學｜Wordwall 配對", note="第 4 頁・每人一台 iPad・倒數 3:30",
    rows=[
-    ("key", "<b>按一下</b>：出現四個步驟和「▶ Watch me first」。"),
-    ("say", "d01"),
-    ("do", "點「▶ Watch me first」，Wordwall 在新分頁打開。示範一題。"),
-    ("say", "d02"),
+    ("key", "<b>按一下</b>：出現四個步驟和示範按鈕。"),
+    ("zh", "接下來每個人自己練習。先不要動 iPad，看老師做一次。"),
+    ("do", "點示範按鈕，Wordwall 在新分頁打開，拖一題給他們看。"),
+    ("zh", "把英文單字拖到對的圖片上。不知道怎麼唸，按一下單字，它會唸給你聽。"),
     ("do", "切回簡報分頁。"),
-    ("say", "d03"), ("say", "d04"),
+    ("zh", "好，拿起 iPad，按 1 號。先打自己的座號，再按開始。"),
     ("key", "再<b>按一下</b>：出現 GO!，計時開始。"),
-    ("say", "d05"),
-    ("st", "按入口的 <b>1</b> → 輸入座號 → 把單字拖到對的圖片上。點單字會唸出英文。"),
-    ("do", "先走到那兩位孩子旁邊，手指點螢幕示範，不替他做。看 Wordwall 結果頁，記下錯最多的一個字。"),
-    ("ank", "Say it with me.（蹲到孩子旁邊聽他唸、再示範）"),
-    ("say", "d06"), ("say", "d07"), ("say", "d08"),
-    ("tip", "把錯最多的那個字唸兩次（上面用 noodles 當例子）。這 20 秒就是「依評量結果給回饋」。"),
+    ("st", "按入口的 <b>1</b> → 輸入座號 → 把單字拖到對的圖片上。"),
+    ("do", "先走到那兩位孩子旁邊：手指點螢幕示範，不替他做。同時看 Wordwall 結果頁，記下最多人錯的一個字。"),
+    ("ank", "蹲到孩子旁邊聽他唸、再示範：Say it with me."),
+    ("zh", "剩 30 秒。"),
+    ("en", "c14"),
+    ("zh", "iPad 平放在桌上，手離開。"),
+    ("zh", "老師剛剛看到，這個字最多人卡住。我們一起再唸兩次。"),
+    ("en", "c07"),
+    ("tip", "這 20 秒是整節課最重要的地方：我是看了每個人的結果，才決定再教哪一個字。議課時可以直接講這一段。"),
    ]),
  dict(id="s4", label="26:00 Menu", kicker="26:00", title="共學｜Party Menu", note="第 5 頁・一組一台 iPad・倒數 3:30",
    rows=[
     ("key", "<b>按一下</b>換到第 5 頁。再<b>按一下</b>：規則。再<b>按一下</b>：三個角色。"),
-    ("say", "e01"), ("say", "e02"),
-    ("tip", "比 3，再比 1，指著 naan、curry、samosa 的圖。"),
-    ("say", "e03"), ("say", "e04"), ("say", "e05"),
+    ("zh", "現在是小組時間，一組一台 iPad。"),
+    ("zh", "每一組幫派對選三樣吃的，其中一樣要是印度的食物。"),
+    ("zh", "三個人三個工作。隊長負責按 iPad；檢查員負責問一句話；報告員最後帶全組把菜單唸出來。"),
+    ("zh", "檢查員要問的那一句是——"),
+    ("en", "c19"),
     ("key", "再<b>按一下</b>：GO!，計時開始。"),
-    ("st", "Leader 按入口的 <b>2</b>，三人各選一種食物，再一起選對的句子。Reporter 帶全組把菜單唸一次。"),
-    ("say", "e06"),
-    ("tip", "選錯時不給答案，只問這一句，指著畫面。答對說 <i>Nice job!</i>"),
+    ("st", "隊長按入口的 <b>2</b>，三人各選一種食物，再一起選出對的句子；報告員帶全組唸菜單。"),
+    ("tip", "孩子選錯時不講答案，只問 <i>Can you count it?</i>，等檢查員回答。"),
+    ("en", "c17"),
     ("ank", "What food is from India? … Yes! I love samosas!"),
-    ("say", "e07"),
+    ("en", "c14"),
+    ("zh", "iPad 平放。"),
    ]),
- dict(id="s5", label="30:00 Padlet", kicker="30:00", title="互學｜Padlet 錄音互評", note="第 6 頁・倒數 2:30",
+ dict(id="s5", label="30:00 Padlet", kicker="30:00", title="互學｜錄下來，給另一組聽", note="第 6 頁・倒數 2:30",
    rows=[
-    ("key", "<b>按一下</b>換到第 6 頁，再<b>按一下</b>：Team A 的句子、「▶ Open Padlet」，GO! 計時 2:30。"),
-    ("say", "f01"),
-    ("do", "點「▶ Open Padlet」，邊做邊說下一句的五個步驟。"),
-    ("say", "f02"), ("say", "f03"),
-    ("st", "每組在自己那一欄按 ＋ → 錄音 → 三人輪流說 <i>I want some ___.</i> → 發布。"),
-    ("key", "<b>按一下</b>：Team B 的回應句。"),
-    ("say", "f04"),
+    ("key", "<b>按一下</b>換到第 6 頁，再<b>按一下</b>：A 組的句子、開啟 Padlet 的按鈕，計時開始。"),
+    ("zh", "接下來，把你們的菜單錄下來，給另一組聽。一樣，先看老師做一次。"),
+    ("do", "點開 Padlet，真的做一次，邊做邊說下面這一句。"),
+    ("zh", "按加號、按麥克風、說出你們的菜單、按停止、按發布。五個步驟。"),
+    ("zh", "隊長按 3 號。三個人輪流，每個人說一句 <i>I want some ___.</i>"),
+    ("st", "每組在自己那一欄按 ＋ → 錄音 → 三人輪流說 → 發布。"),
+    ("key", "<b>按一下</b>：B 組的回應句。"),
+    ("zh", "我們先聽 A 組的。"),
     ("do", "在大螢幕的 Padlet 播放 A 組的錄音。"),
-    ("say", "f05"),
-    ("key", "<b>按一下</b>：Checker 的問題。"),
-    ("say", "f06"), ("say", "f07"),
-    ("tip", "有錯才說 <i>Fix it, and record it again.</i>——這就是「依它組意見修改」。沒錯就給一個 👍。"),
-    ("say", "f08"),
+    ("zh", "B 組，你們聽到什麼？說出一樣他們選的食物。"),
+    ("key", "<b>按一下</b>：檢查員的問題。"),
+    ("zh", "檢查員，他們有沒有哪個字該加 s 卻沒加？"),
+    ("en", "c19"),
+    ("zh", "有的話，A 組改一下，再錄一次。"),
+    ("tip", "有錯才重錄——這就是觀課表上的「依它組意見修改」。沒錯就給一個 👍，然後換 B 組。"),
     ("ank", "Thank you!（每組聽完說一次）"),
    ]),
- dict(id="s6", label="33:00 Count it", kicker="33:00", title="導學｜Can you count it?＋Impostor", note="第 7 頁・2 分鐘",
+ dict(id="s6", label="33:00 數數看", kicker="33:00", title="導學｜數得出來嗎？", note="第 7 頁・2 分鐘",
    rows=[
     ("key", "<b>按一下</b>換到第 7 頁，再<b>按一下</b>：YES 那一欄。"),
-    ("say", "g01"),
+    ("zh", "蘋果，數得出來嗎？一顆、兩顆、三顆——數得出來，所以後面加 s，<i>apples</i>。"),
+    ("en", "c19"),
     ("key", "再<b>按一下</b>：NO 那一欄。"),
-    ("say", "g02"), ("say", "g03"),
-    ("tip", "規則唸兩次，讓孩子自己說出來。"),
+    ("zh", "那飯呢？一粒一粒數不完，所以不加 s，就是 <i>rice</i>。"),
+    ("zh", "誰可以用自己的話，把這個規則再說一次？"),
+    ("tip", "規則讓孩子說，我只補一句：「數得出來加 s，數不出來不加。」"),
     ("key", "<b>按兩下</b>：Impostor 在簡報裡打開。"),
-    ("say", "g04"),
+    ("zh", "現在來抓內鬼。這句話裡，哪一個字怪怪的？"),
     ("do", "孩子指出來，我點那個字；整句都對就按「沒有內鬼」。抓 2 句。"),
     ("ank", "把畫面上的句子照唸（錯的也照唸）。"),
     ("key", "35:00 按「下一頁 →」。"),
@@ -124,23 +141,30 @@ STEPS = [
  dict(id="s7", label="35:00 Speed", kicker="35:00", title="統整｜Speed Round", note="第 8 頁・到 38:30・每個人至少開口一次",
    rows=[
     ("key", "<b>按一下</b>：兩隊。再<b>按一下</b>：規則。再<b>按兩下</b>：Speed Round 在簡報裡打開。"),
-    ("say", "h01"), ("say", "h02"), ("say", "h03"), ("say", "h04"),
-    ("do", "按「🎲 抽一位」（空白鍵）→ 唸座號 → 說對按 ✓（<kbd>1</kbd>），沒說出來按 ✗（<kbd>2</kbd>）。"),
-    ("say", "h05"), ("say", "h06"), ("say", "h07"),
-    ("ank", "當裁判，重複正確句子：I want some samosas. Great!"),
-    ("say", "h08"),
+    ("zh", "最後是比賽。1、3、5 號一隊，2、4、6 號一隊。"),
+    ("zh", "抽到你的號碼就站起來，十秒內說一句 <i>I want some ___.</i>，說對就幫你的隊拿一分。"),
+    ("en", "c22"),
+    ("do", "按「🎲 抽一位」（空白鍵）→ 唸出座號 → 說對按 ✓（鍵盤 <kbd>1</kbd>），沒說出來按 ✗（鍵盤 <kbd>2</kbd>）。"),
+    ("zh", "（有人卡住時）沒關係，大家一起幫他。"),
+    ("en", "c07"), ("en", "c18"),
+    ("ank", "當裁判，把正確的句子重複一次：I want some samosas. Great!"),
+    ("zh", "兩隊都很厲害，給自己拍拍手。（唸出畫面上的分數）"),
     ("key", "38:30 按「下一頁 →」。"),
    ]),
- dict(id="s8", label="38:30 結尾", kicker="38:30", title="自我檢核與離場句", note="第 9、10 頁・90 秒・離場句不能省",
+ dict(id="s8", label="38:30 結尾", kicker="38:30", title="回頭看，然後對 Ankita 說一句", note="第 9、10 頁・90 秒・離場那一句不能省",
    rows=[
     ("key", "第 9 頁<b>按三下</b>，一次一張卡。"),
-    ("say", "i01"), ("say", "i02"), ("say", "i03"), ("say", "i04"),
+    ("zh", "回頭看今天的三件事。第一，聽——聽得出食物的英文了嗎？比給我看。"),
+    ("en", "c09"),
+    ("zh", "第二，說——會說 <i>I want some ___.</i> 了嗎？"),
+    ("zh", "第三，想——知道什麼時候要加 s 了嗎？"),
+    ("zh", "還不熟的，下次上課我們再練，不用急。"),
     ("key", "<b>按一下</b>到第 10 頁，再<b>按兩下</b>：出現兩句對話。"),
-    ("say", "i05"),
+    ("zh", "最後一件事。排隊，走到 Ankita 老師面前，跟她說你想吃什麼。"),
     ("st", "I want some ___!（每個人對 Ankita 說一句）"),
     ("ank", "Here you are! Happy Diwali!（和每個孩子擊掌）"),
     ("key", "再<b>按兩下</b>：回家任務和煙火。"),
-    ("say", "i06"),
+    ("zh", "今天晚餐的時候，用英語跟家人說一次你想吃什麼。Happy Diwali！"),
    ]),
  dict(id="after", label="課後／省時", kicker="下課後", title="課後 5 分鐘與省時順序", note="學生不用操作。",
    rows=[
@@ -150,19 +174,33 @@ STEPS = [
     ("num", "1｜<b>Spin</b> 只轉 2 個字。"),
     ("num", "2｜<b>Padlet</b> 只錄 A 組，B 組直接口頭說菜單。"),
     ("num", "3｜<b>Impostor</b> 只抓 1 句。"),
-    ("num", "4｜<b>自我檢核</b> 只做 Number two。"),
-    ("tip", "<b>不能省</b>：離場句。每人對 Ankita 說一句 <i>I want some ___.</i>"),
+    ("num", "4｜<b>回頭看</b> 只問第二件事（說）。"),
+    ("tip", "<b>不能省</b>：離場那一句。每人對 Ankita 說一句 <i>I want some ___.</i>"),
    ]),
  dict(id="fix", label="應變", kicker="臨時狀況", title="出狀況就看這一頁", note="先處理孩子，不要停下來修機器。",
    rows=[
-    ("two", "孩子聽不懂指令|慢慢再說一次＋做動作＋指螢幕；說 <i>Watch me.</i> 直接示範。"),
+    ("two", "孩子聽不懂要做什麼|用中文再說一次，同時自己做一次給他看。"),
     ("two", "Padlet 不能錄音|全組對著大螢幕直接說，我按 👍；課後再補錄。"),
     ("two", "Wordwall 打不開|在大螢幕全班一起玩：我拖、孩子說，再進 Party Menu。"),
     ("two", "某台 iPad 沒聲音|看側邊靜音與音量；不行就和旁邊同學共用。"),
     ("two", "孩子回不到學生入口|按 Safari 左上角的 &lt;；還是不行重新掃 QR code。"),
     ("two", "Speed Round 說不出來|10 秒到全班一起唸，按 ✗ 再練，說 <i>Great try!</i>"),
     ("two", "簡報按太快|點畫面最左邊或按 <kbd>←</kbd>；數字鍵 <kbd>1</kbd>–<kbd>9</kbd>、<kbd>0</kbd> 跳頁。"),
-    ("two", "孩子吵|按 <kbd>B</kbd> 出現 Eyes on me! 大畫面，等安靜再按一下回來。"),
+    ("two", "孩子吵|按 <kbd>B</kbd> 出現「看老師」大畫面，等安靜再按一下回來。"),
+   ]),
+ dict(id="ai", label="科技怎麼講", kicker="議課用", title="被問到科技，我這樣回答", note="每一項都是這節課真的有用到的，照實講就好。",
+   rows=[
+    ("h", "這節課用了什麼、各自做什麼"),
+    ("two", "AI 語音|13 個單字和 <i>I want some ___.</i> 的示範發音，是用 ElevenLabs 合成的 AI 語音。好處是每個字發音一致、孩子可以自己重播。它不是真人錄音，我對外都這樣說明。"),
+    ("two", "自己做的教具|Spin、Party Menu、Impostor、Speed Round 是我和 AI 一起寫出來的網頁（Lunch Box Lab）。怎麼教是我決定的，AI 幫我把想法變成程式。紀錄只存在教室的 iPad 裡。"),
+    ("two", "Wordwall|自學。每個孩子做完，我在結果頁馬上看到誰、哪個字錯，當場決定再教哪個字。"),
+    ("two", "Padlet|互學。小組錄音，另一組聽完給意見，有錯就重錄。"),
+    ("two", "酷英網|單字的來源：國小區「課本戰力提升包」翰林版 Here We Go!，和「主題式字彙學習」的 Food 主題。"),
+    ("two", "因材網|課後把簡報、Wordwall 成績、Padlet 連結放上去，留下學習紀錄。學生上課不用操作。"),
+    ("h", "常被問的三個問題"),
+    ("two", "科技的角色？|發音、計時、抽籤、記錄，這些交給科技。這樣我才有空做老師才能做的事：看著結果決定下一步教什麼，還有走到那個不敢開口的孩子旁邊。"),
+    ("two", "會不會太多軟體？|學生的畫面只有 1、2、3 三個按鈕，每個工具只做一件事，而且我都先示範一次。"),
+    ("two", "為什麼用中文上課？|這個班學得慢、iPad 才用幾個月。指令用中文，孩子不用猜老師要他做什麼，力氣可以留給今天要學的那一句英語。英語的輸入，前 20 分鐘有外師全英語，後 20 分鐘每個活動也都有。"),
    ]),
  dict(id="ank", label="Ankita", kicker="For Ankita", title="Your lines after 20:00", note="You lead until 20:00. After that you are the party host. Short, slow sentences.", en=True,
    rows=[
@@ -177,24 +215,20 @@ STEPS = [
    ]),
 ]
 
-TAGS = {"key": ("按鍵", "k"), "do": ("我做", "d"), "st": ("學生", "s"), "ank": ("Ankita", "a"), "tip": ("提醒", "t")}
+TAGS = {"zh": "我說", "key": "按鍵", "do": "我做", "st": "學生", "ank": "Ankita", "tip": "提醒"}
 
 
 def build():
     L = json.load(open(os.path.join(HERE, "lines.json"), encoding="utf-8"))
-    by_id, group_of = {}, {}
-    for g in L["groups"]:
-        for x in g["lines"]:
-            by_id[x["id"]] = x
-            group_of[x["id"]] = g["id"]
-    core = [x for g in L["groups"] if g["id"] == "core" for x in g["lines"]]
+    PH = {x["id"]: x for x in L["phrases"]}
+    WORDS = L["words"]
 
-    def say(lid):
-        x = by_id[lid]
+    def en(pid):
+        x = PH[pid]
         hint = x["zh"] + (("・" + x["do"]) if x.get("do") else "")
         return ('<div class="row say"><button class="play" data-a="%s" aria-label="播放 %s">▶</button>'
                 '<div class="rt"><p class="en">%s</p><p class="zh">%s</p></div></div>'
-                % (lid, html.escape(x["en"], True), html.escape(x["en"]), hint))
+                % (pid, html.escape(x["en"], True), html.escape(x["en"]), hint))
 
     def other(kind, text):
         if kind == "chk":
@@ -206,33 +240,49 @@ def build():
         if kind == "two":
             a, b = text.split("|", 1)
             return '<div class="row two"><b>%s</b><span>%s</span></div>' % (a, b)
-        lab, cls = TAGS[kind]
         return ('<div class="row %s"><span class="tg">%s</span><div class="rt"><p>%s</p></div></div>'
-                % (kind, lab, text))
+                % (kind, TAGS[kind], text))
 
-    tabs, panels = [], []
+    tabs, panels, n_audio = [], [], set()
     for i, s in enumerate(STEPS):
         tabs.append('<button class="tab" role="tab" id="tab-%s" aria-controls="p-%s" aria-selected="%s" data-p="%s">'
                     '<small>%s</small><b>%s</b></button>'
                     % (s["id"], s["id"], "true" if i == 0 else "false", s["id"],
                        html.escape(s["kicker"]), html.escape(s["label"])))
-        body = []
+        body, said = [], []
         if s.get("core"):
             body.append('<div class="cards">')
-            for x in core:
+            for x in L["phrases"]:
+                said.append(x["id"])
                 body.append('<button class="card" data-a="%s"><span class="pl">▶</span>'
-                            '<span class="ct"><b>%s</b><i>%s</i></span></button>'
-                            % (x["id"], html.escape(x["en"]), html.escape(x["zh"])))
+                            '<span class="ct"><b>%s</b><i>%s</i><u>%s</u></span></button>'
+                            % (x["id"], html.escape(x["en"]), html.escape(x["zh"]), html.escape(x["do"])))
             body.append('</div>')
-            body.append('<p class="foot">動作：' + '　'.join(
-                '<span>%s<i>%s</i></span>' % (html.escape(x["en"]), html.escape(x["do"])) for x in core[:0]) + '</p>')
+        elif s.get("words"):
+            body.append('<div class="words">')
+            for w in WORDS:
+                form = w["pl"] or w["en"]
+                said.append("w_" + w["id"])
+                body.append(
+                    '<div class="word"><div class="wt"><b>%s</b><i>%s</i><u class="%s">%s</u></div>'
+                    '<div class="wb"><button class="play sm" data-a="w_%s" aria-label="播放 %s">▶</button>'
+                    '<button class="sent" data-a="s_%s">▶ I want some %s.</button></div></div>'
+                    % (html.escape(w["en"]), html.escape(w["zh"]), "c1" if w["count"] else "c0",
+                       ("數得出來・加 s" if w["count"] else "數不出來・不加 s"),
+                       w["id"], html.escape(w["en"], True), w["id"], html.escape(form)))
+            body.append('</div>')
         else:
             body.append('<div class="rows">')
             for kind, text in s["rows"]:
-                body.append(say(text) if kind == "say" else other(kind, text))
+                if kind == "en":
+                    said.append(text)
+                    body.append(en(text))
+                else:
+                    body.append(other(kind, text))
             body.append('</div>')
-        said = [t for k, t in s["rows"] if k == "say"]
-        allbtn = ('<button class="seq" data-seq="%s">▶ 播放這一段（%d 句）</button>' % (",".join(said), len(said))) if said else ""
+        n_audio.update(said)
+        label = "▶ 13 個字聽一遍" if s.get("words") else "▶ 聽這一段的英語（%d 句）" % len(said)
+        allbtn = ('<button class="seq" data-seq="%s">%s</button>' % (",".join(said), label)) if said else ""
         panels.append('<section class="panel%s" role="tabpanel" id="p-%s" aria-labelledby="tab-%s"%s>'
                       '<header class="ph"><div><h2>%s</h2><p>%s</p></div>%s</header>%s</section>'
                       % (" en" if s.get("en") else "", s["id"], s["id"], "" if i == 0 else " hidden",
@@ -240,9 +290,9 @@ def build():
                          '<div class="fit">' + "".join(body) + '</div>'))
 
     out = TPL.replace("{{TABS}}", "\n".join(tabs)).replace("{{PANELS}}", "\n".join(panels))
-    out = out.replace("{{VER}}", VERSION).replace("{{N}}", str(len(by_id)))
+    out = out.replace("{{VER}}", VERSION)
     open(os.path.join(HERE, "script.html"), "w", encoding="utf-8").write(out)
-    print("script.html  tabs=%d  lines=%d  %d bytes" % (len(STEPS), len(by_id), len(out)))
+    print("script.html  tabs=%d  %d bytes" % (len(STEPS), len(out)))
 
 
 TPL = r"""<!doctype html>
@@ -325,6 +375,10 @@ h3.sub{margin:16px 0 8px;font:800 16px/1.3 var(--zh);color:var(--gold)}
 .rt .en{font:800 19px/1.3 var(--f);letter-spacing:.2px}
 .rt .zh{margin-top:2px;color:var(--mut);font-size:13px}
 .row.say{background:rgba(255,197,49,.1);border-color:rgba(255,197,49,.34)}
+.row.zh{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.26)}
+.row.zh .tg{background:var(--ink);color:#241700}
+.row.zh .rt p{font:700 17.5px/1.5 var(--zh)}
+.row.zh .rt p i{font:800 18.5px/1.3 var(--f)}
 .play{appearance:none;cursor:pointer;border:0;width:40px;height:40px;border-radius:50%;
  background:var(--gold);color:#241700;font:700 15px/1 var(--f);padding-left:2px;flex:0 0 auto}
 .play:active{transform:scale(.94)}
@@ -357,15 +411,29 @@ i{font-style:normal;color:var(--gold)}
 .row.two i,.panel.en i{color:inherit}
 
 /* the 22 commands */
-.cards{display:grid;gap:7px;grid-template-columns:repeat(auto-fill,minmax(236px,1fr))}
+.cards{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
 .card{display:grid;grid-template-columns:auto 1fr;gap:9px;align-items:center;text-align:left;cursor:pointer;
  background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:8px 10px;color:var(--ink)}
 .card:hover{background:rgba(255,255,255,.13)}
 .card .pl{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--gold);
  color:#241700;font:700 12px/1 var(--f);padding-left:2px}
 .card[data-on=1] .pl{background:var(--mint)}
-.card b{display:block;font:800 16.5px/1.25 var(--f)}
-.card i{display:block;font-style:normal;color:var(--mut);font-size:12px;font-family:var(--zh)}
+.card b{display:block;font:800 18px/1.25 var(--f)}
+.card i{display:block;font-style:normal;color:var(--ink);font-size:13.5px;font-family:var(--zh)}
+.card u{display:block;text-decoration:none;color:var(--mut);font-size:12px;font-family:var(--zh)}
+.words{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(214px,1fr))}
+.word{display:grid;gap:8px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.word .wt b{display:block;font:800 22px/1.15 var(--f)}
+.word .wt i{display:inline-block;margin-right:8px;color:var(--ink);font-size:14px}
+.word .wt u{text-decoration:none;font-size:11.5px;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.word .wt u.c1{background:rgba(95,230,210,.18);color:var(--mint)}
+.word .wt u.c0{background:rgba(255,138,192,.18);color:var(--pink)}
+.word .wb{display:flex;gap:8px;align-items:center}
+.play.sm{width:34px;height:34px;font-size:13px}
+.sent{appearance:none;cursor:pointer;flex:1 1 auto;min-width:0;text-align:left;border:1px solid rgba(255,197,49,.4);
+ background:rgba(255,197,49,.1);color:var(--ink);border-radius:999px;padding:8px 12px;font:700 13.5px/1.2 var(--f);
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sent[data-on="1"]{background:var(--mint);color:#06302A;border-color:var(--mint)}
 .foot{display:none}
 
 .bar{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:5px 8px 0;
@@ -400,16 +468,18 @@ i{font-style:normal;color:var(--gold)}
    <button id="echo" aria-pressed="false">🔁 跟著唸</button>
   </div>
   <span class="sp"></span>
+  <a class="lk" href="talk.html">說課簡報</a>
   <a class="lk" href="class.html">上課簡報</a>
   <a class="lk" href="plan.html">教案</a>
   <a class="lk" href="./">入口頁</a>
+  <a class="lk" href="script-en.html" style="opacity:.7">全英語版</a>
  </div>
  <div class="rail" role="tablist" aria-label="腳本分頁">
 {{TABS}}
  </div>
 {{PANELS}}
  <div class="bar">
-  <span><span class="hid"><kbd>←</kbd> <kbd>→</kbd> 換分頁・<kbd>空白</kbd> 播放這一段・</span>全部 {{N}} 句都是 ElevenLabs 語音（合成語音，不是真人錄音）</span>
+  <span><span class="hid"><kbd>←</kbd> <kbd>→</kbd> 換分頁・<kbd>空白</kbd> 聽這一段的英語・</span>中文上課，英語只留在要學的字和句子。聲音是 ElevenLabs 語音（合成，不是真人錄音）</span>
   <span>v{{VER}}</span>
  </div>
 </div>
@@ -476,7 +546,7 @@ i{font-style:normal;color:var(--gold)}
   var list=seq.dataset.seq.split(',');
   mark(cur,false);
   if(qi>=list.length){stop();return;}
-  var id=list[qi++],el=$('.play[data-a="'+id+'"]',seq.closest('.panel'));
+  var id=list[qi++],el=$('[data-a="'+id+'"]',seq.closest('.panel'));
   if(el&&el.scrollIntoView)el.scrollIntoView({block:'nearest',behavior:'smooth'});
   play(id,el);
  }
