@@ -19,7 +19,7 @@
 | `plan.html` | 教案：素養導向設計、理論基礎、課綱對應、流程、評量、觀課焦點 |
 
 ## 流程（單一事實來源，四個檔案與 Lunch Box Lab 的 `DEFAULT_PHASES` 要一致）
-0–20 Ankita 簡報 1–24 頁 → 20:00 交棒與任務 → 20:45 Cool English 一句＋Spin → 22:00 自學 Wordwall（計時 3:30）→ 26:00 共學 Party Menu（3:30）→ 30:00 互學 Padlet 錄音互評（2:30）→ 33:00 Can you count it?＋Impostor → 35:00 Speed Round（中師主持）→ 38:30 自我檢核＋對 Ankita 說離場句 → 課後教材放因材網。全程不用紙本。
+0–20 Ankita 簡報 1–24 頁 → 20:00 交棒與任務 → 20:45 Spin → 22:00 自學 Wordwall（計時 3:30）→ 26:00 共學 Party Menu（3:30）→ 30:00 互學 Padlet 錄音互評（2:30）→ 33:00 Can you count it?＋Impostor → 35:00 Speed Round（中師主持）→ 38:30 自我檢核＋對 Ankita 說離場句。全程不用紙本。（115.11.30 管理者要求拿掉酷英網與因材網，各頁都不再提。）
 
 ## 上課簡報怎麼運作
 - 1920×1080 舞台等比例縮放；一直按「下一步」（點畫面右側、→、空白鍵）。每頁的步驟用 `data-s`，計時頁 `data-timer`（秒）＋`data-go`（第幾步開始倒數），要開 Lunch Box Lab 的頁面 `data-lab`（`spin`／`impostor`／`speed`）。

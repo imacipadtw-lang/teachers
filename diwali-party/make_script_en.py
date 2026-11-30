@@ -52,11 +52,9 @@ STEPS = [
     ("say", "a02"), ("say", "a03"), ("say", "a04"), ("say", "a05"),
     ("tip", "每出現一張卡，指著大字帶全班唸一次。"),
    ]),
- dict(id="s2", label="20:45 Spin", kicker="20:45", title="導學｜Cool English 單字＋Spin", note="第 3 頁・到 22:00",
+ dict(id="s2", label="20:45 Spin", kicker="20:45", title="導學｜Spin", note="第 3 頁・到 22:00",
    rows=[
-    ("key", "<b>按一下</b>到第 3 頁（畫面寫 Words from Cool English），再<b>按一下</b>：出現 ✔ △ ?。"),
-    ("say", "b01"),
-    ("tip", "指著畫面那一行說一次就好，不用切到酷英網。"),
+    ("key", "<b>按一下</b>到第 3 頁，再<b>按一下</b>：出現 ✔ △ ?。"),
     ("say", "b02"),
     ("tip", "邊說邊做三個手勢，孩子跟著做一次。"),
     ("say", "b03"),
@@ -148,7 +146,6 @@ STEPS = [
    ]),
  dict(id="after", label="課後／省時", kicker="下課後", title="課後 5 分鐘與省時順序", note="學生不用操作。",
    rows=[
-    ("chk", "把上課簡報、Wordwall、Padlet 三個連結和 Wordwall 成績截圖放到<b>因材網</b>老師教材區，當作這一課的數位教材與學習紀錄。"),
     ("chk", "在 Lunch Box Lab「學習證據」看課前、課後的 ✔ △ ? 與每人開口次數，帶到議課。"),
     ("h", "時間不夠時，照這個順序省"),
     ("num", "1｜<b>Spin</b> 只轉 2 個字。"),
