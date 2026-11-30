@@ -734,6 +734,7 @@ function openLab(){const sl=slides[cur];if(!sl.dataset.lab)return;labOpen=true;l
  labTimer.set(+sl.dataset.labsec||120);labTimer.start();startClock();try{fr.focus();}catch(e){}}
 function closeLab(advance){labOpen=false;lab.hidden=true;clearTimeout(labTO);labMsg.hidden=true;labTimer.pause();labDone[cur]=true;try{window.focus();}catch(e){}if(advance&&cur<LAST)go(cur+1,0);else paint();}
 let LINKS={};try{LINKS=JSON.parse(localStorage.getItem('dp.links')||'{}')||{};}catch(e){}
+if(!/^https:\/\//.test(LINKS.wordwall||''))LINKS.wordwall='https://wordwall.net/resource/125078397?wwmethod=link&wwref=a28gwsk36jyn5z8uyl4x';   /* 老師 115.11.30 給的 Wordwall 連結 */
 $$('[data-ext]').forEach(b=>{const k=b.dataset.ext,u=/^https:\/\//.test(LINKS[k]||'')?LINKS[k]:'';
  if(!u){b.classList.add('unset');b.textContent='先到入口頁貼上 '+(k==='wordwall'?'Wordwall':'Padlet')+' 連結';}
  b.onclick=e=>{e.stopPropagation();if(u)window.open(u,'_blank','noopener');else location.href='./#setup';};});

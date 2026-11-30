@@ -636,7 +636,7 @@ const grid=$('#grid'),GW=['rice','cream','egg','hamburger','cake','apple','noodl
 const kidfr=$('#kidfr');let kidOn=false;
 function kidLoad(){if(kidOn)return;kidOn=true;let L={};try{L=JSON.parse(localStorage.getItem('dp.links')||'{}')||{};}catch(e){}
   const ok=u=>/^https:\/\/([a-z0-9-]+\.)*(wordwall\.net|padlet\.com|padlet\.org)\//i.test(u||'');
-  kidfr.src='kids.html#w='+encodeURIComponent(ok(L.wordwall)?L.wordwall:'https://wordwall.net/')+'&p='+encodeURIComponent(ok(L.padlet)?L.padlet:'https://padlet.com/');}
+  kidfr.src='kids.html#w='+encodeURIComponent(ok(L.wordwall)?L.wordwall:'https://wordwall.net/resource/125078397?wwmethod=link&wwref=a28gwsk36jyn5z8uyl4x')+'&p='+encodeURIComponent(ok(L.padlet)?L.padlet:'https://padlet.com/');}
 
 /* ---------- 12 the audience become the students ---------- */
 try{$('#home14').textContent=new URL('./',location.href).href.replace(/^https?:\/\//,'').replace(/\/$/,'');}catch(e){}

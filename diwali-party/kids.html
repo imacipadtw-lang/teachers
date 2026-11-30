@@ -38,6 +38,7 @@ a.go.off{background:#C9C3DD;box-shadow:0 10px 0 #6A6383;border-color:#6A6383}
   /* the teacher's Wordwall and Padlet links travel in the address (set on the entry page): kids.html#w=...&p=... */
   var q={};try{location.hash.slice(1).split('&').forEach(function(x){var i=x.indexOf('=');if(i>0)q[x.slice(0,i)]=decodeURIComponent(x.slice(i+1));});}catch(e){}
   var ok=function(u){return /^https:\/\/([a-z0-9-]+\.)*(wordwall\.net|padlet\.com|padlet\.org)\//i.test(u||'');};
+  if(!ok(q.w))q.w='https://wordwall.net/resource/125078397?wwmethod=link&wwref=a28gwsk36jyn5z8uyl4x';   /* 老師 115.11.30 給的 Wordwall 連結 */
   ['g1','g3'].forEach(function(id){var a=document.getElementById(id),u=q[a.dataset.k];
     if(ok(u))a.href=u;else{a.classList.add('off');a.removeAttribute('href');a.querySelector('span').textContent='請老師先在入口頁設定連結';}});
 })();
