@@ -83,8 +83,8 @@ a{color:var(--gold)}
 <script>
 (function(){
  var K='dp.links',L={};try{L=JSON.parse(localStorage.getItem(K)||'{}')||{};}catch(e){}
- /* 老師 115.11.30 給的 Wordwall 連結：這台電腦沒有另外設定時就用這一個 */
- var WW='https://wordwall.net/resource/125078397?wwmethod=link&wwref=a28gwsk36jyn5z8uyl4x';if(!L.wordwall)L.wordwall=WW;
+ /* 老師 115.11.30 給的 Wordwall 指派作業連結：這台電腦沒有另外設定時就用這一個 */
+ var WW='https://wordwall.net/play/125078/397/409?wwmethod=link';if(!L.wordwall)L.wordwall=WW;
  var w=document.getElementById('in-w'),p=document.getElementById('in-p'),msg=document.getElementById('msg');
  w.value=L.wordwall||'';p.value=L.padlet||'';
  var ok=function(u,host){return u===''||new RegExp('^https://([a-z0-9-]+\\.)*'+host+'/','i').test(u);};
