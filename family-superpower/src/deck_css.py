@@ -120,3 +120,20 @@ h3 { font-size: 48px; font-weight: 900; line-height: 1.2; }
 .tape-b { background: rgba(125,187,240,0.72); transform: rotate(5deg); }
 .chip { font-size: 32px; font-weight: 900; color: #23264A; padding: 12px 28px; border-radius: 16px; border: 4px solid #23264A; box-shadow: 6px 6px 0 #23264A; }
 """
+CSS += r"""
+/* ===== learning goals & assessment ===== */
+.goal { box-sizing: border-box; font-size: 26px; font-weight: 900; color: #23264A; border: 4px solid #23264A; border-radius: 999px; padding: 6px 24px; white-space: nowrap; box-shadow: 4px 4px 0 #23264A; }
+.f-cream { background: #FFFFFF; }
+.gcards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 40px; }
+.gcard { border: 6px solid #23264A; border-radius: 32px; padding: 32px 34px; box-shadow: 12px 12px 0 #23264A; display: flex; flex-direction: column; gap: 12px; }
+.g-num { font-size: 52px; font-weight: 900; line-height: 1.1; color: #23264A; }
+.g-page { font-size: 26px; font-weight: 700; color: #23264A; }
+.g-t { font-size: 36px; font-weight: 900; line-height: 1.4; color: #23264A; }
+.g-chk { font-size: 26px; font-weight: 700; color: #23264A; background: #FFFFFF; border-radius: 999px; padding: 6px 20px; align-self: flex-start; margin-top: 8px; }
+.timer-fill.t180 { animation-duration: 180s; }
+.sumgrid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 40px; }
+.sumcard { border: 6px solid #23264A; border-radius: 32px; box-shadow: 12px 12px 0 #23264A; overflow: hidden; display: flex; flex-direction: column; }
+.sum-h { font-size: 38px; font-weight: 900; color: #23264A; padding: 20px 28px; border-bottom: 6px solid #23264A; }
+.sum-b { font-size: 34px; font-weight: 700; line-height: 1.6; color: #23264A; padding: 24px 28px; }
+.rate { font-size: 32px; font-weight: 700; line-height: 1.5; color: #23264A; background: #FFFFFF; border: 4px solid #23264A; border-radius: 20px; padding: 14px 24px; }
+"""
