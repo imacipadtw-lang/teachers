@@ -7,7 +7,8 @@ const {
   BorderStyle, ShadingType, VerticalAlign, VerticalMergeType, Footer, PageNumber, TableLayoutType, HeightRule,
 } = require('docx');
 
-const FONT = { ascii: 'Times New Roman', hAnsi: 'Times New Roman', eastAsia: 'DFKai-SB', cs: 'Times New Roman' };
+// 字型名稱寫中文「標楷體」：Windows、Mac、iPad 的 Word 都認得；寫 DFKai-SB 只有 Windows 認得（115.12.4 管理者要求全文標楷體）
+const FONT = { ascii: '標楷體', hAnsi: '標楷體', eastAsia: '標楷體', cs: '標楷體' };
 const W = 10206;                       // A4 寬 11906 − 左右邊界 850×2
 const LABEL = 'EEECE1', BAND = 'D9D9D9';
 
@@ -168,7 +169,7 @@ const children = [
   H2('二、教學單元設計'),
   t2,
   P('註：本表單參考國教院研究計畫團隊原設計教案格式。', { size: 20, before: 60 }),
-  H2('教學單元：Food for Ankita’s Diwali Party'),
+  H2('教學單元：Food for Ankita\'s Diwali Party'),
   H3('評分表格'),
   tR,
   H3('使用說明'),
@@ -187,7 +188,7 @@ const children = [
 ];
 
 const doc = new Document({
-  creator: D.designerPlain, title: '南投縣主題式教學設計教案：Food for Ankita’s Diwali Party',
+  creator: D.designerPlain, title: '南投縣主題式教學設計教案：Food for Ankita\'s Diwali Party',
   styles: { default: { document: { run: { font: FONT, size: 22 }, paragraph: { spacing: { line: 300 } } } } },
   sections: [{
     properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 850, bottom: 850, left: 850, right: 850, header: 400, footer: 400 } } },
