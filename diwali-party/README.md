@@ -16,7 +16,7 @@
 | `voice/<id>.mp3` | 73 句的 ElevenLabs 語音（Emma - Bright Kids Educator，`eleven_multilingual_v2`）。**合成語音，不是真人錄音**，畫面與文件都要這樣寫 |
 | `make_voice.py` | 語音流程：`plan` 分批並印出要錄的文字、`cut` 把錄好的批次切回每一句 |
 | `kids.html` | 學生入口：只有 1 Wordwall、2 Party Menu、3 Padlet 三個大按鈕；Wordwall／Padlet 連結從網址 `#w=…&p=…` 讀（入口頁「老師設定」產生 QR） |
-| `plan.html` | 教案：素養導向設計、理論基礎、課綱對應、流程、評量、觀課焦點 |
+| `plan.html` | 教案（115.12.4 重寫）：基本資料、設計理念、學生分析、課綱對應、學習目標、數位工具、教學活動（中師／外師／學生分欄）、評量、差異化、觀課焦點與兩張觀課表對照、課前準備。用第一人稱、平常的口氣寫；條文逐條對過教育部課綱原文。公開版不放老師姓名；有姓名的正式版在老師自己的 Claude 文件裡，兩邊內容要一起改 |
 
 ## 流程（單一事實來源，四個檔案與 Lunch Box Lab 的 `DEFAULT_PHASES` 要一致）
 0–20 Ankita 簡報 1–24 頁 → 20:00 交棒與任務 → 20:45 Spin → 22:00 自學 Wordwall（計時 3:30）→ 26:00 共學 Party Menu（3:30）→ 30:00 互學 Padlet 錄音互評（2:30）→ 33:00 Can you count it?＋Impostor → 35:00 Speed Round（中師主持）→ 38:30 自我檢核＋對 Ankita 說離場句。全程不用紙本。（115.11.30 管理者要求拿掉酷英網與因材網，各頁都不再提。）
