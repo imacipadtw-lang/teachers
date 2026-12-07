@@ -1,0 +1,294 @@
+// Cute, simple SVG illustrations drawn in code (original characters).
+(function () {
+  const C = {
+    sky1: "#BFE6FF", sky2: "#E9F7FF", grass: "#9ED46B", grass2: "#86C255", tree: "#5DB85C", tree2: "#4CA84E",
+    trunk: "#A9744F", water: "#6EC6F0", water2: "#A8DEF7", bear: "#B9824F", bear2: "#D9A877", rab: "#F7F3EE",
+    rab2: "#F4B6C2", fox: "#F28C38", fox2: "#FFF4E6", wood: "#C68A55", wood2: "#9C6638", ink: "#3B2A20",
+  };
+  const g = (s, x = 0, y = 0, k = 1, flip = false) =>
+    `<g transform="translate(${x},${y}) scale(${flip ? -k : k},${k})">${s}</g>`;
+
+  function eyes(mood, dx, y, r = 5) {
+    if (mood === "happy") return `<path d="M${-dx - 6},${y} q6,-7 12,0 M${dx - 6},${y} q6,-7 12,0" stroke="${C.ink}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+    if (mood === "tired") return `<path d="M${-dx - 6},${y} h12 M${dx - 6},${y} h12" stroke="${C.ink}" stroke-width="3.5" stroke-linecap="round"/>`;
+    let s = `<circle cx="${-dx}" cy="${y}" r="${r}" fill="${C.ink}"/><circle cx="${dx}" cy="${y}" r="${r}" fill="${C.ink}"/>` +
+      `<circle cx="${-dx + 1.6}" cy="${y - 1.8}" r="${r * 0.38}" fill="#fff"/><circle cx="${dx + 1.6}" cy="${y - 1.8}" r="${r * 0.38}" fill="#fff"/>`;
+    if (mood === "sad" || mood === "worried" || mood === "hurt")
+      s += `<path d="M${-dx - 8},${y - 8} l12,-5 M${dx + 8},${y - 8} l-12,-5" stroke="${C.ink}" stroke-width="3" stroke-linecap="round"/>`;
+    return s;
+  }
+  function mouth(mood, y, w = 10) {
+    if (mood === "happy") return `<path d="M${-w},${y - 2} q${w},${w * 1.3} ${2 * w},0 z" fill="#E35D6A" stroke="${C.ink}" stroke-width="2.5" stroke-linejoin="round"/>`;
+    if (mood === "sad" || mood === "hurt") return `<path d="M${-w * 0.7},${y + 4} q${w * 0.7},-8 ${w * 1.4},0" stroke="${C.ink}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    if (mood === "worried" || mood === "tired") return `<path d="M${-w * 0.6},${y + 2} q${w * 0.3},-4 ${w * 0.6},0 t${w * 0.6},0" stroke="${C.ink}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    if (mood === "talk") return `<ellipse cx="0" cy="${y + 1}" rx="${w * 0.45}" ry="${w * 0.55}" fill="#E35D6A" stroke="${C.ink}" stroke-width="2.5"/>`;
+    return `<path d="M${-w * 0.6},${y} q${w * 0.6},6 ${w * 1.2},0" stroke="${C.ink}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  }
+  const blush = (dx, y, c = "#FF9AA8") => `<ellipse cx="${-dx}" cy="${y}" rx="8" ry="5" fill="${c}" opacity=".75"/><ellipse cx="${dx}" cy="${y}" rx="8" ry="5" fill="${c}" opacity=".75"/>`;
+  const tear = (x, y) => `<path d="M${x},${y} q-6,10 0,14 q6,-4 0,-14z" fill="#7CC8F5" stroke="#3B8DC4" stroke-width="1.5"/>`;
+  const sweat = (x, y) => `<path d="M${x},${y} q-7,11 0,15 q7,-4 0,-15z" fill="#BFE8FF" stroke="#4A9BD0" stroke-width="2"/>`;
+
+  // ---------- characters (origin = feet center) ----------
+  function bear(mood = "smile", o = {}) {
+    let s = "";
+    s += `<ellipse cx="0" cy="2" rx="62" ry="10" fill="#000" opacity=".12"/>`;
+    // legs
+    if (o.sit) {
+      s += `<ellipse cx="-34" cy="-14" rx="26" ry="18" fill="${C.bear}" stroke="${C.ink}" stroke-width="4"/>`;
+      s += `<ellipse cx="34" cy="-14" rx="26" ry="18" fill="${C.bear}" stroke="${C.ink}" stroke-width="4"/>`;
+      s += `<ellipse cx="-50" cy="-12" rx="11" ry="13" fill="${C.bear2}"/>`;
+      if (o.hurt) s += `<g><rect x="22" y="-30" width="34" height="30" rx="9" fill="#fff" stroke="${C.ink}" stroke-width="3"/><path d="M28,-21 h22 M28,-12 h22" stroke="#E57373" stroke-width="3"/></g>`;
+      else s += `<ellipse cx="50" cy="-12" rx="11" ry="13" fill="${C.bear2}"/>`;
+    } else {
+      s += `<rect x="-38" y="-46" width="28" height="46" rx="13" fill="${C.bear}" stroke="${C.ink}" stroke-width="4"/>`;
+      s += `<rect x="10" y="-46" width="28" height="46" rx="13" fill="${C.bear}" stroke="${C.ink}" stroke-width="4"/>`;
+    }
+    // body
+    s += `<ellipse cx="0" cy="-74" rx="54" ry="52" fill="${C.bear}" stroke="${C.ink}" stroke-width="4"/>`;
+    s += `<ellipse cx="0" cy="-66" rx="32" ry="33" fill="${C.bear2}"/>`;
+    // arms
+    if (o.arms === "up") {
+      s += `<rect x="-78" y="-150" width="26" height="62" rx="13" transform="rotate(-18 -65 -96)" fill="${C.bear}" stroke="${C.ink}" stroke-width="4"/>`;
+      s += `<rect x="52" y="-150" width="26" height="62" rx="13" transform="rotate(18 65 -96)" fill="${C.bear}" stroke="${C.ink}" stroke-width="4"/>`;
+    } else if (o.arms === "hug") {
+      s += `<rect x="-82" y="-108" width="70" height="26" rx="13" fill="${C.bear}" stroke="${C.ink}" stroke-width="4"/>`;
+      s += `<rect x="12" y="-108" width="70" height="26" rx="13" fill="${C.bear}" stroke="${C.ink}" stroke-width="4"/>`;
+    } else if (o.arms === "wave") {
+      s += `<rect x="-72" y="-104" width="26" height="54" rx="13" transform="rotate(14 -59 -77)" fill="${C.bear}" stroke="${C.ink}" stroke-width="4"/>`;
+      s += `<rect x="52" y="-164" width="26" height="62" rx="13" transform="rotate(24 65 -110)" fill="${C.bear}" stroke="${C.ink}" stroke-width="4"/>`;
+    } else {
+      s += `<rect x="-72" y="-104" width="26" height="54" rx="13" transform="rotate(14 -59 -77)" fill="${C.bear}" stroke="${C.ink}" stroke-width="4"/>`;
+      s += `<rect x="46" y="-104" width="26" height="54" rx="13" transform="rotate(-14 59 -77)" fill="${C.bear}" stroke="${C.ink}" stroke-width="4"/>`;
+    }
+    // head
+    const hy = -160;
+    s += `<circle cx="-46" cy="${hy - 40}" r="20" fill="${C.bear}" stroke="${C.ink}" stroke-width="4"/><circle cx="-46" cy="${hy - 40}" r="10" fill="${C.bear2}"/>`;
+    s += `<circle cx="46" cy="${hy - 40}" r="20" fill="${C.bear}" stroke="${C.ink}" stroke-width="4"/><circle cx="46" cy="${hy - 40}" r="10" fill="${C.bear2}"/>`;
+    s += `<ellipse cx="0" cy="${hy}" rx="62" ry="54" fill="${C.bear}" stroke="${C.ink}" stroke-width="4"/>`;
+    s += `<ellipse cx="0" cy="${hy + 18}" rx="25" ry="19" fill="${C.bear2}"/>`;
+    s += `<ellipse cx="0" cy="${hy + 8}" rx="9" ry="6.5" fill="${C.ink}"/>`;
+    s += eyes(mood, 24, hy - 8, 6.5) + blush(36, hy + 14) + mouth(mood, hy + 24, 9);
+    if (mood === "sad") s += tear(-34, hy + 2);
+    if (o.sweat) s += sweat(56, hy - 32) + sweat(70, hy - 8);
+    return s;
+  }
+
+  function rabbit(mood = "smile", o = {}) {
+    let s = `<ellipse cx="0" cy="2" rx="36" ry="7" fill="#000" opacity=".12"/>`;
+    s += `<ellipse cx="-16" cy="-8" rx="15" ry="9" fill="${C.rab}" stroke="${C.ink}" stroke-width="3.5"/><ellipse cx="16" cy="-8" rx="15" ry="9" fill="${C.rab}" stroke="${C.ink}" stroke-width="3.5"/>`;
+    s += `<ellipse cx="0" cy="-36" rx="30" ry="30" fill="${C.rab}" stroke="${C.ink}" stroke-width="3.5"/>`;
+    s += `<circle cx="28" cy="-24" r="9" fill="#fff" stroke="${C.ink}" stroke-width="3"/>`;
+    const hy = -86;
+    const droop = mood === "sad" || mood === "worried" || o.droop;
+    if (droop) {
+      s += `<ellipse cx="-30" cy="${hy - 26}" rx="11" ry="34" transform="rotate(-55 -30 ${hy - 26})" fill="${C.rab}" stroke="${C.ink}" stroke-width="3.5"/><ellipse cx="-30" cy="${hy - 26}" rx="5" ry="24" transform="rotate(-55 -30 ${hy - 26})" fill="${C.rab2}"/>`;
+      s += `<ellipse cx="30" cy="${hy - 26}" rx="11" ry="34" transform="rotate(55 30 ${hy - 26})" fill="${C.rab}" stroke="${C.ink}" stroke-width="3.5"/><ellipse cx="30" cy="${hy - 26}" rx="5" ry="24" transform="rotate(55 30 ${hy - 26})" fill="${C.rab2}"/>`;
+    } else {
+      s += `<ellipse cx="-14" cy="${hy - 50}" rx="11" ry="34" transform="rotate(-8 -14 ${hy - 50})" fill="${C.rab}" stroke="${C.ink}" stroke-width="3.5"/><ellipse cx="-14" cy="${hy - 48}" rx="5" ry="24" transform="rotate(-8 -14 ${hy - 48})" fill="${C.rab2}"/>`;
+      s += `<ellipse cx="14" cy="${hy - 50}" rx="11" ry="34" transform="rotate(8 14 ${hy - 50})" fill="${C.rab}" stroke="${C.ink}" stroke-width="3.5"/><ellipse cx="14" cy="${hy - 48}" rx="5" ry="24" transform="rotate(8 14 ${hy - 48})" fill="${C.rab2}"/>`;
+    }
+    s += `<ellipse cx="0" cy="${hy}" rx="36" ry="32" fill="${C.rab}" stroke="${C.ink}" stroke-width="3.5"/>`;
+    s += eyes(mood, 14, hy - 4, 4.5) + blush(22, hy + 9) + `<ellipse cx="0" cy="${hy + 6}" rx="5" ry="3.5" fill="#F07C91"/>` + mouth(mood, hy + 14, 6);
+    if (mood === "sad") s += tear(-20, hy + 2);
+    if (o.arms === "up") s += `<ellipse cx="-30" cy="-58" rx="8" ry="18" transform="rotate(30 -30 -58)" fill="${C.rab}" stroke="${C.ink}" stroke-width="3"/><ellipse cx="30" cy="-58" rx="8" ry="18" transform="rotate(-30 30 -58)" fill="${C.rab}" stroke="${C.ink}" stroke-width="3"/>`;
+    return s;
+  }
+
+  function fox(mood = "smile", o = {}) {
+    let s = `<ellipse cx="0" cy="2" rx="44" ry="8" fill="#000" opacity=".12"/>`;
+    s += `<path d="M24,-30 q60,-10 52,-62 q-26,10 -40,34 z" fill="${C.fox}" stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"/><path d="M76,-92 q-14,4 -20,18 q14,0 20,-18z" fill="${C.fox2}"/>`;
+    s += `<rect x="-26" y="-34" width="16" height="34" rx="8" fill="${C.fox}" stroke="${C.ink}" stroke-width="3.5"/><rect x="10" y="-34" width="16" height="34" rx="8" fill="${C.fox}" stroke="${C.ink}" stroke-width="3.5"/>`;
+    s += `<ellipse cx="0" cy="-52" rx="32" ry="34" fill="${C.fox}" stroke="${C.ink}" stroke-width="3.5"/><ellipse cx="0" cy="-46" rx="18" ry="22" fill="${C.fox2}"/>`;
+    const hy = -110;
+    s += `<path d="M-38,${hy - 6} l4,-46 l26,26 z" fill="${C.fox}" stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"/><path d="M38,${hy - 6} l-4,-46 l-26,26 z" fill="${C.fox}" stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"/>`;
+    s += `<path d="M-30,${hy - 14} l2,-26 l14,14z M30,${hy - 14} l-2,-26 l-14,14z" fill="${C.ink}" opacity=".75"/>`;
+    s += `<ellipse cx="0" cy="${hy}" rx="44" ry="36" fill="${C.fox}" stroke="${C.ink}" stroke-width="3.5"/>`;
+    s += `<path d="M-40,${hy + 6} q20,30 40,30 q20,0 40,-30 q-20,8 -40,-4 q-20,12 -40,4z" fill="${C.fox2}"/>`;
+    s += eyes(mood, 17, hy - 6, 5) + blush(28, hy + 8) + `<ellipse cx="0" cy="${hy + 12}" rx="6" ry="4.5" fill="${C.ink}"/>` + mouth(mood, hy + 20, 7);
+    if (o.arms === "up") s += `<ellipse cx="-34" cy="-66" rx="8" ry="20" transform="rotate(35 -34 -66)" fill="${C.fox}" stroke="${C.ink}" stroke-width="3"/><ellipse cx="34" cy="-66" rx="8" ry="20" transform="rotate(-35 34 -66)" fill="${C.fox}" stroke="${C.ink}" stroke-width="3"/>`;
+    return s;
+  }
+
+  // ---------- props & scenery ----------
+  const cloud = (x, y, k = 1) => g(`<g fill="#fff" opacity=".95"><ellipse cx="0" cy="0" rx="44" ry="22"/><ellipse cx="-30" cy="6" rx="28" ry="17"/><ellipse cx="32" cy="6" rx="30" ry="18"/><ellipse cx="6" cy="-14" rx="26" ry="20"/></g>`, x, y, k);
+  const sun = (x, y) => `<g transform="translate(${x},${y})">${Array.from({ length: 10 }, (_, i) => `<rect x="-4" y="-64" width="8" height="16" rx="4" fill="#FFC93C" transform="rotate(${i * 36})"/>`).join("")}<circle r="38" fill="#FFD95A" stroke="#F2B21B" stroke-width="4"/><circle cx="-12" cy="-4" r="4" fill="${C.ink}"/><circle cx="12" cy="-4" r="4" fill="${C.ink}"/><path d="M-10,10 q10,9 20,0" stroke="${C.ink}" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="-22" cy="8" rx="6" ry="4" fill="#FF9AA8"/><ellipse cx="22" cy="8" rx="6" ry="4" fill="#FF9AA8"/></g>`;
+  const tree = (x, y, k = 1) => g(`<rect x="-14" y="-70" width="28" height="74" rx="10" fill="${C.trunk}" stroke="${C.ink}" stroke-width="4"/><circle cx="0" cy="-120" r="60" fill="${C.tree}" stroke="${C.ink}" stroke-width="4"/><circle cx="-36" cy="-90" r="34" fill="${C.tree}" stroke="${C.ink}" stroke-width="4"/><circle cx="38" cy="-92" r="34" fill="${C.tree}" stroke="${C.ink}" stroke-width="4"/><circle cx="0" cy="-104" r="46" fill="${C.tree}"/><circle cx="-20" cy="-134" r="10" fill="#fff" opacity=".35"/><circle cx="24" cy="-100" r="6" fill="#E8505B"/><circle cx="-30" cy="-96" r="6" fill="#E8505B"/><circle cx="6" cy="-150" r="6" fill="#E8505B"/>`, x, y, k);
+  const bush = (x, y, k = 1) => g(`<g fill="${C.grass2}" stroke="${C.ink}" stroke-width="3.5"><circle cx="-24" cy="-14" r="20"/><circle cx="24" cy="-14" r="20"/><circle cx="0" cy="-24" r="24"/></g><rect x="-40" y="-14" width="80" height="16" fill="${C.grass2}"/>`, x, y, k);
+  const flower = (x, y, c = "#FF8FB1") => `<g transform="translate(${x},${y})"><path d="M0,0 v-18" stroke="#4E9A3E" stroke-width="3"/>${[0, 72, 144, 216, 288].map(a => `<circle cx="0" cy="-26" r="6" fill="${c}" transform="rotate(${a} 0 -20)"/>`).join("")}<circle cx="0" cy="-20" r="5" fill="#FFD95A"/></g>`;
+  const heart = (x, y, k = 1, c = "#FF6B8B") => g(`<path d="M0,10 C-22,-4 -16,-24 0,-12 C16,-24 22,-4 0,10z" fill="${c}" stroke="${C.ink}" stroke-width="2.5"/>`, x, y, k);
+  const spark = (x, y, k = 1) => g(`<path d="M0,-16 L4,-4 L16,0 L4,4 L0,16 L-4,4 L-16,0 L-4,-4z" fill="#FFE066" stroke="#F2B21B" stroke-width="2"/>`, x, y, k);
+  const log = (x, y, w = 120, r = 0) => `<g transform="translate(${x},${y}) rotate(${r})"><rect x="${-w / 2}" y="-14" width="${w}" height="28" rx="14" fill="${C.wood}" stroke="${C.ink}" stroke-width="3.5"/><ellipse cx="${w / 2 - 6}" cy="0" rx="10" ry="13" fill="#E7B98A" stroke="${C.ink}" stroke-width="3"/><circle cx="${w / 2 - 6}" cy="0" r="4" fill="none" stroke="${C.wood2}" stroke-width="2"/><path d="M${-w / 2 + 16},-4 h${w * 0.35} M${-w / 2 + 30},6 h${w * 0.3}" stroke="${C.wood2}" stroke-width="2.5" stroke-linecap="round"/></g>`;
+  const vine = (x, y, k = 1) => g(`<path d="M0,0 c20,-30 -20,-50 0,-80" stroke="#3F8F3A" stroke-width="5" fill="none" stroke-linecap="round"/>${[[-8, -20], [10, -40], [-8, -62]].map(([a, b]) => `<ellipse cx="${a}" cy="${b}" rx="10" ry="6" fill="#6CC060" stroke="#3F8F3A" stroke-width="2" transform="rotate(${a > 0 ? 30 : -30} ${a} ${b})"/>`).join("")}`, x, y, k);
+  const basket = (x, y, k = 1) => g(`<circle cx="-22" cy="-44" r="14" fill="#E8505B" stroke="${C.ink}" stroke-width="3"/><circle cx="4" cy="-50" r="14" fill="#F7B733" stroke="${C.ink}" stroke-width="3"/><circle cx="28" cy="-42" r="13" fill="#E8505B" stroke="${C.ink}" stroke-width="3"/><path d="M-8,-56 l6,-10" stroke="#4E9A3E" stroke-width="3"/><path d="M-46,-34 h92 l-12,38 h-68z" fill="#E0A458" stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"/><path d="M-40,-20 h80 M-36,-6 h72" stroke="#B9783A" stroke-width="3"/><path d="M-34,-34 q34,-60 68,0" fill="none" stroke="${C.ink}" stroke-width="4"/>`, x, y, k);
+  const bubble = (x, y, txt, w = 70) => `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="-34" width="${w}" height="56" rx="24" fill="#fff" stroke="${C.ink}" stroke-width="3.5"/><path d="M-8,20 l-8,18 l20,-18" fill="#fff" stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"/><rect x="-14" y="16" width="26" height="8" fill="#fff"/><text x="0" y="8" text-anchor="middle" font-size="34" font-weight="800" fill="${C.ink}" font-family="Arial Rounded MT Bold,Arial,sans-serif">${txt}</text></g>`;
+  const thinkCloud = (x, y, inner) => `<g transform="translate(${x},${y})"><circle cx="-34" cy="54" r="7" fill="#fff" stroke="${C.ink}" stroke-width="3"/><circle cx="-22" cy="36" r="10" fill="#fff" stroke="${C.ink}" stroke-width="3"/><ellipse cx="20" cy="-6" rx="78" ry="40" fill="#fff" stroke="${C.ink}" stroke-width="3.5"/>${inner}</g>`;
+
+  function base(kind) {
+    let s = `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.sky1}"/><stop offset="1" stop-color="${C.sky2}"/></linearGradient></defs>`;
+    s += `<rect width="800" height="450" fill="url(#sky)"/>`;
+    s += cloud(130, 70, 0.9) + cloud(560, 56, 0.75);
+    s += `<path d="M0,300 q200,-40 400,-10 t400,-20 v180 h-800z" fill="${C.grass}"/>`;
+    if (kind === "river" || kind === "riverFast") {
+      s += `<path d="M330,282 q60,-6 120,0 l90,170 h-300z" fill="${C.water}" stroke="#3B8DC4" stroke-width="4"/>`;
+      const lines = kind === "riverFast" ? 9 : 5;
+      for (let i = 0; i < lines; i++) {
+        const yy = 300 + i * 17, xx = 350 + i * 6 + (i % 2) * 30;
+        s += `<path d="M${xx},${yy} q12,-8 24,0 t24,0" stroke="${C.water2}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+        if (kind === "riverFast") s += `<path d="M${xx + 60},${yy + 6} h34" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".9"/>`;
+      }
+    }
+    return s;
+  }
+  function bridge(state) {
+    // spans the river between x≈300 and x≈560 at y≈340
+    let s = `<rect x="276" y="318" width="18" height="60" rx="6" fill="${C.wood2}" stroke="${C.ink}" stroke-width="3"/><rect x="566" y="318" width="18" height="60" rx="6" fill="${C.wood2}" stroke="${C.ink}" stroke-width="3"/>`;
+    if (state === "broken") {
+      s += `<path d="M284,334 h90 l14,10 l-12,8 h-92z" fill="${C.wood}" stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"/>`;
+      s += `<path d="M576,334 h-82 l-16,12 l14,6 h84z" fill="${C.wood}" stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"/>`;
+      s += `<path d="M300,342 h60 M500,342 h60" stroke="${C.wood2}" stroke-width="3"/>`;
+      s += `<g transform="translate(430,392) rotate(18)"><rect x="-30" y="-8" width="60" height="16" rx="5" fill="${C.wood}" stroke="${C.ink}" stroke-width="3"/></g>`;
+    } else {
+      s += `<rect x="280" y="330" width="300" height="24" rx="8" fill="${C.wood}" stroke="${C.ink}" stroke-width="3.5"/>`;
+      for (let i = 0; i < 9; i++) s += `<path d="M${300 + i * 32},332 v20" stroke="${C.wood2}" stroke-width="3"/>`;
+      if (state === "fixed") s += `<path d="M330,330 q5,12 -2,24 M430,330 q5,12 -2,24 M530,330 q5,12 -2,24" stroke="#3F8F3A" stroke-width="5" fill="none"/>`;
+    }
+    return s;
+  }
+  const label = (txt, x = 400, y = 432) => "";
+
+  // ---------- more characters for stories 1 & 3 ----------
+  function girl(mood = "smile", o = {}) {
+    const hair = o.hair || "#5A3A22", dress = o.dress || "#FF8FB1", skin = "#FFE0C7";
+    let s = `<ellipse cx="0" cy="2" rx="40" ry="7" fill="#000" opacity=".12"/>`;
+    if (o.sit) {
+      s += `<rect x="-30" y="-30" width="60" height="22" rx="10" fill="${skin}" stroke="${C.ink}" stroke-width="3.5"/>`;
+    } else {
+      s += `<rect x="-20" y="-40" width="13" height="40" rx="6" fill="${skin}" stroke="${C.ink}" stroke-width="3.5"/><rect x="7" y="-40" width="13" height="40" rx="6" fill="${skin}" stroke="${C.ink}" stroke-width="3.5"/>`;
+      s += `<ellipse cx="-14" cy="-2" rx="12" ry="6" fill="#7A4B2A" stroke="${C.ink}" stroke-width="3"/><ellipse cx="14" cy="-2" rx="12" ry="6" fill="#7A4B2A" stroke="${C.ink}" stroke-width="3"/>`;
+    }
+    s += `<path d="M-14,-104 h28 l26,74 q-40,12 -80,0z" fill="${dress}" stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"/>`;
+    s += `<circle cx="-6" cy="-62" r="3" fill="#fff" opacity=".8"/><circle cx="8" cy="-48" r="3" fill="#fff" opacity=".8"/><circle cx="-12" cy="-40" r="3" fill="#fff" opacity=".8"/>`;
+    const arm = (x, r) => `<rect x="${x}" y="-100" width="12" height="48" rx="6" transform="rotate(${r} ${x + 6} -100)" fill="${skin}" stroke="${C.ink}" stroke-width="3.5"/>`;
+    if (o.arms === "up") s += arm(-26, 150) + arm(14, -150);
+    else if (o.arms === "out") s += arm(-26, 60) + arm(14, -60);
+    else if (o.arms === "front") s += arm(-26, -30) + arm(14, 30);
+    else s += arm(-26, 18) + arm(14, -18);
+    const hy = -140;
+    s += `<circle cx="0" cy="${hy}" r="40" fill="${hair}" stroke="${C.ink}" stroke-width="3.5"/>`;
+    if (o.pig) s += `<circle cx="-44" cy="${hy + 4}" r="15" fill="${hair}" stroke="${C.ink}" stroke-width="3.5"/><circle cx="44" cy="${hy + 4}" r="15" fill="${hair}" stroke="${C.ink}" stroke-width="3.5"/><circle cx="-32" cy="${hy - 2}" r="5" fill="#FF6B8B"/><circle cx="32" cy="${hy - 2}" r="5" fill="#FF6B8B"/>`;
+    else s += `<path d="M-40,${hy} q-6,50 10,56 h60 q16,-6 10,-56z" fill="${hair}" stroke="${C.ink}" stroke-width="3.5"/>`;
+    s += `<ellipse cx="0" cy="${hy + 6}" rx="32" ry="31" fill="${skin}" stroke="${C.ink}" stroke-width="3.5"/>`;
+    s += `<path d="M-33,${hy - 2} q10,-32 33,-30 q24,-2 33,30 q-20,-14 -33,-12 q-14,-2 -33,12z" fill="${hair}"/>`;
+    if (o.bow) s += `<path d="M10,${hy - 36} l-16,-10 v20z M10,${hy - 36} l16,-10 v20z" fill="${o.bow}" stroke="${C.ink}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="10" cy="${hy - 36}" r="4" fill="${o.bow}" stroke="${C.ink}" stroke-width="2"/>`;
+    s += eyes(mood, 12, hy + 4, 4.5) + blush(20, hy + 16) + mouth(mood, hy + 20, 6);
+    if (mood === "sad") s += tear(-18, hy + 8);
+    return s;
+  }
+  function elder(kind = "man", mood = "smile") {
+    const skin = "#FFE0C7";
+    let s = `<ellipse cx="0" cy="2" rx="44" ry="7" fill="#000" opacity=".12"/>`;
+    s += `<rect x="-22" y="-44" width="16" height="44" rx="7" fill="#7D6B5D" stroke="${C.ink}" stroke-width="3.5"/><rect x="6" y="-44" width="16" height="44" rx="7" fill="#7D6B5D" stroke="${C.ink}" stroke-width="3.5"/>`;
+    const coat = kind === "man" ? "#8BA7C7" : "#C79BD8";
+    s += `<path d="M-32,-112 h64 l8,74 h-80z" fill="${coat}" stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"/>`;
+    if (kind === "man") s += `<path d="M44,0 v-84 q0,-12 -12,-12" stroke="#8B5A2B" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+    s += `<rect x="-44" y="-108" width="14" height="50" rx="7" transform="rotate(12 -37 -108)" fill="${coat}" stroke="${C.ink}" stroke-width="3.5"/><rect x="28" y="-108" width="14" height="44" rx="7" transform="rotate(-20 35 -108)" fill="${coat}" stroke="${C.ink}" stroke-width="3.5"/>`;
+    const hy = -146;
+    if (kind === "grandma") s += `<circle cx="0" cy="${hy - 38}" r="16" fill="#E6E6E6" stroke="${C.ink}" stroke-width="3.5"/>`;
+    s += `<ellipse cx="0" cy="${hy}" rx="34" ry="34" fill="${skin}" stroke="${C.ink}" stroke-width="3.5"/>`;
+    s += kind === "grandma"
+      ? `<path d="M-35,${hy} q0,-40 35,-38 q35,-2 35,38 q-14,-22 -35,-20 q-21,-2 -35,20z" fill="#E6E6E6" stroke="${C.ink}" stroke-width="3"/>`
+      : `<path d="M-34,${hy - 8} q-8,-16 4,-22 M34,${hy - 8} q8,-16 -4,-22" stroke="#DADADA" stroke-width="10" stroke-linecap="round" fill="none"/>`;
+    if (kind === "man") s += `<path d="M-26,${hy + 10} q26,50 52,0 q-26,12 -52,0z" fill="#F2F2F2" stroke="${C.ink}" stroke-width="3"/>`;
+    s += `<circle cx="-12" cy="${hy - 2}" r="10" fill="none" stroke="${C.ink}" stroke-width="2.5"/><circle cx="12" cy="${hy - 2}" r="10" fill="none" stroke="${C.ink}" stroke-width="2.5"/><path d="M-2,${hy - 2} h4" stroke="${C.ink}" stroke-width="2.5"/>`;
+    s += eyes(mood, 12, hy - 2, 3.5) + blush(22, hy + 10);
+    if (kind !== "man") s += mouth(mood, hy + 16, 6);
+    else s += mouth(mood === "happy" ? "happy" : mood, hy + 14, 5);
+    return s;
+  }
+  function turtle(mood = "smile", o = {}) {
+    let s = `<ellipse cx="0" cy="2" rx="70" ry="8" fill="#000" opacity=".12"/>`;
+    s += `<ellipse cx="-40" cy="-10" rx="14" ry="12" fill="#9BD37A" stroke="${C.ink}" stroke-width="3.5"/><ellipse cx="34" cy="-10" rx="14" ry="12" fill="#9BD37A" stroke="${C.ink}" stroke-width="3.5"/>`;
+    s += `<path d="M-64,-16 q4,-70 64,-72 q60,2 64,72z" fill="#5FA35A" stroke="${C.ink}" stroke-width="3.5"/>`;
+    s += `<path d="M-30,-20 l10,-30 h40 l10,30 M-20,-50 l20,-22 l20,22" stroke="#3E7D3A" stroke-width="3" fill="none"/>`;
+    s += `<rect x="-68" y="-22" width="136" height="12" rx="6" fill="#C9E6A8" stroke="${C.ink}" stroke-width="3"/>`;
+    const hx = 76, hy = -46;
+    s += `<rect x="48" y="-40" width="26" height="22" rx="10" fill="#9BD37A" stroke="${C.ink}" stroke-width="3.5"/>`;
+    s += `<ellipse cx="${hx}" cy="${hy}" rx="28" ry="25" fill="#9BD37A" stroke="${C.ink}" stroke-width="3.5"/>`;
+    s += `<circle cx="${hx - 10}" cy="${hy - 4}" r="9" fill="none" stroke="${C.ink}" stroke-width="2.5"/><circle cx="${hx + 10}" cy="${hy - 4}" r="9" fill="none" stroke="${C.ink}" stroke-width="2.5"/>`;
+    s += g(eyes(mood, 10, -4, 3.5) + blush(17, 8) + mouth(mood, 12, 6), hx, hy);
+    if (o.photo) s += `<g transform="translate(${hx + 28},${hy + 20}) rotate(-8)"><rect x="-22" y="-30" width="44" height="38" rx="3" fill="#fff" stroke="${C.ink}" stroke-width="3"/><rect x="-16" y="-24" width="32" height="24" fill="#BFE6FF"/><ellipse cx="0" cy="-6" rx="10" ry="6" fill="#5FA35A"/><circle cx="10" cy="-10" r="5" fill="#9BD37A"/></g>`;
+    return s;
+  }
+  const bird = (x, y, k = 1, o = {}) => g(`<ellipse cx="0" cy="0" rx="34" ry="24" fill="#D9A06A" stroke="${C.ink}" stroke-width="3.5"/>${o.broken ? `<path d="M6,-2 l34,22 l-18,4z" fill="#B97A45" stroke="${C.ink}" stroke-width="3" transform="translate(8,26) rotate(40)"/>` : `<path d="M-4,-4 q22,-22 40,-4 q-18,12 -40,4z" fill="#B97A45" stroke="${C.ink}" stroke-width="3"/>`}<circle cx="-22" cy="-20" r="18" fill="#D9A06A" stroke="${C.ink}" stroke-width="3.5"/><path d="M-38,-22 l-14,5 l14,5z" fill="#F7B733" stroke="${C.ink}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="-26" cy="-24" r="3.5" fill="${C.ink}"/><ellipse cx="-16" cy="-14" rx="4" ry="2.5" fill="#FF9AA8"/><path d="M28,-6 l22,-10 l-4,14z" fill="#B97A45" stroke="${C.ink}" stroke-width="2.5" stroke-linejoin="round"/>`, x, y, k);
+  const notes = (x, y) => `<g font-family="Arial,sans-serif" font-size="34" font-weight="700" fill="#7B5BD6"><text x="${x}" y="${y}">♪</text><text x="${x + 36}" y="${y - 26}">♫</text><text x="${x + 76}" y="${y - 6}">♪</text></g>`;
+  const house = (x, y, k = 1) => g(`<rect x="-70" y="-90" width="140" height="90" rx="6" fill="#FFE9C7" stroke="${C.ink}" stroke-width="4"/><path d="M-86,-86 l86,-62 l86,62z" fill="#E8735A" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><rect x="-16" y="-48" width="32" height="48" rx="4" fill="#B97A45" stroke="${C.ink}" stroke-width="3.5"/><rect x="-56" y="-70" width="30" height="26" rx="3" fill="#BFE6FF" stroke="${C.ink}" stroke-width="3"/><rect x="26" y="-70" width="30" height="26" rx="3" fill="#BFE6FF" stroke="${C.ink}" stroke-width="3"/>`, x, y, k);
+  const school = (x, y, k = 1) => g(`<rect x="-150" y="-140" width="300" height="140" rx="6" fill="#FFF3D6" stroke="${C.ink}" stroke-width="4"/><path d="M-40,-140 v-30 h80 v30" fill="#F5C26B" stroke="${C.ink}" stroke-width="4"/><circle cx="0" cy="-156" r="10" fill="#fff" stroke="${C.ink}" stroke-width="3"/>${[-110, -60, 40, 90].map(a => `<rect x="${a}" y="-112" width="34" height="30" rx="3" fill="#BFE6FF" stroke="${C.ink}" stroke-width="3"/>`).join("")}<rect x="-20" y="-56" width="40" height="56" rx="4" fill="#4BA3E3" stroke="${C.ink}" stroke-width="3.5"/>`, x, y, k);
+  const desk = (x, y) => `<g transform="translate(${x},${y})"><rect x="-150" y="-20" width="300" height="24" rx="6" fill="${C.wood}" stroke="${C.ink}" stroke-width="4"/><rect x="-130" y="4" width="20" height="90" fill="${C.wood2}" stroke="${C.ink}" stroke-width="3.5"/><rect x="110" y="4" width="20" height="90" fill="${C.wood2}" stroke="${C.ink}" stroke-width="3.5"/></g>`;
+  const sandwich = (x, y, k = 1, half = false) => g(`<path d="M-30,10 L0,-26 L30,10z" fill="#F3D28E" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round"/><path d="M-24,4 h48" stroke="#7CC06A" stroke-width="5"/><path d="M-20,-1 h40" stroke="#E8505B" stroke-width="4"/>${half ? "" : `<path d="M30,10 L60,-26 L90,10z" fill="#F3D28E" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round"/>`}`, x, y, k);
+  const box = (x, y, k = 1, open = false) => g(open
+    ? `<rect x="-70" y="-50" width="140" height="64" rx="8" fill="${C.wood}" stroke="${C.ink}" stroke-width="4"/><path d="M-70,-50 l-10,-56 h140 l10,56" fill="#D9A06A" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><rect x="-60" y="-60" width="120" height="14" fill="#7A4B2A"/>`
+    : `<rect x="-70" y="-60" width="140" height="74" rx="8" fill="${C.wood}" stroke="${C.ink}" stroke-width="4"/><path d="M-70,-60 l12,-30 h116 l12,30" fill="#D9A06A" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><rect x="-12" y="-44" width="24" height="26" rx="5" fill="#FFD95A" stroke="${C.ink}" stroke-width="3"/><circle cx="0" cy="-34" r="4" fill="${C.ink}"/>`, x, y, k);
+  const key = (x, y, k = 1, r = 0) => `<g transform="translate(${x},${y}) rotate(${r}) scale(${k})"><circle cx="0" cy="0" r="22" fill="#FFD95A" stroke="#C9921B" stroke-width="5"/><circle cx="0" cy="0" r="9" fill="#FFF6D0" stroke="#C9921B" stroke-width="4"/><rect x="18" y="-6" width="70" height="12" rx="5" fill="#FFD95A" stroke="#C9921B" stroke-width="4"/><rect x="66" y="4" width="10" height="18" rx="3" fill="#FFD95A" stroke="#C9921B" stroke-width="3.5"/><rect x="80" y="4" width="8" height="12" rx="3" fill="#FFD95A" stroke="#C9921B" stroke-width="3.5"/></g>`;
+  const bell = (x, y, k = 1) => g(`<path d="M-26,10 q0,-46 26,-46 q26,0 26,46z" fill="#DDE3EA" stroke="${C.ink}" stroke-width="3.5"/><rect x="-32" y="8" width="64" height="10" rx="5" fill="#C3CCD6" stroke="${C.ink}" stroke-width="3"/><circle cx="0" cy="24" r="7" fill="#C3CCD6" stroke="${C.ink}" stroke-width="3"/><circle cx="0" cy="-40" r="6" fill="none" stroke="${C.ink}" stroke-width="3"/><path d="M-12,-20 q-4,12 0,22" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>`, x, y, k);
+  const notebook = (x, y, k = 1) => g(`<rect x="-30" y="-40" width="60" height="78" rx="6" fill="#7CC8F5" stroke="${C.ink}" stroke-width="3.5"/><rect x="-30" y="-40" width="12" height="78" fill="#4BA3E3" stroke="${C.ink}" stroke-width="3"/><rect x="-8" y="-24" width="30" height="16" rx="3" fill="#fff"/>`, x, y, k);
+  const photo = (x, y, k = 1, r = 0) => `<g transform="translate(${x},${y}) rotate(${r}) scale(${k})"><rect x="-34" y="-28" width="68" height="56" rx="4" fill="#fff" stroke="${C.ink}" stroke-width="3"/><rect x="-26" y="-20" width="52" height="34" fill="#BFE6FF"/><path d="M-26,14 l18,-16 l14,10 l12,-8 l8,14z" fill="#7CC06A"/><circle cx="14" cy="-10" r="5" fill="#FFD95A"/></g>`;
+  const rock = (x, y, k = 1) => g(`<path d="M-80,0 q-6,-50 40,-60 q50,-14 90,20 q20,26 10,40z" fill="#B7BCC4" stroke="${C.ink}" stroke-width="4"/><path d="M-40,-40 q20,-10 40,-4" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/>`, x, y, k);
+  const leaves = (x, y) => `<g transform="translate(${x},${y})">${[[-40, 0, -20, "#F2A541"], [-10, -6, 30, "#E8735A"], [22, 2, -40, "#F7C948"], [46, -4, 20, "#9ED46B"], [6, 8, 70, "#F2A541"]].map(([a, b, r, c]) => `<ellipse cx="${a}" cy="${b}" rx="22" ry="11" fill="${c}" stroke="${C.ink}" stroke-width="2.5" transform="rotate(${r} ${a} ${b})"/>`).join("")}</g>`;
+  const gift = (x, y, k = 1) => g(`<rect x="-30" y="-50" width="60" height="50" rx="5" fill="#7CC8F5" stroke="${C.ink}" stroke-width="3.5"/><rect x="-36" y="-62" width="72" height="16" rx="4" fill="#4BA3E3" stroke="${C.ink}" stroke-width="3.5"/><rect x="-6" y="-62" width="12" height="62" fill="#FF6B8B"/><path d="M0,-62 q-24,-24 -26,-4z M0,-62 q24,-24 26,-4z" fill="#FF6B8B" stroke="${C.ink}" stroke-width="3"/>`, x, y, k);
+  const rainbow = () => `<path d="M120,300 a280,240 0 0 1 560,0" fill="none" stroke="#FF8A8A" stroke-width="16"/><path d="M136,300 a264,226 0 0 1 528,0" fill="none" stroke="#FFC46B" stroke-width="16"/><path d="M152,300 a248,212 0 0 1 496,0" fill="none" stroke="#FFF07A" stroke-width="16"/><path d="M168,300 a232,198 0 0 1 464,0" fill="none" stroke="#8FD88F" stroke-width="16"/><path d="M184,300 a216,184 0 0 1 432,0" fill="none" stroke="#7CC8F5" stroke-width="16"/>`;
+  const room = () => `<rect width="800" height="450" fill="#FFF1DC"/><rect y="330" width="800" height="120" fill="#E7C49A"/><path d="M0,330 h800" stroke="${C.ink}" stroke-width="3"/><g transform="translate(600,70)"><rect x="-80" y="0" width="160" height="120" rx="8" fill="#BFE6FF" stroke="${C.ink}" stroke-width="4"/><path d="M0,0 v120 M-80,60 h160" stroke="${C.ink}" stroke-width="3"/>${cloud(-20, 40, 0.4)}</g>`;
+  const LILY = { hair: "#6B4226", dress: "#FF8FB1", bow: "#FF6B8B" }, ANNA = { hair: "#F2B33D", dress: "#7CC8F5", pig: true };
+
+  const SCENES = {
+    // ---------- Story 1: The Little Wooden Bird ----------
+    "1-1": () => base("forest") + sun(700, 80) + house(170, 330, 1) + tree(660, 320, 0.85) + flower(300, 400) + g(elder("grandma", "smile"), 300, 420, 0.8) + g(girl("sad", LILY), 470, 420, 1) + thinkCloud(560, 150, `<text x="20" y="10" text-anchor="middle" font-size="28" font-weight="800" fill="#7A869A" font-family="Arial,sans-serif">play…?</text>`),
+    "1-2": () => base("forest") + tree(560, 330, 1.05) + bush(160, 380, 0.9) + g(elder("man", "smile"), 560, 430, 0.9) + g(girl("smile", Object.assign({ arms: "out" }, LILY)), 330, 430, 1) + sandwich(395, 290, 0.8, true) + sandwich(230, 300, 0.6, true),
+    "1-3": () => base("forest") + sun(90, 80) + tree(660, 320, 0.95) + g(elder("man", "happy"), 520, 430, 0.95) + g(girl("happy", Object.assign({ arms: "front" }, LILY)), 300, 430, 1) + bird(410, 270, 0.9) + spark(410, 200) + spark(460, 230, 0.6),
+    "1-4": () => room() + desk(330, 320) + bird(330, 270, 1.2) + notes(380, 190) + g(girl("happy", Object.assign({ arms: "up" }, LILY)), 560, 430, 1) + heart(220, 200, 1),
+    "1-5": () => room() + g(girl("worried", LILY), 200, 430, 0.95) + g(girl("worried", Object.assign({ arms: "out" }, ANNA)), 560, 430, 0.95) + bird(390, 410, 0.9, { broken: true }) + bubble(390, 170, "Oops!", 140),
+    "1-6": () => room() + desk(400, 330) + bird(330, 296, 1, { broken: true }) + g(girl("sad", Object.assign({ arms: "front" }, LILY)), 520, 430, 1),
+    "1-7": () => base("forest") + school(400, 300, 0.9) + g(girl("sad", Object.assign({ sit: true }, ANNA)), 560, 430, 0.85) + g(girl("smile", Object.assign({ arms: "out" }, LILY)), 300, 430, 0.95) + bubble(300, 120, "Let's play!", 200),
+    "1-8": () => base("forest") + sun(700, 80) + tree(100, 320, 0.9) + tree(700, 330, 0.8) + flower(250, 410) + flower(560, 410, "#B48CF2") + g(girl("happy", Object.assign({ arms: "up" }, LILY)), 320, 430, 1) + g(girl("happy", Object.assign({ arms: "up" }, ANNA)), 480, 430, 1) + spark(400, 140) + heart(400, 200, 1),
+    "1-9": () => base("forest") + sun(700, 80) + g(girl("happy", Object.assign({ arms: "out" }, LILY)), 330, 430, 1) + g(girl("happy", Object.assign({ arms: "out" }, ANNA)), 470, 430, 1) + heart(400, 140, 2.2),
+    "1-10": () => base("forest") + sun(700, 80) + rainbow() + g(girl("happy", Object.assign({ arms: "up" }, LILY)), 330, 430, 1) + g(girl("happy", Object.assign({ arms: "up" }, ANNA)), 470, 430, 1) + spark(220, 160) + spark(590, 160) + heart(400, 110, 1.4),
+    // ---------- Story 3: The Little Rabbit and the Golden Key ----------
+    "3-1": () => base("forest") + sun(700, 80) + tree(110, 330) + tree(620, 320, 0.9) + tree(380, 290, 0.6) + flower(260, 400) + flower(520, 410, "#B48CF2") + g(rabbit("happy"), 400, 420, 1.1),
+    "3-2": () => base("forest") + tree(520, 330, 1.2) + leaves(560, 400) + spark(560, 380, 0.9) + g(rabbit("worried"), 300, 420, 1.05) + bubble(300, 170, "?", 64),
+    "3-3": () => base("forest") + sun(700, 80) + leaves(400, 400) + key(330, 250, 1.8, -8) + spark(260, 170) + spark(560, 190, 1.2) + spark(470, 320, 0.7),
+    "3-4": () => base("forest") + tree(110, 320) + g(rabbit("smile", { arms: "up" }), 280, 420, 1.05) + key(250, 230, 0.6, -20) + thinkCloud(520, 160, `<g transform="translate(20,20) scale(.5)">${box(0, 0, 1)}</g>`),
+    "3-5": () => base("river") + rock(600, 420, 1.2) + box(600, 380, 0.9, true) + spark(600, 260) + spark(660, 300, 0.7) + g(rabbit("happy", { arms: "up" }), 200, 420, 1) + key(560, 330, 0.5, 0),
+    "3-6": () => base("forest") + box(400, 400, 1.6, true) + photo(330, 300, 0.9, -12) + notebook(420, 290, 0.8) + bell(500, 290, 0.9) + spark(330, 200) + spark(520, 200, 0.8) + g(rabbit("happy"), 150, 430, 0.8),
+    "3-7": () => base("river") + tree(110, 320, 0.85) + g(turtle("worried"), 560, 420, 1) + bubble(640, 250, "?", 64) + g(rabbit("smile"), 200, 420, 0.85),
+    "3-8": () => base("river") + g(rabbit("smile", { arms: "up" }), 280, 420, 1) + box(280, 270, 0.55) + g(turtle("worried"), 520, 420, 1),
+    "3-9": () => base("river") + sun(700, 80) + g(rabbit("happy"), 230, 420, 0.95) + box(380, 420, 0.7) + g(turtle("happy"), 520, 420, 1) + bubble(560, 220, "This is my box!", 270),
+    "3-10": () => base("forest") + g(turtle("happy", { photo: true }), 380, 420, 1.15) + photo(620, 220, 1.1, 8) + photo(170, 220, 1, -10) + heart(400, 160, 1.2),
+    "3-11": () => base("river") + sun(90, 80) + g(rabbit("happy", { arms: "up" }), 230, 420, 1) + bell(300, 260, 0.7) + box(470, 420, 0.7) + g(turtle("happy"), 560, 420, 1) + heart(400, 160, 1),
+    "3-12": () => base("forest") + sun(700, 80) + tree(110, 320) + g(rabbit("happy", { arms: "up" }), 400, 420, 1.15) + key(250, 230, 0.7, -20) + bell(560, 240, 0.9) + spark(400, 100) + spark(300, 140, 0.7) + spark(500, 150, 0.7),
+    "3-13": () => base("forest") + sun(700, 80) + rainbow() + g(rabbit("happy", { arms: "up" }), 330, 420, 1) + g(turtle("happy"), 470, 420, 0.9) + heart(400, 120, 1.6) + bell(250, 240, 0.6) + spark(600, 170),
+
+    // ---------- Story 2: A Friend in Need ----------
+    "2-cover": () => base("river") + bridge("fixed") + tree(100, 330, 0.9) + tree(720, 320, 0.8) + g(bear("happy", { arms: "hug" }), 400, 420, 0.95) + g(rabbit("happy", { arms: "up" }), 250, 420, 0.95) + g(fox("happy", { arms: "up" }), 560, 420, 0.95) + heart(400, 120, 1.6) + spark(300, 100) + spark(510, 110),
+    "2-1": () => base("forest") + sun(700, 80) + tree(110, 330) + tree(630, 320, 0.9) + tree(330, 300, 0.7) + bush(520, 340) + flower(200, 380) + flower(560, 400, "#B48CF2") + g(bear("sad", { arms: "down" }), 400, 420, 1) + thinkCloud(570, 150, `<text x="20" y="10" text-anchor="middle" font-size="30" font-weight="800" fill="#7A869A" font-family="Arial,sans-serif">alone…</text>`),
+    "2-2": () => base("river") + bridge("broken") + tree(90, 320) + tree(710, 330, 0.85) + bush(660, 400, 0.8) + g(rabbit("worried"), 230, 410, 1.05) + bubble(240, 210, "?", 64) + g(bear("smile"), 690, 430, 0.55),
+    "2-3": () => base("river") + bridge("broken") + tree(720, 320, 0.85) + g(bear("talk", { arms: "wave" }), 150, 430, 0.85) + g(rabbit("sad"), 280, 420, 0.95) + bubble(215, 150, "What's wrong?", 270),
+    "2-4": () => base("riverFast") + bridge("broken") + tree(90, 320, 0.85) + g(bear("worried"), 180, 430, 0.85) + bubble(180, 160, "!!", 70) + g(rabbit("worried"), 690, 420, 0.75) + spark(470, 270, 0.6),
+    "2-5": () => base("river") + bridge("broken") + tree(720, 320, 0.85) + g(bear("tired", { arms: "up", sweat: true }) + log(0, -270, 170, -4) + log(0, -238, 150, 3), 170, 430, 0.85) + log(620, 410, 110, 8) + log(560, 430, 90, -6),
+    "2-6": () => base("river") + bridge("broken") + log(430, 300, 120, 0) + vine(470, 330, 0.7) + tree(720, 320, 0.85) + g(bear("happy"), 150, 430, 0.8) + g(fox("happy", { arms: "up" }) + vine(-60, -40, 0.6), 640, 430, 0.95) + bubble(620, 170, "I can help!", 220),
+    "2-7": () => base("river") + bridge("fixed") + tree(90, 320, 0.85) + tree(730, 320, 0.8) + g(rabbit("happy", { arms: "up" }), 440, 334, 0.75) + g(bear("happy", { arms: "wave" }), 170, 430, 0.8) + g(fox("happy"), 650, 430, 0.85) + heart(440, 160, 1.2) + heart(500, 130, 0.8) + spark(380, 140, 0.8),
+    "2-8": () => base("forest") + sun(700, 80) + tree(90, 320) + tree(720, 320, 0.8) + flower(250, 410) + flower(560, 405, "#FFD95A") + g(rabbit("happy", { arms: "up" }), 250, 420, 0.95) + g(bear("happy", { arms: "hug" }), 400, 425, 0.95) + g(fox("happy", { arms: "up" }), 560, 420, 0.95) + spark(260, 150) + spark(540, 140) + spark(400, 70, 1.2),
+    "2-9": () => base("forest") + tree(110, 320) + tree(680, 310, 0.95) + bush(520, 360) + `<g transform="translate(560,400)"><path d="M0,0 l10,-24 l10,24z" fill="#9AA3AF" stroke="${C.ink}" stroke-width="3"/></g>` + g(bear("hurt", { sit: true, hurt: true }), 360, 430, 0.95) + bubble(530, 180, "Ouch!", 140),
+    "2-10": () => base("forest") + sun(90, 80) + tree(700, 320, 0.85) + g(bear("smile", { sit: true, hurt: true }), 230, 430, 0.85) + g(rabbit("happy"), 470, 420, 0.9) + g(fox("happy"), 600, 425, 0.9) + basket(410, 430, 0.95) + heart(330, 150, 1) + heart(380, 120, 0.7),
+    "2-11": () => base("forest") + sun(700, 80) + `<path d="M120,300 a280,240 0 0 1 560,0" fill="none" stroke="#FF8A8A" stroke-width="16"/><path d="M136,300 a264,226 0 0 1 528,0" fill="none" stroke="#FFC46B" stroke-width="16"/><path d="M152,300 a248,212 0 0 1 496,0" fill="none" stroke="#FFF07A" stroke-width="16"/><path d="M168,300 a232,198 0 0 1 464,0" fill="none" stroke="#8FD88F" stroke-width="16"/><path d="M184,300 a216,184 0 0 1 432,0" fill="none" stroke="#7CC8F5" stroke-width="16"/>` + g(rabbit("happy", { arms: "up" }), 270, 425, 0.95) + g(bear("happy", { arms: "hug" }), 400, 430, 0.95) + g(fox("happy", { arms: "up" }), 530, 425, 0.95) + heart(400, 110, 1.5) + spark(220, 160) + spark(590, 160),
+    // ---------- covers for the other two stories ----------
+    "1-cover": () => base("forest") + sun(700, 80) + tree(120, 330) + tree(680, 320, 0.8) + flower(260, 410) + flower(540, 410, "#B48CF2") +
+      g(`<ellipse cx="0" cy="0" rx="62" ry="44" fill="#D9A06A" stroke="${C.ink}" stroke-width="4"/><path d="M-10,-6 q40,-40 70,-6 q-30,20 -70,6z" fill="#B97A45" stroke="${C.ink}" stroke-width="4"/><circle cx="-38" cy="-40" r="34" fill="#D9A06A" stroke="${C.ink}" stroke-width="4"/><path d="M-70,-44 l-24,8 l24,8z" fill="#F7B733" stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"/><circle cx="-46" cy="-48" r="6" fill="${C.ink}"/><circle cx="-44" cy="-50" r="2.2" fill="#fff"/><ellipse cx="-30" cy="-30" rx="7" ry="4.5" fill="#FF9AA8"/><path d="M50,-10 l38,-20 l-6,26z" fill="#B97A45" stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"/><path d="M-6,44 v22 M14,44 v22" stroke="${C.ink}" stroke-width="5" stroke-linecap="round"/>`, 400, 300, 1.2) +
+      `<g font-family="Arial,sans-serif" font-size="40" fill="#7B5BD6">${["♪", "♫", "♪"].map((n, i) => `<text x="${250 + i * 50}" y="${150 - i * 25}">${n}</text>`).join("")}</g>` + heart(560, 170, 1.2),
+    "3-cover": () => base("river") + tree(110, 320) + tree(720, 320, 0.8) + g(rabbit("happy", { arms: "up" }), 250, 420, 1.05) +
+      `<g transform="translate(520,360)"><rect x="-80" y="-60" width="160" height="80" rx="10" fill="${C.wood}" stroke="${C.ink}" stroke-width="4"/><path d="M-80,-60 l20,-50 h120 l20,50" fill="#D9A06A" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><rect x="-14" y="-40" width="28" height="30" rx="6" fill="#FFD95A" stroke="${C.ink}" stroke-width="3"/><circle cx="0" cy="-28" r="5" fill="${C.ink}"/></g>` +
+      g(`<circle cx="0" cy="0" r="22" fill="#FFD95A" stroke="#C9921B" stroke-width="5"/><circle cx="0" cy="0" r="9" fill="#BFE6FF" stroke="#C9921B" stroke-width="4"/><rect x="18" y="-6" width="70" height="12" rx="5" fill="#FFD95A" stroke="#C9921B" stroke-width="4"/><rect x="66" y="4" width="10" height="18" rx="3" fill="#FFD95A" stroke="#C9921B" stroke-width="3.5"/><rect x="80" y="4" width="8" height="12" rx="3" fill="#FFD95A" stroke="#C9921B" stroke-width="3.5"/>`, 330, 170, 1.3) + spark(470, 140) + spark(300, 110, 0.7),
+  };
+  window.drawScene = function (id) {
+    const f = SCENES[id];
+    return `<svg viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg" role="img" preserveAspectRatio="xMidYMid meet">${f ? f() : base("forest")}</svg>`;
+  };
+})();
