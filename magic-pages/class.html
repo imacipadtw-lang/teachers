@@ -1,0 +1,331 @@
+<!doctype html>
+<!-- Magic Pages @ Tucheng 土城魔法書城：每日上課簡報。Copyright © 2026 imacipadtw-lang. All rights reserved. -->
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noai, noimageai">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Magic Pages 上課簡報</title>
+<link rel="icon" href="assets/icon.svg">
+<link rel="stylesheet" href="assets/base.css?v=1207a">
+<style>
+html, body { overflow: hidden; }
+#stage { z-index: 5; pointer-events: none; }
+#deck { position: fixed; inset: 0; z-index: 2; }
+#frame { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; transform-origin: center; }
+.s { position: absolute; inset: 0; animation: sIn .45s cubic-bezier(.2, .8, .3, 1); }
+@keyframes sIn { from { transform: translateX(60px) scale(.98); } to { transform: none; } }
+.s h1, .s h2, .s h3, .s p { margin: 0; }
+
+/* 封面 */
+.cover .box { position: absolute; left: 80px; top: 110px; width: 800px; }
+.cover .kicker { display: flex; gap: 14px; font-size: 30px; }
+.cover .kicker .chip:first-child { color: #fff; font-family: 'Fredoka'; letter-spacing: .06em; }
+.cover h1 { font-size: 118px; line-height: 1.02; margin-top: 30px; font-weight: 700; color: #2b3f6b; text-shadow: 0 5px 0 #fff, 0 12px 24px rgba(60, 100, 150, .25); }
+.cover h2 { font-size: 66px; margin-top: 16px; font-weight: 700; }
+.cover .big { margin-top: 36px; font-size: 38px; font-weight: 700; padding: 22px 30px; display: flex; gap: 18px; align-items: center; }
+.cover .big .emoji { font-size: 54px; }
+.cover .sdgs { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 12px; font-size: 26px; }
+
+/* 今日任務地圖 */
+.map h2 { position: absolute; left: 70px; top: 54px; font-size: 54px; font-weight: 700; }
+.map h2 .en { color: var(--blue); margin-right: 16px; }
+.path { position: absolute; left: 60px; right: 60px; top: 190px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 46px; }
+.isl { position: relative; text-align: left; padding: 30px 26px 26px; height: 440px; display: flex; flex-direction: column; gap: 12px; transition: transform .2s; transform: perspective(900px) rotateX(4deg); }
+.isl:active { transform: perspective(900px) rotateX(0) scale(.98); }
+.isl:not(:last-child)::after { content: '➜'; position: absolute; right: -40px; top: 44%; font-size: 34px; color: #7fa6d8; }
+.isl .no { width: 78px; height: 78px; border-radius: 26px; display: grid; place-items: center; color: #fff; font: 700 46px 'Fredoka'; box-shadow: 0 6px 0 rgba(0, 0, 0, .16); }
+.isl .time { font: 500 26px 'Fredoka'; color: var(--sub); }
+.isl strong { font-size: 40px; line-height: 1.2; }
+.isl em { font: 500 28px 'Fredoka'; font-style: normal; color: var(--sub); }
+.isl .tch { margin-top: auto; font-size: 26px; align-self: flex-start; }
+.isl .od { position: absolute; right: 20px; top: 24px; font-size: 22px; background: #dff7e6; color: #1e8b4c; }
+.map .out, .exit .out { position: absolute; left: 60px; bottom: 60px; max-width: 980px; font-size: 32px; font-weight: 700; padding: 20px 28px; display: flex; gap: 16px; align-items: center; }
+.out .emoji { font-size: 44px; }
+
+/* 一節課的開場 */
+.period .pno { position: absolute; left: 80px; top: 120px; width: 250px; height: 300px; border-radius: 48px; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 12px 0 rgba(0, 0, 0, .16), 0 30px 50px rgba(60, 100, 150, .3); transform: rotate(-4deg); }
+.period .pno b { font: 700 190px/0.9 'Fredoka'; }
+.period .pno small { font-size: 34px; font-weight: 700; }
+.period .pinfo { position: absolute; left: 390px; top: 100px; width: 800px; }
+.period .row { display: flex; gap: 14px; font-size: 28px; flex-wrap: wrap; }
+.period h1 { font-size: 92px; font-weight: 700; margin-top: 18px; line-height: 1.1; }
+.period h3 { font: 700 54px 'Fredoka'; color: var(--blue); margin-top: 6px; }
+.goals { list-style: none; margin: 30px 0 0; padding: 24px 30px; font-size: 36px; font-weight: 700; line-height: 1.5; }
+.goals li { display: flex; gap: 14px; }
+.flow { position: absolute; left: 80px; bottom: 70px; display: flex; align-items: center; gap: 10px; font-size: 28px; }
+.flow .chip { color: #fff; padding: .4em 1em; box-shadow: 0 5px 0 rgba(0, 0, 0, .15); }
+.flow i { font-style: normal; color: #7fa6d8; font-size: 30px; }
+.flow .chip small { font: 500 .8em 'Fredoka'; opacity: .9; margin-left: .3em; }
+
+/* 活動步驟 */
+.step header { position: absolute; left: 60px; right: 60px; top: 40px; height: 104px; display: flex; align-items: center; gap: 22px; }
+.step .kind { font-size: 34px; color: #fff; padding: .35em .9em; box-shadow: 0 6px 0 rgba(0, 0, 0, .15); }
+.step header h2 { font-size: 58px; font-weight: 700; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.step .where { font-size: 24px; color: var(--sub); font-weight: 700; }
+.timer { position: relative; width: 190px; height: 96px; border-radius: 999px; background: #fff; display: flex; align-items: center; justify-content: center; gap: 10px; font: 700 44px 'Fredoka'; box-shadow: 0 6px 0 #cfdcec, 0 12px 22px rgba(60, 100, 150, .18); overflow: hidden; }
+.timer i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(90deg, #bff0d0, #8fe3b0); transition: width 1s linear; }
+.timer span { position: relative; }
+.timer.run { color: #1e8b4c; } .timer.end { background: #ffe1e6; color: #d6336c; animation: wiggle .5s 3; } .timer.end i { width: 0 !important; }
+.panel { position: absolute; left: 60px; top: 168px; width: 1100px; min-height: 250px; padding: 40px 46px 44px; display: flex; flex-direction: column; gap: 24px; }
+.panel.tight { height: 672px; overflow: hidden; }
+.panel .deco { position: absolute; right: 34px; top: -46px; font-size: 104px; transform: rotate(10deg); animation: floaty 3.4s ease-in-out infinite; pointer-events: none; }
+.panel.tight .deco { display: none; }
+.how3 { display: flex; gap: 16px; }
+.how3 span { flex: 1; background: #f1f6ff; border-radius: 22px; padding: 16px 18px; font-size: 30px; font-weight: 700; display: flex; align-items: center; gap: 12px; }
+.how3 b { flex: none; width: 50px; height: 50px; border-radius: 50%; background: var(--lav); color: #fff; display: grid; place-items: center; font: 700 28px 'Fredoka'; }
+.kid { font-size: 62px; font-weight: 700; line-height: 1.28; padding-right: 110px; }
+.panel.tight .kid { padding-right: 0; }
+.panel.tight .kid { font-size: 40px; }
+.say { align-self: flex-start; font: 700 68px/1.2 'Fredoka'; color: #fff; background: var(--blue); padding: 16px 36px; border-radius: 34px; box-shadow: 0 8px 0 #3f6bd6; position: relative; }
+.say::after { content: ''; position: absolute; left: 60px; bottom: -22px; border: 14px solid transparent; border-top-color: #3f6bd6; }
+.panel.tight .say { font-size: 46px; padding: 10px 26px; border-radius: 24px; }
+.panel.tight .say::after { display: none; }
+.words { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; flex: 1; min-height: 0; }
+.wd { background: #f4f8ff; border: 3px solid #e3ecf8; border-radius: 26px; box-shadow: 0 7px 0 #d5e2f2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; transition: transform .12s; }
+.wd:active, .wd.on { transform: translateY(5px) scale(.97); box-shadow: 0 2px 0 #d5e2f2; }
+.wd .emoji { font-size: 84px; animation: floaty 3s ease-in-out infinite; }
+.wd:nth-child(2n) .emoji { animation-delay: -1.2s; }
+.wd b { font: 700 40px 'Fredoka'; } .wd small { font-size: 24px; color: var(--sub); font-weight: 700; }
+.recipe { display: grid; gap: 12px; flex: 1; }
+.rc { display: grid; grid-template-columns: 70px 74px 190px 1fr; align-items: center; background: #fff; border-radius: 22px; padding: 6px 20px; box-shadow: 0 5px 0 #d5e2f2; text-align: left; }
+.rc b { font: 700 40px 'Fredoka'; color: #fff; width: 56px; height: 56px; border-radius: 18px; display: grid; place-items: center; }
+.rc .emoji { font-size: 46px; } .rc i { font-style: normal; font-size: 30px; font-weight: 700; color: var(--sub); } .rc span { font: 700 37px 'Fredoka'; }
+.sdgrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; flex: 1; min-height: 0; perspective: 1200px; }
+.sg { border-radius: 20px; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px; background: #c9d4e3; box-shadow: 0 6px 0 rgba(0, 0, 0, .16); transition: transform .5s cubic-bezier(.2, .8, .3, 1.2), background .3s; transform-style: preserve-3d; }
+.sg b { font: 700 44px 'Fredoka'; } .sg .emoji, .sg span, .sg small { display: none; }
+.sg.on { transform: rotateY(360deg); } .sg.on b { font-size: 24px; align-self: flex-start; margin: 0 0 -8px 6px; } .sg.on .emoji { display: block; font-size: 46px; } .sg.on span { display: block; font-size: 20px; font-weight: 700; text-align: center; line-height: 1.15; } .sg.on small { display: block; font-size: 15px; opacity: .95; text-align: center; line-height: 1.2; }
+.sg.on[data-n="7"] { color: #4a3200; }
+.sg.all { background: #fff; color: var(--ink); font-size: 22px; font-weight: 700; }
+.micbox { display: flex; align-items: center; gap: 26px; margin-top: 6px; }
+.micbtn { width: 120px; height: 120px; border-radius: 50%; background: var(--pink); color: #fff; font-size: 58px; box-shadow: 0 8px 0 #d95b79; flex: none; }
+.micbtn.on { background: var(--green); box-shadow: 0 8px 0 #2a9b54; animation: floaty 1.2s infinite; }
+.meter { flex: 1; height: 62px; border-radius: 999px; background: #e6eef8; overflow: hidden; position: relative; box-shadow: inset 0 3px 6px rgba(0, 0, 0, .08); }
+.meter i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 999px; background: linear-gradient(90deg, #ffe066, #ff9f6e, #ff7f9c); transition: width .08s; }
+.meter span { position: absolute; right: 18px; top: 8px; font-size: 38px; }
+.sidecol { position: absolute; left: 1190px; top: 168px; width: 350px; display: flex; flex-direction: column; gap: 18px; }
+.qr { padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.qr .code { width: 232px; height: 232px; background: #fff; border-radius: 16px; padding: 6px; }
+.qr b { font-size: 30px; } .qr .en { font-size: 22px; color: var(--sub); font-weight: 500; }
+.qr ol { display: none; }
+.sidecol.two .qr { flex-direction: row; text-align: left; align-items: center; gap: 14px; padding: 14px; }
+.sidecol.two .qr .code { width: 150px; height: 150px; flex: none; }
+.sidecol.two .qr ol { display: none; } .sidecol.two .qr b { font-size: 27px; }
+.qr .tx { display: flex; flex-direction: column; gap: 4px; align-items: inherit; }
+#zoom { position: fixed; inset: 0; z-index: 30; background: rgba(34, 49, 77, .78); display: none; align-items: center; justify-content: center; flex-direction: column; gap: 20px; color: #fff; }
+#zoom.on { display: flex; } #zoom .code { width: min(72vh, 80vw); height: min(72vh, 80vw); background: #fff; border-radius: 28px; padding: 18px; } #zoom b { font-size: 38px; }
+
+/* 出口卡 */
+.exit h1 { position: absolute; left: 80px; top: 70px; font: 700 100px 'Fredoka'; color: #2b3f6b; text-shadow: 0 5px 0 #fff; }
+.exit h2 { position: absolute; left: 86px; top: 196px; font-size: 50px; }
+.faces { position: absolute; left: 70px; top: 300px; display: flex; gap: 28px; }
+.face { width: 270px; height: 290px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; transition: transform .15s; }
+.face:active { transform: scale(.95); } .face.on { outline: 8px solid var(--sun); animation: pop .4s; }
+.face .emoji { font-size: 120px; } .face b { font: 700 40px 'Fredoka'; } .face i { font-style: normal; font-size: 26px; color: var(--sub); font-weight: 700; }
+.exit .next { position: absolute; left: 60px; bottom: 170px; font-size: 30px; font-weight: 700; color: var(--sub); padding-left: 28px; }
+
+/* 操作鈕 */
+.nav { position: fixed; z-index: 20; bottom: 18px; width: 64px; height: 64px; border-radius: 50%; background: rgba(255, 255, 255, .75); font-size: 30px; color: #5b6b86; box-shadow: 0 4px 12px rgba(60, 100, 150, .2); }
+#prev { left: 18px; } #next { right: 18px; }
+#menuBtn { position: fixed; z-index: 20; top: 14px; right: 14px; width: 54px; height: 54px; border-radius: 50%; background: rgba(255, 255, 255, .7); font-size: 26px; color: #5b6b86; }
+#bar { position: fixed; z-index: 19; left: 96px; right: 96px; bottom: 44px; height: 10px; display: flex; gap: 5px; pointer-events: none; }
+#bar i { flex: 1; border-radius: 99px; background: rgba(255, 255, 255, .7); } #bar i.on { background: var(--c, #5b8cff); }
+#menu { position: fixed; inset: 0; z-index: 40; background: rgba(34, 49, 77, .5); display: none; align-items: flex-start; justify-content: flex-end; padding: 16px; }
+#menu.on { display: flex; }
+#menu .box { width: min(460px, 92vw); padding: 24px; display: flex; flex-direction: column; gap: 14px; max-height: 94vh; overflow: auto; }
+#menu h3 { margin: 0; font-size: 22px; } #menu .days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+#menu .days a { text-align: center; padding: 10px 0; border-radius: 14px; background: #eef4fb; font: 700 20px 'Fredoka'; text-decoration: none; } #menu .days a.on { background: var(--blue); color: #fff; }
+#menu .btn { font-size: 19px; }
+#notes { position: fixed; z-index: 35; right: 0; top: 0; bottom: 0; width: min(560px, 94vw); background: #fff; box-shadow: -10px 0 40px rgba(34, 49, 77, .25); transform: translateX(105%); transition: transform .3s; padding: 26px 28px; overflow: auto; font-size: 19px; line-height: 1.7; }
+#notes.on { transform: none; } #notes h3 { margin: 18px 0 6px; font-size: 20px; color: var(--blue); } #notes h2 { margin: 0; font-size: 26px; } #notes p { margin: 0; }
+#notes .x { position: absolute; right: 16px; top: 14px; font-size: 28px; }
+#notes table { border-collapse: collapse; width: 100%; font-size: 17px; } #notes td { border-top: 1px solid var(--line); padding: 8px 6px; vertical-align: top; } #notes td:first-child { white-space: nowrap; font-weight: 700; }
+#notes tr.cur td { background: #fff7d6; }
+</style>
+</head>
+<body>
+<div id="deck"><div id="frame"></div></div>
+<canvas id="stage" aria-hidden="true"></canvas>
+<button class="nav" id="prev" aria-label="上一頁">‹</button>
+<button class="nav" id="next" aria-label="下一頁">›</button>
+<button id="menuBtn" aria-label="選單">≡</button>
+<div id="bar"></div>
+<div id="zoom"><div class="code"></div><b></b></div>
+<div id="menu"><div class="box card">
+  <h3>Magic Pages 上課簡報</h3>
+  <div class="days" id="days"></div>
+  <button class="btn blue" id="mNotes">📋 老師說明（N）</button>
+  <button class="btn" id="mFull">⛶ 全螢幕（F）</button>
+  <button class="btn" id="mMute">🔈 音效開／關</button>
+  <a class="btn" href="index.html">🏠 回首頁</a>
+  <a class="btn" href="plan.html">📘 完整教案</a>
+</div></div>
+<aside id="notes"><button class="x" aria-label="關閉">×</button><div id="notesBody"></div></aside>
+
+<script src="vendor/qrcode.js"></script>
+<script src="assets/voices.js?v=1207a"></script>
+<script src="assets/data.js?v=1207a"></script>
+<script src="assets/common.js?v=1207a"></script>
+<script type="module">
+import { createStage } from './assets/stage3d.js?v=1207a';
+const MP = window.MP, U = window.MPU, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const qs = new URLSearchParams(location.search);
+const dn = Math.max(1, Math.min(15, +qs.get('d') || 1)), day = MP.DAYS[dn - 1], phase = MP.PHASES[day.phase];
+document.title = `Day ${dn} ${day.zh}｜Magic Pages`;
+const esc = U.esc;
+
+/* 這一天的所有頁面 */
+const slides = [{ t: 'cover' }, { t: 'map' }];
+day.periods.forEach((p, i) => { slides.push({ t: 'period', i }); p.steps.forEach((s, j) => slides.push({ t: 'step', i, j })); });
+slides.push({ t: 'exit' });
+let cur = Math.max(0, Math.min(slides.length - 1, +(location.hash.slice(1)) || 0));
+
+let stage = null;
+try { stage = createStage($('#stage'), { pose: 'cover' }); } catch (e) { $('#stage').style.display = 'none'; }
+const S = stage || { setPose() {}, cheer() {}, hop() {}, oops() {}, setGlow() {}, spin() {}, pick() { return null; }, dragging: false };
+
+const tch = (k) => { const t = MP.T[k]; return `<span class="chip tch" style="background:${t.soft};color:${t.color}">${t.icon} ${esc(U.tname(k, true))}</span>`; };
+const fill = (s) => esc(s).replace(/_{3}/g, '<u style="text-decoration:none;border-bottom:.09em solid currentColor;padding:0 .9em;margin:0 .22em"></u>');
+
+function qrCard(code) {
+  const a = code.split(':'), g = MP.GAMES[a[0]], set = a[1] && MP.SETS[a[1]];
+  return `<button class="qr card" data-qr="${esc(MP.gameUrl(code))}" data-name="${esc(g.zh)}"><div class="code"></div><div class="tx"><b><span class="emoji">${g.e}</span> ${g.zh}</b><span class="en">${g.en}${set ? ' · ' + set.name : ''}</span></div><ol>${g.how.map((h, i) => `<li>${i + 1}. ${h}</li>`).join('')}</ol></button>`;
+}
+function render(sl) {
+  if (sl.t === 'cover') return `<section class="s cover"><div class="box">
+    <div class="kicker"><span class="chip" style="background:${phase.color}">DAY ${dn}</span><span class="chip">${phase.e} ${phase.zh}</span></div>
+    <h1 class="en">${esc(day.en)}</h1><h2>${esc(day.zh)}</h2>
+    <p class="big card"><span class="emoji">🎯</span><span>${esc(day.big)}</span></p>
+    <div class="sdgs">${day.sdg.map((n) => U.sdgChip(n)).join('')}</div></div></section>`;
+  if (sl.t === 'map') return `<section class="s map"><h2><span class="en">Today's Missions</span>今天的四個任務</h2><div class="path">${day.periods.map((p, i) => {
+    const t = MP.T[p.t], go = slides.findIndex((x) => x.t === 'period' && x.i === i);
+    return `<button class="isl card" data-go="${go}"><span class="no" style="background:${t.color}">${i + 1}</span><span class="time">${MP.camp.times[i]}</span><strong>${esc(p.zh)}</strong><em>${esc(p.en)}</em>${p.outdoor ? '<span class="chip od">🌳 戶外</span>' : ''}${tch(p.t)}</button>`;
+  }).join('')}</div><div class="out card"><span class="emoji">🎒</span><span>今天完成：${esc(day.out)}</span></div></section>`;
+  if (sl.t === 'exit') { const nx = MP.DAYS[dn]; return `<section class="s exit"><h1>How was today?</h1><h2>今天的我</h2><div class="faces">
+    <button class="face card"><span class="emoji">😄</span><b>I did it!</b><i>我做到了</i></button>
+    <button class="face card"><span class="emoji">🙂</span><b>Almost!</b><i>快要會了</i></button>
+    <button class="face card"><span class="emoji">🤔</span><b>Help me!</b><i>還需要幫忙</i></button></div>
+    <div class="next">${nx ? `下一次：Day ${nx.d}　${esc(nx.zh)} <span class="en">${esc(nx.en)}</span>` : '我們的書出版了。Thank you!'}</div>
+    <div class="out card"><span class="emoji">🎒</span><span>今天完成：${esc(day.out)}</span></div></section>`; }
+  const p = day.periods[sl.i], t = MP.T[p.t];
+  if (sl.t === 'period') return `<section class="s period"><div class="pno" style="background:${t.color}"><small>第</small><b>${sl.i + 1}</b><small>節</small></div>
+    <div class="pinfo"><div class="row">${tch(p.t)}<span class="chip en">${MP.camp.times[sl.i]}</span>${p.outdoor ? '<span class="chip" style="background:#dff7e6;color:#1e8b4c">🌳 戶外</span>' : ''}</div>
+    <h1>${esc(p.zh)}</h1><h3>${esc(p.en)}</h3><ul class="goals card">${p.goals.map((g) => `<li><span class="emoji">✅</span><span>${esc(g)}</span></li>`).join('')}</ul></div>
+    <div class="flow">${p.steps.map((s) => { const k = MP.KIND[s.k]; return `<span class="chip" style="background:${k.c}">${k.e} ${k.zh}<small>${s.m}′</small></span>`; }).join('<i>➜</i>')}</div></section>`;
+  if (sl.t === 'step') {
+    const s = p.steps[sl.j], k = MP.KIND[s.k], x = s.x, games = [x.g, x.g2].filter(Boolean);
+    const tight = !!(x.w || x.recipe || x.sdg);
+    let body = `<span class="deco emoji">${k.e}</span><p class="kid">${esc(s.kid)}</p>`;
+    const say = x.pat || x.en; if (say) body += `<button class="say en" data-say="${esc(say)}">${fill(say)}</button>`;
+    if (x.w) body += `<div class="words">${MP.SETS[x.w].words.map((w) => `<button class="wd" data-w="${w.w}"><span class="emoji">${w.e}</span><b>${w.w}</b><small>${w.zh}</small></button>`).join('')}</div>`;
+    if (x.recipe) body += `<div class="recipe">${MP.RECIPE.map((r) => `<button class="rc" data-a="${esc(r.en)}" data-b="${esc(r.ex)}" data-s="${x.recipe === 2 ? 'b' : 'a'}"><b style="background:${['#ff7f9c', '#ffa63d', '#5b8cff', '#22b8a0', '#b07bff'][r.p - 1]}">${r.p}</b><span class="emoji">${r.e}</span><i>${r.zh}</i><span>${fill(x.recipe === 2 ? r.ex : r.en)}</span></button>`).join('')}</div>`;
+    if (x.sdg) body += `<div class="sdgrid">${MP.SDG.map((g) => `<button class="sg" data-n="${g.n}" data-c="${g.color}"><b>${g.n}</b><span class="emoji">${g.e}</span><span>${g.zh}</span><small>${g.kid}</small></button>`).join('')}<button class="sg all" data-all="1">✨<br>全部點亮</button></div>`;
+    if (games.length && !tight) body += `<div class="how3">${MP.GAMES[games[0].split(':')[0]].how.map((h, i) => `<span><b>${i + 1}</b>${h}</span>`).join('')}</div>`;
+    if (x.mic) body += `<div class="micbox"><button class="micbtn" aria-label="聲音魔法">🎤</button><div class="meter"><i></i><span class="emoji">✨</span></div></div>`;
+    return `<section class="s step"><header><span class="chip kind" style="background:${k.c}">${k.e} ${k.zh}</span><h2>${esc(s.n)}</h2><span class="where">第 ${sl.i + 1} 節・${sl.j + 1}／4</span>
+      <button class="timer" data-m="${s.m}" aria-label="計時 ${s.m} 分鐘"><i></i><span>⏱</span><span class="tt">${s.m}:00</span></button></header>
+      <div class="panel card${tight ? ' tight' : ''}">${body}</div>
+      <div class="sidecol${games.length > 1 ? ' two' : ''}">${games.map(qrCard).join('')}</div></section>`;
+  }
+  return '';
+}
+
+/* 計時器 */
+let tm = null;
+function stopTimer() { if (tm) { clearInterval(tm.iv); tm = null; } }
+function toggleTimer(el) {
+  if (tm && tm.el === el) { if (tm.left <= 0) { stopTimer(); el.className = 'timer'; el.querySelector('.tt').textContent = el.dataset.m + ':00'; el.querySelector('i').style.width = '0'; return; } tm.run = !tm.run; el.classList.toggle('run', tm.run); return; }
+  stopTimer(); const total = +el.dataset.m * 60; tm = { el, left: total, run: true }; el.classList.add('run');
+  tm.iv = setInterval(() => {
+    if (!tm.run) return; tm.left--; const m = Math.floor(tm.left / 60), s = tm.left % 60;
+    el.querySelector('.tt').textContent = m + ':' + String(s).padStart(2, '0'); el.querySelector('i').style.width = (100 * (1 - tm.left / total)) + '%';
+    if (tm.left <= 10 && tm.left > 0) U.sfx('tick');
+    if (tm.left <= 0) { tm.run = false; el.classList.remove('run'); el.classList.add('end'); el.querySelector('.tt').textContent = "Time's up!"; el.querySelector('.tt').style.fontSize = '26px'; U.sfx('time'); S.cheer(); clearInterval(tm.iv); }
+  }, 1000);
+}
+
+function show(i, dir) {
+  cur = Math.max(0, Math.min(slides.length - 1, i)); const sl = slides[cur];
+  stopTimer(); if (U.mic.on) { U.mic.stop(); S.setGlow(0); }
+  $('#frame').innerHTML = render(sl); history.replaceState(null, '', '#' + cur);
+  $$('.qr .code').forEach((c) => U.qr(c, U.abs(c.parentElement.dataset.qr)));
+  const games = sl.t === 'step' ? [day.periods[sl.i].steps[sl.j].x.g, day.periods[sl.i].steps[sl.j].x.g2].filter(Boolean).length : 0;
+  const xx = sl.t === 'step' ? day.periods[sl.i].steps[sl.j].x : {}, tightS = !!(xx.w || xx.recipe || xx.sdg);
+  S.setPose(sl.t === 'cover' ? 'cover' : sl.t === 'exit' ? 'cheer' : sl.t === 'map' ? 'low' : games ? (games > 1 ? 'sideQR2' : 'sideQR') : sl.t === 'step' && !tightS ? 'plain' : 'side');
+  if (sl.t === 'exit') setTimeout(() => S.cheer(), 500); else S.hop();
+  if (sl.t === 'step') { const x = day.periods[sl.i].steps[sl.j].x; if (x.w) U.preload(MP.SETS[x.w].words.map((w) => w.w)); }
+  U.sfx('flip');
+  /* 進度條：一節一段 */
+  const pi = sl.t === 'cover' || sl.t === 'map' ? -1 : sl.t === 'exit' ? 4 : sl.i;
+  $('#bar').innerHTML = day.periods.map((p, k) => `<i class="${k <= pi ? 'on' : ''}" style="--c:${MP.T[p.t].color}"></i>`).join('');
+  notes();
+}
+function notes() {
+  const sl = slides[cur]; let h = `<h2>Day ${dn}　${esc(day.zh)}</h2><p>${esc(day.big)}</p>`;
+  if (sl.t === 'step' || sl.t === 'period') {
+    const p = day.periods[sl.i];
+    h += `<h3>第 ${sl.i + 1} 節　${esc(p.zh)}（${esc(U.tname(p.t, true))}）</h3><p>${p.goals.map(esc).join('；')}</p>
+      <h3>流程</h3><table>${p.steps.map((s, j) => `<tr class="${sl.t === 'step' && sl.j === j ? 'cur' : ''}"><td>${s.m}′ ${MP.KIND[s.k].zh}<br>${esc(s.n)}</td><td>${esc(s.how)}</td></tr>`).join('')}</table>
+      <h3>評量</h3><p>${esc(p.assess)}</p><h3>教材教具</h3><p>${esc(p.mat)}</p>`;
+  } else {
+    h += `<h3>今天的四節課</h3><table>${day.periods.map((p, i) => `<tr><td>第 ${i + 1} 節<br>${MP.camp.times[i]}</td><td><b>${esc(p.zh)}</b>（${esc(U.tname(p.t, true))}）${p.outdoor ? '・含戶外活動' : ''}<br>${p.goals.map(esc).join('；')}</td></tr>`).join('')}</table>
+      <h3>今天完成</h3><p>${esc(day.out)}</p><h3>對應的永續發展目標</h3><p>${day.sdg.map((n) => 'SDG ' + n + ' ' + MP.SDG[n - 1].zh).join('、')}</p>`;
+  }
+  $('#notesBody').innerHTML = h;
+}
+
+/* 聲音魔法表 */
+function toggleMic(btn) {
+  const bar = btn.parentElement.querySelector('.meter i');
+  if (U.mic.on) { U.mic.stop(); btn.classList.remove('on'); S.setGlow(0); bar.style.width = '0'; return; }
+  let hot = 0;
+  U.mic.start((lv) => { bar.style.width = Math.round(lv * 100) + '%'; S.setGlow(lv); if (lv > 0.55) { if (++hot === 26) { S.cheer(); U.sfx('magic'); U.confetti(innerWidth * 0.7, innerHeight * 0.45, 16); } } else if (lv < 0.2) hot = 0; })
+    .then(() => btn.classList.add('on'), () => { /* 沒有麥克風：按一下就施放魔法 */ S.setGlow(1); S.cheer(); U.sfx('magic'); bar.style.width = '100%'; setTimeout(() => { S.setGlow(0); bar.style.width = '0'; }, 2500); });
+}
+
+/* 點擊 */
+document.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('#menu,#notes,#zoom,.nav,#menuBtn')) return;
+  const hit = S.pick(e.clientX, e.clientY);
+  if (hit === 'lumi') { S.cheer(); U.sfx('magic'); skip = true; } else if (hit === 'planet' && !e.target.closest('button,a')) { S.spin(8); U.sfx('pop'); skip = true; }
+}, true);
+let skip = false;
+$('#deck').addEventListener('click', (e) => {
+  if (skip) { skip = false; return; }
+  const t = e.target, b = t.closest('button,a');
+  if (!b) { show(cur + 1); return; }
+  if (b.dataset.go) return show(+b.dataset.go);
+  if (b.classList.contains('timer')) return toggleTimer(b);
+  if (b.dataset.w) { b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 220); S.hop(); return U.say(b.dataset.w); }
+  if (b.dataset.say) { U.sfx('pop'); return U.say(b.dataset.say.replace(/_{3}/g, '')); }
+  if (b.classList.contains('rc')) { const a = b.dataset.s === 'a'; b.dataset.s = a ? 'b' : 'a'; b.lastElementChild.innerHTML = fill(a ? b.dataset.b : b.dataset.a); U.sfx('flip'); return; }
+  if (b.dataset.all) { $$('.sg[data-c]').forEach((g, i) => setTimeout(() => { g.classList.add('on'); g.style.background = g.dataset.c; }, i * 90)); U.sfx('win'); S.cheer(); return; }
+  if (b.classList.contains('sg')) { const on = b.classList.toggle('on'); b.style.background = on ? b.dataset.c : ''; U.sfx(on ? 'ding' : 'flip'); if (on) S.hop(); return; }
+  if (b.classList.contains('micbtn')) return toggleMic(b);
+  if (b.classList.contains('qr')) { const z = $('#zoom'); U.qr($('.code', z), U.abs(b.dataset.qr)); $('b', z).textContent = b.dataset.name; z.dataset.url = b.dataset.qr; z.classList.add('on'); return; }
+  if (b.classList.contains('face')) { $$('.face').forEach((f) => f.classList.remove('on')); b.classList.add('on'); U.sfx('ding'); S.cheer(); U.confetti(e.clientX, e.clientY); return; }
+});
+$('#zoom').addEventListener('click', (e) => { if (e.target.closest('.code')) window.open($('#zoom').dataset.url, '_blank'); else $('#zoom').classList.remove('on'); });
+$('#prev').onclick = () => show(cur - 1); $('#next').onclick = () => show(cur + 1);
+$('#menuBtn').onclick = () => $('#menu').classList.add('on');
+$('#menu').addEventListener('click', (e) => { if (e.target.id === 'menu') $('#menu').classList.remove('on'); });
+const toggleNotes = () => { $('#menu').classList.remove('on'); $('#notes').classList.toggle('on'); };
+$('#mNotes').onclick = toggleNotes; $('#notes .x').onclick = () => $('#notes').classList.remove('on');
+const full = () => { const d = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else if (d.requestFullscreen) d.requestFullscreen().catch(() => {}); $('#menu').classList.remove('on'); };
+$('#mFull').onclick = full; $('#mMute').onclick = () => { U.mute = !U.mute; $('#mMute').textContent = U.mute ? '🔇 音效已關' : '🔈 音效開／關'; };
+$('#days').innerHTML = MP.DAYS.map((d) => `<a href="class.html?d=${d.d}" class="${d.d === dn ? 'on' : ''}" title="${esc(d.zh)}">${d.d}</a>`).join('');
+addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); show(cur + 1); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(cur - 1); }
+  else if (e.key === 'n' || e.key === 'N') toggleNotes(); else if (e.key === 'f' || e.key === 'F') full();
+  else if (e.key === 't' || e.key === 'T') { const t = $('.timer'); if (t) toggleTimer(t); }
+  else if (/^[1-4]$/.test(e.key)) show(slides.findIndex((x) => x.t === 'period' && x.i === +e.key - 1));
+  else if (e.key === 'Escape') { $('#menu').classList.remove('on'); $('#notes').classList.remove('on'); $('#zoom').classList.remove('on'); }
+});
+function fit() { const k = Math.min(innerWidth / 1600, innerHeight / 900); $('#frame').style.transform = `translate(-50%,-50%) scale(${k})`; }
+addEventListener('resize', fit); fit(); show(cur);
+window.__deck = { slides, show, get cur() { return cur; } };
+</script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+/* Magic Pages 共用樣式 © 2026 imacipadtw-lang */
+/* 英文字用 Fredoka；數字改用 Nunito（Fredoka 的 4 開口太大，孩子容易看錯） */
+@font-face { font-family: 'Fredoka'; font-weight: 500; font-display: swap; src: url('../vendor/fredoka-latin-500-normal.woff2') format('woff2'); unicode-range: U+0020-002F, U+003A-007E, U+00A0-00FF, U+2010-2027; }
+@font-face { font-family: 'Fredoka'; font-weight: 700; font-display: swap; src: url('../vendor/fredoka-latin-700-normal.woff2') format('woff2'); unicode-range: U+0020-002F, U+003A-007E, U+00A0-00FF, U+2010-2027; }
+@font-face { font-family: 'Fredoka'; font-weight: 500 700; font-display: swap; src: url('../vendor/nunito-latin-800-normal.woff2') format('woff2'); unicode-range: U+0030-0039; }
+:root {
+  --ink: #22314d; --sub: #5b6b86; --line: #dbe6f3; --card: rgba(255, 255, 255, .9);
+  --sky1: #bfe7ff; --sky2: #e9f8ff; --sand: #fff4de;
+  --pink: #ff7f9c; --orange: #ffa63d; --blue: #5b8cff; --teal: #22b8a0; --sun: #ffd166; --lav: #b39cff; --green: #3fbf6f;
+  --font: 'Fredoka', 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', 'Heiti TC', sans-serif;
+  --r: 28px; --shadow: 0 14px 36px rgba(60, 100, 150, .16), 0 2px 6px rgba(60, 100, 150, .08);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; }
+body { font-family: var(--font); color: var(--ink); background: linear-gradient(180deg, var(--sky1) 0%, var(--sky2) 55%, var(--sand) 100%) fixed; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+.en { font-family: 'Fredoka', var(--font); letter-spacing: .01em; }
+a { color: inherit; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
+#stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; }
+
+/* 黏土感按鈕 */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .45em; padding: .62em 1.15em; border-radius: 999px; font-weight: 700; text-decoration: none; background: #fff; color: var(--ink); box-shadow: 0 6px 0 #cfdcec, 0 12px 22px rgba(60, 100, 150, .18); transition: transform .12s, box-shadow .12s; user-select: none; }
+.btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #cfdcec, 0 6px 12px rgba(60, 100, 150, .18); }
+.btn.pink { background: var(--pink); color: #fff; box-shadow: 0 6px 0 #d95b79, 0 12px 22px rgba(255, 127, 156, .35); }
+.btn.blue { background: var(--blue); color: #fff; box-shadow: 0 6px 0 #3f6bd6, 0 12px 22px rgba(91, 140, 255, .35); }
+.btn.teal { background: var(--teal); color: #fff; box-shadow: 0 6px 0 #17917e, 0 12px 22px rgba(34, 184, 160, .35); }
+.btn.sun { background: var(--sun); color: #5a3d00; box-shadow: 0 6px 0 #e0a92e, 0 12px 22px rgba(255, 209, 102, .4); }
+.btn.pink:active, .btn.blue:active, .btn.teal:active, .btn.sun:active { box-shadow: 0 2px 0 rgba(0, 0, 0, .18); }
+
+.chip { display: inline-flex; align-items: center; gap: .35em; padding: .25em .8em; border-radius: 999px; font-weight: 700; background: #fff; white-space: nowrap; }
+.card { background: var(--card); border-radius: var(--r); box-shadow: var(--shadow); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.emoji { font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; filter: drop-shadow(0 6px 6px rgba(40, 70, 110, .22)); line-height: 1; }
+
+/* SDG 小方塊（自製樣式，非官方圖示） */
+.sdg { display: inline-flex; align-items: center; gap: .4em; padding: .28em .75em .28em .3em; border-radius: 14px; color: #fff; font-weight: 700; font-size: .92em; box-shadow: 0 4px 0 rgba(0, 0, 0, .18); white-space: nowrap; }
+.sdg.dk { color: #4a3200; }
+.sdg b { display: inline-grid; place-items: center; min-width: 1.75em; height: 1.75em; border-radius: 10px; background: rgba(255, 255, 255, .26); font-family: 'Fredoka'; }
+
+/* 語音標示、提示泡泡 */
+#ttsBadge { position: fixed; left: 14px; bottom: 14px; z-index: 90; background: #22314d; color: #fff; font-size: 14px; font-weight: 700; padding: 6px 12px; border-radius: 999px; transform: translateY(60px); transition: transform .25s; pointer-events: none; }
+#ttsBadge.on { transform: none; }
+.confetti { position: fixed; z-index: 80; pointer-events: none; font-size: 34px; will-change: transform; animation: conf 1.5s cubic-bezier(.2, .7, .3, 1) forwards; }
+@keyframes conf { to { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0; } }
+@keyframes pop { 0% { transform: scale(.6); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+@keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-10px); } 40% { transform: translateX(10px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }

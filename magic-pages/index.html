@@ -1,0 +1,109 @@
+<!doctype html>
+<!-- Magic Pages @ Tucheng 土城魔法書城——跨領域英語創作與數位出版課程。Copyright © 2026 imacipadtw-lang. All rights reserved. -->
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noai, noimageai">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Magic Pages">
+<title>Magic Pages @ Tucheng 土城魔法書城</title>
+<link rel="icon" href="assets/icon.svg">
+<link rel="stylesheet" href="assets/base.css?v=1207a">
+<style>
+.hero { position: relative; height: 100vh; min-height: 560px; overflow: hidden; }
+#stage { position: absolute; z-index: 1; touch-action: pan-y; }
+.hero .txt { position: absolute; z-index: 2; left: clamp(20px, 5vw, 80px); top: 50%; transform: translateY(-54%); width: min(600px, 52vw); pointer-events: none; }
+.hero .txt > * { pointer-events: auto; }
+.hero .kick { font: 700 clamp(15px, 1.7vw, 22px) 'Fredoka'; letter-spacing: .12em; color: #fff; background: var(--lav); display: inline-block; padding: .3em 1em; border-radius: 999px; }
+.hero h1 { margin: .18em 0 0; font: 700 clamp(46px, 7.4vw, 112px)/1 'Fredoka'; color: #2b3f6b; text-shadow: 0 5px 0 #fff, 0 14px 28px rgba(60, 100, 150, .28); }
+.hero h1 em { font-style: normal; color: var(--pink); }
+.hero h2 { margin: .25em 0 0; font-size: clamp(30px, 4.4vw, 62px); font-weight: 700; }
+.hero p { margin: .5em 0 0; font-size: clamp(16px, 1.9vw, 25px); font-weight: 700; color: var(--sub); line-height: 1.6; }
+.cta { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 26px; font-size: clamp(17px, 1.8vw, 23px); }
+.hint { position: absolute; z-index: 2; right: 22px; bottom: 20px; display: flex; gap: 10px; align-items: center; font-size: 15px; font-weight: 700; color: var(--sub); }
+.hint span { background: rgba(255, 255, 255, .85); padding: 8px 14px; border-radius: 999px; }
+.hint button { background: rgba(255, 255, 255, .85); padding: 8px 14px; border-radius: 999px; font-size: 15px; font-weight: 700; }
+.down { position: absolute; z-index: 2; left: 50%; bottom: 14px; transform: translateX(-50%); font-size: 30px; animation: floaty 1.6s infinite; text-decoration: none; }
+main { position: relative; z-index: 2; max-width: 1180px; margin: 0 auto; padding: 30px 18px 80px; display: grid; gap: 34px; }
+main h3 { margin: 0 0 14px; font-size: clamp(24px, 3vw, 36px); display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+main h3 .en { color: var(--blue); }
+.phase { margin-bottom: 18px; }
+.phase .ph { display: inline-flex; gap: 10px; align-items: center; color: #fff; font-weight: 700; padding: 8px 18px; border-radius: 999px; font-size: 19px; margin-bottom: 12px; box-shadow: 0 5px 0 rgba(0, 0, 0, .14); }
+.phase .ph small { font: 500 .85em 'Fredoka'; opacity: .95; }
+.days { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
+.dc { position: relative; padding: 16px 16px 14px; text-decoration: none; display: flex; flex-direction: column; gap: 6px; transition: transform .18s; transform: perspective(700px) rotateX(3deg); min-height: 176px; }
+.dc:hover, .dc:active { transform: perspective(700px) rotateX(0) translateY(-6px); }
+.dc .n { font: 700 15px 'Fredoka'; letter-spacing: .1em; color: #fff; align-self: flex-start; padding: 3px 12px; border-radius: 999px; }
+.dc b { font-size: 23px; line-height: 1.25; } .dc i { font: 500 16px 'Fredoka'; font-style: normal; color: var(--sub); }
+.dc .dots { margin-top: auto; display: flex; gap: 6px; align-items: center; } .dc .dots span { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; font-size: 15px; }
+.dc .sd { display: flex; gap: 4px; margin-left: auto; } .dc .sd em { font: 700 12px 'Fredoka'; font-style: normal; color: #fff; min-width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; }
+.team { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.tc { padding: 18px; display: flex; flex-direction: column; gap: 6px; } .tc .ic { width: 62px; height: 62px; border-radius: 20px; display: grid; place-items: center; font-size: 32px; }
+.tc b { font-size: 22px; } .tc p { margin: 0; color: var(--sub); font-weight: 700; font-size: 16px; line-height: 1.55; } .tc .num { font: 700 30px 'Fredoka'; margin-top: auto; } .tc .num small { font-size: 15px; font-family: var(--font); color: var(--sub); }
+.links { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+.lk { padding: 20px; text-decoration: none; display: flex; gap: 14px; align-items: center; transition: transform .15s; } .lk:active { transform: scale(.97); }
+.lk .emoji { font-size: 50px; } .lk b { display: block; font-size: 22px; } .lk span { color: var(--sub); font-weight: 700; font-size: 15px; }
+footer { text-align: center; font-size: 14px; color: var(--sub); font-weight: 700; padding: 10px 16px 40px; position: relative; z-index: 2; line-height: 1.9; }
+dialog { border: 0; border-radius: 28px; padding: 26px; width: min(460px, 92vw); box-shadow: 0 30px 80px rgba(34, 49, 77, .35); font-family: var(--font); color: var(--ink); }
+dialog::backdrop { background: rgba(34, 49, 77, .45); }
+dialog h4 { margin: 0 0 6px; font-size: 22px; } dialog p { margin: 0 0 14px; color: var(--sub); font-size: 15px; font-weight: 700; line-height: 1.6; }
+dialog label { display: grid; grid-template-columns: 130px 1fr; align-items: center; gap: 10px; margin-bottom: 10px; font-weight: 700; }
+dialog input { font: inherit; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--line); width: 100%; }
+dialog .row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px; }
+@media (max-width: 760px) { .hero .txt { top: 14px; transform: none; width: auto; right: 20px; } .hint span { display: none; } }
+</style>
+</head>
+<body>
+<section class="hero">
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div class="txt">
+    <span class="kick">SUMMER CAMP · 15 DAYS</span>
+    <h1>Magic <em>Pages</em></h1>
+    <h2>土城魔法書城</h2>
+    <p>跨領域英語創作與數位出版課程<br>十五天，全班一起出版一本自己的英語電子繪本。</p>
+    <div class="cta">
+      <a class="btn pink" href="#map">🗺️ 開始上課</a>
+      <a class="btn sun" href="play.html">🎮 遊戲樂園</a>
+      <a class="btn" href="plan.html">📘 完整教案</a>
+    </div>
+  </div>
+  <div class="hint"><span>點一點小精靈 Lumi，轉一轉小星球</span><button id="tilt">📱 傾斜魔法</button><button id="snd">🔔 聲音魔法</button></div>
+  <a class="down" href="#map" aria-label="往下">⌄</a>
+</section>
+<main>
+  <section id="map"><h3><span class="en">Adventure Map</span>十五天冒險地圖</h3><div id="phases"></div></section>
+  <section><h3><span class="en">Our Team</span>四位老師，一本書</h3><div class="team" id="team"></div>
+    <p style="margin:14px 0 0;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="setBtn" style="font-size:16px">⚙️ 老師設定（在這台裝置顯示姓名）</button></p></section>
+  <section><h3><span class="en">Toolbox</span>老師的工具箱</h3><div class="links">
+    <a class="lk card" href="plan.html"><span class="emoji">📘</span><span><b>完整教案</b><span>理念、SDGs、課綱對應、60 節流程、評量</span></span></a>
+    <a class="lk card" href="class.html?d=1"><span class="emoji">🖥️</span><span><b>每日上課簡報</b><span>每天 23 頁，含計時器與 QR Code</span></span></a>
+    <a class="lk card" href="play.html"><span class="emoji">🎮</span><span><b>iPad 小遊戲</b><span>八種遊戲 × 六組單字</span></span></a>
+    <a class="lk card" href="sheets.html"><span class="emoji">📝</span><span><b>學習單</b><span>故事公式單、分鏡單、自評表，可直接列印</span></span></a>
+  </div></section>
+</main>
+<footer>© 2026 imacipadtw-lang　保留一切權利<br><a href="credits.html">聲音與程式授權</a></footer>
+<dialog id="dlg"><h4>老師設定</h4><p>姓名只存在這台裝置的瀏覽器裡，不會上傳，也不會出現在別人的畫面上。留空就只顯示角色。</p><form method="dialog" id="frm"></form></dialog>
+
+<script src="assets/voices.js?v=1207a"></script>
+<script src="assets/data.js?v=1207a"></script>
+<script src="assets/common.js?v=1207a"></script>
+<script type="module">
+import { createStage } from './assets/stage3d.js?v=1207a';
+const MP = window.MP, U = window.MPU, $ = (s) => document.querySelector(s);
+let stage = null; try { stage = createStage($('#stage'), { pose: 'cover' }); stage.onLumi = () => U.sfx('magic'); } catch (e) { $('#stage').style.display = 'none'; }
+function fitPose() { if (stage) stage.setPose(innerWidth < 760 ? 'center' : 'cover'); } addEventListener('resize', fitPose); fitPose();
+$('#tilt').onclick = async () => { if (stage && (await stage.enableTilt())) { $('#tilt').textContent = '📱 已開啟'; U.sfx('magic'); } };
+$('#snd').onclick = () => { const b = $('#snd'); if (U.mic.on) { U.mic.stop(); stage && stage.setGlow(0); b.textContent = '🔔 聲音魔法'; return; } U.mic.start((lv) => stage && stage.setGlow(lv)).then(() => (b.textContent = '🔔 說說話，花會開'), () => { stage && stage.cheer(); U.sfx('magic'); }); };
+
+function paint() {
+  const c = MP.count();
+  $('#phases').innerHTML = [1, 2, 3].map((n) => { const ph = MP.PHASES[n]; return `<div class="phase"><span class="ph" style="background:${ph.color}">${ph.e} 第 ${n} 階段　${ph.zh}<small>${ph.en} · ${ph.days}</small></span><div class="days">${MP.DAYS.filter((d) => d.phase === n).map((d) => `<a class="dc card" href="class.html?d=${d.d}"><span class="n" style="background:${ph.color}">DAY ${d.d}</span><b>${d.zh}</b><i>${d.en}</i><div class="dots">${d.periods.map((p) => `<span style="background:${MP.T[p.t].soft}" title="${MP.T[p.t].role}">${MP.T[p.t].icon}</span>`).join('')}<div class="sd">${d.sdg.map((s) => `<em style="background:${MP.SDG[s - 1].color}${s === 7 ? ';color:#4a3200' : ''}" title="${MP.SDG[s - 1].zh}">${s}</em>`).join('')}</div></div></a>`).join('')}</div></div>`; }).join('');
+  $('#team').innerHTML = Object.keys(MP.T).map((k) => { const t = MP.T[k], nm = U.names()[k]; return `<div class="tc card"><span class="ic" style="background:${t.soft}">${t.icon}</span><b style="color:${t.color}">${t.role}${nm ? '　' + U.esc(nm) : ''}</b><p>${t.job}</p><span class="num">${c[k]} <small>節</small></span></div>`; }).join('');
+}
+paint();
+$('#setBtn').onclick = () => { const n = U.names(); $('#frm').innerHTML = Object.keys(MP.T).map((k) => `<label>${MP.T[k].icon} ${MP.T[k].role}<input name="${k}" value="${U.esc(n[k] || '')}" autocomplete="off"></label>`).join('') + '<div class="row"><button class="btn" value="cancel">取消</button><button class="btn blue" value="ok">儲存</button></div>'; $('#dlg').showModal(); };
+$('#dlg').addEventListener('close', () => { if ($('#dlg').returnValue !== 'ok') return; const o = {}; new FormData($('#frm')).forEach((v, k) => { if (String(v).trim()) o[k] = String(v).trim(); }); try { localStorage.setItem('mp.names', JSON.stringify(o)); } catch (e) {} paint(); });
+</script>
+</body>
+</html>

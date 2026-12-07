@@ -1,0 +1,41 @@
+<!doctype html>
+<!-- Magic Pages @ Tucheng 土城魔法書城：聲音與程式授權。Copyright © 2026 imacipadtw-lang. All rights reserved. -->
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noai, noimageai">
+<title>聲音與程式授權｜Magic Pages @ Tucheng</title>
+<link rel="icon" href="assets/icon.svg">
+<link rel="stylesheet" href="assets/base.css?v=1207a">
+<style>
+body { background: #f3f7fc; } .wrap { max-width: 900px; margin: 0 auto; padding: 24px 18px 60px; line-height: 1.75; }
+h1 { font-size: 26px; } h2 { font-size: 20px; margin-top: 28px; } table { border-collapse: collapse; width: 100%; font-size: 14.5px; background: #fff; }
+th, td { border: 1px solid #d5e0ee; padding: 6px 9px; text-align: left; } th { background: #eef4fb; } td a { color: #3f6bd6; }
+</style>
+</head>
+<body><div class="wrap">
+<p><a href="index.html">🏠 回首頁</a></p>
+<h1>Credits 聲音與程式授權</h1>
+<h2>單字發音</h2>
+<p>遊戲與簡報裡的 48 個單字，播放的是 Wikimedia Commons 上由真人錄製、以自由授權釋出的錄音（播放時連線到 Wikimedia 的 MP3 轉檔，本站沒有修改內容）。每一筆的錄音者與授權如下。行動片語與句子目前使用裝置內建的語音，畫面上會標示「電腦語音」。</p>
+<table id="t"><thead><tr><th>單字</th><th>口音</th><th>錄音者</th><th>授權</th><th>來源頁</th></tr></thead><tbody></tbody></table>
+<h2>程式與字型</h2>
+<table><tbody>
+<tr><td>three.js r160</td><td>MIT License，© three.js authors</td></tr>
+<tr><td>qrcode-generator 1.4.4</td><td>MIT License，© Kazuhiko Arase（QR Code 是 DENSO WAVE 的註冊商標）</td></tr>
+<tr><td>Fredoka、Nunito 字型</td><td>SIL Open Font License 1.1</td></tr>
+</tbody></table>
+<h2>其他</h2>
+<p>永續發展目標（SDGs）的名稱採國內通用的中文譯名；頁面上的方塊與圖示是本站自製的樣式，不是聯合國的官方圖示。畫面中的 3D 角色、星球與插圖由本站程式即時繪製。</p>
+<p>© 2026 imacipadtw-lang　保留一切權利。</p>
+</div>
+<script src="assets/voices.js?v=1207a"></script>
+<script>
+(function () {
+  var V = window.MP_VOICES, lic = { 'CC BY-SA 3.0': 'https://creativecommons.org/licenses/by-sa/3.0/', 'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0/', 'CC0': 'https://creativecommons.org/publicdomain/zero/1.0/' };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  document.querySelector('#t tbody').innerHTML = Object.keys(V).map(function (w) { var v = V[w]; return '<tr><td><b>' + w + '</b></td><td>' + v.a + '</td><td>' + esc(v.by) + '</td><td>' + (lic[v.lic] ? '<a href="' + lic[v.lic] + '" rel="noopener">' + v.lic + '</a>' : esc(v.lic)) + '</td><td><a href="' + esc(v.p) + '" rel="noopener">Commons</a></td></tr>'; }).join('');
+})();
+</script>
+</body></html>

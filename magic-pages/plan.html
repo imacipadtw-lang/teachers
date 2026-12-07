@@ -1,0 +1,246 @@
+<!doctype html>
+<!-- Magic Pages @ Tucheng 土城魔法書城：課程計畫與教案。Copyright © 2026 imacipadtw-lang. All rights reserved. -->
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noai, noimageai">
+<title>Magic Pages @ Tucheng 土城魔法書城｜課程計畫與教案</title>
+<link rel="icon" href="assets/icon.svg">
+<link rel="stylesheet" href="assets/base.css?v=1207a">
+<style>
+body { background: #f3f7fc; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 22px 18px 80px; }
+.bar { position: sticky; top: 0; z-index: 10; background: rgba(243, 247, 252, .94); backdrop-filter: blur(8px); padding: 10px 0; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 15px; }
+.bar a, .bar button { background: #fff; padding: 7px 13px; border-radius: 999px; font-weight: 700; text-decoration: none; box-shadow: 0 2px 0 #d5e2f2; }
+.bar .sp { flex: 1; }
+.sheet { background: #fff; border-radius: 22px; padding: 34px 38px; margin-top: 18px; box-shadow: 0 6px 22px rgba(60, 100, 150, .08); line-height: 1.8; font-size: 16.5px; }
+.cover { text-align: center; padding: 56px 30px; background: linear-gradient(180deg, #d6efff, #fff 70%); }
+.cover .k { font: 700 15px 'Fredoka'; letter-spacing: .14em; color: #fff; background: var(--lav); display: inline-block; padding: 4px 16px; border-radius: 999px; }
+.cover h1 { font: 700 62px/1.05 'Fredoka'; margin: 16px 0 0; color: #2b3f6b; } .cover h1 em { font-style: normal; color: var(--pink); }
+.cover h2 { font-size: 34px; margin: 8px 0 0; } .cover p { margin: 10px 0 0; font-weight: 700; color: var(--sub); font-size: 19px; }
+h2.sec { font-size: 25px; margin: 0 0 14px; padding-bottom: 8px; border-bottom: 3px solid #e3ecf8; display: flex; gap: 10px; align-items: baseline; }
+h2.sec small { font: 500 16px 'Fredoka'; color: var(--blue); }
+h3 { font-size: 19px; margin: 20px 0 8px; }
+p { margin: 0 0 12px; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; line-height: 1.65; }
+th, td { border: 1px solid #d5e0ee; padding: 7px 10px; vertical-align: top; text-align: left; }
+th { background: #eef4fb; white-space: nowrap; font-weight: 700; }
+td.c, th.c { text-align: center; } .nw { white-space: nowrap; }
+.code { font-family: 'Fredoka', var(--font); font-weight: 700; white-space: nowrap; color: #3f5d99; }
+.sdg { font-size: 13.5px; box-shadow: none; }
+.goalz { margin: 0; padding-left: 1.3em; } .goalz li { margin-bottom: 4px; }
+
+/* 課程架構圖 */
+.arch { display: grid; grid-template-columns: 1fr 34px 1fr 34px 1fr 34px 1.05fr; align-items: stretch; margin: 6px 0 4px; }
+.arch .ph { border-radius: 18px; padding: 14px; color: #fff; display: flex; flex-direction: column; gap: 4px; }
+.arch .ph b { font-size: 18px; } .arch .ph small { font: 500 14px 'Fredoka'; opacity: .95; } .arch .ph span { font-size: 14.5px; line-height: 1.5; font-weight: 700; }
+.arch .ar { display: grid; place-items: center; font-size: 24px; color: #8aa6cc; }
+.arch .prod { border-radius: 18px; padding: 14px; background: #fff7d6; border: 3px dashed #f1c453; font-weight: 700; font-size: 14.5px; line-height: 1.55; } .arch .prod b { font-size: 18px; display: block; }
+.strands { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; }
+.strands div { border-radius: 14px; padding: 10px 12px; font-size: 14.5px; line-height: 1.5; font-weight: 700; } .strands b { display: block; font-size: 16px; }
+/* 配課表 */
+.grid { display: grid; grid-template-columns: 74px repeat(15, 1fr); gap: 3px; font-size: 13px; text-align: center; }
+.grid div { padding: 6px 0; border-radius: 7px; font-weight: 700; } .grid .h { background: #eef4fb; font-family: 'Fredoka'; } .grid .l { background: #eef4fb; font-size: 12.5px; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; margin: 10px 0 0; font-size: 14.5px; font-weight: 700; } .legend span { display: inline-flex; gap: 6px; align-items: center; } .legend i { width: 16px; height: 16px; border-radius: 5px; display: inline-block; }
+/* 流程圖 */
+.flowline { display: flex; align-items: stretch; gap: 6px; margin: 8px 0 14px; }
+.flowline .nd { flex: 1; border-radius: 14px; padding: 10px 12px; color: #fff; font-weight: 700; font-size: 14.5px; line-height: 1.45; } .flowline .nd small { display: block; font: 500 13px 'Fredoka'; opacity: .95; } .flowline .ar { align-self: center; color: #8aa6cc; font-size: 20px; }
+.map15 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px 26px; margin-top: 6px; }
+.map15 a { position: relative; border-radius: 14px; padding: 9px 12px; text-decoration: none; color: #fff; font-weight: 700; font-size: 14.5px; line-height: 1.4; } .map15 a small { display: block; font: 500 12.5px 'Fredoka'; opacity: .95; }
+.map15 a:not(:nth-child(5n))::after { content: '➜'; position: absolute; right: -21px; top: 50%; transform: translateY(-50%); color: #8aa6cc; font-size: 16px; }
+.map15 a:nth-child(5n):not(:last-child)::after { content: '↵'; position: absolute; right: -4px; bottom: -19px; color: #8aa6cc; font-size: 15px; }
+/* 每日 */
+.day, .sheet { scroll-margin-top: 62px; }
+.dhead { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.dhead .no { font: 700 17px 'Fredoka'; color: #fff; padding: 5px 16px; border-radius: 999px; letter-spacing: .08em; }
+.dhead h2 { margin: 0; font-size: 27px; } .dhead h2 small { font: 500 19px 'Fredoka'; color: var(--sub); margin-left: 8px; }
+.dmeta { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 15.5px; margin-bottom: 6px; } .dmeta b { white-space: nowrap; }
+.pd { margin-top: 18px; break-inside: avoid-page; }
+.pd h3 { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 0 0 6px; font-size: 18px; }
+.pd h3 .tag { color: #fff; padding: 2px 12px; border-radius: 999px; font-size: 14px; } .pd h3 small { font: 500 15px 'Fredoka'; color: var(--sub); } .pd h3 .od { background: #dff7e6; color: #1e8b4c; padding: 2px 10px; border-radius: 999px; font-size: 13.5px; }
+.pd .kd { display: inline-block; color: #fff; border-radius: 8px; padding: 0 8px; font-size: 13.5px; font-weight: 700; white-space: nowrap; }
+.pd td.kid { color: #3f5d99; font-weight: 700; width: 24%; } .pd .gm { display: inline-block; background: #f1ecff; color: #6a4fd3; border-radius: 8px; padding: 0 8px; font-size: 13.5px; font-weight: 700; margin-top: 3px; text-decoration: none; }
+.open { font-size: 14px; font-weight: 700; color: var(--blue); text-decoration: none; margin-left: auto; }
+.note { background: #f6f9fd; border-left: 4px solid #c9d9ee; padding: 10px 14px; border-radius: 0 12px 12px 0; font-size: 15px; }
+@media print {
+  @page { size: A4; margin: 14mm 13mm; }
+  body { background: #fff; } .bar, .open { display: none !important; } .wrap { max-width: none; padding: 0; }
+  .sheet { box-shadow: none; border-radius: 0; padding: 0; margin: 0 0 8mm; font-size: 11pt; } .day { break-before: page; }
+  table { font-size: 9.5pt; } .cover { padding: 30mm 0 12mm; background: none; break-after: page; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+@media (max-width: 760px) { .sheet { padding: 22px 16px; } .arch { grid-template-columns: 1fr; } .arch .ar { transform: rotate(90deg); } .strands { grid-template-columns: 1fr 1fr; } .grid { font-size: 10px; grid-template-columns: 44px repeat(15, 1fr); } .map15 { grid-template-columns: repeat(3, 1fr); } .map15 a::after { display: none; } .flowline { flex-direction: column; } .flowline .ar { transform: rotate(90deg); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="bar"><a href="index.html">🏠 首頁</a><a href="#s2">理念</a><a href="#s3">SDGs</a><a href="#s4">課綱</a><a href="#s6">架構</a><a href="#s8">每日教案</a><a href="#s9">評量</a><span class="sp"></span><button onclick="print()">🖨️ 列印／存成 PDF</button></nav>
+
+  <section class="sheet cover">
+    <span class="k">SUMMER CAMP · 15 DAYS · 60 PERIODS</span>
+    <h1>Magic <em>Pages</em> @ Tucheng</h1>
+    <h2>土城魔法書城</h2>
+    <p>跨領域英語創作與數位出版課程　課程計畫與教案</p>
+  </section>
+
+  <section class="sheet" id="s1"><h2 class="sec">一、課程基本資料<small>Overview</small></h2><table id="basic"></table></section>
+
+  <section class="sheet" id="s2"><h2 class="sec">二、設計理念<small>Rationale</small></h2>
+    <p>這個營隊想讓孩子做一件完整的事：從一個自己關心的問題出發，寫成故事、畫成圖、錄下聲音，最後變成一本真的可以翻、可以聽、可以玩的英語電子繪本。十五天裡，每個孩子都是作者。</p>
+    <p>我們把英語放在「要用」的位置。孩子學單字和句型，是因為故事裡需要；練朗讀，是因為聲音要放進書裡給別人聽。句型收斂成五個（故事魔法公式），單字全部選自本校英語護照的七百字，中年級讀得懂，高年級可以再往上加字。</p>
+    <p>題目由孩子自己選。永續發展目標（SDGs）在第二天用孩子聽得懂的話介紹，貼成教室裡的靈感牆；各組從牆上找自己在意的事，編成「英雄遇到問題，大家一起行動」的故事。書完成之後，各組再回頭看自己的故事對應到哪些目標。我們希望孩子最後記得的是「我可以做什麼」。</p>
+    <p>四位老師各教自己最擅長的部分：英語老師帶語言與朗讀，美術老師帶紙上作畫，數位出版老師帶孩子把作品做成電子書，資訊老師帶孩子用 Scratch 把故事做成小遊戲，再用 QR Code 放進書裡。四條線每天交會在同一本書上，孩子不用切換主題，只是換一種方式繼續做同一個作品。</p>
+    <p>每節四十分鐘固定四步：暖身、學一學、做一做（或玩一玩）、收尾。流程固定，孩子知道接下來要做什麼，老師之間也容易銜接。十五天裡有 <span id="odn"></span> 節安排到戶外或走廊活動，每天第二、三節之間留二十分鐘大下課。</p>
+  </section>
+
+  <section class="sheet" id="s3"><h2 class="sec">三、與永續發展目標（SDGs）的連結<small>SDGs</small></h2>
+    <p>課程以聯合國 17 項永續發展目標為共同的背景。第二天全部介紹一次；之後各組自由選題，作品完成後再對應。下表是課程本身（不論學生選什麼題目）已經涵蓋的目標。</p>
+    <table><thead><tr><th>目標</th><th>在課程裡怎麼出現</th><th>主要時間</th></tr></thead><tbody id="sdgT"></tbody></table>
+    <p class="note" style="margin-top:12px">其餘目標在 Day 2「世界的十七個願望」一併介紹，並放在 SDG 靈感牆上；學生的故事若選到這些目標，於 Day 15「SDGs 對應與回顧」貼上標章並說明理由。</p>
+  </section>
+
+  <section class="sheet" id="s4"><h2 class="sec">四、課綱對應<small>Curriculum Alignment</small></h2>
+    <p>營隊是混齡編組，學習重點同時列出第二學習階段（三、四年級）與第三學習階段（五、六年級）。條文依國家教育研究院公布的課綱與《議題融入說明手冊》原文。</p>
+    <h3>（一）核心素養</h3><table id="stdCore"></table>
+    <h3>（二）學習重點：語文領域－英語文</h3><table id="stdEng"></table>
+    <h3>（三）學習重點：藝術領域（視覺藝術）</h3><table id="stdArt"></table>
+    <h3>（四）議題融入</h3><table id="stdIssue"></table>
+  </section>
+
+  <section class="sheet" id="s5"><h2 class="sec">五、學習目標<small>Learning Goals</small></h2>
+    <table><tbody>
+      <tr><th rowspan="3">英語</th><td>1. 能聽懂並說出六組共 48 個單字，並用五個核心句型說出一個完整的故事。</td></tr>
+      <tr><td>2. 能和組員合作寫出五頁英語故事，並正確使用大小寫與標點。</td></tr>
+      <tr><td>3. 能清楚、有感情地朗讀自己的句子，並完成錄音。</td></tr>
+      <tr><th>美術</th><td>4. 能設計角色、畫出分鏡，並用多種媒材完成繪本原畫。</td></tr>
+      <tr><th>數位</th><td>5. 能用 iPad 把圖、文、聲音整合成電子書，並用 Scratch 做出一個可以玩的小遊戲。</td></tr>
+      <tr><th>永續</th><td>6. 能說出自己的故事和永續發展目標的關係，並寫下一項自己做得到的行動。</td></tr>
+    </tbody></table>
+  </section>
+
+  <section class="sheet" id="s6"><h2 class="sec">六、課程架構與師資配課<small>Structure</small></h2>
+    <h3>（一）課程架構圖</h3><div class="arch" id="arch"></div><div class="strands" id="strands"></div>
+    <h3>（二）師資配課表（60 節）</h3><div class="grid" id="grid"></div><div class="legend" id="legend"></div>
+    <table style="margin-top:12px"><thead><tr><th>教師</th><th>負責內容</th><th class="c">節數</th><th>上課日</th></tr></thead><tbody id="cnt"></tbody></table>
+    <h3>（三）十五天流程總圖</h3><div class="map15" id="map15"></div>
+  </section>
+
+  <section class="sheet" id="s7"><h2 class="sec">七、每一節課怎麼上<small>Lesson Routine</small></h2>
+    <div class="flowline" id="routine"></div>
+    <table><tbody>
+      <tr><th>上課簡報</th><td>每天一份（封面、今日任務地圖、每節開場與四個步驟、出口卡，共 23 頁）。點畫面或按 → 換頁；右上角計時器按一下開始；按 N 看老師說明（流程、評量、教材）。簡報上的單字卡點一下會發音。</td></tr>
+      <tr><th>iPad 小遊戲</th><td>簡報上有 QR Code 的步驟，學生用 iPad 掃描就進到對應的遊戲（單字卡、翻牌配對、聽音點圖、句子積木、SDG 任務分類、聲音魔法、故事轉盤、總複習）。QR Code 點一下可以放大。遊戲不需要登入，星星只存在各自的 iPad。</td></tr>
+      <tr><th>英語的使用</th><td>英語課以英語為主要教學語言，指令短，搭配手勢與畫面。其他三位教師的課把當天的英語帶進活動（例如戶外找顏色時說 I see green!）。</td></tr>
+      <tr><th>分組與角色</th><td>混齡分組，每組 4–5 人，高年級帶中年級。四種角色（Writer 小作家、Artist 小畫家、Voice 配音員、Tech 小工程師）每週輪替，每個人每頁至少負責一件事。</td></tr>
+    </tbody></table>
+  </section>
+
+  <div id="s8"></div>
+
+  <section class="sheet" id="s9"><h2 class="sec">九、評量<small>Assessment</small></h2>
+    <h3>（一）評量方式</h3>
+    <table><tbody>
+      <tr><th>形成性</th><td>口語觀察（每節的句型與朗讀）、iPad 遊戲紀錄、學習單（故事主題卡、故事公式單、定稿單）、出口卡（每天最後用三個表情自評）。</td></tr>
+      <tr><th>同儕互評</th><td>「兩顆星一個願望」回饋卡（故事草稿、朗讀、電子書版面）、試玩回饋單（Scratch 遊戲）。</td></tr>
+      <tr><th>總結性</th><td>各組完成的章節（五頁原畫、英文句子、錄音）、Scratch 小遊戲、營隊自評表。</td></tr>
+    </tbody></table>
+    <h3>（二）評量規準</h3><table id="rubric"></table>
+  </section>
+
+  <section class="sheet" id="s10"><h2 class="sec">十、配套措施<small>Support</small></h2>
+    <table><tbody>
+      <tr><th>混齡與差異化</th><td>句型固定、字彙可增減：需要支持的學生使用句型條與單字卡完成句子；能力較好的學生可以向教師要「魔法字卡」加入新字，或為故事多寫一句。朗讀可以選擇獨讀或和夥伴合讀。</td></tr>
+      <tr><th>戶外活動</th><td>出發前說明範圍與集合訊號，分區照看；備妥飲水與遮陽。雨天改在穿堂、走廊或教室窗邊進行（找顏色、光影觀察、寫生都可以在室內完成）。</td></tr>
+      <tr><th>數位使用</th><td>只使用自己畫的圖、自己錄的聲音；翻拍與錄音只用在課程作品。「聲音魔法」遊戲只測量音量，不錄音、不上傳。連續使用 iPad 二十分鐘就看遠方休息。</td></tr>
+      <tr><th>作品保存</th><td>原畫收進各組作品夾；翻拍照片、錄音與電子書檔案存放在教師管理的共用空間。</td></tr>
+    </tbody></table>
+  </section>
+
+  <section class="sheet" id="s11"><h2 class="sec">十一、教材教具<small>Materials</small></h2>
+    <table><tbody>
+      <tr><th>英語</th><td>單字圖卡與字卡、故事主題卡、故事公式單、定稿單、回饋卡、朗讀自評表（學習單可由本站列印）、便利貼、點點貼紙、葉子形卡紙、大樹海報、SDG 靈感牆海報、軟球、角色徽章貼紙。</td></tr>
+      <tr><th>美術</th><td>正式畫紙（水彩紙）、圖畫紙、圓形卡紙、厚紙板、水彩用具、蠟筆與粉蠟筆、彩色筆、色鉛筆、黑色簽字筆、剪刀、膠水、畫板、晾乾架、作品夾、小組資料袋。</td></tr>
+      <tr><th>數位出版與程式</th><td>iPad、耳機（含麥克風）、平板立架（翻拍用）、觸控筆、大型觸控顯示器、無線網路。</td></tr>
+    </tbody></table>
+  </section>
+
+  <section class="sheet" id="s12"><h2 class="sec">十二、參考資料<small>References</small></h2>
+    <p style="font-size:15px;line-height:1.9">教育部（2014，2021 修正）。十二年國民基本教育課程綱要總綱。<br>教育部（2018）。十二年國民基本教育課程綱要國民中小學暨普通型高級中等學校：語文領域－英語文。<br>教育部（2018）。十二年國民基本教育課程綱要國民中小學暨普通型高級中等學校：藝術領域。<br>國家教育研究院（2020）。十二年國民基本教育課程綱要國民中小學暨普通型高級中等學校：議題融入說明手冊。<br>United Nations. (2015). <i>Transforming our world: The 2030 Agenda for Sustainable Development</i>.</p>
+  </section>
+</div>
+
+<script src="assets/data.js?v=1207a"></script>
+<script src="assets/voices.js?v=1207a"></script>
+<script src="assets/common.js?v=1207a"></script>
+<script>
+(function () {
+  var MP = window.MP, U = window.MPU, esc = U.esc, $ = function (s) { return document.querySelector(s); };
+  var names = U.names(), T = MP.T, c = MP.count();
+  function who(k) { return T[k].role + (names[k] ? '　' + esc(names[k]) : ''); }
+  var od = 0; MP.DAYS.forEach(function (d) { d.periods.forEach(function (p) { if (p.outdoor) od++; }); }); $('#odn').textContent = od;
+
+  $('#basic').innerHTML = [
+    ['課程名稱', 'Magic Pages @ Tucheng 土城魔法書城——跨領域英語創作與數位出版課程'],
+    ['實施對象', MP.camp.who],
+    ['節數與時間', MP.camp.total + '；建議時間 ' + MP.camp.times.join('／') + '（第 2、3 節之間大下課 20 分鐘，可依學校作息調整）'],
+    ['教學團隊', Object.keys(T).map(function (k) { return who(k) + '（' + c[k] + ' 節）'; }).join('、')],
+    ['領域與議題', '語文領域－英語文、藝術領域（視覺藝術）；融入資訊教育、環境教育、戶外教育、閱讀素養教育、國際教育'],
+    ['課程成果', MP.camp.product],
+    ['設備', '學生使用學校的 iPad（每人或兩人一台）、教室大型觸控顯示器、無線網路']
+  ].map(function (r) { return '<tr><th>' + r[0] + '</th><td>' + r[1] + '</td></tr>'; }).join('');
+
+  var S = [
+    [4, '跨領域完成一件完整的作品；混齡互助，每個孩子都有自己的頁面、句子與聲音。', '全程'],
+    [17, '小組合作創作、同儕回饋；四位教師協同，把四個專長接在同一本書上。', '全程'],
+    [12, '美術課使用校園紋理拓印、落葉等現成材料；行動片語 reuse bags；故事以數位方式出版。', 'Day 1、5、9、10'],
+    [6, '行動片語 save water；承諾卡。', 'Day 5、9'],
+    [7, '行動片語 turn off the light；承諾卡。', 'Day 5、9'],
+    [13, '行動片語 ride a bike、plant a tree；討論「地球需要什麼幫忙」。', 'Day 2、5、9'],
+    [14, '示範故事（小烏龜與海）、單字 sea、fish、turtle；故事情境。', 'Day 2、4'],
+    [15, '動物英雄角色、校園自然觀察與寫生、只撿落下的自然物。', 'Day 1–5、12'],
+    [11, '觀察校園角落作為故事場景；故事地點（公園、城市）。', 'Day 3、4'],
+    [9, '用 iPad 數位出版、用 Scratch 設計小遊戲並以 QR Code 分享。', 'Day 10–15']
+  ];
+  $('#sdgT').innerHTML = S.map(function (r) { return '<tr><td class="nw">' + U.sdgChip(r[0]) + '</td><td>' + r[1] + '</td><td class="nw">' + r[2] + '</td></tr>'; }).join('');
+
+  var D = MP.STD;
+  function rows(list, pre) { return list.map(function (x) { return '<tr><td class="code">' + (pre || '') + x.c + '</td><td>' + esc(x.t) + '</td></tr>'; }).join(''); }
+  $('#stdCore').innerHTML = '<tr><th colspan="2">總綱核心素養（國小）</th></tr>' + rows(D.general) + '<tr><th colspan="2">領域核心素養</th></tr>' + rows(D.core);
+  function byStage(perf, cont) {
+    return [2, 3].map(function (st) {
+      return '<tr><th colspan="2">' + (st === 2 ? '第二學習階段（三、四年級）' : '第三學習階段（五、六年級）') + '</th></tr><tr><th colspan="2" style="background:#f8fbff;font-weight:700">學習表現</th></tr>' + rows(perf.filter(function (x) { return x.st === st; })) + '<tr><th colspan="2" style="background:#f8fbff;font-weight:700">學習內容</th></tr>' + rows(cont.filter(function (x) { return x.st === st; }));
+    }).join('');
+  }
+  $('#stdEng').innerHTML = byStage(D.engPerf, D.engCont); $('#stdArt').innerHTML = byStage(D.artPerf, D.artCont);
+  var where = { '環E1': '校園顏色尋寶、場景速寫、校園寫生', '環E2': '動物英雄的故事、只撿落下的自然物', '環E16': '行動片語 reuse、SDG 任務分類', '環E17': '行動片語 save water、turn off the light；承諾卡', '資E3': 'Scratch：用積木描述「碰到就得分」的規則', '資E5': '小組共用 iPad 完成章節與遊戲', '資E6': '用圖、文、聲音表達自己的故事', '資E9': 'Padlet 互評、以 QR Code 分享遊戲', '資E12': '只用自己的圖與聲音的數位約定', '戶E1': '戶外學習', '戶E3': '五感觀察', '閱E12': '賞析繪本、共讀自己的書', '國E12': '認識 SDGs，寫下 I can ___. 的行動' };
+  var g0 = ''; $('#stdIssue').innerHTML = '<tr><th>議題</th><th>實質內涵</th><th>對應的課程活動</th></tr>' + D.issue.map(function (x) { var first = x.g !== g0; g0 = x.g; var n = D.issue.filter(function (y) { return y.g === x.g; }).length; return '<tr>' + (first ? '<th rowspan="' + n + '">' + x.g + '</th>' : '') + '<td><span class="code">' + x.c.replace(/^(.)E/, '$1 E') + '</span>　' + esc(x.t) + '</td><td>' + (where[x.c] || '') + '</td></tr>'; }).join('');
+
+  $('#arch').innerHTML = [1, 2, 3].map(function (n) { var p = MP.PHASES[n]; return '<div class="ph" style="background:' + p.color + '"><small>' + p.days + ' · ' + p.en + '</small><b>' + p.e + ' ' + p.zh + '</b><span>' + p.txt + '</span></div><div class="ar">➜</div>'; }).join('') + '<div class="prod"><b>📖 我們的英語電子繪本</b>每組一章：五頁原畫＋英文句子＋錄音＋ Scratch 小遊戲 QR Code</div>';
+  $('#strands').innerHTML = Object.keys(T).map(function (k) { return '<div style="background:' + T[k].soft + '"><b style="color:' + T[k].color + '">' + T[k].icon + ' ' + who(k) + '</b>' + T[k].job + '</div>'; }).join('');
+  var g = '<div class="h">Day</div>' + MP.DAYS.map(function (d) { return '<div class="h">' + d.d + '</div>'; }).join('');
+  for (var i = 0; i < 4; i++) g += '<div class="l">第 ' + (i + 1) + ' 節</div>' + MP.DAYS.map(function (d) { var p = d.periods[i]; return '<div style="background:' + T[p.t].color + ';color:#fff" title="' + esc(p.zh) + '">' + T[p.t].short.slice(0, 2) + (p.outdoor ? '🌳' : '') + '</div>'; }).join('');
+  $('#grid').innerHTML = g;
+  $('#legend').innerHTML = Object.keys(T).map(function (k) { return '<span><i style="background:' + T[k].color + '"></i>' + who(k) + ' ' + c[k] + ' 節</span>'; }).join('') + '<span>🌳 含戶外活動</span>';
+  $('#cnt').innerHTML = Object.keys(T).map(function (k) { var ds = MP.DAYS.filter(function (d) { return d.periods.some(function (p) { return p.t === k; }); }).map(function (d) { return d.d; }); return '<tr><td class="nw"><b style="color:' + T[k].color + '">' + T[k].icon + ' ' + who(k) + '</b></td><td>' + T[k].job + '</td><td class="c"><b>' + c[k] + '</b></td><td class="nw">Day ' + ds[0] + '–' + ds[ds.length - 1] + '</td></tr>'; }).join('') + '<tr><th colspan="2">合計</th><th class="c">60</th><th></th></tr>';
+  $('#map15').innerHTML = MP.DAYS.map(function (d) { return '<a href="#d' + d.d + '" style="background:' + MP.PHASES[d.phase].color + '"><small>DAY ' + d.d + '</small>' + d.zh + '</a>'; }).join('');
+  $('#routine').innerHTML = [['warm', 5, '用一個小遊戲或問題把注意力帶進來'], ['learn', 10, '教師示範：單字、句型或技法'], ['do', 20, '學生動手做，或掃 QR Code 玩遊戲練習'], ['wrap', 5, '說一句、交一張，確認今天學會了']].map(function (r) { var k = MP.KIND[r[0]]; return '<div class="nd" style="background:' + k.c + '">' + k.e + ' ' + k.zh + (r[0] === 'do' ? '／玩一玩' : '') + '<small>' + r[1] + ' 分鐘</small>' + r[2] + '</div>'; }).join('<div class="ar">➜</div>');
+
+  $('#s8').innerHTML = '<section class="sheet"><h2 class="sec">八、十五天教學活動設計<small>Daily Lesson Plans</small></h2><p>每天一頁起：先看當天流程圖，再看四節課的活動。「學生任務」欄就是上課簡報上孩子看到的句子。</p></section>' + MP.DAYS.map(function (d) {
+    var ph = MP.PHASES[d.phase];
+    return '<section class="sheet day" id="d' + d.d + '"><div class="dhead"><span class="no" style="background:' + ph.color + '">DAY ' + d.d + '</span><h2>' + esc(d.zh) + '<small>' + esc(d.en) + '</small></h2><a class="open" href="class.html?d=' + d.d + '">🖥️ 開啟這一天的簡報</a></div>' +
+      '<div class="dmeta"><b>階段</b><span>' + ph.zh + '（' + ph.days + '）</span><b>今日任務</b><span>' + esc(d.big) + '</span><b>今日完成</b><span>' + esc(d.out) + '</span><b>SDGs</b><span>' + d.sdg.map(function (n) { return U.sdgChip(n); }).join(' ') + '</span></div>' +
+      '<div class="flowline">' + d.periods.map(function (p, i) { return '<div class="nd" style="background:' + T[p.t].color + '"><small>第 ' + (i + 1) + ' 節 · ' + MP.camp.times[i] + '</small>' + esc(p.zh) + (p.outdoor ? ' 🌳' : '') + '<small>' + T[p.t].icon + ' ' + T[p.t].role + '</small></div>'; }).join('<div class="ar">➜</div>') + '</div>' +
+      d.periods.map(function (p, i) {
+        return '<div class="pd"><h3><span class="tag" style="background:' + T[p.t].color + '">第 ' + (i + 1) + ' 節</span>' + esc(p.zh) + '<small>' + esc(p.en) + '</small><small>' + T[p.t].icon + ' ' + who(p.t) + '</small>' + (p.outdoor ? '<span class="od">🌳 含戶外活動</span>' : '') + '</h3>' +
+          '<table><tr><th>學習目標</th><td colspan="3">' + p.goals.map(esc).join('；') + '。</td></tr><tr><th class="c">時間</th><th>活動</th><th>學生任務</th><th>教學活動說明</th></tr>' +
+          p.steps.map(function (s) { var k = MP.KIND[s.k], gm = [s.x.g, s.x.g2].filter(Boolean).map(function (code) { var a = code.split(':'); return '<a class="gm" href="' + MP.gameUrl(code) + '">🎮 ' + MP.GAMES[a[0]].zh + '</a>'; }).join(' '); return '<tr><td class="c nw">' + s.m + '′</td><td class="nw"><span class="kd" style="background:' + k.c + '">' + k.zh + '</span><br>' + esc(s.n) + '</td><td class="kid">' + esc(s.kid) + (s.x.pat && s.kid.indexOf(s.x.pat) < 0 ? '<br><span class="en">' + esc(s.x.pat) + '</span>' : '') + (gm ? '<br>' + gm : '') + '</td><td>' + esc(s.how) + '</td></tr>'; }).join('') +
+          '<tr><th>評量</th><td colspan="3">' + esc(p.assess) + '</td></tr><tr><th>教材教具</th><td colspan="3">' + esc(p.mat) + '</td></tr></table></div>';
+      }).join('') + '</section>';
+  }).join('');
+
+  $('#rubric').innerHTML = '<tr><th>面向</th><th>⭐⭐⭐ 做得很好</th><th>⭐⭐ 做到了</th><th>⭐ 還在努力</th></tr>' + MP.RUBRIC.map(function (r) { return '<tr><th>' + r.k + '</th><td>' + r.a + '</td><td>' + r.b + '</td><td>' + r.c + '</td></tr>'; }).join('');
+})();
+</script>
+</body>
+</html>

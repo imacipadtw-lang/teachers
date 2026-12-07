@@ -1,0 +1,270 @@
+<!doctype html>
+<!-- Magic Pages @ Tucheng 土城魔法書城：iPad 小遊戲。Copyright © 2026 imacipadtw-lang. All rights reserved. -->
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex, nofollow, noai, noimageai">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Magic Games 遊戲樂園｜Magic Pages</title>
+<link rel="icon" href="assets/icon.svg">
+<link rel="stylesheet" href="assets/base.css?v=1207a">
+<style>
+#stage { z-index: 5; pointer-events: none; }
+#app { position: relative; z-index: 2; max-width: 1000px; margin: 0 auto; padding: 14px 16px 110px; min-height: 100vh; display: flex; flex-direction: column; gap: 14px; }
+.top { display: flex; align-items: center; gap: 12px; padding-right: 120px; min-height: 64px; }
+.top .home { width: 56px; height: 56px; border-radius: 50%; background: #fff; font-size: 26px; display: grid; place-items: center; box-shadow: 0 5px 0 #cfdcec; text-decoration: none; flex: none; }
+.top h1 { margin: 0; font-size: clamp(22px, 3.4vw, 34px); line-height: 1.15; flex: 1; }
+.top h1 small { display: block; font: 500 .62em 'Fredoka'; color: var(--sub); }
+.stars { font: 700 22px 'Fredoka'; background: #fff; padding: 8px 16px; border-radius: 999px; box-shadow: 0 5px 0 #cfdcec; white-space: nowrap; }
+.prog { display: flex; gap: 6px; margin-right: 112px; } .prog i { flex: 1; height: 12px; border-radius: 99px; background: rgba(255, 255, 255, .8); } .prog i.on { background: var(--green); } .prog i.cur { background: var(--sun); }
+.board { flex: 1; display: flex; flex-direction: column; gap: 16px; align-items: center; justify-content: center; padding: 22px; }
+.zh { color: var(--sub); font-weight: 700; }
+.big { font: 700 clamp(40px, 8vw, 84px) 'Fredoka'; line-height: 1.1; text-align: center; }
+.round { font-size: clamp(20px, 3vw, 28px); font-weight: 700; text-align: center; }
+
+/* 樂園首頁 */
+.hub { display: grid; gap: 14px; }
+.setrow { padding: 16px 18px; display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; }
+.setrow h3 { margin: 0; font: 700 26px 'Fredoka'; } .setrow p { margin: 2px 0 0; font-size: 17px; color: var(--sub); font-weight: 700; }
+.setrow .em { font-size: 26px; letter-spacing: 2px; margin-top: 6px; }
+.gbtns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+.gb { width: 74px; height: 74px; border-radius: 22px; background: #fff; box-shadow: 0 6px 0 #cfdcec; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; text-decoration: none; gap: 2px; }
+.gb .emoji { font-size: 32px; } .gb:active { transform: translateY(4px); box-shadow: 0 2px 0 #cfdcec; }
+.specials { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+.sp { padding: 18px; text-decoration: none; display: flex; align-items: center; gap: 14px; transition: transform .12s; } .sp:active { transform: scale(.97); }
+.sp .emoji { font-size: 52px; } .sp b { font-size: 22px; display: block; } .sp span { font: 500 16px 'Fredoka'; color: var(--sub); }
+
+/* 單字卡 */
+.flipwrap { perspective: 1400px; width: min(440px, 80vw); height: min(440px, 52vh); }
+.flip { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.3, 1.4, .5, 1); }
+.flip.on { transform: rotateY(180deg); }
+.flip > div { position: absolute; inset: 0; border-radius: 40px; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 12px 0 #cfdcec, 0 30px 50px rgba(60, 100, 150, .25); background: #fff; }
+.flip .f .emoji { font-size: min(200px, 26vh); animation: floaty 3s ease-in-out infinite; }
+.flip .b { transform: rotateY(180deg); background: linear-gradient(160deg, #fff, #eaf3ff); }
+.flip .b .emoji { font-size: 90px; }
+.navrow { display: flex; gap: 16px; align-items: center; } .navrow .btn { font-size: 24px; min-width: 90px; }
+
+/* 配對 */
+.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; width: min(720px, 100%, calc(100vh - 190px)); perspective: 1200px; }
+.mc { aspect-ratio: 1; position: relative; transform-style: preserve-3d; transition: transform .45s; border-radius: 22px; }
+.mc.on, .mc.ok { transform: rotateY(180deg); }
+.mc > span { position: absolute; inset: 0; border-radius: 22px; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: grid; place-items: center; box-shadow: 0 6px 0 rgba(0, 0, 0, .14); }
+.mc .bk { background: linear-gradient(140deg, #8e7af5, #5b8cff); color: #fff; font-size: 34px; }
+.mc .ft { background: #fff; transform: rotateY(180deg); font: 700 clamp(18px, 3.6vw, 32px) 'Fredoka'; }
+.mc .ft .emoji { font-size: clamp(36px, 8vw, 68px); }
+.mc.ok .ft { background: #dff7e6; animation: pop .4s; }
+
+/* 選項 */
+.opts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; width: min(620px, 100%, calc((100vh - 330px) * 1.25)); }
+.opt { aspect-ratio: 1.25; border-radius: 30px; background: #fff; box-shadow: 0 8px 0 #cfdcec; font-size: clamp(60px, 13vw, 110px); display: grid; place-items: center; transition: transform .12s; }
+.opt:active { transform: translateY(5px); } .opt.ok { background: #dff7e6; box-shadow: 0 8px 0 #9fdcb4; animation: pop .4s; } .opt.no { background: #ffe6ea; box-shadow: 0 8px 0 #f5b5c0; animation: shake .4s; opacity: .55; }
+.spk { width: 130px; height: 130px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 60px; box-shadow: 0 9px 0 #3f6bd6, 0 20px 30px rgba(91, 140, 255, .4); } .spk:active { transform: translateY(5px); box-shadow: 0 4px 0 #3f6bd6; }
+.spk.sm { width: 84px; height: 84px; font-size: 38px; }
+.spk.pulse { animation: pulse 1.1s ease-in-out 3; } @keyframes pulse { 50% { transform: scale(1.12); } }
+
+/* 句子積木 */
+.slots { min-height: 84px; width: 100%; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; padding: 12px; border-radius: 26px; background: #eef4fb; box-shadow: inset 0 3px 8px rgba(0, 0, 0, .06); }
+.tiles { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; min-height: 76px; }
+.tile { font: 700 clamp(22px, 4vw, 36px) 'Fredoka'; padding: .32em .7em; border-radius: 18px; background: #fff; box-shadow: 0 6px 0 #cfdcec; } .tile:active { transform: translateY(4px); }
+.slots .tile { background: var(--sun); box-shadow: 0 6px 0 #e0a92e; }
+.slots.ok { background: #dff7e6; animation: pop .4s; } .slots.no { animation: shake .4s; background: #ffe6ea; }
+
+/* SDG */
+.sdgopts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; width: 100%; }
+.so { border-radius: 26px; color: #fff; padding: 16px 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; box-shadow: 0 8px 0 rgba(0, 0, 0, .2); font-weight: 700; font-size: clamp(15px, 2.4vw, 22px); line-height: 1.2; }
+.so b { font: 700 clamp(30px, 6vw, 54px) 'Fredoka'; } .so .emoji { font-size: clamp(34px, 6vw, 56px); }
+.so:active { transform: translateY(5px); } .so.ok { outline: 8px solid var(--sun); animation: pop .4s; } .so.no { animation: shake .4s; opacity: .35; }
+.why:empty { visibility: hidden; }
+.so.dk { color: #4a3200; }
+.why { font-size: clamp(18px, 2.8vw, 26px); font-weight: 700; background: #fff7d6; padding: 10px 20px; border-radius: 18px; min-height: 1.6em; text-align: center; }
+
+/* 聲音魔法 */
+.ring { width: 190px; height: 190px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--pink) calc(var(--v, 0) * 360deg), #e6eef8 0); transition: background .05s; }
+.ring button { width: 150px; height: 150px; border-radius: 50%; background: #fff; font-size: 70px; box-shadow: 0 6px 0 #cfdcec; } .ring.live button { background: #ffe9ee; animation: floaty 1.1s infinite; }
+.pages { display: flex; gap: 8px; font-size: 30px; } .pages span { filter: grayscale(1) opacity(.35); transition: filter .3s, transform .3s; } .pages span.on { filter: none; transform: scale(1.25); }
+
+/* 故事轉盤 */
+.reels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; width: 100%; }
+.reel { border-radius: 26px; background: #fff; box-shadow: 0 8px 0 #cfdcec; padding: 12px 6px; text-align: center; overflow: hidden; }
+.reel small { display: block; font-weight: 700; color: var(--sub); font-size: 15px; } .reel .emoji { font-size: clamp(44px, 9vw, 76px); display: block; margin: 6px 0; } .reel b { font: 700 clamp(18px, 3vw, 26px) 'Fredoka'; display: block; } .reel i { font-style: normal; color: var(--sub); font-weight: 700; font-size: 15px; }
+.reel.spin .emoji { animation: reel .12s linear infinite; } @keyframes reel { from { transform: translateY(-14px); } to { transform: translateY(14px); } }
+.storyout { width: 100%; display: grid; gap: 8px; } .storyout p { margin: 0; background: #f4f8ff; border-radius: 18px; padding: 10px 16px; font: 700 clamp(20px, 3.2vw, 30px) 'Fredoka'; display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; } .storyout p i { font-style: normal; font-size: .62em; color: var(--sub); font-family: var(--font); }
+
+/* 結束畫面 */
+.end { text-align: center; } .end .st { font-size: clamp(60px, 12vw, 110px); letter-spacing: 8px; } .end .st span { display: inline-block; animation: pop .5s both; } .end .st span:nth-child(2) { animation-delay: .15s; } .end .st span:nth-child(3) { animation-delay: .3s; }
+.end h2 { font: 700 clamp(40px, 8vw, 72px) 'Fredoka'; margin: 6px 0; color: #2b3f6b; }
+.end .row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 18px; font-size: 22px; }
+@media (max-width: 560px) { .top { padding-right: 84px; } .setrow { grid-template-columns: 1fr; } .gbtns { justify-content: flex-start; } .reels { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<canvas id="stage" aria-hidden="true"></canvas>
+<script src="assets/voices.js?v=1207a"></script>
+<script src="assets/data.js?v=1207a"></script>
+<script src="assets/common.js?v=1207a"></script>
+<script type="module">
+import { createStage } from './assets/stage3d.js?v=1207a';
+const MP = window.MP, U = window.MPU, app = document.getElementById('app'), $ = (s, r = app) => r.querySelector(s), $$ = (s, r = app) => [...r.querySelectorAll(s)];
+const qs = new URLSearchParams(location.search), G = qs.get('g'), SK = qs.get('s') || 's1';
+let stage = null; try { stage = createStage(document.getElementById('stage'), { pose: 'play', maxDpr: 2 }); } catch (e) { document.getElementById('stage').style.display = 'none'; }
+const S = stage || { cheer() {}, oops() {}, hop() {}, setGlow() {}, pick() { return null; } };
+document.addEventListener('pointerdown', (e) => { if (S.pick(e.clientX, e.clientY) === 'lumi') { S.cheer(); U.sfx('magic'); } }, true);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const words = (k) => (k === 'all' ? Object.values(MP.SETS).flatMap((s) => s.words) : (MP.SETS[k] || MP.SETS.s1).words);
+const setName = (k) => (k === 'all' ? '全部單字' : MP.SETS[k] ? MP.SETS[k].zh : '');
+const good = (el) => { U.sfx('ding'); S.cheer(); const r = el ? el.getBoundingClientRect() : null; U.confetti(r ? r.left + r.width / 2 : null, r ? r.top + r.height / 2 : null, 10); };
+const bad = () => { U.sfx('oops'); S.oops(); };
+
+function top(g, sub) { const m = MP.GAMES[g]; return `<div class="top"><a class="home" href="play.html" aria-label="回遊戲樂園">🏠</a><h1>${m.e} ${m.zh}<small>${m.en}${sub ? ' · ' + sub : ''}</small></h1><span class="stars">⭐ <span id="stn">${U.stars()}</span></span></div>`; }
+function prog(n, i) { return `<div class="prog">${Array.from({ length: n }, (_, k) => `<i class="${k < i ? 'on' : k === i ? 'cur' : ''}"></i>`).join('')}</div>`; }
+function end(g, stars, again) {
+  U.stars(stars); U.sfx('win'); S.cheer(); U.confetti(null, null, 22);
+  app.innerHTML = top(g) + `<div class="board card end"><div class="st">${'<span>⭐</span>'.repeat(stars)}${'<span style="filter:grayscale(1) opacity(.3)">⭐</span>'.repeat(3 - stars)}</div><h2>${stars === 3 ? 'Amazing!' : stars === 2 ? 'Great job!' : 'Good try!'}</h2><div class="zh" style="font-size:22px">你得到 ${stars} 顆魔法星星</div><div class="row"><button class="btn pink" id="again">🔁 再玩一次</button><a class="btn" href="play.html">🏠 遊戲樂園</a></div></div>`;
+  $('#again').onclick = again;
+}
+
+/* ── 樂園首頁 ── */
+function hub() {
+  document.title = 'Magic Games 遊戲樂園｜Magic Pages';
+  const wg = ['cards', 'match', 'listen', 'voice'];
+  app.innerHTML = `<div class="top"><a class="home" href="index.html" aria-label="回首頁">📖</a><h1>Magic Games<small style="font-family:var(--font)">遊戲樂園</small></h1><span class="stars">⭐ ${U.stars()}</span></div>
+    <div class="specials">${['story', 'build', 'sdg', 'quiz'].map((g) => `<a class="sp card" href="${MP.gameUrl(g === 'quiz' ? 'quiz:all' : g)}"><span class="emoji">${MP.GAMES[g].e}</span><span><b>${MP.GAMES[g].zh}</b><span>${MP.GAMES[g].en}</span></span></a>`).join('')}</div>
+    <div class="hub">${Object.keys(MP.SETS).map((k) => { const s = MP.SETS[k]; return `<div class="setrow card"><div><h3>${s.name}</h3><p>${s.zh}・${s.pat.replace(/_{3}/g, '＿＿')}</p><div class="em emoji">${s.words.map((w) => w.e).join(' ')}</div></div><div class="gbtns">${wg.map((g) => `<a class="gb" href="${MP.gameUrl(g + ':' + k)}"><span class="emoji">${MP.GAMES[g].e}</span>${{ cards: '單字卡', match: '配對', listen: '聽音', voice: '說說看' }[g]}</a>`).join('')}</div></div>`; }).join('')}</div>`;
+}
+
+/* ── 魔法單字卡 ── */
+function cards() {
+  const W = words(SK); let i = 0; const seen = new Set(); U.preload(W.map((w) => w.w));
+  const draw = () => {
+    const w = W[i];
+    app.innerHTML = top('cards', setName(SK)) + prog(W.length, i) + `<div class="board"><div class="flipwrap"><button class="flip" aria-label="翻面"><div class="f"><span class="emoji">${w.e}</span></div><div class="b"><span class="emoji">${w.e}</span><span class="big">${w.w}</span><span class="zh" style="font-size:28px">${w.zh}</span></div></button></div>
+      <div class="navrow"><button class="btn" id="pv">‹</button><button class="spk sm" id="sp" aria-label="再聽一次">🔊</button><button class="btn sun" id="nx">${i === W.length - 1 ? '✓' : '›'}</button></div></div>`;
+    const f = $('.flip'), hear = () => { seen.add(i); U.say(w.w); S.hop(); };
+    f.onclick = () => { f.classList.toggle('on'); U.sfx('flip'); if (f.classList.contains('on')) hear(); };
+    $('#sp').onclick = () => { f.classList.add('on'); hear(); };
+    $('#pv').onclick = () => { i = (i + W.length - 1) % W.length; draw(); };
+    $('#nx').onclick = () => { if (i === W.length - 1) return end('cards', seen.size >= W.length ? 3 : seen.size >= W.length / 2 ? 2 : 1, cards); i++; draw(); };
+  };
+  draw();
+}
+
+/* ── 翻牌配對 ── */
+function match() {
+  const W = words(SK); U.preload(W.map((w) => w.w));
+  const deck = U.shuffle(W.flatMap((w) => [{ k: w.w, h: `<span class="emoji">${w.e}</span>` }, { k: w.w, h: w.w }]));
+  let open = [], lock = false, done = 0, moves = 0;
+  app.innerHTML = top('match', setName(SK)) + `<div class="round">翻兩張牌，圖和字配成一對　<span class="en">Moves: <b id="mv">0</b></span></div><div class="board" style="padding:6px"><div class="grid4">${deck.map((c, i) => `<button class="mc" data-i="${i}" aria-label="牌"><span class="bk">✨</span><span class="ft">${c.h}</span></button>`).join('')}</div></div>`;
+  $$('.mc').forEach((b) => (b.onclick = async () => {
+    if (lock || b.classList.contains('on') || b.classList.contains('ok')) return;
+    b.classList.add('on'); U.sfx('flip'); open.push(b);
+    if (open.length < 2) return;
+    lock = true; $('#mv').textContent = ++moves; const [a, c] = open, ka = deck[a.dataset.i].k, kc = deck[c.dataset.i].k;
+    await sleep(520);
+    if (ka === kc) { a.classList.add('ok'); c.classList.add('ok'); good(c); U.say(ka); if (++done === W.length) { await sleep(1100); return end('match', moves <= 12 ? 3 : moves <= 18 ? 2 : 1, match); } }
+    else { bad(); await sleep(350); a.classList.remove('on'); c.classList.remove('on'); }
+    open = []; lock = false;
+  }));
+}
+
+/* ── 聽音點圖／總複習 ── */
+function listen(g) {
+  const W = words(SK), n = SK === 'all' ? 12 : W.length, Q = U.shuffle(W).slice(0, n); let i = 0, score = 0; U.preload(Q.map((w) => w.w));
+  const draw = () => {
+    const w = Q[i], opts = U.shuffle([w].concat(U.shuffle(W.filter((x) => x.w !== w.w)).slice(0, 3))); let first = true;
+    app.innerHTML = top(g, setName(SK)) + prog(n, i) + `<div class="board"><button class="spk pulse" id="sp" aria-label="聽一聽">🔊</button><div class="opts">${opts.map((o) => `<button class="opt emoji" data-w="${o.w}" aria-label="選項">${o.e}</button>`).join('')}</div></div>`;
+    $('#sp').onclick = () => U.say(w.w); setTimeout(() => U.say(w.w), 350);
+    $$('.opt').forEach((b) => (b.onclick = async () => {
+      if (b.dataset.w === w.w) { b.classList.add('ok'); good(b); if (first) score++; $$('.opt').forEach((x) => (x.onclick = null)); await sleep(950); if (++i >= n) return end(g, score >= n * 0.9 ? 3 : score >= n * 0.6 ? 2 : 1, () => listen(g)); draw(); }
+      else { first = false; b.classList.add('no'); b.onclick = null; bad(); }
+    }));
+  };
+  draw();
+}
+
+/* ── 句子積木 ── */
+function build() {
+  const Q = MP.SENT.slice(0, 8); let i = 0, miss = 0;
+  const draw = () => {
+    const q = Q[i], toks = q.en.split(' '); let pick = [], pool = U.shuffle(toks.map((t, k) => ({ t, k })));
+    if (pool.map((p) => p.t).join(' ') === q.en && toks.length > 1) pool.reverse();
+    app.innerHTML = top('build') + prog(Q.length, i) + `<div class="board card"><span class="emoji" style="font-size:70px">${q.e}</span><div class="round">${q.zh}</div><div class="slots" id="sl"></div><div class="tiles" id="tl"></div></div>`;
+    const paint = () => {
+      $('#sl').innerHTML = pick.map((p, x) => `<button class="tile" data-x="${x}">${U.esc(p.t)}</button>`).join('');
+      $('#tl').innerHTML = pool.map((p, x) => `<button class="tile" data-x="${x}">${U.esc(p.t)}</button>`).join('');
+      $$('#tl .tile').forEach((b) => (b.onclick = () => { pick.push(pool.splice(+b.dataset.x, 1)[0]); U.sfx('pop'); paint(); check(); }));
+      $$('#sl .tile').forEach((b) => (b.onclick = () => { pool.push(pick.splice(+b.dataset.x, 1)[0]); U.sfx('flip'); paint(); }));
+    };
+    const check = async () => {
+      if (pool.length) return; const sl = $('#sl');
+      if (pick.map((p) => p.t).join(' ') === q.en) { sl.classList.add('ok'); good(sl); $$('.tile').forEach((b) => (b.onclick = null)); await U.say(q.en); await sleep(300); if (++i >= Q.length) return end('build', miss <= 1 ? 3 : miss <= 4 ? 2 : 1, build); draw(); }
+      else { miss++; sl.classList.add('no'); bad(); await sleep(500); pool = U.shuffle(pick); pick = []; sl.classList.remove('no'); paint(); }
+    };
+    paint();
+  };
+  draw();
+}
+
+/* ── SDG 任務分類 ── */
+function sdg() {
+  const Q = U.shuffle(MP.SDGQ).slice(0, 8); let i = 0, score = 0;
+  const draw = () => {
+    const q = Q[i], opts = U.shuffle([q.ok].concat(q.no)); let first = true;
+    app.innerHTML = top('sdg') + prog(Q.length, i) + `<div class="board card"><span class="emoji" style="font-size:clamp(70px,14vw,120px)">${q.e}</span><div class="big" style="font-size:clamp(26px,5vw,48px)">${q.en}</div><div class="round zh">${q.zh}　幫到哪一個目標？</div>
+      <div class="sdgopts">${opts.map((n) => { const s = MP.SDG[n - 1]; return `<button class="so${n === 7 ? ' dk' : ''}" data-n="${n}" style="background:${s.color}"><b>${n}</b><span class="emoji">${s.e}</span>${s.zh}</button>`; }).join('')}</div><div class="why" id="why"></div></div>`;
+    $$('.so').forEach((b) => (b.onclick = async () => {
+      if (+b.dataset.n === q.ok) { b.classList.add('ok'); good(b); if (first) score++; $('#why').textContent = q.why; $$('.so').forEach((x) => (x.onclick = null)); await sleep(2300); if (++i >= Q.length) return end('sdg', score >= 7 ? 3 : score >= 5 ? 2 : 1, sdg); draw(); }
+      else { first = false; b.classList.add('no'); b.onclick = null; bad(); }
+    }));
+  };
+  draw();
+}
+
+/* ── 聲音魔法：說出單字，點亮書頁（只量音量，不錄音） ── */
+function voice() {
+  const W = words(SK); let i = 0, micOK = null; U.preload(W.map((w) => w.w));
+  const draw = () => {
+    const w = W[i]; let hot = 0, done = false;
+    app.innerHTML = top('voice', setName(SK)) + `<div class="board card"><div class="pages">${W.map((_, k) => `<span class="${k < i ? 'on' : ''}">📖</span>`).join('')}</div><span class="emoji" style="font-size:clamp(80px,16vw,130px)">${w.e}</span><div class="big">${w.w}</div><div class="zh" style="font-size:24px">${w.zh}</div>
+      <div class="navrow"><button class="spk sm" id="sp" aria-label="聽一聽">🔊</button><div class="ring" id="ring"><button id="mic" aria-label="按下後大聲說">🎤</button></div><button class="btn sun" id="said" style="font-size:20px;visibility:hidden">✋ 我說了</button></div></div>`;
+    const ring = $('#ring'), pass = async () => { if (done) return; done = true; U.mic.stop(); S.setGlow(1); U.sfx('magic'); good(ring); $$('.pages span')[i].classList.add('on'); await sleep(1100); S.setGlow(0); if (++i >= W.length) return end('voice', 3, voice); draw(); };
+    $('#sp').onclick = () => U.say(w.w); setTimeout(() => U.say(w.w), 350);
+    const start = () => {
+      if (U.mic.on) return;
+      U.mic.start((lv) => { ring.style.setProperty('--v', lv.toFixed(2)); S.setGlow(lv); if (lv > 0.32) { if (++hot >= 16) pass(); } else if (lv < 0.1) hot = Math.max(0, hot - 1); })
+        .then(() => { micOK = true; ring.classList.add('live'); }, () => { micOK = false; $('#said').style.visibility = 'visible'; });
+    };
+    $('#mic').onclick = start; $('#said').onclick = pass;
+    if (micOK === true) setTimeout(start, 900); else if (micOK === false) $('#said').style.visibility = 'visible';
+  };
+  draw();
+}
+
+/* ── 故事轉盤 ── */
+function story() {
+  const R = MP.SPIN, keys = ['hero', 'place', 'prob', 'feel'], lab = { hero: '英雄 Hero', place: '地點 Place', prob: '問題 Problem', feel: '心情 Feeling' };
+  let val = {}, n = 0;
+  app.innerHTML = top('story') + `<div class="board card" style="justify-content:flex-start"><div class="reels">${keys.map((k) => `<div class="reel" id="r_${k}"><small>${lab[k]}</small><span class="emoji">❔</span><b>&nbsp;</b><i>&nbsp;</i></div>`).join('')}</div>
+    <div class="navrow"><button class="btn pink" id="go" style="font-size:28px">🎰 Spin!</button><button class="spk sm" id="rd" aria-label="聽故事" style="visibility:hidden">🔊</button></div><div class="storyout" id="out"></div></div>`;
+  const set = (k, v) => { const el = $('#r_' + k); el.querySelector('.emoji').textContent = v[2]; el.querySelector('b').textContent = v[0]; el.querySelector('i').textContent = v[1]; };
+  $('#go').onclick = async () => {
+    const go = $('#go'); go.disabled = true; $('#out').innerHTML = ''; $('#rd').style.visibility = 'hidden';
+    keys.forEach((k) => $('#r_' + k).classList.add('spin'));
+    const iv = setInterval(() => { keys.forEach((k) => { if ($('#r_' + k).classList.contains('spin')) set(k, R[k][Math.floor(Math.random() * R[k].length)]); }); U.sfx('tick'); }, 90);
+    for (const k of keys) { await sleep(520); val[k] = R[k][Math.floor(Math.random() * R[k].length)]; $('#r_' + k).classList.remove('spin'); set(k, val[k]); U.sfx('pop'); }
+    clearInterval(iv); S.cheer(); U.sfx('magic');
+    const h = val.hero, p = val.place, q = val.prob, f = val.feel, an = /^[aeiou]/.test(h[0]) ? 'an' : 'a';
+    const L = [[`Hello! I am ${an} ${h[0]}. I live in the ${p[0]}.`, `我是${h[1]}，我住在${p[1]}。`], [`Oh no! ${q[0]} in the ${p[0]}!`, `糟了！${p[1]}裡有${q[1]}！`], [`I feel ${f[0]}.`, `我覺得${f[1]}。`], [`We can help! Let's ${q[3]}.`, `我們可以幫忙！一起${q[4]}。`], [`Hooray! The ${p[0]} is clean. I am happy!`, `太棒了！${p[1]}變乾淨了，我好開心！`]];
+    $('#out').innerHTML = L.map((l, i) => `<p><span>${i + 1}. ${U.esc(l[0])}</span><i>${l[1]}</i></p>`).join('');
+    $('#rd').style.visibility = 'visible'; $('#rd').onclick = async () => { for (const l of L) await U.say(l[0]); };
+    go.disabled = false; if (++n === 3) { U.stars(2); $('#stn').textContent = U.stars(); }
+  };
+}
+
+if (!G || !MP.GAMES[G]) hub();
+else { document.title = MP.GAMES[G].zh + '｜Magic Pages'; ({ cards, match, listen: () => listen('listen'), quiz: () => listen('quiz'), build, sdg, voice, story })[G](); }
+window.__play = { end };
+</script>
+</body>
+</html>
