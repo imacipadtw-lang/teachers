@@ -2377,7 +2377,7 @@ var CF = (function () {
 
   /* 一次檢查整張單：回傳 [{kind, index, msgs}] */
   function checkAll(ctx, form) {
-    var c = { tt: ctx.tt, tSlot: ctx.tSlot, has: ctx.has, ev: ctx.ev.slice(), off: ctx.off, formSwaps: form.swaps || [], formSubs: form.subs || [] }, res = [];
+    var c = { tt: ctx.tt, tSlot: ctx.tSlot, has: ctx.has, ev: ctx.ev.slice(), off: ctx.off, hr: ctx.hr, times: ctx.times, formSwaps: form.swaps || [], formSubs: form.subs || [] }, res = [];   // 115.12.8 晚：hr、times 一定要帶過來（漏了會把半天假當整天，擋掉上午的節）
     [["absent", form.absents || [], absent], ["swap", form.swaps || [], swap], ["sub", form.subs || [], sub], ["tutor", form.tutors || [], tutor]].forEach(function (k) {
       k[1].forEach(function (r, i) {
         res.push({ kind: k[0], index: i, msgs: k[2](r, c) });
@@ -3038,7 +3038,7 @@ function tickClock(){
 }
 tickClock(); setInterval(tickClock, 20000);
 /* 版本號：看到這個日期＝最新版本（粉色、深色兩種模式都一樣） */
-const APP_VERSION = "專業版 2026.12.08b";
+const APP_VERSION = "專業版 2026.12.08c";
 { const v = document.getElementById("appVer"); if(v) v.textContent = APP_VERSION; document.querySelectorAll(".appfoot .ver").forEach(x => x.textContent = "代課・調課查詢 " + APP_VERSION); }
 function setTheme(t){
   const dark = t === "dark";
@@ -9391,7 +9391,7 @@ async function demoPost(b){
   if(b.action==="reply"){ const r=demoReports.find(x=>x.id===b.id); if(r){ r.status="已處理"; r.reply=b.reply; } return {ok:true}; }
   if(b.action==="fix") return {ok:true, text: b.op==="delete" ? "刪除整筆" : Object.keys(b.data||{}).map(k=>k+"："+b.data[k]).join("；"), issues:[]};
   if(b.name!=="王教務") return {ok:false,error:"只有管理者可以登記"};
-  const T = demoTT(), ctx = {tt:T.tt,tSlot:T.tSlot,has:true,ev:demoEvents()};
+  const T = demoTT(), ctx = {tt:T.tt,tSlot:T.tSlot,has:true,ev:(state.meta && state.meta.ev) || demoEvents(), hr:hrTimeMap(), times:HR.periodTimes(b.times || HR.DEF_TIMES)};   // 和正式後端一樣：存檔檢查也用人事差勤的請假時間
   const res = CF.checkAll(ctx, b), conflicts = res.filter(x=>x.msgs.length);
   const blocked = res.map(x=>({kind:x.kind, index:x.index, msgs:hardOf(x.msgs)})).filter(x=>x.msgs.length);
   if(blocked.length) return {ok:false, blocked, error:"衝堂或請假，不能登記"};

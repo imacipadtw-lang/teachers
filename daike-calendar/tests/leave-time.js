@@ -31,6 +31,13 @@ ok(CF.leaveAt(ctx, A, day, "5").length > 0 && CF.leaveAt(ctx, A, day, "6").lengt
 const sw = { teacher: B, partner: A, cls: "四甲", fromDate: day, fromPeriod: "2", toDate: "2026-12-16", toPeriod: "3" };
 ok(!CF.swap(sw, ctx).some(m => /甲老師在.*有請假紀錄/.test(m)), "調課：甲老師 12/15 第 2 節來上課，不會被擋（有請假時間）");
 ok(CF.swap(sw, Object.assign({}, base)).some(m => /甲老師在.*有請假紀錄/.test(m)), "沒有請假時間時照舊擋下（不知道幾點離校）");
+// 115.12.8 晚：整張單的檢查（CF.checkAll：網站存檔前、照片辨識、後端存檔都用這個）也要用人事差勤的時間——
+// 之前 checkAll 自己做一份 ctx 時漏了 hr、times，照片辨識的調課第 2 節還是被當成整天請假擋下（警示下面也沒有詳情）
+const all1 = CF.checkAll(ctx, { swaps: [sw] })[0].msgs;
+ok(!all1.some(m => /甲老師在.*有請假紀錄/.test(m)), "整張單的檢查（checkAll）：甲老師 12/15 第 2 節調課不會被擋");
+ok(CF.checkAll(Object.assign({}, base), { swaps: [sw] })[0].msgs.some(m => /甲老師在.*有請假紀錄/.test(m)), "checkAll 沒有請假時間時照舊擋下");
+const sw5 = Object.assign({}, sw, { fromPeriod: "5", cls: "三甲" });
+ok(CF.checkAll(ctx, { swaps: [sw5] })[0].msgs.some(m => m.indexOf("甲老師在12/15（二）有請假紀錄（人事差勤：公假 13:30～16:00）") === 0), "checkAll：第 5 節（13:30 起）照樣擋，訊息寫出人事差勤時間");
 // 代課：請甲老師代第 6 節（14:20～15:00）→ 擋下，訊息寫出人事差勤的時間
 const s6 = CF.sub({ leaver: C, date: day, period: "6", cls: "五甲", sub: A }, ctx);
 ok(s6.indexOf("代課老師甲老師在12/15（二）有請假紀錄（人事差勤：公假 13:30～16:00）") >= 0, "代第 6 節：擋下，訊息寫「有請假紀錄（人事差勤：公假 13:30～16:00）」");
@@ -80,7 +87,30 @@ console.log(`✓ 請假時間 ${n} 項全部通過`);
     return { win: m.map(w => [w.from, w.to, w.leaveType]), l2, l6, after };
   });
   console.log(JSON.stringify(r), errs.length ? errs : "no errors");
-  const pass = r.win.length === 1 && r.win[0][0] === 810 && r.win[0][1] === 960 && r.l2 === 0 && r.l6 > 0 && r.after === 0 && !errs.length;
+  // 管理者 12/8 晚上的情形：拍調課單（申請人乙老師 12/15 第 2 節四甲自然 ⇄ 甲老師），甲老師只有代課單上第 5 節請假、人事差勤 13:30～16:00
+  const scan = async (withHr) => p.evaluate(async (withHr) => {
+    const L = { type: "leave", id: "代-11512005", who: "甲老師", other: "丁老師", date: "2026-12-15", period: "5", cls: "四甲", subject: "數學", leaveType: "公假", note: "" };
+    const S = Object.assign({}, L, { type: "sub", who: "丁老師", other: "甲老師" });
+    state.meta.ev = [L, S]; state.events = [L, S].map(e => Object.assign({}, e));
+    state.hrRecs = withHr ? [{ who: "甲老師", form: "公假", applied: "115-12-03 13:32", from: "115-12-15 13:30", to: "115-12-15 16:00", hours: "0日3小時", result: "同意", status: "課務編輯完成" }] : [];
+    try { localStorage.removeItem(K + "hrText"); } catch (e) {}
+    $("#blockModal").hidden = true;
+    await openPlan("2026-12-15");
+    applyScan({ records: [{ type: "調課", teacher: "乙老師", date: "2026-12-15", periods: ["2"], cls: "四甲", subject: "自然", toDate: "2026-12-16", toPeriods: ["1"], toSubject: "國語", other: "甲老師" }] });
+    await new Promise(r => setTimeout(r, 200));
+    const items = [...document.querySelectorAll("#blockList > li")].map(li => ({ m: li.firstChild.textContent, more: [...li.querySelectorAll(".bl-more li")].map(x => x.textContent) }));
+    const out = { blocked: !$("#blockModal").hidden, items, row: plan.swap.rows[0] && [plan.swap.rows[0].fromPeriod, plan.swap.rows[0].partner].join("|") };
+    if (!out.blocked) { const d = await demoPost(Object.assign({ action: "save", name: "王教務", h: "x", times: hrTimes() }, formData())); out.save = d.ok ? "ok" : (d.error || JSON.stringify(d.blocked || d)); }
+    $("#blockModal").hidden = true; resetPlan(); closePlan();
+    return out;
+  }, withHr);
+  const s1 = await scan(true), s0 = await scan(false);
+  console.log(JSON.stringify({ s1, s0 }));
+  const scanOk = !s1.blocked && s1.row === "2|甲老師" && s1.save === "ok";
+  const scanNoHr = s0.blocked && s0.items.some(x => /甲老師在12\/15（二）有請假紀錄/.test(x.m) && x.more.some(d => /為什麼第2節也不能排/.test(d)));
+  console.log((scanOk ? "  ✓ " : "  ✗ ") + "拍調課單：甲老師 12/15 第 2 節（人事差勤 13:30～16:00）不跳警示、存檔也不被擋");
+  console.log((scanNoHr ? "  ✓ " : "  ✗ ") + "沒有人事差勤資料時才擋，警示下面寫出原因和解決方法");
+  const pass = r.win.length === 1 && r.win[0][0] === 810 && r.win[0][1] === 960 && r.l2 === 0 && r.l6 > 0 && r.after === 0 && scanOk && scanNoHr && !errs.length;
   await b.close();
   if (!pass) { console.log("✗ 網頁測試沒通過"); process.exit(1); }
   console.log("✓ 網頁測試全部通過（雲端人事差勤 → 排調代課；撤銷差假會拿掉）");
