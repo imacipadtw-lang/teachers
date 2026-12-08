@@ -3,6 +3,7 @@ const {chromium} = require('playwright');
 (async () => {
   const b = await chromium.launch(), p = await b.newPage({viewport:{width:1280,height:900}});
   const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.clock.setFixedTime(new Date('2026-11-25T09:00:00+08:00'));   // 115.12.8：示範資料跟著「這個月」產生，12 月那幾天剛好是週日會比不到；固定在 11 月，測試不跟著日期變
   await p.goto('http://localhost:8765/index.html?demo=1');
   await p.waitForSelector('#name option:not([value=""])', {state:'attached'});
   await p.selectOption('#name', '王教務'); await p.fill('#pw', 'demo'); await p.click('#loginForm button[type=submit]');

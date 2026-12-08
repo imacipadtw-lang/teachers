@@ -709,11 +709,21 @@ body:not(.has-view) .ev-other button{display:none}   /* 管理者看某位老師
 .fixes .st.done{color:var(--c-tutor)}
 .fixes li button{border:1px solid var(--line);background:transparent;color:var(--ink-2);border-radius:8px;padding:4px 10px;font-size:13px}
 .fixes li button:hover{border-color:var(--sky);color:#fff}
-.block-card{width:min(480px,100%);border:2px solid var(--rose);box-shadow:0 0 0 6px rgba(239,122,155,.18),0 24px 60px rgba(0,0,0,.5);animation:pop .22s cubic-bezier(.2,.9,.3,1.2),shake .38s ease .05s}
+.block-card{width:min(600px,100%);max-height:calc(100dvh - 32px);overflow:auto;border:2px solid var(--rose);box-shadow:0 0 0 6px rgba(239,122,155,.18),0 24px 60px rgba(0,0,0,.5);animation:pop .22s cubic-bezier(.2,.9,.3,1.2),shake .38s ease .05s}
 .block-card h2{color:var(--rose)}
 #blockList{margin:8px 0 6px;padding-left:20px;line-height:1.6;font-weight:600}
 #blockList li{margin:4px 0}
 .block-tip{margin:6px 0 0;font-size:14px;color:var(--ink-2)}
+@media screen{   /* 115.12.8 衝堂警示的詳情：每一則訊息下面列出是哪一班什麼課、和誰代課／調課、請什麼假、序號 */
+#blockList li{margin:8px 0}
+.bl-more{list-style:none;margin:4px 0 2px;padding:6px 10px;border-left:3px solid var(--rose);border-radius:0 8px 8px 0;background:var(--surface-2);font-weight:500;font-size:14px;line-height:1.6;color:var(--ink)}
+#blockList .bl-more li,.chk .bl-more li,.fix-now .bl-more li{margin:2px 0;padding-left:1.5em;text-indent:-1.5em}
+.bl-more li::before{content:"└ ";color:var(--ink-2)}
+.chk .bl-more,.fix-now .bl-more{background:var(--surface);margin:4px 0 6px}
+.chk.stop .bl-more{background:rgba(255,255,255,.92);border-left-color:#2A0712}
+.chk.stop .bl-more,.chk.stop .bl-more li,.chk.stop .bl-more li::before{color:#2A0712}
+.fix-now.bad b{display:block}
+}
 .btn.danger{background:var(--rose);border-color:var(--rose);color:#2A0712}
 /* LINE 通知 */
 .btn.line{background:#06C755;border-color:#06C755;color:#04210F}
@@ -834,20 +844,34 @@ body:not(.has-view) .ev-other button{display:none}   /* 管理者看某位老師
 .rowc .rhead b{color:var(--sky-deep)}
 .rowc .rhead .del{margin-left:auto;border:1px solid var(--line);background:var(--surface-2);border-radius:8px;padding:4px 10px;color:var(--ink-2);font-size:13px}
 .rgrid{display:grid;gap:10px 12px;align-items:end}
-.rgrid.swap{grid-template-columns:110px 1fr 24px 1fr 150px}
 .rgrid.sub{grid-template-columns:90px 110px 1fr 240px}
-.slot{display:grid;grid-template-columns:1.3fr .8fr 1fr;gap:8px;background:var(--sky-mist);border:1px solid var(--line-2);border-radius:10px;padding:8px}
-.slot .cap{grid-column:1/-1;font-size:12px;font-weight:700;color:var(--sky-deep)}
 @media screen{
-.slot .cap .pendchk{display:inline-flex;align-items:center;gap:4px;margin-left:12px;font-weight:700;color:var(--ink);cursor:pointer;min-height:24px}
-#planBody .slot .cap .pendchk input{width:18px;height:18px;min-height:0;padding:0;margin:0;accent-color:var(--rose);box-shadow:none}
-.slot.pend{border-style:dashed}
-#planBody .slot.pend input:disabled,#planBody .slot.pend select:disabled{background:var(--surface-2);color:var(--ink-3);border-style:dashed;cursor:not-allowed}
-.slot .pendnote{grid-column:1/-1;margin:0;font-size:12px;color:var(--ink-2);line-height:1.5}
+/* 115.12.8 調課列：調課前、調課後各一塊，欄位順序都是 日期 → 節次 → 班級 → 科目 → 教師（上下對齊，像表格一樣好對照） */
+.swrow{display:grid;gap:6px}
+.swside{display:grid;grid-template-columns:86px minmax(0,1fr);gap:4px 12px;align-items:start;background:var(--sky-mist);border:1px solid var(--line-2);border-radius:12px;padding:10px 12px}
+.swcap{display:flex;flex-direction:column;gap:2px;padding-top:22px;font-size:15px;font-weight:800;color:var(--sky-deep);line-height:1.3}
+.swcap small{font-size:12px;font-weight:600;color:var(--ink-2)}
+.swf{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.85fr) minmax(0,.85fr) minmax(0,1.15fr) minmax(0,1.25fr);gap:6px 10px;align-items:start}
+.swf>div{min-width:0}
+#planBody .swf label{display:flex;align-items:baseline;gap:4px;margin:0 0 4px;font-size:13px;font-weight:700;color:var(--ink-2);white-space:nowrap;overflow:hidden}
+#planBody .swf label small{font-size:12px;font-weight:600;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis}
+#planBody .swf input,#planBody .swf select{min-width:0;width:100%}
+.swmid{display:flex;align-items:center;gap:8px;padding-left:98px;color:var(--sky-deep);font-size:13px;font-weight:700;line-height:1}
+.swmid i{font-style:normal;font-size:17px;font-weight:900}
+.swcap .pendchk{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;min-height:24px;white-space:nowrap}
+#planBody .swcap .pendchk input{width:18px;height:18px;min-height:0;padding:0;margin:0;accent-color:var(--rose);box-shadow:none;flex:0 0 18px}
+.swside.pend{border-style:dashed}
+#planBody .swside.pend input:disabled,#planBody .swside.pend select:disabled{background:var(--surface-2);color:var(--ink-3);border-style:dashed;cursor:not-allowed}
+.swside .pendnote{grid-column:2;margin:0;font-size:12px;color:var(--ink-2);line-height:1.5}
+.swf .unfree{margin-top:3px;background:none;border:0;padding:0;font:inherit;font-size:12px;font-weight:700;color:var(--sky-deep);text-decoration:underline;cursor:pointer;min-height:24px}
+/* 「修改」調課：同樣分成調課前、調課後兩塊 */
+.fx-side{border:1px solid var(--line-2);border-radius:12px;background:var(--sky-mist);padding:2px 12px 12px;margin-top:12px}
+.fx-cap{display:flex;align-items:baseline;gap:8px;margin:10px 0 -4px;font-size:15px;font-weight:800;color:var(--sky-deep)}
+.fx-cap small{font-size:12px;font-weight:600;color:var(--ink-2)}
+.fx-side .fix-grid>div:last-child{grid-column:1/-1}
+.fix-grid .unfree{margin-top:4px;background:none;border:0;padding:0;font:inherit;font-size:12px;font-weight:700;color:var(--sky-deep);text-decoration:underline;cursor:pointer;min-height:24px}
 }
-.arrow{align-self:center;text-align:center;color:var(--sky);font-size:20px;font-weight:900}
 @media screen{.fillall{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 12px;padding:10px 14px;border:1px dashed var(--line);border-radius:12px;background:var(--surface-2);font-size:13.5px;color:var(--ink-2)}.fillall label{margin:0;font-weight:700;color:var(--ink)}.fillall select{width:auto;min-width:160px;height:40px}}
-@media screen and (min-width:761px){.rgrid.swap>div:not(.slot):not(.arrow){padding-bottom:23px}}
 .dow-tag{font-size:12px;color:var(--ink-2);margin-top:2px;min-height:1em}
 .auto-hint{grid-column:1/-1;font-size:13px;color:var(--amber);background:var(--amber-soft);border-radius:8px;padding:6px 10px}
 .chk{margin-top:10px;font-size:14px;border-radius:10px;padding:8px 12px;line-height:1.55}
@@ -865,8 +889,7 @@ body:not(.has-view) .ev-other button{display:none}   /* 管理者看某位老師
 .tutorbox label.inline,.selfbox label.inline{display:flex;gap:8px;align-items:center;margin:0;font-weight:700;color:var(--ink)}
 .tutorbox input[type=checkbox],.selfbox input[type=checkbox]{width:18px;height:18px;flex:0 0 18px}
 @media (max-width:760px){
-  .rgrid.swap,.rgrid.sub{grid-template-columns:1fr}
-  .arrow{transform:rotate(90deg);height:18px}
+  .rgrid.sub{grid-template-columns:1fr}
   .modal.plan{padding:0}
   .plan-card{border-radius:0;max-height:100dvh;min-height:100dvh}
   .plan-head{border-radius:0}
@@ -1420,7 +1443,7 @@ body.has-view .admin-mobile .pw-list{margin-top:0;border-top:0;padding-top:0}
 .hr-tnote{margin:8px 0 0}.hr-tnote>summary{cursor:pointer;font-size:13px;color:var(--ink-2);font-weight:600}.hr-tnote>.hint{margin:6px 0 0}}
 @media screen and (max-width:600px){.hr-tf{flex-basis:100%;flex-direction:column;align-items:stretch;gap:4px}.hrbox .row .hr-tf input{flex:none;width:100%}}
 #hrTimes.bad{border-color:var(--c-leave);box-shadow:0 0 0 2px rgba(208,56,79,.18)}
-html[data-theme=dark] :is(.rowc .rhead b,.addrow,.fix-diff td.new){color:var(--sky)}
+html[data-theme=dark] :is(.rowc .rhead b,.addrow,.fix-diff td.new,.swcap,.swmid,.fx-cap,.swf .unfree,.fix-grid .unfree){color:var(--sky)}
 body.has-view .ev-other{opacity:1}   /* 管理者：其他老師的紀錄可以操作，不再淡化（對比） */
 html[data-theme=dark] .chk.stop,html[data-theme=dark] .chk.stop *{color:#2A0712}
 .hrmis li .hracts{margin-left:auto;display:inline-flex;gap:6px;flex-wrap:wrap}
@@ -1497,11 +1520,15 @@ html[data-theme=dark] .wb-todo li.ok{background:rgba(79,209,161,.10)}
   .rgrid.sub > div:nth-child(4){grid-column:1/-1}
   .rgrid.sub select,.rgrid.sub input{min-width:0;width:100%;padding-left:8px;padding-right:22px}
 }
-@media (max-width:760px){   /* 手機調課：班級和調(代)課教師同一行 */
-  .rgrid.swap{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"c p" "f f" "a a" "t t"}
-  .rgrid.swap > :nth-child(1){grid-area:c} .rgrid.swap > :nth-child(2){grid-area:f} .rgrid.swap > :nth-child(3){grid-area:a}
-  .rgrid.swap > :nth-child(4){grid-area:t} .rgrid.swap > :nth-child(5){grid-area:p}
-  .rgrid.swap select{min-width:0;width:100%}
+@media screen and (max-width:760px){   /* 手機調課：每塊排成 日期｜節次、班級｜科目、教師（順序不變） */
+  .swside{grid-template-columns:minmax(0,1fr);padding:10px}
+  .swcap{flex-direction:row;align-items:center;gap:8px;padding-top:0}
+  .swcap .pendchk{margin:0 0 0 auto}
+  .swf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .swf>.f-who{grid-column:1/-1}
+  .swside .pendnote{grid-column:1}
+  .swmid{padding-left:12px}
+  #planBody .swf select{padding-left:10px;padding-right:30px;background-position:right 10px center}
 }
 @media screen{
   /* 工作台「現在該處理」沒有事時：置中的完成狀態 */
@@ -1879,7 +1906,7 @@ html[data-theme=dark] .wb-todo li.ok{background:rgba(79,209,161,.10)}
       </div>
     </aside>
   </div>
-  <nav class="wb-nav" id="wbNav" hidden aria-label="管理者導覽"><button type="button" class="on" data-nav="#workbench">工作台</button><button type="button" data-nav="#year">年曆</button><button type="button" data-nav="#monthly">報表</button><button type="button" data-nav="set">設定</button><button type="button" data-nav="cmd" aria-label="快速指令：找老師、日期、序號、功能">搜尋</button></nav>
+  <nav class="wb-nav" id="wbNav" hidden aria-label="管理者導覽"><button type="button" class="on" data-nav="#workbench">工作台</button><button type="button" data-nav="#year">年曆</button><button type="button" data-nav="#monthly">報表</button><button type="button" data-nav="set">設定</button><button type="button" data-nav="cmd" aria-label="搜尋（快速指令）：找老師、日期、序號、功能">搜尋</button></nav>
   <div id="printArea"></div>
 </section>
 
@@ -2966,7 +2993,7 @@ function tickClock(){
 }
 tickClock(); setInterval(tickClock, 20000);
 /* 版本號：看到這個日期＝最新版本（粉色、深色兩種模式都一樣） */
-const APP_VERSION = "專業版 2026.11.29b";
+const APP_VERSION = "專業版 2026.12.08";
 { const v = document.getElementById("appVer"); if(v) v.textContent = APP_VERSION; document.querySelectorAll(".appfoot .ver").forEach(x => x.textContent = "代課・調課查詢 " + APP_VERSION); }
 function setTheme(t){
   const dark = t === "dark";
@@ -5303,6 +5330,7 @@ function metaArrived(){                       // 課表讀到後：工作台、�
   try{ renderWorkbench(); }catch(e){ console.error(e); }
   try{ const ms = $("#mSel"); if(ms && $("#checkBox")){ renderHeli(ms.value); renderChecks(ms.value); } }catch(e){ console.error(e); }
   try{ hrAuto(); }catch(e){ console.error(e); }
+  try{ fixSubjRefresh(); }catch(e){ console.error(e); }                 // 「修改」調課開著：科目選單補上課表上的科目
 }
 $("#openPlan").onclick = ()=>openPlan();
 $("#planClose").onclick = closePlan; $("#planCancel").onclick = closePlan;
@@ -5317,6 +5345,49 @@ const periodOpts = cur => `<option value="">節</option>` + [1,2,3,4,5,6,7].map(
 const classOpts = cur => `<option value="">班級</option>` + CLASSES.map(c=>opt(c,c,cur)).join("");
 const dowTag = d => d ? "星期"+CF.dow(d) : "";
 
+/* 115.12.8 科目下拉選單（排調代課的調課、「修改」調課共用）：這一班課表上有的科目排前面，其他科目在後面；
+ * 清單裡沒有的（照片辨識出來的、以前自己打的）照樣留著；最後一項可以改成自己輸入。 */
+const SUBJ_FREE = "__free__";
+const SUBJ_ORDER = ["國語","數學","英語","社會","自然","生活","本土語","健康","體育","健體","音樂","視藝","美勞","藝術","綜合","資訊","彈性"];
+function subjectsOf(cls){
+  const tt = (state.meta && state.meta.tt) || {};
+  if(subjectsOf.src !== tt){                                   // 課表換了才重算
+    const all = [], by = {};
+    Object.keys(tt).forEach(k => { const sub = String((tt[k] || {}).subject || "").trim(), c = k.split("|")[2]; if(!sub) return;
+      if(all.indexOf(sub) < 0) all.push(sub); (by[c] = by[c] || []); if(by[c].indexOf(sub) < 0) by[c].push(sub); });
+    const rank = x => { const i = SUBJ_ORDER.findIndex(o => x.indexOf(o) === 0); return i < 0 ? SUBJ_ORDER.length : i; };
+    const sort = a => a.map((x, i) => [x, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]);
+    subjectsOf.src = tt; subjectsOf.all = sort(all); subjectsOf.by = {}; Object.keys(by).forEach(c => subjectsOf.by[c] = sort(by[c]));
+  }
+  const mine = (cls && subjectsOf.by[cls]) || [];
+  return {mine, rest: subjectsOf.all.filter(x => mine.indexOf(x) < 0)};
+}
+function subjOpts(val, cls){
+  const L = subjectsOf(cls), v = String(val || ""), known = L.mine.indexOf(v) >= 0 || L.rest.indexOf(v) >= 0;
+  return `<option value="">科目</option>` + (v && !known ? opt(v, v, v) : "")
+    + (L.mine.length ? `<optgroup label="${esc(cls)}課表上的科目">${L.mine.map(x => opt(x, x, v)).join("")}</optgroup>` : "")
+    + (L.rest.length ? `<optgroup label="${L.mine.length ? "其他科目" : "課表上的科目"}">${L.rest.map(x => opt(x, x, v)).join("")}</optgroup>` : "")
+    + `<option value="${SUBJ_FREE}">其他（自己輸入）…</option>`;
+}
+/* 下拉選單的值跟著資料走：清單裡沒有這個值（名單外的老師、課表外的科目）就補一個選項，不會變成空白 */
+function syncSel(el, v){
+  v = String(v ?? "");
+  if(String(el.value) === v) return;
+  if(v && ![...el.options].some(o => o.value === v)) el.add(new Option(v, v));
+  el.value = v;
+}
+/* 還沒選申請人：選好原日期、節次、班級，就依課表帶出這一節的任課教師當申請人（115.12.8）。
+ * 自己選過的不動；照片辨識的單不自動帶（名字對不上要請管理者自己選，不用猜的）。 */
+function autoApplicant(){
+  const S = plan.swap;
+  if(S.noAutoT || (S.teacher && !S.autoT)) return;
+  for(const r of S.rows){
+    if(r.auto.cls) continue;                                   // 班級是依申請人帶的，不能反過來再帶申請人
+    const a = ttAt(r.fromDate, r.fromPeriod, r.cls);
+    if(a && a.teachers && a.teachers.length){ S.teacher = a.teachers[0]; S.autoT = 1; return; }
+  }
+  if(S.autoT){ S.teacher = ""; delete S.autoT; }               // 自動帶的：換到課表上沒有課的節就清掉
+}
 /* 自動帶入：班級、科目、調(代)課教師（手動改過的就不再自動改） */
 function autoSwap(r){
   const T = plan.swap.teacher;
@@ -5348,18 +5419,22 @@ function swapHint(r){
   if(r.fromDate && r.fromPeriod){
     if(!r.cls){
       const c = T ? state.meta.tSlot[CF.dow(r.fromDate)+"|"+r.fromPeriod+"|"+T] || [] : [];
-      if(!T) m.push("先選上面的「申請人」，班級和科目就會依課表自動帶出（也可以直接選班級）");
+      if(!T) m.push("接著選「班級」，科目和教師會依課表自動帶出（先選教師也可以，班級會自動帶出）");
       else if(!c.length) m.push(`課表上 ${T} ${CF.md(r.fromDate)}第${r.fromPeriod}節沒有課，請選班級（選了班級，科目會自動帶出）`);
       else if(c.length > 1) m.push(`${T} 這一節有 ${c.join("、")}，請選班級`);
     }
-    else if(!ttAt(r.fromDate, r.fromPeriod, r.cls)) m.push(`課表上 ${r.cls} ${CF.md(r.fromDate)}第${r.fromPeriod}節沒有排課，原科目請自己填`);
+    else if(!ttAt(r.fromDate, r.fromPeriod, r.cls)) m.push(`課表上 ${r.cls} ${CF.md(r.fromDate)}第${r.fromPeriod}節沒有排課，調課前的科目請自己選`);
+    else if(plan.swap.autoT && T && r === plan.swap.rows.find(x => !x.auto.cls && ttAt(x.fromDate, x.fromPeriod, x.cls))){   // 115.12.8：申請人是依課表帶的
+      const a = ttAt(r.fromDate, r.fromPeriod, r.cls);
+      if(a.teachers.length > 1) m.push(`這一節是 ${a.teachers.join("、")} 一起上的課，教師（申請人）先帶 ${T}，不對請改選`);
+    }
   }
   if(!r.pend && r.toDate && r.toPeriod && (!r.toSubject || r.auto.toSubject)){        // 115.11.20：調整後的科目從哪裡帶的、為什麼帶不出來
     const L = swapToLesson(r.toDate, r.toPeriod, r.cls, r.partner), at = `${CF.md(r.toDate)}第${r.toPeriod}節`;
     if(L && L.by === "partner") m.push(`調整後科目「${L.subject}」是依 ${r.partner} ${at}的課表帶入（${L.cls}）${r.cls ? `；課表上 ${r.cls} 這一節沒有排課` : ""}，不對可以直接改`);
-    else if(!L && r.cls) m.push(`課表上 ${r.cls} ${at}沒有排課${r.partner ? `、${r.partner} 這一節也沒有課` : ""}，調整後科目請自己填`);
-    else if(!L && r.partner) m.push(`課表上 ${r.partner} ${at}沒有課，調整後科目帶不出來：請選「調課班級」，或自己填科目`);
-    else if(!L && !m.length) m.push("調整後科目還帶不出來：請選「調課班級」或「調(代)課教師」，就會依課表自動跳出");
+    else if(!L && r.cls) m.push(`課表上 ${r.cls} ${at}沒有排課${r.partner ? `、${r.partner} 這一節也沒有課` : ""}，調整後科目請自己選`);
+    else if(!L && r.partner) m.push(`課表上 ${r.partner} ${at}沒有課，調整後科目帶不出來：請選「班級」，或自己選科目`);
+    else if(!L && !m.length) m.push("調整後科目還帶不出來：請選「班級」或調課後的「教師」，就會依課表自動跳出");
   }
   return m.join("；");
 }
@@ -5448,6 +5523,7 @@ function absToSub(i){
   plan.scan = Object.keys(sub).length ? {title:"已帶入假單上的代課老師（黃框），請核對", warn:[], photo:""} : null;
   plan.scanKeys = plan.sub.rows.map((r,k) => r.sub ? `r.${k}.sub` : "").filter(Boolean);
   renderPlan();
+  planWarn("假單上寫的代課老師，那一節已經有課或請假，不能這樣登記。詳情在下面，請改選老師。");   // 115.12.8
 }
 $("#planBody").addEventListener("change", e=>{
   const p = e.target.dataset.ap; if(p===undefined) return;
@@ -5579,13 +5655,106 @@ function hardMap(){                            // {"sub.0": [擋下的原因…]
   CF.checkAll(ctxOf(), formData()).forEach(x => { const h = hardOf(x.msgs); if(h.length) m[x.kind+"."+x.index] = h; });
   return m;
 }
+/* ================================================================
+ * 115.12.8 衝堂警示的詳情（管理者要求「任何設定之後出現一定要衝堂警示…顯示時顯示詳情」）
+ * 訊息本身仍由 CF（前後端同一份）產生，判斷不變；這裡只在網站顯示時，依同一批資料把詳情列在每一則訊息下面：
+ * 那位老師那一節是哪一班什麼課、已經代誰的課、已經和誰調課、請什麼假（哪幾節、誰代）、序號。不影響判斷與金額。
+ * ================================================================ */
+const sidPar = e => { const sid = sidOf(e); return sid ? `（序號 ${sid}）` : e && e.id === "這張單" ? "（這張單的另一列）" : ""; };
+function swapLine(e){                                                     // 一筆調課：誰的哪一節 ⇄ 誰的哪一節
+  const at = (d, p) => d ? `${CF.md(d)}第${p}節` : "";
+  const from = e.fromDate ? at(e.fromDate, e.fromPeriod) : e.dir === "調出" ? at(e.date, e.period) : "", to = e.toDate ? at(e.toDate, e.toPeriod) : "";
+  return `${e.teacher || "？"} ${from}${e.fromSubject ? " " + e.fromSubject : ""}`.trim()
+    + (to ? ` ⇄ ${e.partner || "？"} ${to}${e.toSubject ? " " + e.toSubject : ""}` : e.pend ? "（調整後的時間待輸入）" : e.partner ? `，由 ${e.partner} 上` : "");
+}
+/* 這位老師那一節已經有什麼課（和 CF.busyAt 同一份結果，一項一行）：課表上的課、已經在代課、已經調課過來 */
+function busyMore(ctx, who, date, p, exceptCls){
+  const same = (a, b) => String(a) === String(b);
+  return CF.busyAt(ctx, who, date, p, exceptCls).map(raw => {
+    const m = /^(.*?)（(.*)）$/.exec(raw); if(!m) return {raw, text:raw};
+    const cls = m[1], why = m[2], a = ctx.tt[CF.dow(date) + "|" + p + "|" + cls], sj = a && a.subject ? a.subject : "", head = [cls, sj].filter(Boolean).join(" ");
+    if(why === "課表上的課"){ const co = a ? a.teachers.filter(t => t !== who) : [];
+      return {raw, text:`${head}：課表上 ${who} 這一節本來就有課${co.length ? `（和 ${co.join("、")} 一起上）` : ""}`}; }
+    const s = /^代 (.*) 的課$/.exec(why);
+    if(s){ const e = ctx.ev.find(x => x.type === "sub" && x.who === who && x.date === date && same(x.period, p) && (x.cls || "?") === cls) || {};
+      return {raw, text:`${[cls, e.subject || sj].filter(Boolean).join(" ")}：${who} 這一節已經代 ${s[1]} 的課${e.leaveType ? `（${s[1]}${leaveWord(e)}）` : ""}${sidPar(e)}`}; }
+    if(/^調課/.test(why)){ const e = ctx.ev.find(x => x.type === "swap" && x.date === date && same(x.period, p) && x.cls === cls && (x.dir === "調出" ? x.partner : x.teacher) === who);
+      if(e){ const oth = e.dir === "調出" ? e.teacher : e.partner;
+        return {raw, text:`${cls}：${who} 已經${oth && oth !== who ? `和 ${oth} ` : ""}調課，這一節改由 ${who} 上（${swapLine(e)}）${sidPar(e)}`}; } }
+    return {raw, text:raw};
+  });
+}
+/* 請假紀錄一筆一行：請假登記（假單）寫範圍；代課單上的請假寫第幾節、哪一班、誰代 */
+function leaveMore(list){
+  return list.map(e => e.type === "absent" ? `請假登記：${e.who} ${leaveWord(e)}，${CF.absText(e)}${sidPar(e)}`
+    : e.type === "tutorLeave" ? `${e.cls ? e.cls + " " : ""}導師：${e.who} ${leaveWord(e)}${e.other ? `，由 ${e.other} 代導師` : "，還沒安排代導師"}${sidPar(e)}`
+    : `第${e.period}節 ${courseOf(e)}：${e.who} ${leaveWord(e)}${e.other ? `，由 ${e.other} 代課` : "，還沒安排代課"}${sidPar(e)}`);
+}
+/* 一則擋下的訊息 → 詳情（陣列）。kind／r＝這一列（swap、sub、tutor、absent）；ctx＝檢查這一列時用的資料（含同一張單前面幾列） */
+function clashMore(kind, r, m, ctx){
+  try{
+    if(!r || !ctx || !ctx.tt || !ctx.ev) return [];
+    const md = CF.md, same = (a, b) => String(a) === String(b), uniq = a => a.filter((x, i) => a.indexOf(x) === i);
+    if(/^衝堂：/.test(m)){                                                 // 這位老師那一節已經有課
+      const c = kind === "swap" ? (r.teacher && r.toDate && m.indexOf("衝堂：" + r.teacher + "在" + md(r.toDate) + "第" + r.toPeriod + "節") === 0 ? [r.teacher, r.toDate, r.toPeriod, r.cls]
+                                  : r.partner && m.indexOf("衝堂：" + r.partner + "在" + md(r.fromDate) + "第" + r.fromPeriod + "節") === 0 ? [r.partner, r.fromDate, r.fromPeriod, r.cls] : null)
+              : kind === "sub" && r.sub && m.indexOf("衝堂：代課老師" + r.sub + "在" + md(r.date)) === 0 ? [r.sub, r.date, r.period, ""] : null;
+      return c ? uniq(busyMore(ctx, c[0], c[1], c[2], c[3]).filter(x => m.indexOf(x.raw) >= 0).map(x => x.text)) : [];
+    }
+    if(/有請假紀錄/.test(m)){                                               // 這位老師那天請假
+      if(kind === "tutor") return r.sub && m.indexOf("代導師" + r.sub + "在" + md(r.date)) === 0 ? uniq(leaveMore(CF.leaveOn(ctx, r.sub, r.date))) : [];
+      const c = kind === "swap" ? (r.teacher && r.toDate && m.indexOf(r.teacher + "在" + md(r.toDate) + "有請假紀錄") === 0 ? [r.teacher, r.toDate, r.toPeriod]
+                                  : r.partner && m.indexOf(r.partner + "在" + md(r.fromDate) + "有請假紀錄") === 0 ? [r.partner, r.fromDate, r.fromPeriod] : null)
+              : kind === "sub" && r.sub && m.indexOf("代課老師" + r.sub + "在" + md(r.date) + "有請假紀錄") === 0 ? [r.sub, r.date, r.period] : null;
+      if(!c) return [];
+      const L = CF.leaveAt(ctx, c[0], c[1], c[2]), out = leaveMore(L);
+      if(L.length && !L.some(e => e.type !== "leave" || same(e.period, c[2]))) out.push(`${c[0]} 這天有代課單上的請假，系統當成整天請假（不知道幾點離校），所以第${c[2]}節也不能排`);
+      return uniq(out);
+    }
+    if(kind === "swap" && /已經有調課紀錄/.test(m))                         // 這一班這一節已經調過課
+      return uniq(ctx.ev.filter(e => e.type === "swap" && e.cls === r.cls && m.indexOf(md(e.date) + "第" + e.period + "節的" + e.cls + "已經有調課紀錄（" + (e.id || "已登記") + "）") === 0).map(e => `調課：${swapLine(e)}${sidPar(e)}`));
+    if(kind === "swap" && /已經登記代課/.test(m))                           // 這一班這一節已經有人請假、登記代課
+      return uniq(leaveMore(ctx.ev.filter(e => e.type === "leave" && e.cls === r.cls && m.indexOf(md(e.date) + "第" + e.period + "節的" + e.cls + "已經登記代課（" + (e.id ? e.id + "，" : "") + e.who) === 0)));
+    if(kind === "sub" && /已經登記過/.test(m))                              // 這位老師這一節已經登記過請假／代課
+      return uniq(leaveMore(ctx.ev.filter(e => e.type === "leave" && e.who === r.leaver && e.date === r.date && same(e.period, r.period) && m.indexOf("（" + (e.id || "已登記")) > 0)));
+    if(kind === "tutor" && /已經登記過代導師/.test(m)) return uniq(leaveMore(ctx.ev.filter(e => e.type === "tutorLeave" && e.who === r.leaver && e.date === r.date)));
+    if(kind === "tutor" && /已經在代/.test(m)) return uniq(ctx.ev.filter(e => e.type === "tutor" && e.who === r.sub && e.date === r.date).map(e => `${e.cls ? e.cls + " " : ""}導師：${e.who} 這天已經代 ${e.other} 當導師${e.leaveType ? `（${e.other}${leaveWord(e)}）` : ""}${sidPar(e)}`));
+    if(kind === "absent" && /已經登記過請假/.test(m)) return uniq(leaveMore(ctx.ev.filter(e => e.type === "absent" && e.who === r.teacher && e.date === r.date && m.indexOf("（" + (e.id || "已登記")) > 0)));
+  }catch(e){ console.error(e); }
+  return [];
+}
+/* 檢查某一列時看到的資料＝雲端紀錄＋同一張單前面幾列（和 CF.checkAll 的順序一樣） */
+function ctxForRow(form, kind, index){
+  const c = ctxOf(), ev = c.ev.slice();
+  for(const [k, rows] of [["absent", form.absents || []], ["swap", form.swaps || []], ["sub", form.subs || []], ["tutor", form.tutors || []]])
+    for(let i = 0; i < rows.length; i++){ if(k === kind && i === index) return Object.assign(c, {ev}); CF.asEvents(k, rows[i]).forEach(e => ev.push(e)); }
+  return Object.assign(c, {ev});
+}
+/* [{kind, index, msgs}] → [{m, more}]（同一句只列一次） */
+function hardItems(list, form){
+  const out = [], rowsOf = {swap:form.swaps || [], sub:form.subs || [], tutor:form.tutors || [], absent:form.absents || []};
+  (list || []).forEach(x => { const r = (rowsOf[x.kind] || [])[x.index], ctx = r && state.meta ? ctxForRow(form, x.kind, x.index) : null;
+    (x.msgs || []).forEach(m => { if(!out.some(o => o.m === m)) out.push({m, more: ctx ? clashMore(x.kind, r, m, ctx) : []}); }); });
+  return out;
+}
+const hardList = hm => Object.keys(hm).map(k => ({kind:k.split(".")[0], index:+k.split(".")[1], msgs:hm[k]}));
+const moreHtml = more => more && more.length ? `<ul class="bl-more">${more.map(d => `<li>${esc(d)}</li>`).join("")}</ul>` : "";
+/* 帶進來的資料（照片辨識、假單上寫的代課老師…）本身就衝堂：一樣跳出警示、列出詳情（沒有可以取消的選擇，所以欄位留著給管理者改） */
+function planWarn(sub){
+  if(!state.meta || !plan || $("#planModal").hidden) return false;
+  const hm = hardMap(); if(!Object.keys(hm).length) return false;
+  showBlock(hardItems(hardList(hm), formData()), sub); return true;
+}
 let blockBack = null;
-function showBlock(msgs, sub){
-  const dupOnly = msgs.length && msgs.every(m => /已經登記過|已經有調課紀錄|已經登記代課|已經在代/.test(m));   // 重複登記：不是衝堂
+function showBlock(msgs, sub){                 // msgs：字串，或 {m:訊息, more:[詳情…]}
+  const items = (msgs || []).map(x => typeof x === "string" ? {m:x, more:[]} : x), texts = items.map(x => x.m);
+  const dupOnly = texts.length && texts.every(m => /已經登記過|已經有調課紀錄|已經登記代課|已經在代/.test(m));   // 重複登記：不是衝堂
   $("#blockSub").textContent = sub || (dupOnly ? "這筆已經登記過了，剛才的選擇已經取消。" : "這位老師那時候已經有課或請假，剛才的選擇已經取消。");
   $("#blockTitle").textContent = dupOnly ? "⛔ 重複登錄：不能再登一次" : "⛔ 衝堂警示：不能這樣安排";
-  $(".block-tip").textContent = dupOnly ? "括號裡是原本那筆的序號，可以在工作台搜尋序號、回查紙本。" : "請改請這一節「有空」的老師（代課老師清單最上面一組）。";
-  $("#blockList").innerHTML = msgs.map(m=>`<li>${esc(m)}</li>`).join("");
+  $(".block-tip").textContent = dupOnly ? "括號裡是原本那筆的序號，可以在工作台搜尋序號、回查紙本。"
+    : plan && plan.kind === "sub" && !$("#planModal").hidden && $("#fixModal").hidden ? "請改請這一節「有空」的老師（代課老師清單最上面一組）。有序號的可以用「用序號查詢」看那一筆。"
+    : "請改選其他日期、節次，或換一位老師。有序號的可以用「用序號查詢」看那一筆。";
+  $("#blockList").innerHTML = items.map(x => `<li>${esc(x.m)}${moreHtml(x.more)}</li>`).join("");
   blockBack = document.activeElement;
   $("#blockModal").hidden = false; $("#blockOk").focus();
 }
@@ -5612,10 +5781,10 @@ function awayOf(t, date, p){
   if(p && (+p < lo || +p > hi)) return `${t} 星期${dw}只有第 ${lo}～${hi} 節有課，第 ${p} 節可能已經不在學校，請先確認`;
   return "";
 }
-function checkBox(kind, r, msgs){
+function checkBox(kind, r, msgs, more){        // more(m)：這則訊息的詳情（115.12.8）
   const miss = missingOf(kind, r);
   const hard = hardOf(msgs), soft = msgs.filter(m => !HARD_RE.test(m));
-  if(hard.length) return `<div class="chk stop" role="alert"><b>⛔ 不能登記：衝堂或請假</b><ul>${hard.map(m=>`<li>${esc(m)}</li>`).join("")}</ul></div>`;
+  if(hard.length) return `<div class="chk stop" role="alert"><b>⛔ 不能登記：衝堂或請假</b><ul>${hard.map(m=>`<li>${esc(m)}${moreHtml(more ? more(m) : [])}</li>`).join("")}</ul></div>`;
   if(miss.length) return `<div class="chk wait">還沒填：${esc(miss.join("、"))}</div>`;
   const out = termOf(kind, r);
   if(out.length) return `<div class="chk bad" role="alert"><b>⚠ 日期不在本學期（${esc(termText())}）</b>：${esc(out.join("、"))}</div>`;
@@ -5636,22 +5805,32 @@ function renderPlan(){
       <div><label for="pTeacher">申請人</label><select id="pTeacher" data-k="s.teacher">${teacherOpts(S.teacher)}</select></div>
       <div><label for="pApply">申請日期</label><input type="date" id="pApply" data-k="s.applyDate" value="${esc(S.applyDate)}"></div>
       <div style="grid-column:span 2"><label for="pReason">調課事由（只存在雲端表格，不會顯示在網頁上）</label><input id="pReason" data-k="s.reason" value="${esc(S.reason)}" placeholder="例：研習、加班補休"></div></div>
-      <p class="hintline">每一列＝紙本調課單的一列：申請人這節的課，和「調(代)課教師」那節的課對調。選好日期、節次後，班級、科目、教師會依課表自動帶入。</p>`;
+      <p class="hintline">每一列＝紙本調課單的一列。調課前、調課後都照「日期 → 節次 → 班級 → 科目 → 教師」填：選好日期、節次、班級，科目和教師會依課表自動帶出，不對再用下拉選單改。調課前後是同一班、整張單是同一位申請人，改一處，其他地方會一起改。</p>`;
     S.rows.forEach((r,i)=>{
-      html += `<div class="rowc"><div class="rhead"><b>第 ${i+1} 列</b>${S.rows.length>1?`<button type="button" class="del" data-del="${i}">刪除這列</button>`:""}</div>
-        <div class="rgrid swap">
-          <div><label>調課班級</label><select data-k="r.${i}.cls">${classOpts(r.cls)}</select></div>
-          <div class="slot"><span class="cap">原上課</span>
-            <div><input type="date" aria-label="原日期" data-k="r.${i}.fromDate" value="${esc(r.fromDate)}" min="${state.term.from}" max="${state.term.to}"><div class="dow-tag" data-dow="r.${i}.fromDate"></div></div>
-            <div><select aria-label="原節次" data-k="r.${i}.fromPeriod">${periodOpts(r.fromPeriod)}</select></div>
-            <div><input aria-label="原科目" placeholder="科目" data-k="r.${i}.fromSubject" value="${esc(r.fromSubject)}"></div></div>
-          <div class="arrow" aria-hidden="true">⇄</div>
-          <div class="slot${r.pend ? " pend" : ""}"><span class="cap">調整後<label class="pendchk"><input type="checkbox" data-k="r.${i}.pend"${r.pend ? " checked" : ""}>（待輸入）</label></span>
-            <div><input type="date" aria-label="調整後日期" data-k="r.${i}.toDate" value="${esc(r.toDate)}" min="${state.term.from}" max="${state.term.to}"${r.pend ? " disabled" : ""}><div class="dow-tag" data-dow="r.${i}.toDate"></div></div>
-            <div><select aria-label="調整後節次" data-k="r.${i}.toPeriod"${r.pend ? " disabled" : ""}>${periodOpts(r.toPeriod)}</select></div>
-            <div><input aria-label="調整後科目" placeholder="科目" data-k="r.${i}.toSubject" value="${esc(r.toSubject)}"${r.pend ? " disabled" : ""}></div>
-            ${r.pend ? `<p class="pendnote">調整後的日期、節次還沒定：先存檔，定了再按這筆的「修改」補上（資料檢查會提醒）。</p>` : ""}</div>
-          <div><label>調(代)課教師</label><select data-k="r.${i}.partner">${teacherOpts(r.partner)}</select></div>
+      const n = `第 ${i+1} 列`, dis = r.pend ? " disabled" : "", free = r.free || {};
+      const subj = (f, v, nm, d) => free[f]                                      // 科目：下拉選單（依課表）；選「其他（自己輸入）」才變成打字
+        ? `<input id="sw${i}${f}" aria-label="${n} ${nm}" placeholder="自己輸入科目" maxlength="30" autocomplete="off" data-k="r.${i}.${f}" value="${esc(v)}"${d}><button type="button" class="unfree" data-unfree="${i}.${f}">改用下拉選單</button>`
+        : `<select id="sw${i}${f}" aria-label="${n} ${nm}" data-k="r.${i}.${f}" data-subj="${i}"${d}>${subjOpts(v, r.cls)}</select>`;
+      html += `<div class="rowc"><div class="rhead"><b>${n}</b>${S.rows.length>1?`<button type="button" class="del" data-del="${i}">刪除這列</button>`:""}</div>
+        <div class="swrow">
+          <div class="swside from" role="group" aria-label="${n} 調課前（原上課）"><div class="swcap">調課前<small>原上課</small></div>
+            <div class="swf">
+              <div class="f-date"><label for="sw${i}fd">日期</label><input type="date" id="sw${i}fd" aria-label="${n} 原日期" data-k="r.${i}.fromDate" value="${esc(r.fromDate)}" min="${state.term.from}" max="${state.term.to}"><div class="dow-tag" data-dow="r.${i}.fromDate"></div></div>
+              <div class="f-per"><label for="sw${i}fp">節次</label><select id="sw${i}fp" aria-label="${n} 原節次" data-k="r.${i}.fromPeriod">${periodOpts(r.fromPeriod)}</select></div>
+              <div class="f-cls"><label for="sw${i}fc">班級</label><select id="sw${i}fc" aria-label="${n} 調課班級" data-k="r.${i}.cls">${classOpts(r.cls)}</select></div>
+              <div class="f-sub"><label for="sw${i}fromSubject">科目</label>${subj("fromSubject", r.fromSubject, "原科目", "")}</div>
+              <div class="f-who"><label for="sw${i}ft">教師<small>（申請人）</small></label><select id="sw${i}ft" aria-label="${n} 調課前教師（申請人）" data-k="r.${i}.teacher">${teacherOpts(S.teacher)}</select></div>
+            </div></div>
+          <div class="swmid" aria-hidden="true"><i>⇅</i>對調</div>
+          <div class="swside to${r.pend ? " pend" : ""}" role="group" aria-label="${n} 調課後（調整後）"><div class="swcap">調課後<small>調整後</small><label class="pendchk"><input type="checkbox" data-k="r.${i}.pend"${r.pend ? " checked" : ""}>（待輸入）</label></div>
+            <div class="swf">
+              <div class="f-date"><label for="sw${i}td">日期</label><input type="date" id="sw${i}td" aria-label="${n} 調整後日期" data-k="r.${i}.toDate" value="${esc(r.toDate)}" min="${state.term.from}" max="${state.term.to}"${dis}><div class="dow-tag" data-dow="r.${i}.toDate"></div></div>
+              <div class="f-per"><label for="sw${i}tp">節次</label><select id="sw${i}tp" aria-label="${n} 調整後節次" data-k="r.${i}.toPeriod"${dis}>${periodOpts(r.toPeriod)}</select></div>
+              <div class="f-cls"><label for="sw${i}tc">班級</label><select id="sw${i}tc" aria-label="${n} 調課後班級（和調課前同一班）" data-k="r.${i}.toCls">${classOpts(r.cls)}</select></div>
+              <div class="f-sub"><label for="sw${i}toSubject">科目</label>${subj("toSubject", r.toSubject, "調整後科目", dis)}</div>
+              <div class="f-who"><label for="sw${i}tt">教師<small>（調(代)課教師）</small></label><select id="sw${i}tt" aria-label="${n} 調課後教師（調(代)課教師）" data-k="r.${i}.partner">${teacherOpts(r.partner)}</select></div>
+            </div>
+            ${r.pend ? `<p class="pendnote">調整後的日期、節次還沒定：先存檔，定了再按這筆的「修改」補上（資料檢查會提醒）。教師可以先選，也可以之後再補。</p>` : ""}</div>
         </div><div class="auto-hint" data-hint="${i}" hidden></div><div data-chk="swap.${i}"></div></div>`;
     });
     html += `<button type="button" class="addrow" id="addRow">＋ 再加一列</button>`;
@@ -5729,7 +5908,9 @@ function renderPlan(){
     const name = (lb && lb.textContent.replace(/（.*$/, "").trim()) || el.getAttribute("placeholder") || "";
     if(name) el.setAttribute("aria-label", (rh ? rh.textContent.trim() + " " : "") + name);
   });
-  if(plan.scanKeys) plan.scanKeys.forEach(k => { const el = document.querySelector(`#planBody [data-k="${k}"]`); if(el) el.classList.add("scanned"); });
+  if(plan.scanKeys) plan.scanKeys.forEach(k => { const m = /^r\.(\d+)\.cls$/.exec(k);                       // 黃框：同一欄畫兩次的（調課前後的班級、每一列的申請人）都標
+    const sel = k === "s.teacher" && plan.kind === "swap" ? `#planBody [data-k="s.teacher"], #planBody [data-k$=".teacher"]` : `#planBody [data-k="${k}"]` + (m && plan.kind === "swap" ? `, #planBody [data-k="r.${m[1]}.toCls"]` : "");
+    document.querySelectorAll(sel).forEach(el => el.classList.add("scanned")); });
   refreshPlan();
   if(focusKey){ const el = document.querySelector(`#planBody [data-k="${focusKey}"]`); if(el) el.focus(); }
 }
@@ -5738,7 +5919,8 @@ function renderPlan(){
 function valOf(k){
   const [scope,a,b] = k.split(".");
   if(scope==="s") return plan.swap[a]; if(scope==="u") return plan.sub[a]; if(scope==="a") return plan.absent[a]; if(scope==="t") return plan.tutor[a];
-  const row = (plan.kind==="swap"?plan.swap.rows:plan.sub.rows)[+a]; return row ? row[b] : "";
+  if(plan.kind==="swap" && b==="teacher") return plan.swap.teacher;                    // 115.12.8：每一列的「教師（申請人）」＝這張單的申請人
+  const row = (plan.kind==="swap"?plan.swap.rows:plan.sub.rows)[+a]; return row ? row[plan.kind==="swap" && b==="toCls" ? "cls" : b] : "";   // 調課後的班級＝同一個調課班級
 }
 function refreshPlan(){
   const form = formData(), res = CF.checkAll(ctxOf(), form);
@@ -5750,9 +5932,16 @@ function refreshPlan(){
       if(a) m.push(a.replace("請先確認", "調課後要來上原本那一節，請先確認")); if(b && r.toDate) m.push(b.replace("請先確認", "調課後要去上調整後那一節，請先確認")); } }
     return m; };
   const active = document.activeElement;
+  if(plan.kind==="swap") document.querySelectorAll("#planBody select[data-subj]").forEach(el=>{   // 115.12.8 科目選單：班級換了，「這一班的科目」跟著換
+    const row = plan.swap.rows[+el.dataset.subj] || {}, v = valOf(el.dataset.k) ?? "", sig = (row.cls || "") + "|" + v;
+    if(el.dataset.sig === sig) return;
+    if(el !== active){ el.innerHTML = subjOpts(v, row.cls); el.dataset.sig = sig; }
+  });
   document.querySelectorAll("#planBody [data-k]").forEach(el=>{
-    if(el===active || el.type==="checkbox") return;
+    if(el.type==="checkbox") return;
     const v = valOf(el.dataset.k) ?? "";
+    if(el.tagName==="SELECT"){ syncSel(el, v); return; }                               // 下拉選單一律跟著資料（自動帶入的值馬上看得到）
+    if(el===active) return;                                                             // 正在打字的格子不動
     if(String(el.value)!==String(v)) el.value = v;
   });
   document.querySelectorAll("#planBody [data-dow]").forEach(el=>{ el.textContent = dowTag(valOf(el.dataset.dow)); });
@@ -5795,7 +5984,7 @@ function refreshPlan(){
   document.querySelectorAll("#planBody [data-chk]").forEach(el=>{
     const [kind,i] = el.dataset.chk.split(".");
     const row = (kind==="swap"?form.swaps:kind==="sub"?form.subs:kind==="absent"?form.absents:form.tutors)||[];
-    el.innerHTML = kind==="absent" && plan.absent.saved ? "" : checkBox(kind, row[+i]||{}, msgsOf(kind,+i));
+    el.innerHTML = kind==="absent" && plan.absent.saved ? "" : checkBox(kind, row[+i]||{}, msgsOf(kind,+i), m => clashMore(kind, row[+i], m, ctxForRow(form, kind, +i)));
   });
   // 摘要與儲存按鈕
   const all = res.filter(x=>x.msgs.length).length, hardN = res.filter(x=>hardOf(x.msgs).length).length;
@@ -5820,9 +6009,11 @@ function refreshPlan(){
 
 /* 欄位變動：更新資料 → 自動帶入 → 重新檢查 */
 function setField(k, v){
-  const [scope, a, b] = k.split(".");
+  let [scope, a, b] = k.split(".");
   plan.force = false;
-  if(scope==="s") plan.swap[a] = v;
+  if(scope==="r" && plan.kind==="swap" && b==="teacher"){ scope = "s"; a = "teacher"; }   // 115.12.8：每一列的「教師（申請人）」＝這張單的申請人（整張單同一位）
+  if(scope==="r" && plan.kind==="swap" && b==="toCls") b = "cls";                          // 調課後的班級＝同一個調課班級
+  if(scope==="s"){ plan.swap[a] = v; if(a==="teacher") delete plan.swap.autoT; }
   else if(scope==="u") plan.sub[a] = v;
   else if(scope==="a"){ plan.absent[a] = v; plan.absent.saved = null; if(a==="from" && plan.absent.to && plan.absent.to < v) plan.absent.to = ""; return; }
   else if(scope==="t"){ plan.tutor[a] = v; if(a==="from" && plan.tutor.to && plan.tutor.to < v) plan.tutor.to = ""; return; }
@@ -5833,6 +6024,7 @@ function setField(k, v){
   }
   if(plan.kind==="swap"){
     if(scope==="s" && a==="teacher") plan.swap.rows.forEach(r=>{ if(r.auto.cls){ r.cls=""; } if(r.auto.partner){ r.partner=""; } });
+    autoApplicant();
     plan.swap.rows.forEach(autoSwap);
   } else {
     if(scope==="u" && (a==="leaver"||a==="date")) plan.sub.rows.forEach(r=>{ if(r.auto.cls) r.cls=""; });
@@ -5842,24 +6034,33 @@ function setField(k, v){
 $("#planBody").addEventListener("change", e=>{
   if(e.target.id === "fillAll"){                       // 115.11.10：多節由同一位老師代，一次填好；會衝堂的那節跳過
     const t = e.target.value; if(!t || plan.kind !== "sub") return;
-    const skip = [];
+    const skip = [], why = [];
     plan.sub.rows.forEach((r, i) => { const before = hardMap(), old = r.sub, oldAuto = r.auto.sub; setField(`r.${i}.sub`, t); const after = hardMap();
-      if(Object.keys(after).some(key => after[key].some(m => (before[key] || []).indexOf(m) < 0))){ r.sub = old; if(oldAuto !== undefined) r.auto.sub = oldAuto; skip.push(i + 1); } });
+      const neu = Object.keys(after).map(key => ({kind:key.split(".")[0], index:+key.split(".")[1], msgs:after[key].filter(m => (before[key] || []).indexOf(m) < 0)})).filter(x => x.msgs.length);
+      if(neu.length){ hardItems(neu, formData()).forEach(x => { if(!why.some(o => o.m === x.m)) why.push(x); }); r.sub = old; if(oldAuto !== undefined) r.auto.sub = oldAuto; skip.push(i + 1); } });
     renderPlan(); toast(skip.length ? `第 ${skip.join("、")} 列沒填：${t} 那節會衝堂或請假，請另外選（其他 ${plan.sub.rows.length - skip.length} 節填好了）` : `✓ ${plan.sub.rows.length} 節都由 ${t} 代`);
+    if(why.length) showBlock(why, `${t} 在第 ${skip.join("、")} 列那一節已經有課或請假，這幾列沒有填（其他 ${plan.sub.rows.length - skip.length} 節填好了），請另外選老師。`);   // 115.12.8：一定跳出警示、列出詳情
     return;
   }
   const k = e.target.dataset.k; if(!k) return;
   if(e.target.type === "date" && e.target.value && +e.target.value.slice(0,4) < 2000) return;   // 115.11.10：用鍵盤打日期時年份還沒打完（0002…）先不處理，避免重畫成錯的日期
+  if(e.target.value === SUBJ_FREE && plan.kind === "swap"){                              // 115.12.8 科目選「其他（自己輸入）」：這一格改成打字（原本的科目先留著）
+    const [, i, f] = k.split("."), row = plan.swap.rows[+i]; if(!row) return;
+    (row.free = row.free || {})[f] = 1; renderPlan();
+    const el = document.querySelector(`#planBody [data-k="${k}"]`); if(el){ el.focus(); if(el.select) el.select(); }
+    return;
+  }
   const before = hardMap(), saved = JSON.stringify(plan);
   setField(k, e.target.type==="checkbox" ? e.target.checked : e.target.value);
   // 這個動作造成新的衝堂／請假衝突 → 跳出警示、取消這個動作（回到原來的值）
   const after = hardMap(), added = [];
-  Object.keys(after).forEach(key => after[key].forEach(m => { if((before[key]||[]).indexOf(m) < 0 && added.indexOf(m) < 0) added.push(m); }));
+  Object.keys(after).forEach(key => { const neu = after[key].filter(m => (before[key]||[]).indexOf(m) < 0); if(neu.length) added.push({kind:key.split(".")[0], index:+key.split(".")[1], msgs:neu}); });
   if(added.length){
+    const items = hardItems(added, formData());              // 115.12.8：詳情要在還原之前算（還原以後這一列就沒有這個選擇了）
     plan = JSON.parse(saved);
     renderPlan();
     const el = document.querySelector(`#planBody [data-k="${k}"]`); if(el) el.focus();
-    showBlock(added);
+    showBlock(items);
     return;
   }
   if((k==="u.leaver" || k==="u.date") && plan.sub.leaver && plan.sub.date && !plan.sub.rows.length && state.meta) fillDay();   // 115.11.10：選好老師和日期就自動帶入那天的課
@@ -5876,12 +6077,16 @@ $("#planBody").addEventListener("input", e=>{            // 打字中：只記�
 $("#planBody").addEventListener("click", e=>{
   const t = e.target;
   if(t.id==="addRow"){
-    if(plan.kind==="swap"){ const last = plan.swap.rows[plan.swap.rows.length-1]; plan.swap.rows.push(Object.assign(newSwapRow(), {cls:last?last.cls:"", fromDate:last?last.fromDate:"", auto:last && last.auto.cls ? {cls:1} : {}})); }   // 上一列的班級是依課表帶的 → 這一列選了節次也依課表換
+    if(plan.kind==="swap"){ const last = plan.swap.rows[plan.swap.rows.length-1]; plan.swap.rows.push(Object.assign(newSwapRow(), {cls:last?last.cls:"", fromDate:last?last.fromDate:"", auto:last && (last.auto.cls || plan.swap.autoT) ? {cls:1} : {}})); }   // 上一列的班級是依課表帶的（或申請人是依上一列帶的）→ 這一列選了節次，班級依申請人的課表換
     else plan.sub.rows.push(newSubRow());
     renderPlan();
   }
   if(t.dataset.del!==undefined){ (plan.kind==="swap"?plan.swap.rows:plan.sub.rows).splice(+t.dataset.del,1); if(plan.kind==="swap"&&!plan.swap.rows.length) plan.swap.rows.push(newSwapRow()); renderPlan(); }
   if(t.id==="fillDay"){ fillDay(); renderPlan(); }
+  if(t.dataset.unfree!==undefined && plan.kind==="swap"){                              // 115.12.8 科目改回下拉選單（打好的字留在選單裡）
+    const [i, f] = t.dataset.unfree.split("."), row = plan.swap.rows[+i];
+    if(row && row.free){ delete row.free[f]; renderPlan(); const el = document.querySelector(`#planBody [data-k="r.${i}.${f}"]`); if(el) el.focus(); }
+  }
   if(t.id==="scanBtn") $("#scanFile").click();
   if(t.dataset.absub!==undefined) absToSub(+t.dataset.absub);
 });
@@ -5910,7 +6115,11 @@ async function scanPaper(file){
   }catch(err){ toast("辨識失敗：" + err.message); $("#planSum").textContent = "辨識失敗：" + err.message; }
   finally{ busy(false); const f = $("#scanFile"); if(f) f.value = ""; }
 }
-function applyScan(d){
+function applyScan(d){                       // 115.12.8：照片上的安排本身就衝堂、或已經登記過 → 填好以後一樣跳出警示（附詳情）
+  applyScan0(d);
+  planWarn("照片上的安排和現有的課務衝堂、撞到請假，或已經登記過，不能這樣登記。詳情在下面，請改選老師或節次。");
+}
+function applyScan0(d){
   const T = state.meta.teachers, recs = d.records || [], warn = [], keys = [];
   const who = (n, label) => { n = String(n || "").replace(/\s/g, ""); if(!n) return ""; if(T.includes(n)) return n;
     const hit = T.filter(t => t.includes(n) || n.includes(t)); if(hit.length === 1) return hit[0];
@@ -5951,7 +6160,7 @@ function applyScan(d){
   }
   const swaps = recs.filter(r => r.type !== "代課" && r.type !== "代導師" && (r.toDate || r.toPeriods.length)), subs = recs.filter(r => r.type === "代課" || r.type === "代導師" || (!r.toDate && !r.toPeriods.length));
   if(swaps.length >= subs.length){
-    plan.kind = "swap"; const r0 = swaps[0], S = plan.swap = {teacher:"", applyDate:todayYmd(), reason:"", rows:[]};
+    plan.kind = "swap"; const r0 = swaps[0], S = plan.swap = {teacher:"", applyDate:todayYmd(), reason:"", rows:[], noAutoT:true};   // noAutoT：照片上的申請人對不上名單時留空請管理者選，不依課表猜
     S.teacher = who(r0.teacher, "申請人："); S.applyDate = ymdOk(r0.applyDate) || S.applyDate; S.reason = r0.reason || "";
     if(S.teacher) keys.push("s.teacher"); if(ymdOk(r0.applyDate)) keys.push("s.applyDate"); if(r0.reason) keys.push("s.reason");
     S.rows = [];
@@ -6007,7 +6216,7 @@ $("#planSave").onclick = async ()=>{
   if(planSaving) return;                          // 115.11.10：存檔中不接受第二次（Ctrl＋Enter 連按、按住都不會重複送）
   const form = formData();
   const hm = hardMap(), hard = [].concat(...Object.values(hm));
-  if(hard.length){ showBlock(hard, "這張單有衝堂或請假的老師，不能儲存。請先改選老師。"); return; }
+  if(hard.length){ showBlock(hardItems(hardList(hm), form), "這張單有衝堂或請假的老師，不能儲存。請先改選老師。"); return; }
   planSaving = true; $("#planSave").disabled = true;
   busy(true);
   try{
@@ -6028,7 +6237,7 @@ $("#planSave").onclick = async ()=>{
       toast(`已儲存到雲端表格（${(d.ids||[]).join("、")}）`);
     } else if(d.blocked){                       // 伺服器用最新資料檢查到衝堂／請假（例如別人剛登記）→ 一律擋下
       state.meta = null; await openPlan();
-      showBlock([].concat(...d.blocked.map(x=>x.msgs)), "伺服器用最新的資料檢查，發現衝堂或請假，沒有儲存。請改選老師。");
+      showBlock(hardItems(d.blocked, formData()), "伺服器用最新的資料檢查，發現衝堂或請假，沒有儲存。請改選老師。");
     } else if(d.conflicts){
       plan.force = true; renderPlan();
       $("#planSum").innerHTML = `<span style="color:var(--rose);font-weight:700">⚠ 伺服器檢查到 ${d.conflicts.length} 列需要確認（內容在各列下方）。確定要登記就再按一次。</span>`;
@@ -6051,8 +6260,11 @@ let repCtx = {date:"", about:""};
 const FIXF = {
   "代課":   [["date","日期","date"],["period","節次","period"],["cls","班級","text"],["subject","科目","text"],["leaver","請假老師","who"],["leaveType","假別","leave"],["sub","代課老師","who0"],["note","備註","note"]],
   "代導師": [["date","日期","date"],["cls","班級","text"],["leaver","請假導師","who"],["leaveType","假別","leave"],["sub","代導師","who0"],["days","日數","days"],["note","備註","note"]],
-  "調課":   [["teacher","申請人","who"],["partner","調(代)課教師","who"],["cls","調課班級","text"],["fromDate","原日期","date"],["fromPeriod","原節次","period"],["fromSubject","原科目","text"],["toDate","調整後日期","date0"],["toPeriod","調整後節次","period0"],["toSubject","調整後科目","text"]]
+  // 115.12.8：調課前、調課後都依「日期 → 節次 → 班級 → 科目 → 教師」排（第 4 個＝畫面上的短標籤；確認表仍用完整名稱）
+  "調課":   [["fromDate","原日期","date","日期"],["fromPeriod","原節次","period","節次"],["cls","調課班級","cls","班級"],["fromSubject","原科目","subj","科目"],["teacher","申請人","who","教師（申請人）"],
+             ["toDate","調整後日期","date0","日期"],["toPeriod","調整後節次","period0","節次"],["toSubject","調整後科目","subj","科目"],["partner","調(代)課教師","who","教師（調(代)課教師）"]]
 };
+const FIX_SWAP_SIDES = [["調課前","原上課",["fromDate","fromPeriod","cls","fromSubject","teacher"]], ["調課後","調整後",["toDate","toPeriod","cls","toSubject","partner"]]];
 const fixKind = e => e.type==="swap" ? "調課" : (e.type==="tutor"||e.type==="tutorLeave") ? "代導師" : "代課";
 function fixRef(e){
   if(!e || !e.id || /^調課第/.test(e.id) || e.type==="absent") return null;   // 沒有序號的分不出是哪一列，不能改；請假登記直接改「請假登記」分頁
@@ -6087,8 +6299,8 @@ function fixCheck(){                                             // 和後端一
   ["date","fromDate","toDate"].forEach(d => { if(c[d] && c[d]!==fx.orig[d] && !inTerm(c[d])) m.push(`日期 ${md(c[d])} 不在本學期`); });
   return m;
 }
-function fixField(k, label, t){
-  const v = fx.cur[k] ?? "", cls = (fxTrim(v)!==fxTrim(fx.orig[k]) ? "chg " : "") + (t==="note" ? "wide" : ""), id = "fx-"+k;
+function fixField(k, label, t, twin){                              // twin：調課後那一塊的「班級」，和調課前是同一欄（改一邊，另一邊一起改）
+  const v = fx.cur[k] ?? "", cls = (fxTrim(v)!==fxTrim(fx.orig[k]) ? "chg " : "") + (t==="note" ? "wide" : ""), id = "fx-"+k+(twin ? "2" : "");
   const names = blank => (blank ? `<option value="">${t==="who0" ? "（還沒安排）" : "（請選擇）"}</option>` : "")
     + state.teachers.map(n => `<option ${n===v?"selected":""}>${esc(n)}</option>`).join("") + (v && !state.teachers.includes(v) ? `<option selected>${esc(v)}</option>` : "");
   let ctl;
@@ -6098,6 +6310,10 @@ function fixField(k, label, t){
   else if(t==="leave"){ const L = ((state.leaveTypes && state.leaveTypes.length) ? state.leaveTypes : LEAVES).slice(); if(v && !L.includes(v)) L.push(v); if(!v) L.unshift("");
     ctl = `<select id="${id}" data-fk="${k}">${L.map(l => `<option value="${esc(l)}" ${l===v?"selected":""}>${l?esc(l):"（請選擇）"}</option>`).join("")}</select>`; }
   else if(t==="days") ctl = `<input type="number" id="${id}" data-fk="${k}" value="${esc(v)}" min="0.5" max="10" step="0.5" inputmode="decimal">`;
+  else if(t==="cls"){ const C = CLASSES.slice(); if(v && !C.includes(v)) C.push(v);      // 115.12.8：班級、科目改成下拉選單
+    ctl = `<select id="${id}" data-fk="${k}"${twin ? ` aria-label="調課後班級（和調課前同一班）"` : ""}>${!v ? `<option value="">（請選擇）</option>` : ""}${C.map(c => `<option ${c===v?"selected":""}>${esc(c)}</option>`).join("")}</select>`; }
+  else if(t==="subj" && !(fx.free || {})[k]) ctl = `<select id="${id}" data-fk="${k}" data-fsubj="1">${subjOpts(v, fx.cur.cls)}</select>`;
+  else if(t==="subj") ctl = `<input id="${id}" data-fk="${k}" value="${esc(v)}" maxlength="30" autocomplete="off" placeholder="自己輸入科目"><button type="button" class="unfree" data-fxunfree="${k}">改用下拉選單</button>`;
   else ctl = `<input id="${id}" data-fk="${k}" value="${esc(v)}" maxlength="${t==="note"?100:30}" autocomplete="off"${t==="note" ? ` placeholder="${fx.cur.leaveType==="其他" ? "假別選「其他」一定要寫，例如：公傷假" : "可以不寫"}"` : ""}>`;
   return `<div class="${cls.trim()}"><label for="${id}">${label}</label>${ctl}</div>`;
 }
@@ -6108,7 +6324,9 @@ function renderFix(){
   let body = "", acts = "";
   if(fx.step==="edit"){
     body = (e.fix ? `<div class="fix-now">✎ 這筆已經修正過：${esc(e.fix.text)}${e.fix.pending && exSyncOn() ?"（Excel 還沒改）":""}</div>` : "")
-      + `<div class="fix-grid">${FIXF[r.kind].map(([k,l,t]) => fixField(k,l,t)).join("")}</div>`
+      + (r.kind === "調課"
+          ? FIX_SWAP_SIDES.map(([cap, sub, keys], si) => `<div class="fx-side" role="group" aria-label="${cap}（${sub}）"><div class="fx-cap">${cap}<small>${sub}</small></div><div class="fix-grid">${keys.map(k => { const f = FIXF["調課"].find(x => x[0] === k); return fixField(k, f[3], f[2], si === 1 && k === "cls"); }).join("")}</div></div>`).join("")
+          : `<div class="fix-grid">${FIXF[r.kind].map(([k,l,t]) => fixField(k,l,t)).join("")}</div>`)
       + (false && r.kind === "代課" && (e.exempt === "本土語直播共學" || e.liveFee) ? `<label class="backpick${FEE_ON_RE.test(fx.cur.note||"") ? " on" : ""}" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" data-fee="1" ${FEE_ON_RE.test(fx.cur.note||"") ? "checked" : ""} style="width:22px;height:22px;margin-top:2px"><span><b>照常計費</b>（這節是本土語直播共學，預設是另案經費、不算校內代課費；不勾＝列在另一個會計項目「本土語直播共學代課費」；勾選後改算在校內代課費 ${RATE_SUB} 元）</span></label>` : "")
       + (r.kind !== "調課" && r.src !== "自理" ? backPick("fx-back", "back", (fx.cur.date||"").slice(0,7), PAY.payYm({type: r.kind==="代課" ? "sub" : "tutor", date: fx.cur.date, note: fx.cur.note}) === (fx.cur.date||"").slice(0,7) ? "" : PAY.payYm({type: r.kind==="代課" ? "sub" : "tutor", date: fx.cur.date, note: fx.cur.note}), "data-fb") : "")
       + `<p class="fix-tip">${r.src==="Excel" && exSyncOn() ? "Excel 原檔不會被改；網站、LINE、代課總表、月報表會用修改後的資料，之後 Excel 同步也不會蓋掉。" : "修改會直接寫回資料表那一列；網站、LINE、代課總表、月報表一起更新，「修正」分頁留紀錄。"}</p>`;
@@ -6127,10 +6345,11 @@ function renderFix(){
     acts = `<span class="r"><button type="button" class="btn ghost" data-fxa="back">返回</button><button type="button" class="btn danger" data-fxa="save">確認刪除</button></span>`;
   } else if(fx.step==="confirm"){
     const ch = fixChanges(), L = {}; FIXF[r.kind].forEach(([k,l]) => L[k] = l);
-    body = `<table class="fix-diff"><thead><tr><th scope="col">欄位</th><th scope="col">原本</th><th scope="col">改成</th></tr></thead><tbody>`
+    const cl = fixNew();                                                   // 115.12.8：這樣改會衝堂的，確認前再列一次（附詳情）
+    body = (cl.length ? `<div class="fix-now bad" role="alert"><b>⚠ 這樣改會衝堂、撞到請假或重複登記：</b><ul>${cl.map(x => `<li>${esc(x.m)}${moreHtml(x.more)}</li>`).join("")}</ul>請按「返回修改」改選其他老師或節次；確定就是要這樣改，再按「仍要修改」。</div>` : "") + `<table class="fix-diff"><thead><tr><th scope="col">欄位</th><th scope="col">原本</th><th scope="col">改成</th></tr></thead><tbody>`
       + Object.keys(ch).map(k => `<tr><td>${esc(L[k])}</td><td class="old">${esc(fixShow(k, fx.orig[k]))}</td><td class="new">${esc(fixShow(k, ch[k]))}</td></tr>`).join("")
       + `</tbody></table><p class="fix-tip">按「確認修改」立刻生效。如果是今天的課、而且換了人、時間或班級，LINE 會傳更新給您。</p>`;
-    acts = `<span class="r"><button type="button" class="btn ghost" data-fxa="back">返回修改</button><button type="button" class="btn" data-fxa="save">確認修改</button></span>`;
+    acts = `<span class="r"><button type="button" class="btn ghost" data-fxa="back">返回修改</button><button type="button" class="btn${cl.length ? " danger" : ""}" data-fxa="save">${cl.length ? "仍要修改（已看過提醒）" : "確認修改"}</button></span>`;
   } else {
     body = `<p style="font-size:16px;font-weight:700;margin:12px 0 0">✓ ${esc(fx.doneText)}</p>`
       + (fx.issues.length ? `<div class="fix-now bad">⚠ 修改後發現要注意：<ul>${fx.issues.map(i => `<li>${esc(i)}</li>`).join("")}</ul></div>` : "")
@@ -6144,7 +6363,7 @@ function openFix(key){
   const e = pool.find(x => { const r = fixRef(x); return r && r.key===key; });
   if(!e) return toast("找不到這筆紀錄，請重新整理");
   Object.assign(fx, {ref:fixRef(e), ev:e, orig:fixRec(e), step:"edit", op:"save", issues:[], doneText:""});
-  fx.cur = Object.assign({}, fx.orig);
+  fx.cur = Object.assign({}, fx.orig); fx.free = {}; fx.clash0 = null; fx.clashShown = [];
   { const o = fx.orig, L = fx.ref.kind === "調課" ? swapToLesson(o.toDate, o.toPeriod, o.cls, o.partner) : null;   // 115.11.20：調整後科目是空的、或和課表一樣 → 改了調整後的日期節次，科目跟著課表跳出
     fx.autoTo = fx.ref.kind === "調課" && (!fxTrim(o.toSubject) || !!(L && L.subject === fxTrim(o.toSubject))); fx.autoPartner = false; }
   if(fx.ref.kind === "調課" && !state.meta) prefetchMeta();
@@ -6168,12 +6387,54 @@ function fixInput(e){
     $("#fixErr").textContent = ""; return;
   }
   const k = e.target.dataset.fk; if(!k) return;
+  if(e.target.value === SUBJ_FREE && e.target.tagName === "SELECT"){      // 115.12.8 科目選「其他（自己輸入）」：這一格改成打字（原本的科目先留著）
+    if(e.type !== "change") return;
+    fx.free[k] = 1; renderFix(); const el = $("#fx-" + k); if(el){ el.focus(); el.select(); } return;
+  }
   fx.cur[k] = e.target.value;
-  e.target.parentElement.classList.toggle("chg", fxTrim(fx.cur[k]) !== fxTrim(fx.orig[k]));
+  document.querySelectorAll(`#fixBody [data-fk="${k}"]`).forEach(el => {    // 同一欄畫兩次的（調課前後的班級）一起改
+    if(el !== e.target) syncSel(el, fx.cur[k]);
+    el.parentElement.classList.toggle("chg", fxTrim(fx.cur[k]) !== fxTrim(fx.orig[k])); });
+  if(k === "cls") fixSubjRefresh();
   if(k==="leaveType"){ const n = $("#fx-note"); if(n) n.placeholder = fx.cur.leaveType==="其他" ? "假別選「其他」一定要寫，例如：公傷假" : "可以不寫"; }
   if(fx.ref && fx.ref.kind === "調課") fixSwapAuto(k);
   $("#fixErr").textContent = "";
+  if(e.type === "change") fixWarn();                                       // 115.12.8：改了老師、日期、節次、班級就檢查衝堂，有就跳出警示
 }
+/* 115.12.8「修改」也先檢查衝堂（管理者要求「任何設定之後出現一定要衝堂警示」）：用同一套 CF 規則檢查改完以後的這一筆
+ * （這筆紀錄自己原本的位置不算）。只提醒「因為這次修改才出現」的衝堂／請假／重複，並列出詳情；
+ * 不擋存檔（和以前一樣，存檔後後端還會再檢查一次），按「下一步：確認」時再列一次。 */
+function fixClash(rec){
+  if(!state.meta || !state.meta.tt || !state.meta.ev || !fx.ref || !fx.ev) return null;
+  const k = fx.ref.kind, o = fx.orig, id = fx.ev.id, same = (a, b) => String(a) === String(b);
+  const mine = x => x.id === id && fixKind(x) === k && x.type !== "absent" && (k === "調課" || (x.date === o.date && (x.cls || "") === (o.cls || "") && (k === "代導師" || same(x.period, o.period))));
+  const ctx = Object.assign(ctxOf(), {ev: state.meta.ev.filter(x => !mine(x))});
+  const kind = k === "調課" ? "swap" : k === "代課" ? "sub" : "tutor";
+  const row = kind === "swap" ? {teacher:fxTrim(rec.teacher), partner:fxTrim(rec.partner), cls:fxTrim(rec.cls), fromDate:rec.fromDate, fromPeriod:fxTrim(rec.fromPeriod), toDate:rec.toDate, toPeriod:fxTrim(rec.toPeriod)}
+            : {leaver:fxTrim(rec.leaver), sub:fxTrim(rec.sub), date:rec.date, period:fxTrim(rec.period), cls:fxTrim(rec.cls)};
+  try{ return hardOf(CF[kind](row, ctx)).map(m => ({m, more: clashMore(kind, row, m, ctx)})); }catch(e){ console.error(e); return null; }
+}
+function fixNew(){                                                        // 這次修改才出現的（原本就有的不算）
+  if(fx.clash0 === null){ const b = fixClash(fx.orig); if(!b) return []; fx.clash0 = b.map(x => x.m); }
+  const now = fixClash(fx.cur) || [];
+  return now.filter(x => fx.clash0.indexOf(x.m) < 0);
+}
+function fixWarn(){
+  const c = fx.cur; if(!fx.ref || fx.step !== "edit") return;
+  if(["date","fromDate","toDate"].some(d => c[d] && +String(c[d]).slice(0, 4) < 2000)) return;   // 用鍵盤打日期、年份還沒打完
+  const neu = fixNew(), fresh = neu.filter(x => (fx.clashShown || []).indexOf(x.m) < 0);
+  fx.clashShown = neu.map(x => x.m);
+  if(fresh.length) showBlock(fresh, "這樣修改會衝堂、撞到請假，或和已經登記的紀錄重複。詳情在下面，請改選其他老師或節次。");
+}
+/* 「修改」調課的科目選單：班級換了、或課表剛讀到，選單裡「這一班的科目」跟著換（選好的值不變） */
+function fixSubjRefresh(){
+  if(!fx.ref || fx.ref.kind !== "調課" || fx.step !== "edit" || $("#fixModal").hidden) return;
+  document.querySelectorAll("#fixBody select[data-fsubj]").forEach(el => { if(el !== document.activeElement) el.innerHTML = subjOpts(fx.cur[el.dataset.fk], fx.cur.cls); });
+}
+$("#fixBody").addEventListener("click", e => {                            // 科目改回下拉選單（打好的字留在選單裡）
+  const k = e.target.dataset && e.target.dataset.fxunfree; if(!k) return;
+  delete fx.free[k]; renderFix(); const el = $("#fx-" + k); if(el) el.focus();
+});
 /* 「修改」調課：填了／改了調整後的日期、節次（或班級、調(代)課教師）→ 調整後科目依課表跳出，還沒有調(代)課教師就一併帶入（115.11.20）。自己打過的科目、原本就選好的老師不動。 */
 function fixSwapAuto(k){
   const c = fx.cur;
@@ -6707,10 +6968,10 @@ function wbWeekHtml(){
     const it = remindItems(d).sort((a, b) => a.p - b.p), un = state.events.filter(e => e.date === d && e.type === "leave" && !e.other).length;
     const off = (state.off || {})[d], n = it.length + un, dt = new Date(d + "T00:00:00");
     const lines = it.slice(0, 3).map(x => `<li>${esc(x.line)}</li>`).join("") + (it.length > 3 ? `<li class="more">＋還有 ${it.length - 3} 筆</li>` : "");
-    return `<button type="button" class="wkx${d === today ? " today" : ""}${un ? " has-un" : ""}" data-wkd="${d}" aria-label="${esc(md(d))}，${n ? `${it.length} 筆課務${un ? `，${un} 節還沒安排代課` : ""}` : "沒有課務"}，按了看明細">
-      <span class="wkx-h"><b>${dt.getMonth() + 1}/${dt.getDate()}</b><span>星期${DOW[dt.getDay()]}</span>${n ? `<i>${n}</i>` : ""}</span>
+    return `<button type="button" class="wkx${d === today ? " today" : ""}${un ? " has-un" : ""}" data-wkd="${d}">
+      <span class="wkx-h"><b>${dt.getMonth() + 1}/${dt.getDate()}</b><span>星期${DOW[dt.getDay()]}</span>${n ? `<i>${n}<span class="sr"> 筆課務</span></i>` : ""}</span>
       ${off ? `<span class="wkx-off">${esc(offLabel(off))}</span>` : ""}${un ? `<span class="wkx-un">${un} 節還沒安排代課</span>` : ""}
-      ${it.length ? `<ul>${lines}</ul>` : (un || off ? "" : `<span class="wkx-none">沒有課務</span>`)}</button>`;
+      ${it.length ? `<ul>${lines}</ul>` : (un || off ? "" : `<span class="wkx-none">沒有課務</span>`)}<span class="sr">，按了看明細</span></button>`;
   };
   return `<div class="wb-week"><h3>${thisWeek ? "本週" : "下週"}一覽 <small>${esc(md(days[0]))}～${esc(md(days[4]))}</small></h3><div class="wkx-row">${days.map(cell).join("")}</div></div>`;
 }
