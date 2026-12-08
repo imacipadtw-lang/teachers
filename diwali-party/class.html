@@ -228,8 +228,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .racer{position:absolute;top:296px;width:190px;height:190px;animation:race .5s ease-in-out infinite alternate}
 .racer.b{animation-delay:-.25s}
 @keyframes race{from{transform:translate(-8px,6px) rotate(-6deg)}to{transform:translate(10px,-8px) rotate(5deg)}}
-/* links to the teacher's Wordwall / Padlet (set once on the entry page) */
+/* link to the teacher's Wordwall (set once on the entry page) and to the recorder */
 .ext{position:absolute;right:104px;top:520px;width:380px;font:800 46px/1 var(--f);color:var(--ol);background:#fff;border:6px solid var(--ol);border-radius:999px;padding:22px 10px 14px;box-shadow:0 10px 0 var(--ol)}
+a.ext{display:block;text-align:center;text-decoration:none}
 .ext.unset{font:900 26px/1.3 var(--z);background:#FFE0EF}
 .srcline{position:absolute;left:100px;top:286px;margin:0;font:800 34px/1 var(--f);color:var(--mut)}
 .srcline b{color:#fff}
@@ -399,16 +400,16 @@ button{font:inherit;color:inherit;cursor:pointer}
   </div>
  </section>
 
- <!-- 6 team to team: Padlet -->
- <section class="slide" data-st="3" data-at="600" data-timer="150" data-go="1" data-host="none" data-say="" data-note="互學｜Padlet：各組錄音貼出菜單，另一組聽完回應，Checker 用 Can you count it? 檢查，原組依意見修正重錄（組間互學：比較、提出意見、依它組意見修改；互動假說：Long, 1996）">
+ <!-- 6 team to team: the recorder (record.html) -->
+ <section class="slide" data-st="3" data-at="600" data-timer="150" data-go="1" data-host="none" data-say="" data-note="互學｜錄音站：各組在自己的 iPad 錄下菜單，電腦自動給星星；另一組聽完回應，Checker 用 Can you count it? 檢查，原組依意見修正重錄（組間互學：比較、提出意見、依它組意見修改；互動假說：Long, 1996）">
   <div class="tag zhfirst">互學 <b>TEAM TO TEAM</b></div>
-  <h2 class="ttl">Padlet <span class="em">Party!</span></h2>
+  <h2 class="ttl">Record <span class="em">Party!</span></h2>
   <div class="talk">
-   <div class="bub a rv" data-s="1"><u>A 組</u>🎤 I want some <i class="blank"></i>.<small>按 ＋ → 🎤 錄音 → 發布</small></div>
+   <div class="bub a rv" data-s="1"><u>A 組</u>🎤 I want some <i class="blank"></i>.<small>＋ 選食物 → 🎤 → ■ 停止 → ★ → Publish</small></div>
    <div class="bub b rv" data-s="2"><u>B 組</u>Yummy! I like your <i class="blank"></i>.</div>
    <div class="bub k rv" data-s="3"><u>檢查員</u>Can you count it? <span class="em" style="color:#E06400">有錯就重錄！</span></div>
   </div>
-  <button class="ext rv" data-s="1" data-ext="padlet">▶ 打開 Padlet</button>
+  <a class="ext rv" data-s="1" href="record.html" target="_blank" rel="noopener">▶ 打開錄音站</a>
  </section>
 
  <!-- 7 language focus: countable or not -->
@@ -659,7 +660,7 @@ function pose(p,say,size){host.classList.remove('p-cheer','p-oops','p-win','p-wa
  $('#rangoli').innerHTML=`<svg viewBox="-460 -460 920 920">${s}<circle r="30" fill="none" stroke="#FFC531" stroke-width="9"/></svg>`;})();
 
 /* lamp rail */
-const STAGES=[['導學','Spin',2],['自學','Wordwall',3],['共學','Menu',4],['互學','Padlet',5],['導學','Count',6],['統整','Speed',7]];
+const STAGES=[['導學','Spin',2],['自學','Wordwall',3],['共學','Menu',4],['互學','錄音',5],['導學','Count',6],['統整','Speed',7]];
 const diya=i=>`<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="dy${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E88A4A"/><stop offset="1" stop-color="#9A3F18"/></linearGradient><linearGradient id="df${i}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FF7A18"/><stop offset="1" stop-color="#FFE45C"/></linearGradient></defs><g class="fl"><path d="M50 2 C34 24 32 36 50 48 C68 36 66 24 50 2Z" fill="url(#df${i})" stroke="#24190A" stroke-width="3"/><path d="M50 22 C43 32 43 38 50 44 C57 38 57 32 50 22Z" fill="#fff8c9"/></g><path d="M8 50 Q50 64 92 50 Q90 84 50 88 Q10 84 8 50Z" fill="url(#dy${i})" stroke="#24190A" stroke-width="4" stroke-linejoin="round"/><path d="M20 60 Q50 70 80 60" fill="none" stroke="#FFD7A8" stroke-width="4" stroke-linecap="round" opacity=".7"/></svg>`;
 const lamps=$('#lamps');STAGES.forEach(([zh,en,to],i)=>{const b=document.createElement('button');b.className='lamp';b.style.setProperty('--i',i);b.innerHTML=diya(i)+`<span><b>${zh}</b> ${en}</span>`;b.setAttribute('aria-label',`跳到 ${zh} ${en}`);b.onclick=e=>{e.stopPropagation();go(to,0);};lamps.appendChild(b);});
 
@@ -736,7 +737,7 @@ function closeLab(advance){labOpen=false;lab.hidden=true;clearTimeout(labTO);lab
 let LINKS={};try{LINKS=JSON.parse(localStorage.getItem('dp.links')||'{}')||{};}catch(e){}
 if(!/^https:\/\//.test(LINKS.wordwall||''))LINKS.wordwall='https://wordwall.net/play/125078/397/409?wwmethod=link';   /* 老師 115.11.30 給的 Wordwall 指派作業連結 */
 $$('[data-ext]').forEach(b=>{const k=b.dataset.ext,u=/^https:\/\//.test(LINKS[k]||'')?LINKS[k]:'';
- if(!u){b.classList.add('unset');b.textContent='先到入口頁貼上 '+(k==='wordwall'?'Wordwall':'Padlet')+' 連結';}
+ if(!u){b.classList.add('unset');b.textContent='先到入口頁貼上 Wordwall 連結';}
  b.onclick=e=>{e.stopPropagation();if(u)window.open(u,'_blank','noopener');else location.href='./#setup';};});
 $('#lab-back').onclick=()=>closeLab(false);$('#lab-next').onclick=()=>closeLab(true);
 $$('[data-open]').forEach(b=>b.onclick=e=>{e.stopPropagation();ac();openLab();});

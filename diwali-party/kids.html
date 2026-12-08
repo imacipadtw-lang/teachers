@@ -30,16 +30,16 @@ a.go.off{background:#C9C3DD;box-shadow:0 10px 0 #6A6383;border-color:#6A6383}
 <p class="tip">老師說<b>幾號</b>，就按<b>幾號</b>。一次只按一個。</p>
 <a class="go w1" id="g1" data-k="w"><i>1</i><div><b>Wordwall</b><span>自學：把單字拖到對的圖片上</span></div></a>
 <a class="go w2" id="g2" href="../lunch-box-lab/index.html#party"><i>2</i><div><b>Party Menu</b><span>共學：小組一起選三種食物</span></div></a>
-<a class="go w3" id="g3" data-k="p"><i>3</i><div><b>Padlet</b><span>互學：錄下我們的菜單，聽別組的菜單</span></div></a>
+<a class="go w3" id="g3" href="record.html"><i>3</i><div><b>錄音站</b><span>互學：錄下我們的菜單，電腦給星星</span></div></a>
 <p class="back">做完了？按左上角的 <b>&lt;</b> 回到這一頁，<b>把 iPad 平放</b>，看老師。</p>
 </main>
 <script>
 (function(){
-  /* the teacher's Wordwall and Padlet links travel in the address (set on the entry page): kids.html#w=...&p=... */
+  /* the teacher's Wordwall link travels in the address (set on the entry page): kids.html#w=... */
   var q={};try{location.hash.slice(1).split('&').forEach(function(x){var i=x.indexOf('=');if(i>0)q[x.slice(0,i)]=decodeURIComponent(x.slice(i+1));});}catch(e){}
-  var ok=function(u){return /^https:\/\/([a-z0-9-]+\.)*(wordwall\.net|padlet\.com|padlet\.org)\//i.test(u||'');};
+  var ok=function(u){return /^https:\/\/([a-z0-9-]+\.)*wordwall\.net\//i.test(u||'');};
   if(!ok(q.w))q.w='https://wordwall.net/play/125078/397/409?wwmethod=link';   /* 老師 115.11.30 給的 Wordwall 指派作業連結 */
-  ['g1','g3'].forEach(function(id){var a=document.getElementById(id),u=q[a.dataset.k];
+  ['g1'].forEach(function(id){var a=document.getElementById(id),u=q[a.dataset.k];
     if(ok(u))a.href=u;else{a.classList.add('off');a.removeAttribute('href');a.querySelector('span').textContent='請老師先在入口頁設定連結';}});
 })();
 </script>

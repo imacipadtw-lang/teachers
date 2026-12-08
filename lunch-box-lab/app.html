@@ -413,7 +413,7 @@ const DEFAULT_PHASES=[
   {name:'導學・定標（中師）',min:2,note:'揭示派對任務；大螢幕 Spin 轉 4 個字，全班唸兩次，比 ✔ △ ?'},
   {name:'自學',min:4,note:'每人一台 iPad：Wordwall 配對（老師先示範一題）；結束時把錯最多的字全班再唸'},
   {name:'共學',min:4,note:'一組一台 iPad：Party Menu，三人各選一種食物，至少一種印度食物'},
-  {name:'互學',min:3,note:'Padlet：各組錄音貼菜單，另一組回應 Yummy! I like your ___. 並檢查，原組修正重錄'},
+  {name:'互學',min:3,note:'錄音站（學生入口按 3）：每人錄一句、電腦給星星，另一組聽完回應 Yummy! I like your ___. 並檢查，原組修正重錄'},
   {name:'導學・點撥（中師）',min:2,note:'大螢幕 Impostor 抓 2 句；一句規則 Can you count it?'},
   {name:'統整・Speed Round（中師）',min:5,note:'大螢幕 Speed Round 兩組對抗，每人至少開口一次；下課前每人對 Ankita 說 I want some ___!'}
 ];
@@ -422,7 +422,7 @@ const KEY='lunchboxlab.v1';
 const ON_PAGES=/\.github\.io$/.test(location.hostname);
 const APP_URL=ON_PAGES?'https://imacipadtw-lang.github.io/teachers/lunch-box-lab/':'https://claude.ai/artifact/5CrCV1GGNXaZYRqdmocLRZ';
 const PAGES_QR='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" shape-rendering="crispEdges"><rect width="37" height="37" fill="#fff"/><path d="M2 2h7v1h-7zM14 2h3v1h-3zM20 2h1v1h-1zM23 2h1v1h-1zM28 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM13 3h1v1h-1zM18 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM28 3h1v1h-1zM34 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM14 4h1v1h-1zM16 4h3v1h-3zM23 4h2v1h-2zM26 4h1v1h-1zM28 4h1v1h-1zM30 4h3v1h-3zM34 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM10 5h2v1h-2zM16 5h1v1h-1zM18 5h2v1h-2zM22 5h2v1h-2zM25 5h1v1h-1zM28 5h1v1h-1zM30 5h3v1h-3zM34 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM11 6h3v1h-3zM16 6h6v1h-6zM23 6h1v1h-1zM25 6h1v1h-1zM28 6h1v1h-1zM30 6h3v1h-3zM34 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM11 7h2v1h-2zM14 7h2v1h-2zM17 7h1v1h-1zM19 7h1v1h-1zM26 7h1v1h-1zM28 7h1v1h-1zM34 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h7v1h-7zM10 9h1v1h-1zM17 9h2v1h-2zM20 9h1v1h-1zM2 10h1v1h-1zM8 10h1v1h-1zM10 10h1v1h-1zM12 10h2v1h-2zM15 10h1v1h-1zM18 10h2v1h-2zM21 10h1v1h-1zM24 10h5v1h-5zM31 10h3v1h-3zM3 11h1v1h-1zM6 11h1v1h-1zM9 11h1v1h-1zM11 11h2v1h-2zM14 11h4v1h-4zM19 11h3v1h-3zM23 11h3v1h-3zM30 11h3v1h-3zM3 12h1v1h-1zM5 12h7v1h-7zM13 12h1v1h-1zM15 12h3v1h-3zM24 12h1v1h-1zM28 12h1v1h-1zM30 12h1v1h-1zM32 12h1v1h-1zM2 13h3v1h-3zM7 13h1v1h-1zM10 13h1v1h-1zM12 13h1v1h-1zM15 13h1v1h-1zM20 13h1v1h-1zM22 13h1v1h-1zM25 13h2v1h-2zM29 13h6v1h-6zM2 14h2v1h-2zM6 14h1v1h-1zM8 14h2v1h-2zM13 14h1v1h-1zM15 14h1v1h-1zM25 14h2v1h-2zM28 14h2v1h-2zM3 15h2v1h-2zM9 15h2v1h-2zM12 15h4v1h-4zM20 15h3v1h-3zM25 15h1v1h-1zM28 15h2v1h-2zM31 15h1v1h-1zM33 15h2v1h-2zM3 16h2v1h-2zM6 16h3v1h-3zM13 16h1v1h-1zM15 16h5v1h-5zM22 16h2v1h-2zM27 16h2v1h-2zM30 16h2v1h-2zM33 16h1v1h-1zM2 17h3v1h-3zM6 17h1v1h-1zM9 17h3v1h-3zM15 17h1v1h-1zM18 17h1v1h-1zM21 17h1v1h-1zM25 17h1v1h-1zM27 17h1v1h-1zM30 17h3v1h-3zM34 17h1v1h-1zM3 18h1v1h-1zM8 18h1v1h-1zM10 18h1v1h-1zM13 18h1v1h-1zM17 18h1v1h-1zM19 18h3v1h-3zM24 18h4v1h-4zM29 18h3v1h-3zM34 18h1v1h-1zM2 19h1v1h-1zM7 19h1v1h-1zM9 19h1v1h-1zM11 19h4v1h-4zM17 19h2v1h-2zM20 19h3v1h-3zM25 19h1v1h-1zM28 19h1v1h-1zM31 19h2v1h-2zM34 19h1v1h-1zM3 20h1v1h-1zM5 20h1v1h-1zM8 20h2v1h-2zM11 20h1v1h-1zM13 20h9v1h-9zM24 20h2v1h-2zM28 20h2v1h-2zM31 20h2v1h-2zM34 20h1v1h-1zM7 21h1v1h-1zM9 21h3v1h-3zM15 21h1v1h-1zM18 21h1v1h-1zM22 21h1v1h-1zM24 21h1v1h-1zM26 21h2v1h-2zM30 21h4v1h-4zM2 22h1v1h-1zM4 22h2v1h-2zM8 22h3v1h-3zM12 22h2v1h-2zM15 22h1v1h-1zM17 22h1v1h-1zM19 22h1v1h-1zM21 22h1v1h-1zM24 22h1v1h-1zM26 22h2v1h-2zM29 22h3v1h-3zM34 22h1v1h-1zM2 23h1v1h-1zM4 23h1v1h-1zM7 23h1v1h-1zM9 23h1v1h-1zM12 23h1v1h-1zM14 23h2v1h-2zM19 23h3v1h-3zM24 23h4v1h-4zM29 23h4v1h-4zM2 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM14 24h3v1h-3zM19 24h1v1h-1zM23 24h2v1h-2zM28 24h1v1h-1zM32 24h2v1h-2zM2 25h1v1h-1zM4 25h1v1h-1zM6 25h2v1h-2zM9 25h1v1h-1zM12 25h7v1h-7zM20 25h2v1h-2zM25 25h3v1h-3zM31 25h3v1h-3zM2 26h2v1h-2zM5 26h6v1h-6zM12 26h1v1h-1zM15 26h2v1h-2zM21 26h2v1h-2zM25 26h7v1h-7zM33 26h1v1h-1zM10 27h2v1h-2zM13 27h2v1h-2zM16 27h3v1h-3zM20 27h2v1h-2zM23 27h2v1h-2zM26 27h1v1h-1zM30 27h1v1h-1zM32 27h1v1h-1zM34 27h1v1h-1zM2 28h7v1h-7zM11 28h1v1h-1zM13 28h2v1h-2zM17 28h4v1h-4zM22 28h2v1h-2zM25 28h2v1h-2zM28 28h1v1h-1zM30 28h1v1h-1zM32 28h2v1h-2zM2 29h1v1h-1zM8 29h1v1h-1zM11 29h1v1h-1zM13 29h2v1h-2zM16 29h1v1h-1zM18 29h1v1h-1zM20 29h2v1h-2zM24 29h3v1h-3zM30 29h3v1h-3zM2 30h1v1h-1zM4 30h3v1h-3zM8 30h1v1h-1zM11 30h3v1h-3zM15 30h2v1h-2zM19 30h2v1h-2zM26 30h6v1h-6zM33 30h2v1h-2zM2 31h1v1h-1zM4 31h3v1h-3zM8 31h1v1h-1zM11 31h1v1h-1zM16 31h1v1h-1zM20 31h3v1h-3zM25 31h3v1h-3zM29 31h6v1h-6zM2 32h1v1h-1zM4 32h3v1h-3zM8 32h1v1h-1zM12 32h2v1h-2zM16 32h2v1h-2zM21 32h1v1h-1zM23 32h1v1h-1zM27 32h1v1h-1zM29 32h2v1h-2zM32 32h3v1h-3zM2 33h1v1h-1zM8 33h1v1h-1zM12 33h1v1h-1zM14 33h2v1h-2zM17 33h2v1h-2zM22 33h1v1h-1zM25 33h1v1h-1zM29 33h4v1h-4zM2 34h7v1h-7zM10 34h1v1h-1zM12 34h2v1h-2zM15 34h2v1h-2zM19 34h1v1h-1zM21 34h2v1h-2zM24 34h3v1h-3zM28 34h2v1h-2zM33 34h1v1h-1z"/></svg>';
-const fresh=()=>({words:DEFAULT_WORDS.map(w=>({...w})),example:false,boxes:{},post:{},speed:{},stamps:{},mode:'pre',icons:'photo',iconsV:2,scores:{},groups:[0,0],seat:'',mywords:[],self:'',next:'',absent:[],party:null,planV:3,phases:DEFAULT_PHASES.map(p=>({...p}))});
+const fresh=()=>({words:DEFAULT_WORDS.map(w=>({...w})),example:false,boxes:{},post:{},speed:{},stamps:{},mode:'pre',icons:'photo',iconsV:2,scores:{},groups:[0,0],seat:'',mywords:[],self:'',next:'',absent:[],party:null,planV:4,phases:DEFAULT_PHASES.map(p=>({...p}))});
 function load(){
   try{const s=JSON.parse(localStorage.getItem(KEY)||'null');
     if(s&&typeof s==='object'&&!Array.isArray(s)){const f=fresh();const o=Object.assign(f,s);
@@ -433,7 +433,7 @@ function load(){
       if(!Array.isArray(o.groups))o.groups=[0,0];
       if(s.iconsV!==2){o.icons='photo';o.iconsV=2;}
       /* devices that saved the old six-phase timer get the lesson-plan v2 phases once */
-      if(s.planV!==3){o.phases=fresh().phases;delete o.timer;o.planV=3;}
+      if(s.planV!==4){o.phases=fresh().phases;delete o.timer;o.planV=4;}
       return o;}
   }catch(e){}
   return fresh();
@@ -624,6 +624,7 @@ function home(){
     <a class="cell rice" href="#build"><span class="who">延伸・iPad</span><span class="pic">${tile('hamburger','🧱')}</span><h2>Build It</h2><p>點字卡組出正確句子。</p></a>
     <a class="cell rice" href="#check"><span class="who">延伸・iPad</span><span class="pic">${tile('cake','✅')}</span><h2>Check</h2><p>6 題小檢核：數得出來嗎？選對句子。</p></a>
     <a class="cell rice" href="#card"><span class="who">iPad</span><span class="pic">${tile('tangyuan','🪪')}</span><h2>結果卡</h2><p>分數、印章、自評、下一步。</p></a>
+    <a class="cell rice" href="../diwali-party/plan.html#print" target="_blank" rel="noopener"><span class="who">老師・A4</span><span class="pic">${tile('cream','🖨️')}</span><h2>列印教案</h2><p>打開 12/28 公開授課教案，直接跳出列印。</p></a>
     <a class="cell rice" href="#evidence"><span class="who">老師</span><span class="pic">${tile('naan','📈')}</span><h2>學習證據</h2><p>課前課後 ✔△? 與每人開口次數。</p></a>
     <a class="cell rice" href="#words"><span class="who">老師</span><span class="pic">${tile('apple','✏️')}</span><h2>單字設定</h2><p>換字、可數不可數、角色或 emoji。</p></a>
     <a class="cell rice" href="#guide"><span class="who">老師</span><span class="pic">${tile('curry','📖')}</span><h2>使用說明</h2><p>Ankita 與中師的分工和英文提示句。</p></a>
@@ -1415,7 +1416,7 @@ function guide(){
     [1,'Spin（大螢幕）','中師：今天的任務——幫 Ankita 的派對準備吃的。看到字，比給我看：會了、有點熟、還是還不熟。','開 Spin 按 ⛶ 全螢幕。轉 4 個字，全班唸兩次，按 ✔ △ ? 分盒子。'],
     [2,'Wordwall（每人一台 iPad，學生入口按 1）','中師：先不要動，看老師做一次。……好，拿起 iPad，按 1 號。','先在大螢幕示範一題。巡視時看 Wordwall 結果頁，結束時把錯最多的字全班再唸。Ankita 到學生旁邊聽發音。'],
     [3,'Party Menu（一組一台 iPad）','中師：一組一台。選三樣食物，其中一樣要是印度的。','選錯時畫面會問 Can you count it?，請學生自己再想，老師先不給答案。'],
-    [4,'Padlet（學生入口按 3）','中師：按加號、按麥克風、說出菜單、按發布。……B 組，說出一樣他們選的食物：Yummy! I like your ___.','各組錄音貼菜單；大螢幕播放，另一組回應、Checker 問 Can you count it?，有錯就重錄。Ankita 回答 Thank you!'],
+    [4,'錄音站（學生入口按 3）','中師：按加號選食物、按麥克風、說那一句、按停止、看星星；三個人說完按發布。……B 組，說出一樣他們選的食物：Yummy! I like your ___.','每人錄一句，電腦用語音辨識給星星、少了 s 會問 Can you count it?；按「播放全組」給另一組聽，另一組回應、Checker 檢查，有錯就重錄。Ankita 回答 Thank you!'],
     [5,'Impostor（大螢幕）','中師：來抓內鬼。apples 數得出來，加 s；rice 數不出來，不加。Can you count it?','大螢幕全班一起抓 2 句。中文一句規則：數得出來的加 s，數不出來的不加。'],
     [6,'Speed Round（大螢幕）','中師：1、3、5 號一隊，2、4、6 號一隊。抽到的人十秒內說：I want some ___.','點上方選單的 Speed → 按「🎲 抽一位」→ 10 秒內說出句子 → 說對按 ✓。每人至少一次。下課前每人對 Ankita 說 I want some ___!']
   ];

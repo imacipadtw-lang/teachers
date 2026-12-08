@@ -1,0 +1,316 @@
+<!doctype html>
+<!-- 著作權所有 © 2026 imacipadtw-lang，保留一切權利。本檔公開可見不代表授權，見倉庫根目錄 LICENSE。 -->
+<!-- 這是原始檔。改完執行 python3 build.py 產生 record.html（13 張食物照片取自 ../lunch-box-lab/）。 -->
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noai,noimageai">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Party Menu 錄音站</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Noto+Sans+TC:wght@700;900&display=swap" media="print" onload="this.media='all'">
+<style>
+/* 互學錄音站：小組一台 iPad。按 ＋ 選食物 → 按麥克風說 I want some ___. → 按停止 → 電腦打星星 → 全組說完按 Publish。
+   錄音只存在這台 iPad（IndexedDB），不上傳。評分用瀏覽器內建的英語語音辨識；不能辨識時只檢查有沒有說完整，畫面會寫出來。 */
+:root{color-scheme:dark;--night:#17114A;--ink:#FFF7E6;--mut:#CFC8F2;--ol:#24190A;--gold:#FFC531;--pink:#FF8AC0;--mint:#5FE6D2;--red:#FF7A7A;
+ --f:"Baloo 2","Noto Sans TC","PingFang TC",system-ui,sans-serif;--z:"Noto Sans TC","PingFang TC",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font:700 18px/1.45 var(--z);background:radial-gradient(800px 500px at 90% 0,#4A34B8 0,transparent 60%),linear-gradient(160deg,#2A1E7A,var(--night) 60%,#0C0828) fixed;-webkit-tap-highlight-color:transparent}
+main{max-width:960px;margin:0 auto;padding-block:max(18px,env(safe-area-inset-top,0px)) 140px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit;cursor:pointer}
+h1{margin:0;font:800 clamp(28px,4.6vw,44px)/1.1 var(--f)}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 18px;margin-bottom:14px}
+.back{color:var(--mut);text-decoration:none;font-size:18px}
+.team{display:flex;gap:10px}
+.team button{min-width:120px;padding:12px 18px;border-radius:999px;border:4px solid var(--ol);background:#C9C3DD;color:var(--ol);font:800 28px/1 var(--f);box-shadow:0 6px 0 var(--ol)}
+.team button[aria-pressed=true]{background:var(--gold)}
+.team button:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ol)}
+.hint{margin:0 0 14px;color:var(--mut);font-size:clamp(17px,2.4vw,21px)}
+.hint b{color:var(--gold)}
+.mode{display:inline-block;margin:0 0 14px;padding:6px 12px;border-radius:12px;background:rgba(255,255,255,.1);color:var(--mut);font-size:15px}
+/* turn cards */
+.turn{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:center;margin:0 0 16px;padding:16px 18px;border-radius:28px;background:#FFF7E6;color:var(--ol);border:5px solid var(--ol);box-shadow:0 8px 0 var(--ol)}
+.turn .no{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:var(--pink);border:4px solid var(--ol);font:800 32px/1 var(--f);padding-top:4px}
+.turn .who{display:flex;align-items:center;gap:14px;min-width:0}
+.turn img{width:84px;height:84px;border-radius:20px;object-fit:cover;border:3px solid var(--ol);background:#fff}
+.turn .sent{font:800 clamp(24px,3.6vw,34px)/1.15 var(--f)}
+.turn .zh{display:block;font:900 16px/1.2 var(--z);color:#6B5A3A}
+.row{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:56px;padding:8px 18px;border-radius:999px;border:4px solid var(--ol);background:#fff;color:var(--ol);font:800 22px/1 var(--f);box-shadow:0 5px 0 var(--ol)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ol)}
+.btn.mic{min-height:76px;padding:8px 28px;background:var(--mint);font-size:30px}
+.btn.mic.on{background:var(--red);animation:pulse 1s ease-in-out infinite}
+.btn.small{min-height:48px;font-size:19px;padding:6px 14px}
+.btn[disabled]{background:#E4DFF0;color:#5E5874;border-color:#5E5874;box-shadow:0 5px 0 #5E5874;cursor:default}
+@keyframes pulse{50%{transform:scale(1.04)}}
+@media (prefers-reduced-motion:reduce){.btn.mic.on{animation:none}}
+.lvl{flex:1 1 120px;height:16px;border-radius:9px;background:#E7E0CF;overflow:hidden;min-width:100px}
+.lvl i{display:block;height:100%;width:0;background:#24A37A;transition:width .08s linear}
+.res{grid-column:1/-1;display:none;margin-top:4px;padding:12px 14px;border-radius:18px;background:#F3ECDA}
+.res.show{display:block}
+.stars{font:800 34px/1 var(--f);letter-spacing:4px;color:#E09A00}
+.stars .off{color:#CFC3A8}
+.heard{margin-top:4px;font:700 17px/1.35 var(--z);color:#5A4A2C}
+.fb{margin-top:4px;font:900 20px/1.35 var(--z)}
+.fb.good{color:#127A52}.fb.fix{color:#B23A00}
+.tries{font:700 15px/1.3 var(--z);color:#6B5A3A;margin-left:auto}
+/* add + picker */
+.add{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;min-height:96px;margin:0 0 16px;border-radius:28px;border:5px dashed var(--gold);background:rgba(255,197,49,.12);color:var(--gold);font:800 30px/1 var(--f)}
+.add b{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--gold);color:var(--ol);font:800 52px/1 var(--f);padding-bottom:4px}
+.add[disabled]{border-color:#6A6383;color:#8F88A8;background:none}.add[disabled] b{background:#6A6383}
+dialog{max-height:92vh;overflow:auto;max-width:min(880px,94vw);width:100%;padding:18px;border:5px solid var(--ol);border-radius:28px;background:#FFF7E6;color:var(--ol)}
+dialog::backdrop{background:rgba(10,6,40,.7)}
+dialog h2{margin:0 0 12px;font:800 28px/1.2 var(--f)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.grid button{padding:8px;border-radius:20px;border:4px solid var(--ol);background:#fff;color:var(--ol);font:800 21px/1.1 var(--f)}
+.grid img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;margin-bottom:6px;background:#F3ECDA}
+.grid small{display:block;font:900 14px/1.2 var(--z);color:#6B5A3A}
+/* bottom bar */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;flex-wrap:wrap;justify-content:center;gap:12px;padding:12px max(16px,env(safe-area-inset-left,0px)) max(14px,env(safe-area-inset-bottom,0px));background:rgba(12,8,40,.92);border-top:2px solid rgba(255,255,255,.15)}
+.bar .btn{min-height:64px;font-size:26px}
+.bar .pub{background:var(--gold)}
+.status{width:100%;text-align:center;color:var(--mut);font-size:17px}
+.status b{color:#7CF2C6}
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:9;max-width:92vw;padding:12px 18px;border-radius:16px;background:#FFF7E6;color:var(--ol);border:4px solid var(--ol);font:900 19px/1.35 var(--z)}
+/* teacher view */
+.tv h2{font:800 30px/1.2 var(--f);margin:18px 0 8px}
+.tv p{color:var(--mut)}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:640px;background:#FFF7E6;color:var(--ol);border-radius:16px;overflow:hidden}
+th,td{padding:10px 12px;border-bottom:2px solid #E7E0CF;text-align:left;font:700 17px/1.3 var(--z)}
+th{background:#F3ECDA;font-weight:900}
+td.up{color:#127A52;font-weight:900}
+.tvbtns{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}
+.empty{padding:20px;border-radius:18px;background:rgba(255,255,255,.08);color:var(--mut)}
+[hidden]{display:none!important}
+</style></head><body>
+<main id="kid">
+ <div class="top">
+  <div><a class="back" href="kids.html">‹ 學生入口</a><h1>Party Menu 錄音站 🎤</h1></div>
+  <div class="team" role="group" aria-label="我們是哪一組"><button id="tA" aria-pressed="false">A 組</button><button id="tB" aria-pressed="false">B 組</button></div>
+ </div>
+ <p class="hint" id="hint">先按 <b>A 組</b> 或 <b>B 組</b>。</p>
+ <span class="mode" id="mode"></span>
+ <div id="turns"></div>
+ <button class="add" id="add"><b>＋</b><span>下一位：選一樣食物</span></button>
+</main>
+
+<main id="teacher" class="tv" hidden>
+ <div class="top"><div><a class="back" href="#">‹ 回錄音站</a><h1>錄音站｜老師看結果</h1></div></div>
+ <p>這台 iPad 上的錄音與電腦給的分數。「第一次」與「最後」不同，代表聽了另一組的意見後有改；「錄了幾次」包含第一次。</p>
+ <div id="tvbody"></div>
+ <div class="tvbtns"><button class="btn small" id="tvClear">清除這台 iPad 的錄音</button></div>
+ <p id="tvNote"></p>
+</main>
+
+<div class="bar" id="bar">
+ <button class="btn" id="playAll">▶ 播放全組</button>
+ <button class="btn pub" id="pub">Publish 發布</button>
+ <div class="status" id="status" role="status"></div>
+</div>
+
+<dialog id="pick"><h2>你要說哪一樣？</h2><div class="grid" id="grid"></div><div style="text-align:right;margin-top:14px"><button class="btn small" id="pickNo">取消</button></div></dialog>
+
+<script>
+const PHOTOS=/*{{PHOTOS}}*/{};
+/* 13 個字：護照 Level 19 的 10 個字＋Ankita 帶來的 3 個印度食物。plural＝句子裡要說的形式（數得出來加 s）。 */
+const FOODS=[
+ {id:'rice',say:'rice',zh:'米飯',count:false,ph:'rice'},
+ {id:'cream',say:'cream',zh:'奶油',count:false,ph:'cream'},
+ {id:'egg',say:'eggs',zh:'蛋',count:true,ph:'egg'},
+ {id:'hamburger',say:'hamburgers',zh:'漢堡',count:true,ph:'hamburger'},
+ {id:'cake',say:'cake',zh:'蛋糕',count:false,ph:'cake'},
+ {id:'apple',say:'apples',zh:'蘋果',count:true,ph:'apple'},
+ {id:'noodle',say:'noodles',zh:'麵',count:true,ph:'noodles'},
+ {id:'fish',say:'fish',zh:'魚',count:false,ph:'fish'},
+ {id:'dumpling',say:'dumplings',zh:'水餃',count:true,ph:'dumplings'},
+ {id:'chicken',say:'chicken',zh:'雞肉',count:false,ph:'chicken'},
+ {id:'naan',say:'naan',zh:'印度烤餅',count:false,ph:'naan'},
+ {id:'curry',say:'curry',zh:'咖哩',count:false,ph:'curry'},
+ {id:'samosa',say:'samosas',zh:'咖哩角',count:true,ph:'samosa'},
+];
+const BY={};FOODS.forEach(f=>BY[f.id]=f);
+/* 語音辨識常把這幾個字寫成別的拼法 */
+const ALIAS={naan:['naan','nan','non','naans','nans'],samosa:['samosa','samosas','samoa','samosa\'s'],curry:['curry','curries','kari','currie'],noodle:['noodle','noodles','noodles\''],dumpling:['dumpling','dumplings'],hamburger:['hamburger','hamburgers','burger','burgers']};
+const MAX_TURNS=3, MAX_SEC=7;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+
+/* ---------- 評分 ---------- */
+const norm=s=>String(s||'').toLowerCase().replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ').trim();
+function forms(f){const a=ALIAS[f.id]||[];return [...new Set([f.id,f.say,...a])];}
+function scoreOne(text,f){
+ const w=norm(text).split(' ').filter(Boolean);let pts=0;const miss=[];
+ const has=(...xs)=>xs.some(x=>w.includes(x));
+ if(has('i'))pts+=10;else miss.push('I');
+ if(has('want','wanna','won\'t','wont'))pts+=15;else miss.push('want');
+ if(has('some','sum'))pts+=15;else miss.push('some');
+ const hit=(g,x)=>{const fs=forms(g);return fs.includes(x)||fs.includes(x.replace(/'?e?s$/,''))||fs.includes(x.replace(/'?s$/,''));};
+ const mine=f;let said=w.find(x=>hit(mine,x)),other=null,plural=null;
+ if(said){pts+=40;
+  const pl=/s$/.test(said)&&!/ss$/.test(said);
+  plural=(f.count===pl);
+  if(plural)pts+=20;
+ }else{for(const g of FOODS){if(g.id===f.id)continue;const h=w.find(x=>hit(g,x));if(h){other=g;break;}}}
+ return {pts,said,other,plural,miss,text:norm(text)};
+}
+function score(alts,f){let best=null;(alts||[]).forEach(t=>{const r=scoreOne(t,f);if(!best||r.pts>best.pts)best=r;});return best;}
+function stars(p){return p>=90?3:p>=60?2:p>=30?1:0;}
+function feedback(r,f,mode,voicedMs){
+ if(mode==='voice'){
+  if(voicedMs>=1200)return {cls:'good',t:'錄到了！聲音清楚。（這台機器不能辨識英語，只檢查有沒有說完整）'};
+  if(voicedMs>=500)return {cls:'fix',t:'有一點短，說完整的句子：I want some '+f.say+'.'};
+  return {cls:'fix',t:'沒有聽到聲音。靠近一點、大聲一點，再錄一次。'};
+ }
+ if(!r||r.pts===0)return {cls:'fix',t:'電腦沒聽清楚。靠近一點、大聲一點，再錄一次。'};
+ if(!r.said&&r.other)return {cls:'fix',t:'電腦聽到的是 '+r.other.say+'，你選的是 '+f.say+'。再說一次 '+f.say+'。'};
+ if(!r.said)return {cls:'fix',t:'電腦沒聽到 '+f.say+'。再說一次：I want some '+f.say+'.'};
+ if(r.plural===false)return f.count?{cls:'fix',t:'Can you count it? '+f.id+' 數得出來，要說 '+f.say+'。',snd:'c19'}:{cls:'fix',t:'Can you count it? '+f.say+' 數不出來，不用加 s。',snd:'c19'};
+ if(r.miss.length)return {cls:'fix',t:'少了 '+r.miss.join('、')+'。說完整的句子：I want some '+f.say+'.'};
+ return {cls:'good',t:'Nice job! 說得很完整。',snd:'c17'};
+}
+
+/* ---------- 儲存（這台 iPad 的 IndexedDB） ---------- */
+const DB={db:null,mem:new Map(),
+ async open(){try{this.db=await new Promise((res,rej)=>{const r=indexedDB.open('dp-recorder',1);r.onupgradeneeded=()=>r.result.createObjectStore('takes',{keyPath:'key'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}catch(e){this.db=null;}},
+ st(m){return this.db.transaction('takes',m).objectStore('takes');},
+ put(o){if(!this.db){this.mem.set(o.key,o);return Promise.resolve();}return new Promise((res,rej)=>{const q=this.st('readwrite').put(o);q.onsuccess=()=>res();q.onerror=()=>rej(q.error);});},
+ del(k){if(!this.db){this.mem.delete(k);return Promise.resolve();}return new Promise(res=>{const q=this.st('readwrite').delete(k);q.onsuccess=q.onerror=()=>res();});},
+ all(){if(!this.db)return Promise.resolve([...this.mem.values()]);return new Promise(res=>{const q=this.st('readonly').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([]);});},
+ async clear(){if(!this.db){this.mem.clear();return;}await new Promise(res=>{const q=this.st('readwrite').clear();q.onsuccess=q.onerror=()=>res();});}};
+
+/* ---------- 聲音 ---------- */
+let player=new Audio();
+function play(src){try{player.pause();player=new Audio(src);return player.play().catch(()=>{});}catch(e){}}
+function playBlob(b){if(!b)return Promise.resolve();const u=URL.createObjectURL(b);return new Promise(res=>{try{player.pause();player=new Audio(u);player.onended=player.onerror=()=>{URL.revokeObjectURL(u);res();};player.play().catch(()=>res());}catch(e){res();}});}
+let toastT;function toast(t){let d=$('.toast');if(!d){d=document.createElement('div');d.className='toast';d.setAttribute('role','alert');document.body.append(d);}d.textContent=t;clearTimeout(toastT);toastT=setTimeout(()=>d.remove(),5200);}
+
+/* ---------- 狀態 ---------- */
+let team=LS.get('dp.rec.team','');let takes=[];let busy=null;let ACX=null;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function mine(){return takes.filter(t=>t.team===team).sort((a,b)=>a.slot-b.slot);}
+function pubInfo(){return LS.get('dp.rec.pub.'+team,null);}
+async function load(){takes=await DB.all();render();}
+
+function render(){
+ $('#tA').setAttribute('aria-pressed',String(team==='A'));$('#tB').setAttribute('aria-pressed',String(team==='B'));
+ $('#mode').textContent=SR?'電腦會聽你說的英語，給你星星。':'這台機器不能辨識英語：電腦只檢查有沒有說完整，老師會再聽。';
+ const box=$('#turns');box.innerHTML='';
+ if(!team){$('#hint').innerHTML='先按 <b>A 組</b> 或 <b>B 組</b>。';$('#add').disabled=true;$('#bar').hidden=true;return;}
+ $('#bar').hidden=false;
+ $('#hint').innerHTML='按 <b>＋</b> 選食物 → 按 <b>🎤</b> 說 → 按 <b>■ 停止</b> → 看星星。三個人都說完，按 <b>Publish 發布</b>。';
+ const list=mine();
+ list.forEach(t=>box.append(card(t)));
+ $('#add').disabled=list.length>=MAX_TURNS||!!busy;
+ $('#add span').textContent=list.length>=MAX_TURNS?'三個人都選好了':'下一位：選一樣食物';
+ const p=pubInfo(),done=list.filter(t=>t.blob);
+ $('#playAll').disabled=!done.length||!!busy;$('#pub').disabled=!done.length||!!busy;
+ if(p&&p.ok)$('#status').innerHTML='<b>已發布 ✓</b> '+esc(p.at)+'　全組 '+p.stars+' 顆星（滿分 '+p.max+'）';
+ else if(p&&!p.ok)$('#status').textContent='改過了，要再按一次 Publish 發布。';
+ else $('#status').textContent=done.length?'全組說完，按 Publish 發布。':'';
+}
+function card(t){
+ const f=BY[t.food],d=document.createElement('section');d.className='turn';d.dataset.slot=t.slot;
+ const ph=PHOTOS[f.ph]?'<img alt="" src="'+PHOTOS[f.ph]+'">':'';
+ d.innerHTML='<div class="no" aria-hidden="true">'+t.slot+'</div>'+
+  '<div class="who">'+ph+'<div><div class="sent">I want some '+esc(f.say)+'.</div><span class="zh">第 '+t.slot+' 位：'+esc(f.zh)+'</span></div></div>'+
+  '<div class="row"><button class="btn small" data-a="model" aria-label="聽示範">🔈 聽</button>'+
+  '<button class="btn mic" data-a="rec">🎤 錄音</button><span class="lvl" aria-hidden="true"><i></i></span>'+
+  '<button class="btn small" data-a="me"'+(t.blob?'':' disabled')+'>▶ 聽自己</button>'+
+  '<button class="btn small" data-a="del" aria-label="刪除第 '+t.slot+' 位">✕</button></div>'+
+  '<div class="res'+(t.blob?' show':'')+'" aria-live="polite"></div>';
+ if(t.blob)paintRes(d.querySelector('.res'),t);
+ if(busy&&busy.key===t.key){const m=d.querySelector('[data-a=rec]');m.classList.add('on');m.textContent=busy.phase==='score'?'評分中…':'■ 停止';if(busy.phase==='score')m.disabled=true;}
+ else if(busy)d.querySelector('[data-a=rec]').disabled=true;
+ d.querySelector('[data-a=model]').onclick=()=>play('voice/s_'+f.id+'.mp3');
+ d.querySelector('[data-a=rec]').onclick=()=>busy&&busy.key===t.key?busy.stop():record(t);
+ d.querySelector('[data-a=me]').onclick=()=>playBlob(t.blob);
+ d.querySelector('[data-a=del]').onclick=async e=>{const b=e.currentTarget;if(busy)return;if(!b.dataset.armed){b.dataset.armed='1';b.textContent='再按一次刪除';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='✕';}},3000);return;}
+  await DB.del(t.key);takes=takes.filter(x=>x.key!==t.key);unpublish();render();};
+ return d;
+}
+function paintRes(el,t){
+ const s=t.stars,st='<span>'+'★'.repeat(s)+'</span><span class="off">'+'★'.repeat(3-s)+'</span>';
+ const fb=feedback(t.r,BY[t.food],t.mode,t.voiced);
+ el.innerHTML='<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div class="stars" aria-label="'+s+' 顆星">'+st+'</div><span class="tries">錄了 '+t.tries+' 次</span></div>'+
+  (t.mode==='asr'?'<div class="heard">電腦聽到：'+(t.r&&t.r.text?'「'+esc(t.r.text)+'」':'（沒聽清楚）')+'</div>':'')+
+  '<div class="fb '+fb.cls+'">'+esc(fb.t)+'</div>';
+}
+function unpublish(){const p=pubInfo();if(p&&p.ok)LS.set('dp.rec.pub.'+team,Object.assign(p,{ok:false}));}
+
+/* ---------- 錄音＋辨識 ---------- */
+async function record(t){
+ if(busy)return;
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){toast('這個瀏覽器不能錄音。請用 iPad 的 Safari 打開。');return;}
+ /* iPad 的聲音引擎要在按下按鈕的當下叫醒，等麥克風允許之後再叫就太晚了 */
+ try{const AC=window.AudioContext||window.webkitAudioContext;if(!ACX&&AC)ACX=new AC();if(ACX&&ACX.state==='suspended')ACX.resume();}catch(e){}
+ let stream;
+ try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});}
+ catch(e){toast('iPad 沒有允許麥克風。請到「設定 → Safari → 麥克風」選「允許」，再重新整理這一頁。');return;}
+ const mime=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(m=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))||'';
+ let mr;try{mr=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);}catch(e){mr=new MediaRecorder(stream);}
+ const chunks=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+ const stopped=new Promise(r=>mr.onstop=r);
+ /* 音量：算「有聲音」的時間，辨識不能用時拿來判斷有沒有說完整 */
+ let src=null,an=null,buf=null,voiced=0,last=performance.now(),raf=0;
+ try{src=ACX.createMediaStreamSource(stream);an=ACX.createAnalyser();an.fftSize=1024;src.connect(an);buf=new Float32Array(an.fftSize);if(ACX.state==='suspended')ACX.resume();}catch(e){an=null;}
+ /* 英語語音辨識（Chrome、iPad Safari 14.5 以後有）；失敗就退回只看音量 */
+ let alts=null,srErr=SR?null:'unsupported',rec=null,srEnd;const srDone=new Promise(r=>srEnd=r);
+ if(SR){try{rec=new SR();rec.lang='en-US';rec.interimResults=false;rec.continuous=false;rec.maxAlternatives=5;
+   rec.onresult=e=>{const res=e.results[e.results.length-1];const a=[];for(let i=0;i<res.length;i++)a.push(res[i].transcript);alts=(alts||[]).concat(a);};
+   rec.onerror=e=>{srErr=(e&&e.error)||'error';};rec.onend=()=>srEnd();rec.start();}catch(e){srErr='start';srEnd();}}else srEnd();
+ const card=()=>document.querySelector('.turn[data-slot="'+t.slot+'"]');
+ let timer;
+ busy={key:t.key,phase:'rec',stop:async()=>{if(busy.phase!=='rec')return;busy.phase='score';clearTimeout(timer);render();
+   try{mr.stop();}catch(e){}await stopped;stream.getTracks().forEach(x=>x.stop());cancelAnimationFrame(raf);try{src&&src.disconnect();}catch(e){}
+   if(rec){try{rec.stop();}catch(e){}}await Promise.race([srDone,new Promise(r=>setTimeout(r,3500))]);
+   const blob=chunks.length?new Blob(chunks,{type:mr.mimeType||mime||'audio/mp4'}):null;
+   const f=BY[t.food];let mode='asr',r=null;
+   if(alts&&alts.length){r=score(alts,f);}else if(srErr&&srErr!=='no-speech'){mode='voice';}else{r={pts:0,text:'',miss:[],said:null,other:null,plural:null};}
+   const pts=mode==='asr'?r.pts:(voiced>=1200?70:voiced>=500?40:0);
+   t.tries=(t.tries||0)+1;if(t.first==null)t.first=pts;
+   Object.assign(t,{blob,mime:blob&&blob.type,pts,stars:stars(pts),mode,r,voiced:Math.round(voiced),srErr,at:new Date().toISOString()});
+   try{await DB.put(t);}catch(e){toast('這台 iPad 存不了錄音（可能是無痕模式），分數還是看得到。');}
+   busy=null;unpublish();render();
+   const fb=feedback(r,f,mode,voiced);if(fb.snd)play('voice/'+fb.snd+'.mp3');}};
+ const meter=()=>{if(an){an.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];const rms=Math.sqrt(s/buf.length),now=performance.now();if(rms>0.02)voiced+=now-last;last=now;
+   const c=card(),i=c&&c.querySelector('.lvl i');if(i)i.style.width=Math.min(100,rms*600)+'%';}raf=requestAnimationFrame(meter);};
+ mr.start();meter();render();
+ timer=setTimeout(()=>busy&&busy.stop(),MAX_SEC*1000);
+}
+
+/* ---------- 按鈕 ---------- */
+function setTeam(x){if(busy)return;team=x;LS.set('dp.rec.team',x);render();}
+$('#tA').onclick=()=>setTeam('A');$('#tB').onclick=()=>setTeam('B');
+const pick=$('#pick');
+$('#grid').innerHTML=FOODS.map(f=>'<button data-f="'+f.id+'">'+(PHOTOS[f.ph]?'<img alt="" src="'+PHOTOS[f.ph]+'">':'')+esc(f.say)+'<small>'+esc(f.zh)+'</small></button>').join('');
+$('#add').onclick=()=>{if(!team||busy)return;if(pick.showModal)pick.showModal();else pick.setAttribute('open','');};
+$('#pickNo').onclick=()=>pick.close?pick.close():pick.removeAttribute('open');
+$('#grid').onclick=async e=>{const b=e.target.closest('[data-f]');if(!b)return;pick.close?pick.close():pick.removeAttribute('open');
+ const used=mine().map(t=>t.slot);let slot=1;while(used.includes(slot))slot++;
+ const t={key:team+'-'+slot,team,slot,food:b.dataset.f,tries:0,first:null,blob:null,stars:0,pts:0};
+ takes=takes.filter(x=>x.key!==t.key);takes.push(t);await DB.put(t).catch(()=>{});unpublish();render();play('voice/w_'+t.food+'.mp3');};
+$('#playAll').onclick=async()=>{for(const t of mine())if(t.blob)await playBlob(t.blob);};
+$('#pub').onclick=()=>{const list=mine().filter(t=>t.blob);if(!list.length)return;
+ const now=new Date(),at=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+ LS.set('dp.rec.pub.'+team,{ok:true,at,stars:list.reduce((a,t)=>a+t.stars,0),max:list.length*3,n:list.length});render();play('voice/c17.mp3');};
+
+/* ---------- 老師看結果（#teacher） ---------- */
+function teacher(){
+ const rows=takes.filter(t=>t.blob).sort((a,b)=>(a.team+a.slot).localeCompare(b.team+b.slot));
+ if(!rows.length){$('#tvbody').innerHTML='<p class="empty">這台 iPad 還沒有錄音。</p>';return;}
+ const fmt=p=>p==null?'—':p+' 分（'+'★'.repeat(stars(p))+'☆'.repeat(3-stars(p))+'）';
+ let h='<div class="tbl"><table><thead><tr><th>組</th><th>第幾位</th><th>食物</th><th>第一次</th><th>最後</th><th>錄了幾次</th><th>電腦聽到</th><th>聽</th></tr></thead><tbody>';
+ rows.forEach((t,i)=>{const f=BY[t.food];h+='<tr><td>'+t.team+' 組</td><td>'+t.slot+'</td><td>'+esc(f.say)+'</td><td>'+fmt(t.first)+'</td><td'+(t.pts>t.first?' class="up"':'')+'>'+fmt(t.pts)+(t.pts>t.first?' ↑':'')+'</td><td>'+t.tries+'</td><td>'+(t.mode==='asr'?esc(t.r&&t.r.text||'（沒聽清楚）'):'不能辨識，只看音量')+'</td><td><button class="btn small" data-i="'+i+'">▶</button></td></tr>';});
+ h+='</tbody></table></div>';
+ ['A','B'].forEach(x=>{const p=LS.get('dp.rec.pub.'+x,null);if(p)h+='<p>'+x+' 組：'+(p.ok?'已發布 '+esc(p.at)+'，'+p.stars+'／'+p.max+' 顆星':'發布後又改過，還沒重新發布')+'</p>';});
+ $('#tvbody').innerHTML=h;$('#tvbody').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>playBlob(rows[+b.dataset.i].blob));
+}
+$('#tvClear').onclick=async e=>{const b=e.currentTarget;if(!b.dataset.armed){b.dataset.armed='1';b.textContent='確定要清除？再按一次';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='清除這台 iPad 的錄音';}},4000);return;}
+ delete b.dataset.armed;b.textContent='清除這台 iPad 的錄音';await DB.clear();takes=[];['A','B'].forEach(x=>{try{localStorage.removeItem('dp.rec.pub.'+x);}catch(e){}});$('#tvNote').textContent='已清除。';teacher();};
+function route(){const tv=location.hash==='#teacher';$('#kid').hidden=tv;$('#teacher').hidden=!tv;$('#bar').hidden=tv||!team;if(tv)teacher();else render();}
+addEventListener('hashchange',route);
+DB.open().then(load).then(route);
+window.__rec={score,scoreOne,stars,feedback,FOODS};
+</script>
+</body></html>

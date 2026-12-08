@@ -49,13 +49,14 @@ a{color:var(--gold)}
 </style></head><body><main class="wrap">
 <p class="eyebrow">五年甲班英語・數位學習公開觀課</p>
 <h1>Food for Ankita's <em>Diwali Party</em></h1>
-<p class="lede">Ankita 主教前 20 分鐘，中師主教後 20 分鐘。大螢幕只開「上課簡報」一個網頁，學生的 iPad 開「學生入口」。用到 Wordwall、Padlet 和自己做的 Lunch Box Lab。全程不用紙本。</p>
+<p class="lede">Ankita 主教前 20 分鐘，中師主教後 20 分鐘。大螢幕只開「上課簡報」一個網頁，學生的 iPad 開「學生入口」。用到 Wordwall 和自己做的 Lunch Box Lab、錄音站。全程不用紙本。</p>
 <div class="grid">
  <a class="card" href="talk.html"><i>上課前・說課</i><b>說課簡報</b><span>給來賓看的 15 頁。只要一直按 → 或空白鍵；教具會直接在簡報裡跑，最後請來賓掃 QR code 自己玩一次。在簡報按 N 可以開講稿視窗，用手機開這一頁則直接是講稿。</span><u>打開說課簡報 →</u></a>
  <a class="card main" href="class.html"><i>大螢幕</i><b>上課簡報</b><span>中師的後 20 分鐘。一直按「下一步」就好，Spin、Impostor、Speed Round 會直接在簡報裡打開；計時器和課堂時間都在畫面上。</span><u>打開簡報 →</u></a>
  <a class="card" href="script.html"><i>手機或平板</i><b>上課腳本</b><span>書籤分頁，整頁看得完。每一段按幾下、我用中文說哪一句、哪幾句用英語（可以按 ▶ 聽）、Ankita 做什麼。另有全英語版備用。</span><u>看腳本 →</u></a>
- <a class="card" href="plan.html"><i>觀課與議課</i><b>教案</b><span>設計理念、課綱對應、40 分鐘流程、評量與觀課焦點。</span><u>看教案 →</u></a>
- <a class="card" href="kids.html"><i>學生 iPad</i><b>學生入口</b><span>只有 1 Wordwall、2 Party Menu、3 Padlet 三個大按鈕。</span><u>打開 →</u></a>
+ <a class="card" href="plan.html"><i>觀課與議課</i><b>教案</b><span>設計理念、課綱對應、40 分鐘流程、評量與觀課焦點。頁面上方有「列印教案」。</span><u>看教案 →</u></a>
+ <a class="card" href="record.html#teacher"><i>互學・老師看</i><b>錄音站</b><span>學生按 3 號進來：選食物、錄 I want some ___.，電腦自動給星星。這個連結是老師看結果：每位第一次和最後的分數、錄了幾次、可以重播。錄音只存在那台 iPad。</span><u>看結果 →</u></a>
+ <a class="card" href="kids.html"><i>學生 iPad</i><b>學生入口</b><span>只有 1 Wordwall、2 Party Menu、3 錄音站 三個大按鈕。</span><u>打開 →</u></a>
  <a class="card" href="../lunch-box-lab/"><i>老師工具</i><b>Lunch Box Lab</b><span>Catch、Party Menu 和延伸練習。老師的「使用說明」與「學習證據」也在裡面。</span><u>打開程式 →</u></a>
 </div>
 
@@ -68,14 +69,13 @@ a{color:var(--gold)}
 
 <h2 id="setup">老師設定（只要做一次）</h2>
 <div class="setup">
- <p>做好 Wordwall 和 Padlet 之後，把「分享連結」貼在這裡、按儲存。簡報的「▶ Watch me first／Open Padlet」和學生入口就會用這兩個連結。連結只存在這台電腦，也會放進下面的 QR code。</p>
+ <p>Wordwall 已經預設好老師的「指派作業」連結；要換別的活動，把新的連結貼在這裡、按儲存。連結只存在這台電腦，也會放進下面的 QR code。互學用的「錄音站」是自己做的網頁，不用設定。</p>
  <label>Wordwall 連結（指派作業的連結）<input id="in-w" type="url" inputmode="url" placeholder="https://wordwall.net/…" autocomplete="off"></label>
- <label>Padlet 連結<input id="in-p" type="url" inputmode="url" placeholder="https://padlet.com/…" autocomplete="off"></label>
  <button id="save">儲存</button> <span id="msg" role="status"></span>
 </div>
 
 <h2>學生 iPad 掃這裡</h2>
-<div class="qr"><div id="qrbox" aria-label="學生入口的 QR code"></div><div><p style="margin:0 0 6px">用 iPad 相機掃描，打開「學生入口」：</p><p class="url" id="kidurl" style="margin:0"></p><p style="margin:10px 0 0;color:var(--mut);font-size:15px">還沒設定 Wordwall、Padlet 時，學生入口的 1 和 3 會是灰色。改了連結要重新掃一次。</p></div></div>
+<div class="qr"><div id="qrbox" aria-label="學生入口的 QR code"></div><div><p style="margin:0 0 6px">用 iPad 相機掃描，打開「學生入口」：</p><p class="url" id="kidurl" style="margin:0"></p><p style="margin:10px 0 0;color:var(--mut);font-size:15px">改了 Wordwall 連結要重新掃一次。</p></div></div>
 
 <footer>這四個網頁用同一套時間與句子；要改流程時請一起改。著作權所有 © 2026 imacipadtw-lang。</footer>
 </main>
@@ -85,17 +85,16 @@ a{color:var(--gold)}
  var K='dp.links',L={};try{L=JSON.parse(localStorage.getItem(K)||'{}')||{};}catch(e){}
  /* 老師 115.11.30 給的 Wordwall 指派作業連結：這台電腦沒有另外設定時就用這一個 */
  var WW='https://wordwall.net/play/125078/397/409?wwmethod=link';if(!L.wordwall)L.wordwall=WW;
- var w=document.getElementById('in-w'),p=document.getElementById('in-p'),msg=document.getElementById('msg');
- w.value=L.wordwall||'';p.value=L.padlet||'';
+ var w=document.getElementById('in-w'),msg=document.getElementById('msg');
+ w.value=L.wordwall||'';
  var ok=function(u,host){return u===''||new RegExp('^https://([a-z0-9-]+\\.)*'+host+'/','i').test(u);};
  function draw(){var u=new URL('kids.html',location.href).href,h=[];
-  if(L.wordwall)h.push('w='+encodeURIComponent(L.wordwall));if(L.padlet)h.push('p='+encodeURIComponent(L.padlet));
+  if(L.wordwall)h.push('w='+encodeURIComponent(L.wordwall));
   if(h.length)u+='#'+h.join('&');document.getElementById('kidurl').textContent=u;
   var b=document.getElementById('qrbox');b.innerHTML='';try{new QRCode(b,{text:u,width:184,height:184,correctLevel:QRCode.CorrectLevel.L});}catch(e){b.textContent='QR code 產生失敗，請用上面的網址';}}
- document.getElementById('save').onclick=function(){var a=w.value.trim(),c=p.value.trim();
+ document.getElementById('save').onclick=function(){var a=w.value.trim();
   if(!ok(a,'wordwall\\.net')){msg.textContent='Wordwall 連結要以 https://wordwall.net/ 開頭';return;}
-  if(!ok(c,'padlet\\.(com|org)')){msg.textContent='Padlet 連結要以 https://padlet.com/ 開頭';return;}
-  L={wordwall:a||WW,padlet:c};try{localStorage.setItem(K,JSON.stringify(L));msg.textContent='已儲存';}catch(e){msg.textContent='這台電腦不能儲存，請關掉無痕模式';}draw();};
+  L={wordwall:a||WW};try{localStorage.setItem(K,JSON.stringify(L));msg.textContent='已儲存';}catch(e){msg.textContent='這台電腦不能儲存，請關掉無痕模式';}draw();};
  draw();
 })();
 </script>

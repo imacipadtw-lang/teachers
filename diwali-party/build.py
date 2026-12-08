@@ -39,3 +39,13 @@ assert talk.count(tk) == 1
 talk = talk.replace(tk, json.dumps({k: photos[k] for k in tneed}))
 open(os.path.join(here, 'talk.html'), 'w', encoding='utf-8').write(talk)
 print('built talk.html', len(talk), 'bytes')
+
+# ---- record.html: the team-to-team recorder (互學錄音站). The 13 food photos are embedded. ----
+rec = rd(os.path.join(here, 'record.src.html'))
+rneed = ['rice', 'cream', 'egg', 'hamburger', 'cake', 'apple', 'noodles', 'fish', 'dumplings', 'chicken', 'naan', 'curry', 'samosa']
+rmiss = [k for k in rneed if k not in photos]; assert not rmiss, rmiss
+rk = '/*{{PHOTOS}}*/{}'
+assert rec.count(rk) == 1
+rec = rec.replace(rk, json.dumps({k: photos[k] for k in rneed}))
+open(os.path.join(here, 'record.html'), 'w', encoding='utf-8').write(rec)
+print('built record.html', len(rec), 'bytes')
