@@ -2201,11 +2201,37 @@ var CF = (function () {
       return (e.type === "leave" || e.type === "tutorLeave") && (p == null || e.type === "tutorLeave" || same(e.period, p));
     });
   }
-  /* 排調代課用：代課單上的請假整天都算；請假登記只算請假的那幾節 */
+  /* 115.12.8 管理者：「我貼上的比對資料（人事差勤）都有請假時間，我們的上課時間也有，請確實比對」
+   * ctx.hr＝人事差勤的請假時間 {"姓名|2026-12-15": [{from: 810, to: 960, leaveType: "公假"}]}（分鐘；網站「請假比對」貼上、存在雲端的那份）
+   * ctx.times＝節次時間 [{p: "1", from: 520, to: 560}, …]（「請假比對」頁的節次時間，預設 08:40-09:20…15:10-15:50）
+   * 某一節和請假時間重疊（一分鐘也算）＝那一節不在學校。 */
+  function hm(v) { return ("0" + Math.floor(v / 60)).slice(-2) + ":" + ("0" + v % 60).slice(-2); }
+  function hrAt(ctx, person, date) { return (ctx && ctx.hr && ctx.hr[person + "|" + date]) || []; }
+  function timeOf(ctx, p) { var t = (ctx && ctx.times) || []; for (var i = 0; i < t.length; i++) if (same(t[i].p, p)) return t[i]; return null; }
+  function hrHit(ctx, person, date, p) { var t = timeOf(ctx, p); return t ? hrAt(ctx, person, date).filter(function (w) { return t.from < w.to && t.to > w.from; }) : []; }
+  /* 排調代課用：某人某天第 p 節是不是請假
+   *  ・請假登記（假單）：只算請假的那幾節（全天／上午／下午／節次）。
+   *  ・代課單、代導師單上的請假：單子沒有寫幾點離校——
+   *      人事差勤有他這天的請假時間 → 只算和請假時間重疊的節次（例：13:30～16:00 → 第 5、6、7 節；第 2 節可以排）；
+   *      有請假登記（假單）→ 照假單的範圍；
+   *      兩樣都沒有 → 不知道幾點離校，只好當天整天都算（保守，避免排到不在學校的人）。
+   *  ・人事差勤有請假、系統還沒登記代課的：和請假時間重疊的節次也算請假（type "hr"）。 */
   function leaveAt(ctx, person, date, p) {
-    return leaveOn(ctx, person, date).filter(function (e) { return e.type !== "absent" || covers(e, p); });
+    var all = leaveOn(ctx, person, date), whole = p == null || p === "";
+    var hit = whole ? [] : hrHit(ctx, person, date, p);
+    var known = hrAt(ctx, person, date).length > 0 || all.some(function (e) { return e.type === "absent"; });
+    var out = all.filter(function (e) {
+      if (e.type === "absent") return covers(e, p);
+      if (!known || whole) return true;
+      return (e.type === "leave" && same(e.period, p)) || hit.length > 0;
+    });
+    hit.forEach(function (w) { out.push({ type: "hr", who: person, date: date, from: w.from, to: w.to, leaveType: w.leaveType || "請假", id: "" }); });
+    return out;
   }
-  function leaveMsg(l) { var a = l.filter(function (e) { return e.type === "absent"; })[0]; return a ? "（請假登記：" + absText(a) + "）" : ""; }
+  function leaveMsg(l) {
+    var a = l.filter(function (e) { return e.type === "absent"; })[0]; if (a) return "（請假登記：" + absText(a) + "）";
+    var h = l.filter(function (e) { return e.type === "hr"; })[0]; return h ? "（人事差勤：" + h.leaveType + " " + hm(h.from) + "～" + hm(h.to) + "）" : "";
+  }
   function weekend(date, label, out) { var d = dow(date); if (d === "六" || d === "日") out.push(label + " " + md(date) + " 是週末"); }
   /* 國定假日、颱風假（半天的只算上午 1～4 節或下午 5～7 節） */
   function offOf(ctx, date, p) {
@@ -2329,7 +2355,7 @@ var CF = (function () {
   /* 那一節有空的老師（課表沒課、沒請假、沒在代課或調課） */
   function free(ctx, teachers, date, p, exclude) {
     return teachers.filter(function (t) {
-      return t !== exclude && !busyAt(ctx, t, date, p, "").length && !leaveOn(ctx, t, date, p).length;
+      return t !== exclude && !busyAt(ctx, t, date, p, "").length && !leaveAt(ctx, t, date, p).length;   // 115.12.8：和存檔檢查用同一套（含人事差勤的請假時間）
     });
   }
 
@@ -2509,7 +2535,7 @@ var CF = (function () {
     return issues.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
   }
 
-  return { dow: dow, md: md, covers: covers, absText: absText, leaveAt: leaveAt, busyAt: busyAt, leaveOn: leaveOn, swap: swap, sub: sub, tutor: tutor, absent: absent, free: free, checkAll: checkAll, asEvents: asEvents, offOf: offOf, audit: audit };
+  return { dow: dow, md: md, covers: covers, absText: absText, leaveAt: leaveAt, leaveMsg: leaveMsg, hrAt: hrAt, hrHit: hrHit, timeOf: timeOf, hm: hm, busyAt: busyAt, leaveOn: leaveOn, swap: swap, sub: sub, tutor: tutor, absent: absent, free: free, checkAll: checkAll, asEvents: asEvents, offOf: offOf, audit: audit };
 })();
 /* ====== 鐘點費、合理員額、勞健保、扣款（網頁與 Apps Script 共用同一份程式，兩邊數字一定一樣） ======
  * 網頁：heliOf／acctOf／insCalc 等都是這裡的薄包裝；Apps Script：產生「會計報表（即時）」試算表時用同一套。
@@ -2699,14 +2725,33 @@ var HR = (function () {
       if (e.type !== "absent" && SWAP_OK_RE.test(noteOf(e))) { swapOk.push({ who: T, date: e.date, p: p, id: e.id, label: label, type: e.type }); return; }
       noHr.push({ who: T, date: e.date, p: p, id: e.id, label: label, type: e.type, sameDay: hasAny, soft: false });
     });
+    // ③ 115.12.8 管理者：「請假要知道幾點離校，才知道有沒有衝突」——代課老師（調課後要上那一節的人、代導師）那個時間自己也在人事差勤上請假
+    var hwin = {};
+    P.leaves.forEach(function (r) { for (var d = r.from.date, n = 0; d <= r.to.date && n < 62; d = addDay(d, 1), n++) { var a = d === r.from.date ? r.from.min : 0, b = d === r.to.date ? r.to.min : 24 * 60; if (b > a) (hwin[r.who + "|" + d] = hwin[r.who + "|" + d] || []).push({ a: a, b: b, t: r.leaveType }); } });
+    var subAway = [];
+    ev.forEach(function (e) {
+      var T, p, label;
+      if (e.type === "sub") { T = e.who; p = e.period; label = "第" + p + "節 " + (e.cls || "") + "：代 " + (e.other || "") + " 的課"; }
+      else if (e.type === "swap" && !e.pend) { T = e.dir === "調出" ? e.partner : e.teacher; p = e.period; label = "第" + p + "節 " + (e.cls || "") + "：調課後由他上"; }
+      else if (e.type === "tutor") { T = e.who; p = null; label = (e.cls || "") + " 代導師（代 " + (e.other || "") + "）"; }
+      else return;
+      if (!T || notInHr(T)) return;
+      var off = ctx.off && ctx.off[e.date]; if (off && (!off.scope || off.scope === "全天")) return;
+      var W = hwin[T + "|" + e.date] || []; if (!W.length) return;
+      var t = p == null ? null : times.filter(function (x) { return x.p === String(p); })[0];
+      var hit = p == null ? W : (t ? W.filter(function (w) { return t.from < w.b && t.to > w.a; }) : []);
+      if (!hit.length) return;
+      subAway.push({ who: T, date: e.date, p: p == null ? "導" : String(p), id: e.id, label: label, type: e.type,
+                     hr: hit.map(function (w) { return w.t + " " + hm(w.a) + "–" + hm(Math.min(w.b, 24 * 60 - 1)); }).join("、"), ptime: t ? hm(t.from) + "–" + hm(t.to) : "" });
+    });
     // 名單層級：本系統整學期有請假／代課／調課／代導師紀錄，但人事資料裡完全沒有這個人（不限日期範圍）
     var hrNames = {}; P.leaves.forEach(function (r) { hrNames[r.who] = 1; });
     var sysDays = {};
     ev.forEach(function (e) { var w = e.type === "leave" || e.type === "tutorLeave" || e.type === "absent" ? e.who : null; if (!w || notInHr(w)) return; (sysDays[w] = sysDays[w] || {})[e.date] = 1; });
     var noName = Object.keys(sysDays).filter(function (w) { return !hrNames[w]; }).map(function (w) { return { who: w, dates: Object.keys(sysDays[w]).sort() }; });
     var key = function (x) { return x.who + "|" + x.date + "|" + (x.p === "導" ? 0 : +x.p || 0); };
-    [missing, noHr, typeDiff, okList, edge].forEach(function (L) { L.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : key(a) < key(b) ? -1 : 1; }); });
-    return { missing: missing, noHr: noHr, swapOk: swapOk, typeDiff: typeDiff, ok: okList, edge: edge, noName: noName, hrNames: Object.keys(hrNames), range: [minD, maxD], leaves: P.leaves.length, cancels: P.cancels.length, warn: P.warn, md: md };
+    [missing, noHr, typeDiff, okList, edge, subAway].forEach(function (L) { L.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : key(a) < key(b) ? -1 : 1; }); });
+    return { missing: missing, noHr: noHr, subAway: subAway, swapOk: swapOk, typeDiff: typeDiff, ok: okList, edge: edge, noName: noName, hrNames: Object.keys(hrNames), range: [minD, maxD], leaves: P.leaves.length, cancels: P.cancels.length, warn: P.warn, md: md };
   }
   return { parse: parse, slots: slots, periodTimes: periodTimes, checkTimes: checkTimes, compare: compare, md: md, DEF_TIMES: DEF_TIMES, SWAP_NOTE: SWAP_NOTE, SWAP_OK_RE: SWAP_OK_RE };
 })();
@@ -2993,7 +3038,7 @@ function tickClock(){
 }
 tickClock(); setInterval(tickClock, 20000);
 /* 版本號：看到這個日期＝最新版本（粉色、深色兩種模式都一樣） */
-const APP_VERSION = "專業版 2026.12.08";
+const APP_VERSION = "專業版 2026.12.08b";
 { const v = document.getElementById("appVer"); if(v) v.textContent = APP_VERSION; document.querySelectorAll(".appfoot .ver").forEach(x => x.textContent = "代課・調課查詢 " + APP_VERSION); }
 function setTheme(t){
   const dark = t === "dark";
@@ -5140,7 +5185,7 @@ const PAGES = [
 /* 每一頁裡的小書籤：按了直接捲到那一段（找不到或沒顯示的段落不列） */
 function subMarks(k){
   const L = {
-    hr:     [["上傳／貼上", "#hrBox .hrbox"], ["① 請假沒代課", "#hrBox .hrmis:not(.hrb)"], ["② 請假對照檢視遺漏", "#hrBox .hrmis.hrb"], ["邊緣（不算）", "#hrBox .hredge"], ["對得起來的", "#hrBox .hrres > details:last-of-type"]],
+    hr:     [["上傳／貼上", "#hrBox .hrbox"], ["① 請假沒代課", "#hrBox .hrmis:not(.hrb)"], ["② 請假對照檢視遺漏", "#hrBox .hrmis.hrb:not(.hrc)"], ["③ 代課的人自己也請假", "#hrBox .hrmis.hrc"], ["邊緣（不算）", "#hrBox .hredge"], ["對得起來的", "#hrBox .hrres > details:last-of-type"]],
     check:  [["資料檢查", "#alerts .alerts"], ["已修正的資料", "#alerts .fixes"], ["老師回報", "#myReports > *"]],
     report: [["每月報表", "#monthly .monthly"], ["會計總覽", "#acctBox"], ["合理員額", "#monthly .heli-panel"], ["會計報表（即時）", "#monthly .live-box"], ["報帳前檢查・月結", "#checkBox"]],
     set:    [...document.querySelectorAll("#settings h4")].map((h, i) => { if(!h.id) h.id = "set-h-" + (i + 1); const t0 = [...h.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join("").trim() || h.textContent;
@@ -5218,10 +5263,10 @@ function renderPageTabs(){
 }
 function tabBadges(){
   requestAnimationFrame(renderSubNav);
-  const chk = alList().length, hr = state.hr ? state.hr.missing.length + state.hr.noHr.length : 0;
+  const chk = alList().length, hr = state.hr ? state.hr.missing.length + state.hr.noHr.length + (state.hr.subAway || []).length : 0;
   const put = (k, html) => { const x = document.querySelector(`#pageTabs [data-pg="${k}"] .bd`); if(x) x.innerHTML = html; };
   put("check", chk ? `<span class="b warn" title="資料檢查 ${chk} 個問題">${chk}</span>` : "");
-  put("hr", hr ? `<span class="b" title="① 請假沒代課 ${state.hr.missing.length}、② 請假對照檢視遺漏 ${state.hr.noHr.length}">${hr}</span>` : "");
+  put("hr", hr ? `<span class="b" title="① 請假沒代課 ${state.hr.missing.length}、② 請假對照檢視遺漏 ${state.hr.noHr.length}、③ 代課的人自己也請假 ${(state.hr.subAway || []).length}">${hr}</span>` : "");
 }
 window.addEventListener("popstate", () => { const k = location.hash.slice(1); if(PAGES.some(p => p.k === k) && k !== state.page) showPage(k, {noHash:true}); });
 
@@ -5337,7 +5382,23 @@ $("#planClose").onclick = closePlan; $("#planCancel").onclick = closePlan;
 document.querySelectorAll("#planModal .seg button").forEach(b=>b.onclick=()=>{ if(plan.kind !== b.dataset.kind){ plan.scan = null; plan.scanKeys = null; }   // 換分頁：上一張照片的黃框與提醒不再顯示
   plan.kind=b.dataset.kind; plan.force=false; plan.server=null; try{ localStorage.setItem("planKind", plan.kind); }catch(e){} renderPlan(); });   // 下次打開停在上次用的分頁
 
-const ctxOf = () => ({tt:state.meta.tt, tSlot:state.meta.tSlot, has:state.meta.has, ev:state.meta.ev, off:state.meta.off || state.off || {}});
+const ctxOf = () => ({tt:state.meta.tt, tSlot:state.meta.tSlot, has:state.meta.has, ev:state.meta.ev, off:state.meta.off || state.off || {}, hr:hrTimeMap(), times:HR.periodTimes(hrTimes())});
+/* 115.12.8 人事差勤的請假時間（「請假比對」頁貼上、存在雲端「人事差勤資料（比對用）」的那份）→ 排調代課判斷那一節在不在學校。
+ * 只用「同意」的請假，撤銷差假會把同一段拿掉（和請假比對同一套 HR.parse）。{"姓名|2026-12-15": [{from:810, to:960, leaveType:"公假"}]} */
+let hrMapCache = {src:null, map:{}};
+function hrTimeMap(){                                    // （名字別和下面的 hrLeaveMap 假別對照撞名）
+  const cloud = Array.isArray(state.hrRecs) && state.hrRecs.length, src = cloud ? state.hrRecs : (store.get(K+"hrText", localStorage) || "");
+  if(hrMapCache.src === src) return hrMapCache.map;
+  const map = {}, next = d => ymd(new Date(new Date(d + "T12:00:00").getTime() + 86400000));
+  try{
+    const P = HR.parse(cloud ? hrRecsToText(src) : src, (state.meta && state.meta.teachers) || []);
+    P.leaves.forEach(r => { if(!r.from || !r.to) return;
+      for(let d = r.from.date, n = 0; d <= r.to.date && n < 62; d = next(d), n++){
+        const a = d === r.from.date ? r.from.min : 0, b = d === r.to.date ? r.to.min : 24 * 60; if(b <= a) continue;
+        (map[r.who + "|" + d] = map[r.who + "|" + d] || []).push({from:a, to:b, leaveType:r.leaveType || r.form || "請假"}); } });
+  }catch(e){ console.error(e); }
+  hrMapCache = {src, map}; return map;
+}
 const ttAt = (date,p,cls) => date&&p&&cls ? state.meta.tt[CF.dow(date)+"|"+p+"|"+cls] : null;
 const opt = (v,label,cur) => `<option value="${esc(v)}" ${String(v)===String(cur)?"selected":""}>${esc(label??v)}</option>`;
 const teacherOpts = (cur, first) => `<option value="">${first||"請選擇"}</option>` + state.meta.teachers.map(t=>opt(t,t,cur)).join("");
@@ -5685,8 +5746,10 @@ function busyMore(ctx, who, date, p, exceptCls){
   });
 }
 /* 請假紀錄一筆一行：請假登記（假單）寫範圍；代課單上的請假寫第幾節、哪一班、誰代 */
-function leaveMore(list){
-  return list.map(e => e.type === "absent" ? `請假登記：${e.who} ${leaveWord(e)}，${CF.absText(e)}${sidPar(e)}`
+function leaveMore(list, p){
+  const pt = p ? CF.timeOf({times:HR.periodTimes(hrTimes())}, p) : null;
+  return list.map(e => e.type === "hr" ? `人事差勤：${e.who} ${e.leaveType} ${CF.md(e.date)} ${CF.hm(e.from)}～${CF.hm(e.to)}${pt ? `，和第${p}節（${CF.hm(pt.from)}～${CF.hm(pt.to)}）重疊` : ""}`
+    : e.type === "absent" ? `請假登記：${e.who} ${leaveWord(e)}，${CF.absText(e)}${sidPar(e)}`
     : e.type === "tutorLeave" ? `${e.cls ? e.cls + " " : ""}導師：${e.who} ${leaveWord(e)}${e.other ? `，由 ${e.other} 代導師` : "，還沒安排代導師"}${sidPar(e)}`
     : `第${e.period}節 ${courseOf(e)}：${e.who} ${leaveWord(e)}${e.other ? `，由 ${e.other} 代課` : "，還沒安排代課"}${sidPar(e)}`);
 }
@@ -5707,8 +5770,12 @@ function clashMore(kind, r, m, ctx){
                                   : r.partner && m.indexOf(r.partner + "在" + md(r.fromDate) + "有請假紀錄") === 0 ? [r.partner, r.fromDate, r.fromPeriod] : null)
               : kind === "sub" && r.sub && m.indexOf("代課老師" + r.sub + "在" + md(r.date) + "有請假紀錄") === 0 ? [r.sub, r.date, r.period] : null;
       if(!c) return [];
-      const L = CF.leaveAt(ctx, c[0], c[1], c[2]), out = leaveMore(L);
-      if(L.length && !L.some(e => e.type !== "leave" || same(e.period, c[2]))) out.push(`${c[0]} 這天有代課單上的請假，系統當成整天請假（不知道幾點離校），所以第${c[2]}節也不能排`);
+      const L = CF.leaveAt(ctx, c[0], c[1], c[2]), out = leaveMore(L, c[2]);
+      if(L.length && !L.some(e => e.type !== "leave" || same(e.period, c[2]))){
+        const pt = CF.timeOf(ctx, c[2]);
+        out.push(`為什麼第${c[2]}節也不能排：${c[0]} 這天的請假只在代課單上（單子沒有寫幾點離校），「請假比對」的人事差勤資料裡也沒有他 ${md(c[1])} 的請假時間，系統不知道他幾點離校，只好當成整天請假。`
+               + `解決：到「請假比對」頁貼上最新的人事差勤資料（有請假時間），系統就會用請假時間和節次時間（第${c[2]}節 ${pt ? CF.hm(pt.from) + "～" + CF.hm(pt.to) : ""}）判斷；或在「請假」分頁登記他這天的請假範圍。`);
+      }
       return uniq(out);
     }
     if(kind === "swap" && /已經有調課紀錄/.test(m))                         // 這一班這一節已經調過課
@@ -5955,8 +6022,8 @@ function refreshPlan(){
       const sig = U.date+"|"+r.period+"|"+U.leaver+"|"+free.join(",")+"|"+r.sub+"|"+free.map(t => load[t] || 0).join(",");
       if(sel.dataset.sig !== sig && sel !== active){
         const busy = state.meta.teachers.filter(t=>t!==U.leaver && free.indexOf(t)<0);
-        const why = t => { if(!U.date || !r.period) return t; const b = CF.busyAt(ctx, t, U.date, r.period, ""); const l = CF.leaveOn(ctx, t, U.date, r.period);
-                           return t + "　⚠ " + (b.length ? "衝堂：" + b.join("、") : l.length ? "當天請假" : "這節不能代"); };
+        const why = t => { if(!U.date || !r.period) return t; const b = CF.busyAt(ctx, t, U.date, r.period, ""); const l = CF.leaveAt(ctx, t, U.date, r.period);
+                           return t + "　⚠ " + (b.length ? "衝堂：" + b.join("、") : l.length ? "請假" + (CF.leaveMsg(l) || "（代課單上的請假，不知道幾點離校）") : "這節不能代"); };
         const here = free.filter(t => !awayOf(t, U.date, r.period)), away = free.filter(t => awayOf(t, U.date, r.period));
         sel.innerHTML = `<option value="">請選擇</option>` + (here.length?`<optgroup label="這節有空（本月代比較少的排前面）">${here.map(t=>opt(t,`${t}　本月已代 ${load[t] || 0} 節`,r.sub)).join("")}</optgroup>`:"")
                       + (away.length?`<optgroup label="沒衝堂，但這時段可能不在學校（兼任）">${away.map(t=>opt(t,`${t}　⚠ 可能不在學校`,r.sub)).join("")}</optgroup>`:"")
@@ -6220,7 +6287,7 @@ $("#planSave").onclick = async ()=>{
   planSaving = true; $("#planSave").disabled = true;
   busy(true);
   try{
-    const d = await apiPost(Object.assign({action:"save", name:state.cred.name, h:state.cred.h, force:plan.force}, form));
+    const d = await apiPost(Object.assign({action:"save", name:state.cred.name, h:state.cred.h, force:plan.force, times:hrTimes()}, form));   // 115.12.8：節次時間一起送，伺服器用人事差勤的請假時間逐節核對
     if(d.ok && plan.kind==="absent"){               // 請假存好後留在這個畫面，接著排代課
       const keep = plan.absent; keep.saved = (d.ids||[]).join("、") || "已存檔";
       state.meta = null; await reload(true); await openPlan();
@@ -6755,7 +6822,8 @@ function wbTodos(ym, P){
   const a = alList(); if(a.length) L.push({lv:"warn", text:`資料檢查有 ${a.length} 個問題（衝堂、重複登錄…）`, verb:"去看", act: () => wbGo("#alerts")});
   const todo = (state.reports || []).filter(r => r.status === "待處理"); if(todo.length) L.push({lv:"warn", text:`${todo.length} 件老師回報還沒回覆（${[...new Set(todo.map(r => r.teacher))].slice(0,3).join("、")}）`, verb:"去回覆", act: () => wbGo("#myReports")});
   if(state.hr){ if(state.hr.missing.length) L.push({lv:"err", text:`請假系統比對 ①：${state.hr.missing.length} 節有請假、有課，卻沒有代課也沒有調課（可能沒收到代課單，代課費會漏發）`, verb:"去看", act: () => wbGo("#hrBox")});
-    if(state.hr.noHr.length) L.push({lv:"warn", text:`請假系統比對 ②：${state.hr.noHr.length} 筆有代課，請假系統卻沒有請假`, verb:"去看", act: () => wbGo("#hrBox")}); }
+    if(state.hr.noHr.length) L.push({lv:"warn", text:`請假系統比對 ②：${state.hr.noHr.length} 筆有代課，請假系統卻沒有請假`, verb:"去看", act: () => wbGo("#hrBox")});
+    if((state.hr.subAway || []).length) L.push({lv:"err", text:`請假系統比對 ③：${state.hr.subAway.length} 筆代課／調課的人，那個時間自己也在請假`, verb:"去看", act: () => wbGo("#hrBox")}); }
   const fx = (state.fixes || []).filter(x => x.warn && !fixIsDel(x)); if(fx.length) L.push({lv:"warn", text:`${fx.length} 筆修正要留意（原始資料又變了或找不到）`, verb:"去看", act: () => wbGo("#alerts")});
   P.err.slice(0, 4).forEach(x => L.push({lv:"err", text: x.text, verb:"去處理", act: () => wbGo("#checkBox")}));
   if(P.err.length > 4) L.push({lv:"err", text:`還有 ${P.err.length - 4} 個檢查紅字`, verb:"看檢查", act: () => wbGo("#checkBox")});
@@ -7272,8 +7340,8 @@ async function hrSwapOk(i){                       // 115.11.25 管理者：「�
   catch(err){ toast("沒有存成功：" + err.message); }
   finally{ busy(false); }
 }
-function hrSee(i){
-  const x = state.hr && state.hr.noHr[i]; if(!x) return;
+function hrSee(i, list){
+  const x = state.hr && (state.hr[list || "noHr"] || [])[i]; if(!x) return;
   const e = x.id && state.events.find(y => y.id === x.id && y.date === x.date);
   if(e && sidOf(e)) wbOpenSid(e); else wbOpenDay(x.date);
 }
@@ -7383,27 +7451,34 @@ function renderHrBox(){
       <span class="why">請假系統沒有這位老師這${x.p==null ? "天" : "節"}的請假${x.sameDay ? "（同一天有請假，但時段不含這節）" : ""}，請確認是否漏請假或登錯</span>
       <span class="hracts"><button type="button" class="btn ghost small hrsee" data-hrsee="${i}">看這筆</button><button type="button" class="btn ghost small" data-hrskip="${esc(x.who)}" title="核准請假的人（例如教務組）不用自己核准自己">${esc(x.who)}不用比對</button>${hrDelRef(x) && x.type !== "absent" ? `<button type="button" class="btn ghost small" data-hrswap="${i}" title="這節其實是調課，老師本來就不用請假：備註加上「調課（不用請假）」，以後不再列出">是調課，不用請假</button>` : ""}${hrDelRef(x) ? `<button type="button" class="btn dghost small hrdel2" data-hrdel2="${i}" aria-label="刪除 ${esc(x.who)} ${esc(md(x.date))} ${esc(x.label)}">刪除</button>` : ""}</span></li>`);
   const edge = R && R.edge && R.edge.length ? `<details class="hredge"><summary>只重疊幾分鐘、不算遺漏的 ${R.edge.length} 節（老師多半已回來上課，供參考）</summary><ul>${R.edge.map(x => li(x, esc(`第${x.p}節 ${x.cls} ${x.subject || ""}：請假 ${x.span}，只重疊 ${x.ov} 分鐘`))).join("")}</ul></details>` : "";
-  const nA = R ? R.missing.length : 0, nB = R ? R.noHr.length : 0;
+  const nA = R ? R.missing.length : 0, nB = R ? R.noHr.length : 0, nC = R && R.subAway ? R.subAway.length : 0;
+  // ③ 115.12.8：代課（調課後要上課、代導師）的人，那個時間自己也在人事差勤上請假
+  const awayHtml = !R || !R.subAway ? "" : group(R.subAway, (x, i) => `<li class="nohr"><span class="kd">衝突</span><b>${esc(x.who)}</b>　${esc(x.label)}${x.id ? `<span class="sid2">${esc(sidOf({id:x.id}) || x.id)}</span>` : ""}
+      <span class="tag">人事差勤：${esc(x.hr)}</span><span class="why">${x.p === "導" ? "這天他自己也請假，請確認代導師要不要換人" : `第${esc(x.p)}節（${esc(x.ptime)}）他自己在請假，不在學校，請改由別人代課或調課`}</span>
+      <span class="hracts"><button type="button" class="btn ghost small hrsee" data-hrsee3="${i}">看這筆</button></span></li>`);
   const sync = cloudN == null ? "" : state.hrSync && state.hrSync.local ? `<p class="hrsync warn">⚠ 這次只存在這台電腦（雲端沒存成功）</p>`
     : `<p class="hrsync">☁ 已存在雲端：共 ${cloudN} 筆人事差勤資料${state.hrSync && state.hrSync.at ? `（剛才新增 ${state.hrSync.added} 筆）` : ""}；換電腦、重新整理都會自動再比對。不存事由、地點。</p>`
       + (state.hrSync && state.hrSync.warn && state.hrSync.warn.length ? `<div class="hrwarn" role="alert"><b>⚠ 剛才貼上／上傳的資料有問題，這幾筆沒有存、也沒有比對：</b><ul>${state.hrSync.warn.map(w => `<li>${esc(w)}</li>`).join("")}</ul>請到請假系統重新複製「完整的一頁」再貼上（不要貼在別的文字中間）。</div>` : "");
   const res = !R ? "" : `<div class="hrres">
       <p class="hint">${esc(R.at)} 比對：人事資料 ${R.leaves} 筆請假${R.cancels ? `（另有 ${R.cancels} 筆撤銷已扣掉）` : ""}，涵蓋 ${R.range[0] ? esc(md(R.range[0])) + "～" + esc(md(R.range[1])) : "—"}。只比「請假時段裡真的有課」的節次；調課不用請假，不列；合理員額老師不在人事差勤系統，不比。${R.warn.length ? "　⚠ " + esc(R.warn.join("；")) : ""}</p>
-      <div class="hrfilter" role="group" aria-label="只看哪一種">${[["all","全部",nA + nB],["miss","① 請假沒代課",nA],["nohr","② 請假對照檢視遺漏",nB]].map(([k,t,n]) => `<button type="button" data-f="${k}" aria-pressed="${F===k}">${t}<span class="c">${n}</span></button>`).join("")}</div>
-      ${F !== "nohr" ? `<div class="hrmis"><h4>① 有請假、這節有課，但沒有代課也沒有調課<span class="n">${nA}</span></h4>
+      <div class="hrfilter" role="group" aria-label="只看哪一種">${[["all","全部",nA + nB + nC],["miss","① 請假沒代課",nA],["nohr","② 請假對照檢視遺漏",nB],["away","③ 代課的人自己也請假",nC]].map(([k,t,n]) => `<button type="button" data-f="${k}" aria-pressed="${F===k}">${t}<span class="c">${n}</span></button>`).join("")}</div>
+      ${F === "all" || F === "miss" ? `<div class="hrmis"><h4>① 有請假、這節有課，但沒有代課也沒有調課<span class="n">${nA}</span></h4>
         <p class="hrlegend">可能還沒收到代課單（或代導師單）→ <b class="m">代課費可能漏發</b>。按「登記代課」會帶好老師、日期、假別、節次，選代課老師就能存。</p>
         ${missHtml || `<p class="none">✓ 沒有：請假的課都有代課或調課。</p>`}</div>` : ""}
-      ${F !== "miss" ? `<div class="hrmis hrb"><h4>② 請假對照檢視遺漏：有代課，但請假系統沒有請假<span class="n">${nB}</span></h4>
+      ${F === "all" || F === "nohr" ? `<div class="hrmis hrb"><h4>② 請假對照檢視遺漏：有代課，但請假系統沒有請假<span class="n">${nB}</span></h4>
         <p class="hrlegend">代課（或代導師）紀錄找不到對應的假，請確認老師是否漏請假，或代課登錯日期、節次。</p>
         ${hrSkipNames().length ? `<p class="hrlegend">不列入：${hrSkipNames().map(n => `${esc(n)}${state.cred && n === state.cred.name ? "（登入的核准人）" : ""} <button type="button" class="linkbtn" data-hrunskip="${esc(n)}">恢復</button>`).join("、")}</p>` : ""}
         ${R.swapOk && R.swapOk.length ? `<p class="hrlegend">是調課、不用請假，不列：${R.swapOk.map(x => `${esc(x.who)} ${esc(md(x.date))}${x.p && x.p !== "導" ? ` 第${esc(x.p)}節` : ""}${x.id ? `（${esc(sidOf({id:x.id}) || x.id)}）` : ""}`).join("、")}。要再列出：按那筆的「修改」，把備註的「${HR.SWAP_NOTE}」拿掉。</p>` : ""}
         ${nohrHtml || `<p class="none">✓ 沒有：代課都有對應的請假。</p>`}</div>` : ""}
+      ${F === "all" || F === "away" ? `<div class="hrmis hrb hrc"><h4>③ 代課的人，那個時間自己也請假<span class="n">${nC}</span></h4>
+        <p class="hrlegend">用人事差勤的請假時間和節次時間逐節核對：代課老師、調課後要上那一節的老師、代導師，那個時間自己也在請假，等於那一節沒有老師。</p>
+        ${awayHtml || `<p class="none">✓ 沒有：代課、調課、代導師的人那個時間都沒有請假。</p>`}</div>` : ""}
       ${edge}
       ${R.typeDiff.length ? `<h4 class="warn">假別不一樣<span class="n">${R.typeDiff.length}</span></h4><ul>${R.typeDiff.map(x => li(x, esc(`第${x.p}節 ${x.cls}：人事「${x.hr}」、系統「${x.sys}」（${x.id || ""}）`))).join("")}</ul>` : ""}
       ${hrScanHtml()}
       <details><summary class="hint" style="cursor:pointer">兩邊都有、對得起來的 ${R.ok.length} 節</summary><ul>${R.ok.map(x => li(x, esc(`第${x.p}節 ${x.cls}：${x.how}`))).join("")}</ul></details></div>`;
   box.innerHTML = `<div class="hrbox"><h3>請假系統比對（人事差勤）</h3>
-    <p class="hint">按「上傳請假系統資料」選檔案（文字檔 .txt、截圖、PDF 都可以，一次可選好幾個；也可以直接把檔案拖進下面的框），或把差勤系統「已批核案件」的文字貼在下面按「比對」。系統會列出 <b>① 有請假、這節有課，卻沒有代課也沒有調課</b>（可能沒收到代課單，代課費會漏發）和 <b>② 有代課、請假系統卻沒有請假</b>。本土語直播共學的課不算；撤銷的假會扣掉；重複的只算一次。</p>
+    <p class="hint">按「上傳請假系統資料」選檔案（文字檔 .txt、截圖、PDF 都可以，一次可選好幾個；也可以直接把檔案拖進下面的框），或把差勤系統「已批核案件」的文字貼在下面按「比對」。系統會列出 <b>① 有請假、這節有課，卻沒有代課也沒有調課</b>（可能沒收到代課單，代課費會漏發）、<b>② 有代課、請假系統卻沒有請假</b>，和 <b>③ 代課（調課、代導師）的人，那個時間自己也在請假</b>。這份請假時間也會用在「排調代課」：請假 13:30～16:00 的老師，上午的節次可以排，下午的不行。本土語直播共學的課不算；撤銷的假會扣掉；重複的只算一次。</p>
     ${sync}${cloudList}
     <div class="hrdrop" id="hrDrop"><textarea id="hrText" placeholder="${cloudN != null ? "把請假系統「已批核案件」新的文字貼在這裡（只要貼新的；之前的已存在雲端）。也可以把檔案拖進來" : "申請人　表單　申請時間　摘要　批核結果…（可以把檔案拖進來）"}">${esc(text)}</textarea><div class="dz">放開就上傳比對</div></div>
     <div class="row"><button type="button" class="btn small" id="hrUp">上傳請假系統資料</button><input type="file" id="hrFile" accept=".txt,.csv,.tsv,text/plain,text/csv,image/*,application/pdf" multiple hidden><button type="button" class="btn ghost small" id="hrGo">比對</button><button type="button" class="btn ghost small" id="hrClear">清除</button>
@@ -7429,6 +7504,7 @@ function renderHrBox(){
   box.querySelectorAll(".hrfilter [data-f]").forEach(b => b.onclick = () => { state.hrFilter = b.dataset.f; renderHrBox(); });
   box.querySelectorAll("[data-hrfix]").forEach(b => b.onclick = () => hrFix(+b.dataset.hrfix));
   box.querySelectorAll("[data-hrsee]").forEach(b => b.onclick = () => hrSee(+b.dataset.hrsee));
+  box.querySelectorAll("[data-hrsee3]").forEach(b => b.onclick = () => hrSee(+b.dataset.hrsee3, "subAway"));
   box.querySelectorAll("[data-hrskip]").forEach(b => b.onclick = () => { if(confirm(`${b.dataset.hrskip} 以後都不列在「② 沒請假」？（核准請假的人不用自己核准自己；下方可以恢復）`)) hrSkipSet(b.dataset.hrskip, true); });
   box.querySelectorAll("[data-hrunskip]").forEach(b => b.onclick = () => hrSkipSet(b.dataset.hrunskip, false));
   box.querySelectorAll("[data-hrdel2]").forEach(b => b.onclick = () => hrDelNoHr(+b.dataset.hrdel2));
