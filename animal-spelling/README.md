@@ -1,4 +1,4 @@
-# Animal Spelling Safari 動物拼字大冒險
+# Animal Spelling Safari 動物拼字探險隊
 
 國小五年級英語課用的拼字遊戲：8 個動物單字 **elephant、horse、lion、monkey、tiger、turtle、zebra、koala**。
 學生先聽、再把不見的字母填回去，三關玩完得到 0–100 分。
