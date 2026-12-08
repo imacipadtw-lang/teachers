@@ -72,7 +72,7 @@ h1,h2,h3,p{margin:0}
 .hero .tag{font-size:17px;color:var(--ink);margin-top:6px;font-weight:700}
 .start-card{max-width:560px}
 .lbl{display:block;font-weight:800;font-size:19px;margin:6px 0 8px}
-.lbl .req{font-size:13px;background:#ffe3e7;color:var(--bad);border-radius:8px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+.lbl .req{font-size:13px;background:#ffe3e7;color:#a61e36;border-radius:8px;padding:2px 8px;margin-left:6px;vertical-align:middle}
 .lbl .opt{font-size:13px;background:#eef0f4;color:var(--muted);border-radius:8px;padding:2px 8px;margin-left:6px;vertical-align:middle}
 .chips{display:flex;flex-wrap:wrap;margin:-4px -4px 8px}
 .chips button{margin:4px;min-width:64px;padding:9px 12px;border-radius:14px;background:#fff;border:3px solid #e9a94f;border-bottom-width:5px;font-weight:800;font-size:19px}
@@ -262,6 +262,27 @@ h1,h2,h3,p{margin:0}
 .qr{width:min(72vw,54vh,340px);height:min(72vw,54vh,340px);border:8px solid #fff;border-radius:12px;margin-top:10px}
 .box.small .url{font:700 14px/1.4 Menlo,Consolas,monospace;word-break:break-all;margin-top:6px}
 .box.small .bigno{font:700 84px/1 var(--lf);color:#b54708;margin:8px 0}
+/* 交成績給老師 */
+.btn.send{background:linear-gradient(#34b36b,#1f9455);border-color:#157a42;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.3)}
+.sendrow{margin:14px 0 2px}
+.sendrow .btn{width:100%;max-width:420px}
+.sendrow p{font-size:14px;font-weight:700;color:var(--muted);margin-top:6px}
+.box.hq{max-width:600px}
+.hq-box{background:#fff;border-radius:12px;padding:0;margin:10px auto 6px;width:min(100%,62vh,520px);line-height:0}
+.hq-box canvas{width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:8px}
+.box.small p.hq-who{font-size:22px}
+.box.small p.hq-who b{font-family:var(--lf);font-size:30px;color:#b54708;margin-left:6px}
+.box.small p.hq-when,.box.small p.hq-tip{font-size:14px;font-weight:700;color:var(--muted)}
+/* 每一題的對錯 */
+.ans{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.ans table{border-collapse:separate;border-spacing:0 5px;width:100%;font-weight:800;font-size:15px}
+.ans th{font-size:14px;color:var(--ink);padding:0 4px 2px;text-align:center;white-space:nowrap}
+.ans td{background:#fff;border-top:2px solid #f0e3c8;border-bottom:2px solid #f0e3c8;padding:5px 6px;text-align:center;white-space:nowrap}
+.ans td:first-child{border-left:2px solid #f0e3c8;border-radius:12px 0 0 12px;text-align:left;font:700 19px/1.1 var(--lf)}
+.ans td:last-child{border-right:2px solid #f0e3c8;border-radius:0 12px 12px 0}
+.ans td img{width:30px;height:30px;vertical-align:middle;margin-right:6px}
+.ans td.a-ok{color:var(--ok);font-size:20px}
+.ans td.a-miss{color:var(--bad);background:#fff5f6}
 
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
@@ -292,12 +313,13 @@ h1,h2,h3,p{margin:0}
     <label class="lbl" for="inCls">① 你的班級<span class="req">必填</span></label>
     <div class="chips" id="clsChips"></div>
     <input class="field" id="inCls" type="text" maxlength="10" autocomplete="off" autocapitalize="off" placeholder="點上面的班級，或自己輸入（例如：五甲）">
-    <label class="lbl" for="inSeat">② 你的座號<span class="opt">可以不填</span></label>
-    <input class="field" id="inSeat" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" placeholder="例如：7">
+    <label class="lbl" for="inSeat">② 你的座號<span class="req">必填</span></label>
+    <input class="field" id="inSeat" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" placeholder="例如：7（老師才知道是誰的成績）">
     <p class="msg" id="startMsg" role="alert"></p>
     <button type="submit" class="btn big go" id="btnStart">開始探險 ▶</button>
   </form>
-  <p class="foot"><button type="button" class="link" id="btnQr">📱 給同學掃描的 QR Code</button>　<button type="button" class="link" id="btnCredits">聲音與圖片來源</button>　<span id="ver"></span></p>
+  <p class="foot"><button type="button" class="link" id="btnHandOld" hidden>📮 交成績給老師</button><span id="handOldGap" hidden>　</span><button type="button" class="link" id="btnQr">📱 給同學掃描的 QR Code</button>　<a class="link" id="lnkTeacher" href="teacher.html">👩‍🏫 老師專區</a></p>
+  <p class="foot"><button type="button" class="link" id="btnCredits">聲音與圖片來源</button>　<span id="ver"></span></p>
 </section>
 
 <!-- 2 先聽一聽 -->
@@ -378,6 +400,7 @@ h1,h2,h3,p{margin:0}
     </div>
     <p class="bonus" id="endBonus"></p>
     <p class="speedline" id="speedLine" hidden></p>
+    <div class="sendrow"><button type="button" class="btn big send" id="btnHand">📮 交成績給老師</button><p>按下去會出現 QR Code，請老師掃描。</p></div>
     <div class="end-actions">
       <button type="button" class="btn big go" id="btnAgain">🔁 再玩一次</button>
       <button type="button" class="btn" id="btnSpeed">⚡ 極速挑戰 60 秒</button>
@@ -386,6 +409,8 @@ h1,h2,h3,p{margin:0}
     <h3>我的動物園<small id="zooCount"></small></h3>
     <div class="zoo" id="zoo"></div>
     <p class="note">第 3 關「只用耳朵聽」一次就拼對，動物就會住進來。</p>
+    <h3>每一題的對錯<small>✓ 一次拼對　✗ 有點錯或用提示</small></h3>
+    <div class="ans" id="ans"></div>
     <h3 id="reviewTitle">再練習一下<small>點一下可以再聽</small></h3>
     <div class="review" id="review"></div>
     <h3>這台裝置的排行榜<small id="boardCls"></small></h3>
@@ -410,6 +435,18 @@ h1,h2,h3,p{margin:0}
   <div class="box small"><p id="qrTitle">📱 用平板的相機掃描，就能開始玩</p><img class="qr" id="qrImg" alt="遊戲網址的 QR Code" width="300" height="300"><p class="url" id="qrUrl"></p>
     <div class="row"><button type="button" class="btn go" id="qrClose">關閉</button></div></div>
 </div>
+<!-- 對話框：交成績給老師 -->
+<div class="ov" id="ovHand" role="dialog" aria-modal="true" aria-labelledby="hqTitle">
+  <div class="box small hq">
+    <p id="hqTitle">📮 請老師掃描這個 QR Code</p>
+    <div class="hq-box" id="hqBox"></div>
+    <p class="hq-who"><span id="hqWho"></span><b id="hqScore"></b></p>
+    <p class="hq-when" id="hqWhen"></p>
+    <div class="row" id="hqNav" hidden><button type="button" class="btn sm" id="hqOlder">◀ 上一次</button><button type="button" class="btn sm" id="hqNewer">下一次 ▶</button></div>
+    <div class="row"><button type="button" class="btn go" id="hqClose">關閉</button><button type="button" class="btn sm" id="hqCopy">複製成績碼</button></div>
+    <p class="hq-tip" id="hqTip" role="status"></p>
+  </div>
+</div>
 <!-- 對話框：來源 -->
 <div class="ov" id="ovCredits" role="dialog" aria-modal="true" aria-labelledby="crTitle">
   <div class="box">
@@ -421,7 +458,8 @@ h1,h2,h3,p{margin:0}
     <h3>圖片</h3>
     <p>動物圖示：Fluent Emoji，© Microsoft Corporation，<a href="https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>。</p>
     <h3>資料</h3>
-    <p>班級、座號和成績只存在這台裝置的瀏覽器裡，不會傳到任何地方。</p>
+    <p>班級、座號和成績只存在這台裝置的瀏覽器裡，不會傳到網路上。「交成績給老師」是把成績放進畫面上的 QR Code，由老師的裝置用相機讀取。</p>
+    <p>QR Code 元件：qrcodejs（© 2012 davidshimjs，MIT License，<a href="vendor/LICENSE-qrcodejs.txt" target="_blank" rel="noopener">授權全文</a>）。</p>
     <p>程式 © 2026 imacipadtw-lang　保留一切權利。</p>
     <div class="row"><button type="button" class="btn go" id="crClose">關閉</button></div>
   </div>
@@ -429,10 +467,12 @@ h1,h2,h3,p{margin:0}
 
 <audio id="voice" preload="auto" playsinline></audio>
 
+<script>/*__QRLIB__*/</script>
+<script>/*__SHARED__*/</script>
 <script>
 (function () {
 'use strict';
-var VERSION = '2026.12.08';
+var VERSION = '2026.12.08b';
 var STORE = 'animalSpelling.v1';
 var AUDIO = /*__AUDIO__*/{};
 var IMGSVG = /*__IMG__*/{};
@@ -585,7 +625,7 @@ var P = { cls: '', seat: '' };
   if (DB.cls) inCls.value = DB.cls;
   mark();
   inCls.addEventListener('input', function () { inCls.classList.remove('err'); $('startMsg').textContent = ''; mark(); });
-  inSeat.addEventListener('input', function () { inSeat.value = inSeat.value.replace(/[^0-9]/g, '').slice(0, 2); });
+  inSeat.addEventListener('input', function () { inSeat.value = inSeat.value.replace(/[^0-9]/g, '').slice(0, 2); inSeat.classList.remove('err'); $('startMsg').textContent = ''; });
   $('startForm').addEventListener('submit', function (ev) {
     ev.preventDefault();
     unlockAudio();
@@ -596,6 +636,11 @@ var P = { cls: '', seat: '' };
       return;
     }
     var seat = inSeat.value.replace(/[^0-9]/g, '').replace(/^0+/, '');
+    if (!seat) {
+      $('startMsg').textContent = '請輸入你的座號（數字），老師才知道是誰的成績！';
+      reAnim(inSeat, 'err'); try { inSeat.focus(); } catch (e) {}
+      return;
+    }
     P.cls = cls; P.seat = seat;
     DB.cls = cls; save();
     try { document.activeElement.blur(); } catch (e) {}
@@ -683,7 +728,7 @@ function makeQuestion(w, lv) {
     var order = tiles.filter(function (o) { return !o.d; }).map(function (o) { return o.c; }).join('');
     if (need.length < 3 || order !== need.join('')) break;
   }
-  return { w: w, lv: lv, blanks: blanks, pos: 0, filled: {}, hinted: {}, tiles: tiles.map(function (o) { return o.c; }), miss: 0, missHere: 0, hints: 0, peek: false, done: false, t0: Date.now() };
+  return { w: w, lv: lv, blanks: blanks, pos: 0, filled: {}, hinted: {}, tiles: tiles.map(function (o) { return o.c; }), miss: 0, missHere: 0, hints: 0, peek: false, done: false, t0: Date.now(), wr: [], hp: [] };
 }
 
 /* ---------- 遊戲 ---------- */
@@ -783,7 +828,7 @@ function findTile(c) {
 function clearGlow() { Array.prototype.forEach.call($('tray').children, function (b) { b.classList.remove('glow'); }); }
 function fillCurrent(byHint) {
   var q = G.q, i = q.blanks[q.pos];
-  q.filled[i] = true; if (byHint) q.hinted[i] = true;
+  q.filled[i] = true; if (byHint) { q.hinted[i] = true; q.hp.push(i); }
   q.pos++; q.missHere = 0; clearGlow();
   renderWord();
   var box = $('word').querySelector('[data-i="' + i + '"]'); if (box) box.classList.add('got');
@@ -794,8 +839,10 @@ function loseOne() {
   var q = G.q, pen = q.miss + q.hints + (q.peek ? 1 : 0);
   if (pen <= LEVELS[G.lv].pts) reAnim($('hudScore'), 'minus');
 }
-function wrong(btn) {
+function wrong(btn, key) {
   var q = G.q; q.miss++; q.missHere++;
+  var c = btn ? btn.getAttribute('data-c') : key;      /* 記下這一格點成哪個字母（給老師看錯在哪裡） */
+  if (c && /^[a-z]$/.test(c) && q.wr.length < ASGC.MAXX) q.wr.push([q.blanks[q.pos], c]);
   sfx.bad();
   if (btn) reAnim(btn, 'bad');
   var b = curBox(); if (b) reAnim(b, 'no');
@@ -849,7 +896,7 @@ function finishWord() {
   G.score += got; G.lvScore += got; G.ms += Date.now() - q.t0;
   if (perfect) { G.combo++; G.perfect++; } else G.combo = 0;
   if (G.combo > G.maxCombo) G.maxCombo = G.combo;
-  G.results.push({ w: q.w, lv: L.n, pen: pen, got: got, perfect: perfect });
+  G.results.push({ w: q.w, lv: L.n, pen: pen, got: got, perfect: perfect, blanks: q.blanks.slice(), wr: q.wr.slice(), miss: q.miss, hp: q.hp.slice(), peek: q.peek });
   G.dots[G.qi] = perfect ? 'p' : 'o';
   renderHud();
   if (perfect) { toast((G.combo >= 3 ? '連續 ' + G.combo + '！' : 'Perfect! ') + '+' + got); confetti(22); }
@@ -870,12 +917,12 @@ function advance() {
 var lastRec = null;
 function finishGame() {
   G.score += BONUS;
-  var rec = { cls: P.cls, seat: P.seat, score: G.score, sec: Math.round(G.ms / 1000), perfect: G.perfect, combo: G.maxCombo, at: Date.now() };
+  var rec = { cls: P.cls, seat: P.seat, score: G.score, sec: Math.round(G.ms / 1000), perfect: G.perfect, combo: G.maxCombo, at: Date.now(), q: ASGC.packQ(G.results) };
   lastRec = rec;
   DB.records.push(rec);
   DB.records.sort(function (a, b) { return b.at - a.at; });
   DB.records = DB.records.slice(0, 80);
-  save();
+  save(); refreshHandOld();
   renderEnd(rec, G.results);
   show('scrEnd');
   sfx.level(); confetti(rec.score >= 90 ? 60 : 30);
@@ -932,8 +979,35 @@ function renderEnd(rec, results) {
     bt.addEventListener('click', function () { unlockAudio(); say(o.w); });
     rv.appendChild(bt);
   });
+  renderAns(results);
   renderBoard(rec);
   renderSpeedLine();
+}
+/* 每一題的對錯：8 個字 × 3 關 */
+function renderAns(results) {
+  var box = $('ans'); box.innerHTML = '';
+  var tb = el('table'), hr = el('tr');
+  hr.appendChild(el('th', '', '單字'));
+  LEVELS.forEach(function (L) { hr.appendChild(el('th', '', '第 ' + L.n + ' 關')); });
+  var th = el('thead'); th.appendChild(hr); tb.appendChild(th);
+  var body = el('tbody');
+  WORDS.forEach(function (o) {
+    var tr = el('tr'), td = el('td'), im = el('img'); im.src = IMG[o.w]; im.alt = '';
+    td.appendChild(im); td.appendChild(document.createTextNode(o.w)); tr.appendChild(td);
+    LEVELS.forEach(function (L) {
+      var r = null;
+      results.forEach(function (x) { if (x.w === o.w && x.lv === L.n) r = x; });
+      if (!r) { tr.appendChild(el('td', '', '—')); return; }
+      if (r.perfect) { var ok = el('td', 'a-ok', '✓'); ok.setAttribute('aria-label', '一次拼對'); tr.appendChild(ok); return; }
+      var parts = [];
+      if (r.miss) parts.push('點錯 ' + r.miss + ' 次');
+      if (r.hp.length) parts.push('提示 ' + r.hp.length + ' 次');
+      if (r.peek) parts.push('看圖片');
+      tr.appendChild(el('td', 'a-miss', '✗ ' + parts.join('、')));
+    });
+    body.appendChild(tr);
+  });
+  tb.appendChild(body); box.appendChild(tb);
 }
 function renderBoard(rec) {
   var list = DB.records.filter(function (r) { return r.cls === rec.cls; });
@@ -1030,25 +1104,72 @@ $('askYes').addEventListener('click', function () { closeOv('ovAsk'); if (askCb)
   $('btnCredits2').addEventListener('click', open);
   $('crClose').addEventListener('click', function () { closeOv('ovCredits'); });
 })();
+/* 把成績碼畫成 QR Code（每一格都是整數個像素，四周留 4 格白邊） */
+function qrCanvas(text, target) {
+  var tmp = document.createElement('div');
+  var q = new QRCode(tmp, { text: text, width: 64, height: 64, correctLevel: QRCode.CorrectLevel.M });
+  var m = q._oQRCode, n = m.getModuleCount(), cell = Math.max(3, Math.floor(target / (n + 8))), size = cell * (n + 8);
+  var c = document.createElement('canvas'); c.width = size; c.height = size;
+  var g = c.getContext('2d');
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, size, size); g.fillStyle = '#000000';
+  for (var r = 0; r < n; r++) for (var k = 0; k < n; k++) if (m.isDark(r, k)) g.fillRect((k + 4) * cell, (r + 4) * cell, cell, cell);
+  c.setAttribute('role', 'img'); c.setAttribute('aria-label', '成績 QR Code');
+  return c;
+}
+var handList = [], handIdx = 0, handCode = '';
+function showHand() {
+  var rec = handList[handIdx]; if (!rec) return;
+  handCode = ASGC.encode(rec);
+  var box = $('hqBox'); box.innerHTML = '';
+  try { box.appendChild(qrCanvas(handCode, 760)); } catch (e) { box.appendChild(el('p', '', 'QR Code 畫不出來，請老師用「手動登記」。')); }
+  $('hqWho').textContent = rec.cls + (rec.seat ? ' ' + rec.seat + ' 號' : '');
+  $('hqScore').textContent = rec.score + ' 分';
+  var d = new Date(rec.at);
+  $('hqWhen').textContent = d.getFullYear() + '/' + pad2(d.getMonth() + 1) + '/' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + (rec.q ? '' : '　（舊紀錄，只有總分）');
+  $('hqOlder').disabled = handIdx >= handList.length - 1;
+  $('hqNewer').disabled = handIdx <= 0;
+  $('hqTip').textContent = '';
+}
+function openHand(list, nav) {
+  handList = list; handIdx = 0;
+  if (!handList.length) return;
+  $('hqNav').hidden = !nav || handList.length < 2;
+  showHand(); openOv('ovHand');
+}
+function refreshHandOld() { var has = DB.records.length > 0; $('btnHandOld').hidden = !has; $('handOldGap').hidden = !has; }
+$('btnHand').addEventListener('click', function () { if (lastRec) openHand([lastRec], false); });
+$('btnHandOld').addEventListener('click', function () { openHand(DB.records.slice().sort(function (a, b) { return b.at - a.at; }), true); });
+$('hqOlder').addEventListener('click', function () { if (handIdx < handList.length - 1) { handIdx++; showHand(); } });
+$('hqNewer').addEventListener('click', function () { if (handIdx > 0) { handIdx--; showHand(); } });
+$('hqClose').addEventListener('click', function () { closeOv('ovHand'); });
+$('hqCopy').addEventListener('click', function () {
+  var tip = $('hqTip');
+  function done(ok) { tip.textContent = ok ? '已複製成績碼，可以貼到老師專區的「貼上成績碼」。' : handCode; }
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(handCode).then(function () { done(true); }, function () { done(false); });
+    else done(false);
+  } catch (e) { done(false); }
+});
+refreshHandOld();
 $('qrImg').src = svgUrl(QRSVG);
 $('qrUrl').textContent = GAME_URL;
 $('btnQr').addEventListener('click', function () { openOv('ovQr'); });
 $('qrClose').addEventListener('click', function () { closeOv('ovQr'); });
 Array.prototype.forEach.call(document.querySelectorAll('.ov'), function (ov) {
-  ov.addEventListener('click', function (ev) { if (ev.target === ov && (ov.id === 'ovCredits' || ov.id === 'ovQr')) closeOv(ov.id); });
+  ov.addEventListener('click', function (ev) { if (ev.target === ov && (ov.id === 'ovCredits' || ov.id === 'ovQr' || ov.id === 'ovHand')) closeOv(ov.id); });
 });
 
 /* ---------- 鍵盤（有實體鍵盤時可以直接打字） ---------- */
 document.addEventListener('keydown', function (ev) {
   if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
-  if (ev.key === 'Escape') { ['ovCredits', 'ovQr', 'ovAsk'].forEach(function (id) { if ($(id).classList.contains('on')) closeOv(id); }); return; }
+  if (ev.key === 'Escape') { ['ovCredits', 'ovQr', 'ovAsk', 'ovHand'].forEach(function (id) { if ($(id).classList.contains('on')) closeOv(id); }); return; }
   if (current !== 'scrPlay' || anyOv() || !G || !G.q) return;
   var k = ev.key || '', onButton = document.activeElement && document.activeElement.tagName === 'BUTTON';
   if (/^[a-zA-Z]$/.test(k)) {
     if (G.q.done) return;
     ac();
     var t = findTile(k.toLowerCase());
-    if (t) pressTile(t); else wrong(null);
+    if (t) pressTile(t); else wrong(null, k.toLowerCase());
     ev.preventDefault();
   } else if ((k === ' ' || k === 'Enter') && !onButton) {
     if (G.q.done) advance(); else { say(G.q.w); reAnim($('btnSay'), 'ping'); }
@@ -1058,7 +1179,7 @@ document.addEventListener('keydown', function (ev) {
 
 window.addEventListener('pagehide', function () { stopSpeed(); clearTimers(); });
 /* 測試用 */
-window.__ASG = { get G() { return G; }, get DB() { return DB; }, said: SAID, src: SRC, words: WORDS, levels: LEVELS, pickBlanks: pickBlanks, makeQuestion: makeQuestion };
+window.__ASG = { get G() { return G; }, get DB() { return DB; }, get handCode() { return handCode; }, get lastRec() { return lastRec; }, said: SAID, src: SRC, words: WORDS, levels: LEVELS, pickBlanks: pickBlanks, makeQuestion: makeQuestion };
 })();
 </script>
 </body>

@@ -1,67 +1,18 @@
 /* 動物拼字探險隊：自動測試（要 Playwright）。
    用法：node animal-spelling/tests/play.js [輸出截圖的資料夾]
-   會實際把三關玩完（全對、每題點錯一次、每題用一次提示）、玩極速挑戰、檢查音檔與各種螢幕尺寸的版面。 */
+   會實際把三關玩完（全對、每題點錯一次、每題用一次提示）、檢查「交成績給老師」的 QR Code 讀得回每一題的對錯、
+   玩極速挑戰、檢查音檔與各種螢幕尺寸的版面。老師專區的測試在 teacher.js。 */
 const { chromium } = require('playwright');
 const path = require('path');
-const fs = require('fs');
+const T = require('./lib');
+const { ok, shot, start, solve, playAll, playLevels, endInfo, readQr } = T;
 
 const URL_ = 'file://' + path.resolve(__dirname, '..', 'index.html');
-const SHOTS = process.argv[2] || '';
-let failed = 0, passed = 0;
-function ok(cond, msg) { if (cond) { passed++; } else { failed++; console.log('  ✗ ' + msg); } }
-async function shot(page, name) { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, name + '.png') }); } }
-
-async function open(browser, vp) {
-  const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: 1 });
-  const page = await ctx.newPage();
-  const errors = [];
-  page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
-  page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
-  await page.goto(URL_);
-  return { ctx, page, errors };
-}
-async function start(page, cls, seat) {
-  await page.click('#clsChips button:has-text("' + cls + '")');
-  if (seat) await page.fill('#inSeat', seat);
-  await page.click('#btnStart');
-  await page.waitForSelector('#scrLearn.on');
-}
-/* 把目前這一題拼完。mode: perfect | wrong（每題先點錯一次）| hint（每題用一次提示） */
-async function solve(page, mode) {
-  await page.waitForFunction(() => window.__ASG.G && window.__ASG.G.q && !window.__ASG.G.q.done);
-  let first = true;
-  for (;;) {
-    const st = await page.evaluate(() => { const q = window.__ASG.G.q; return q ? { done: q.done, need: q.done ? '' : q.w.charAt(q.blanks[q.pos]), tiles: q.tiles } : null; });
-    if (!st || st.done) break;
-    if (first && mode === 'wrong') {
-      const bad = await page.evaluate((need) => { const t = [...document.querySelectorAll('#tray .tile')].find((b) => !b.disabled && b.dataset.c !== need); return t ? t.dataset.c : null; }, st.need);
-      ok(bad, '找不到可以點錯的字母');
-      await page.click('#tray .tile:not([disabled])[data-c="' + bad + '"]');
-    }
-    if (first && mode === 'hint') { await page.click('#btnHint'); first = false; continue; }
-    first = false;
-    await page.click('#tray .tile:not([disabled])[data-c="' + st.need + '"]');
-  }
-}
-async function playAll(page, mode) {
-  await page.click('#btnGo');
-  for (let lv = 0; lv < 3; lv++) {
-    await page.waitForSelector('#scrIntro.on');
-    await page.click('#introGo');
-    for (let i = 0; i < 8; i++) {
-      await solve(page, mode);
-      await page.click('#btnNext');
-    }
-  }
-  await page.waitForSelector('#scrEnd.on');
-  await page.waitForTimeout(1500);
-  return page.evaluate(() => ({ score: +document.getElementById('endScore').textContent, who: document.getElementById('endWho').textContent, rank: document.getElementById('endRank').textContent,
-    perfect: document.getElementById('stPerfect').textContent, zoo: document.getElementById('zooCount').textContent, board: document.querySelectorAll('#board li').length,
-    review: document.querySelectorAll('#review button').length, recs: window.__ASG.DB.records.length }));
-}
+const open = (browser, vp) => T.open(browser, URL_, vp);
+const ASGC = T.loadCodec();
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await T.launch(chromium);
 
   /* 1. 開始畫面、班級必填、先聽一聽、三關全對 = 100 分 */
   {
@@ -78,6 +29,15 @@ async function playAll(page, mode) {
     await page.click('#btnStart');
     ok(await page.isVisible('#scrStart.on'), '只打空白不算有填班級');
     await page.fill('#inCls', '');
+    await page.click('#clsChips button:has-text("五甲")');
+    await page.click('#btnStart');
+    ok(await page.isVisible('#scrStart.on'), '沒填座號不應該進入遊戲');
+    ok((await page.textContent('#startMsg')).includes('座號'), '沒填座號要有提示');
+    await page.fill('#inSeat', '0');
+    await page.click('#btnStart');
+    ok(await page.isVisible('#scrStart.on'), '座號 0 不算有填');
+    ok(await page.isHidden('#btnHandOld'), '還沒有成績時不顯示「交成績給老師」');
+    ok((await page.getAttribute('#lnkTeacher', 'href')) === 'teacher.html', '開始畫面要有老師專區的連結');
     await start(page, '五甲', '7');
     ok((await page.textContent('#learnWho')) === '五甲 7 號', '先聽一聽要顯示班級座號');
     await page.click('.lcard[data-w="zebra"]');
@@ -106,6 +66,24 @@ async function playAll(page, mode) {
     ok(r.review === 0, '全對不應該有要再練習的字');
     ok(r.board === 1 && r.recs === 1, '排行榜應該有 1 筆');
     await shot(page, '10-end-100');
+    /* 每一題的對錯、交成績給老師 */
+    const ans = await page.evaluate(() => [...document.querySelectorAll('#ans tbody tr')].map((tr) => [...tr.children].map((td) => td.textContent.trim())));
+    ok(ans.length === 8 && ans.every((row) => row.length === 4 && row.slice(1).every((c) => c.startsWith('✓'))), '全對：每一題的對錯要 8 列都是 ✓：' + JSON.stringify(ans));
+    await page.click('#btnHand'); await page.waitForSelector('#ovHand.on');
+    const code = await page.evaluate(() => window.__ASG.handCode);
+    ok((await readQr(page, '#hqBox canvas')) === code, 'QR Code 讀回來要和成績碼一樣');
+    const dec = ASGC.decode(code);
+    ok(dec.ok && dec.rec.cls === '五甲' && dec.rec.seat === '7' && dec.rec.score === 100, '成績碼：五甲 7 號 100 分 ' + JSON.stringify(dec.ok && [dec.rec.cls, dec.rec.seat, dec.rec.score]));
+    ok(dec.ok && dec.rec.items.length === 24 && dec.rec.items.every((it) => it.perfect) && String(dec.rec.sum.lv) === '24,32,40', '成績碼裡 24 題都一次拼對');
+    ok(dec.ok && dec.rec.items.map((it) => it.w).join() === r.log.map((x) => x.w).join(), '成績碼的題目順序要和實際作答一樣');
+    ok(/^[\x21-\x7e]+$/.test(code) && code.length < 400, '成績碼只有英數字和符號、不超過 400 個字：' + code.length);
+    ok((await page.textContent('#hqWho')) === '五甲 7 號' && (await page.textContent('#hqScore')) === '100 分', 'QR Code 下面要寫班級座號和分數');
+    ok(await page.isHidden('#hqNav'), '剛玩完只有這一次，不用上一次／下一次');
+    const box = await page.evaluate(() => { const r = document.querySelector('#hqBox canvas').getBoundingClientRect(); return { w: r.width, h: r.height, in: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight }; });
+    ok(box.in && box.w >= 300 && Math.abs(box.w - box.h) < 1, 'QR Code 要整個在畫面裡、夠大、正方形：' + JSON.stringify(box));
+    await shot(page, '10b-hand');
+    await page.keyboard.press('Escape');
+    ok(await page.isHidden('#ovHand'), '按 Esc 關掉 QR Code');
     await page.click('#btnCredits2'); await page.waitForSelector('#ovCredits.on'); await shot(page, '11-credits');
     ok((await page.textContent('#crBody')).includes('Dvortygirl') && (await page.textContent('#crBody')).includes('ElevenLabs'), '來源表要列出錄音者與 ElevenLabs');
     await page.click('#crClose');
@@ -117,10 +95,20 @@ async function playAll(page, mode) {
   for (const mode of ['wrong', 'hint']) {
     console.log('2 ' + mode);
     const { ctx, page, errors } = await open(browser, { width: 768, height: 1024 });
-    await start(page, '六甲', '');
+    await start(page, '六甲', '09');
     const r = await playAll(page, mode);
     ok(r.score === 76, mode + ' 應該 76 分，實際 ' + r.score);
-    ok(r.who === '六甲', '沒填座號只顯示班級：' + r.who);
+    ok(r.who === '六甲 9 號', '成績單班級座號（09 → 9）：' + r.who);
+    /* 成績碼要記下每一題錯在哪裡 */
+    await page.click('#btnHand'); await page.waitForSelector('#ovHand.on');
+    const code = await readQr(page, '#hqBox canvas'), dec = ASGC.decode(code);
+    ok(dec.ok && dec.rec.score === 76 && String(dec.rec.sum.lv) === '16,24,32', mode + ' 成績碼各關分數：' + (dec.ok && dec.rec.sum.lv));
+    ok(dec.ok && dec.rec.items.every((it, i) => it.w === r.log[i].w && JSON.stringify(it.wr) === JSON.stringify(r.log[i].wr) && JSON.stringify(it.hp) === JSON.stringify(r.log[i].hp)),
+      mode + ' 成績碼記下的點錯字母、提示位置要和實際操作一樣');
+    ok(dec.ok && (mode === 'wrong' ? dec.rec.sum.miss === 24 && dec.rec.sum.hints === 0 : dec.rec.sum.miss === 0 && dec.rec.sum.hints === 24), mode + ' 點錯／提示次數');
+    await page.click('#hqClose');
+    const ans = await page.evaluate(() => [...document.querySelectorAll('#ans tbody td')].map((td) => td.textContent.trim()).filter((t) => t.startsWith('✗')));
+    ok(ans.length === 24 && ans.every((t) => t.includes(mode === 'wrong' ? '點錯 1 次' : '提示 1 次')), mode + ' 每一題的對錯要寫出原因：' + ans[0]);
     ok(r.perfect === '0 / 24', '一次拼對應該 0：' + r.perfect);
     ok(r.zoo.includes('0 / 8'), '動物園應該 0 隻：' + r.zoo);
     ok(r.review === 8, '8 個字都要列在再練習：' + r.review);
@@ -128,11 +116,23 @@ async function playAll(page, mode) {
     /* 再玩一次，排行榜兩筆 */
     if (mode === 'wrong') {
       await page.click('#btnAgain'); await page.waitForSelector('#scrIntro.on');
-      for (let lv = 0; lv < 3; lv++) { await page.waitForSelector('#scrIntro.on'); if (lv === 1) await shot(page, '06-intro2'); await page.click('#introGo'); for (let i = 0; i < 8; i++) { await solve(page, 'perfect'); if (lv === 2 && i === 0) { await page.waitForTimeout(700); await shot(page, '09-l3-done'); } await page.click('#btnNext'); } }
-      await page.waitForSelector('#scrEnd.on');
+      await playLevels(page, 'perfect', async (what, lv, i) => {
+        if (what === 'intro' && lv === 1) await shot(page, '06-intro2');
+        if (what === 'done' && lv === 2 && i === 0) { await page.waitForTimeout(700); await shot(page, '09-l3-done'); }
+      });
       const n = await page.evaluate(() => document.querySelectorAll('#board li').length);
       ok(n === 2, '排行榜應該 2 筆：' + n);
       ok(await page.evaluate(() => document.querySelector('#board li').classList.contains('me')), '100 分那筆要排第一並標示');
+      /* 回到開始畫面：可以把之前每一次的成績交給老師（上一次／下一次） */
+      await page.click('#btnSwitch'); await page.waitForSelector('#scrStart.on');
+      ok(await page.isVisible('#btnHandOld'), '有成績後開始畫面要有「交成績給老師」');
+      await page.click('#btnHandOld'); await page.waitForSelector('#ovHand.on');
+      ok(await page.isVisible('#hqNav') && (await page.textContent('#hqScore')) === '100 分' && await page.isDisabled('#hqNewer'), '先顯示最近的一次（100 分）');
+      await page.click('#hqOlder');
+      ok((await page.textContent('#hqScore')) === '76 分' && await page.isDisabled('#hqOlder'), '上一次是 76 分');
+      const old = ASGC.decode(await readQr(page, '#hqBox canvas'));
+      ok(old.ok && old.rec.score === 76 && old.rec.sum.miss === 24, '上一次的 QR Code 一樣讀得到每一題');
+      await page.click('#hqClose');
     }
     ok(errors.length === 0, '不應該有錯誤：' + errors.join(' | '));
     await ctx.close();
@@ -276,6 +276,5 @@ async function playAll(page, mode) {
   }
 
   await browser.close();
-  console.log(failed ? `\n${failed} 項失敗（${passed} 項通過）` : `\n全部通過（${passed} 項）`);
-  process.exit(failed ? 1 : 0);
+  T.done();
 })().catch((e) => { console.error(e); process.exit(1); });
