@@ -1,0 +1,26 @@
+/* 產生教案的下載檔（放在 diwali-party/download/，網頁上的「下載 PDF」「下載 Word」按鈕連到這裡）
+ *   在倉庫根目錄：python3 -m http.server 8791 &
+ *   NODE_PATH=$(npm root -g) node diwali-party/make_downloads.js
+ * - diwali-plan.pdf：plan.html 的列印版（A4，和按「列印教案」印出來的一樣）
+ * - diwali-plan-nantou.docx：南投縣主題式教學設計教案公版格式（標楷體，可在 Word 裡改）
+ * 公開倉庫不放老師姓名：PDF 的授課教師寫「本校英語教師」，Word 的設計者欄留白讓老師自己填。
+ * 改了 plan.html 或 nantou/nantou_content.json 之後要重跑。
+ */
+const { chromium } = require('playwright');
+const { execFileSync } = require('child_process');
+const path = require('path'), fs = require('fs');
+const BASE = process.env.BASE || 'http://127.0.0.1:8791/diwali-party';
+const OUT = path.join(__dirname, 'download');
+fs.mkdirSync(OUT, { recursive: true });
+(async () => {
+  const b = await chromium.launch();
+  const p = await b.newPage();
+  await p.goto(BASE + '/plan.html', { waitUntil: 'networkidle' });
+  await p.evaluate(() => document.fonts.ready);
+  await p.pdf({ path: path.join(OUT, 'diwali-plan.pdf'), format: 'A4', printBackground: true, preferCSSPageSize: true });
+  await b.close();
+  // 設計者欄留白（全形空白），老師在 Word 裡自己填
+  execFileSync('node', [path.join(__dirname, 'nantou', 'make_nantou.js'), path.join(OUT, 'diwali-plan-nantou.docx')],
+    { env: { ...process.env, DP_DESIGNER: '　　　　' }, stdio: 'inherit' });
+  console.log('OK', fs.readdirSync(OUT).map(f => f + ' ' + fs.statSync(path.join(OUT, f)).size).join(', '));
+})();
