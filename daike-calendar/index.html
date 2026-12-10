@@ -3044,7 +3044,7 @@ function tickClock(){
 }
 tickClock(); setInterval(tickClock, 20000);
 /* 版本號：看到這個日期＝最新版本（粉色、深色兩種模式都一樣） */
-const APP_VERSION = "專業版 2026.12.10";
+const APP_VERSION = "專業版 2026.12.10b";
 { const v = document.getElementById("appVer"); if(v) v.textContent = APP_VERSION; document.querySelectorAll(".appfoot .ver").forEach(x => x.textContent = "代課・調課查詢 " + APP_VERSION); }
 function setTheme(t){
   const dark = t === "dark";
@@ -7878,12 +7878,12 @@ async function printSign(r, mode){
     const list = by[n].sort((a,b) => a.date.localeCompare(b.date) || (+a.period||0) - (+b.period||0)), s = sum(list);
     const regs = LIVE ? [] : list, lives = LIVE ? list : [];
     const row = (e,i) => { const d = new Date(e.date+"T00:00:00"), lv = isSepFund(e), fee = lv ? liveAmt(e) : feeOf(e);
-      return `<tr><td>${i+1}</td><td>${d.getMonth()+1}/${d.getDate()}</td><td>${DOW[d.getDay()]}</td><td>${e.type==="tutor" ? "全日" : "第" + esc(e.period) + "節"}</td><td>${esc(e.cls)}</td><td>${e.type==="tutor" ? "代理導師" : esc(e.subject||"")}</td><td>${esc(e.other)}</td><td>${esc(e.leaveType||"")}</td><td class="r">${e.type==="tutor" ? RATE_TUTOR : (e.rate||RATE_SUB)}</td><td class="r">${(e.nofee && !lv) ? "0" : fee.toLocaleString("zh-TW")}</td><td class="l">${esc([lv ? `${PAY.isMind(e) ? "身心調適假（預算經費）" : "本土語直播共學"}，另一個會計項目，另外核銷` : "", (e.nofee && !lv) ? "不計費" + (e.exempt ? "：" + e.exempt : "") : "", PAY.backText(e), ...(e.flags||[]), e.stamp, e.fix ? "教務組已更正（" + e.fix.text + "）" : ""].filter(Boolean).join("；"))}</td></tr>`; };
+      return `<tr><td>${i+1}</td><td class="nw">${d.getMonth()+1}/${d.getDate()}</td><td>${DOW[d.getDay()]}</td><td>${e.type==="tutor" ? "全日" : "第" + esc(e.period) + "節"}</td><td>${esc(e.cls)}</td><td>${e.type==="tutor" ? "代理導師" : esc(e.subject||"")}</td><td>${esc(e.other)}</td><td>${esc(e.leaveType||"")}</td><td class="r">${e.type==="tutor" ? RATE_TUTOR : (e.rate||RATE_SUB)}</td><td class="r nw">${(e.nofee && !lv) ? "0" : fee.toLocaleString("zh-TW")}</td><td class="l">${esc([lv ? `${PAY.isMind(e) ? "身心調適假（預算經費）" : "本土語直播共學"}，另一個會計項目，另外核銷` : "", (e.nofee && !lv) ? "不計費" + (e.exempt ? "：" + e.exempt : "") : "", PAY.backText(e), ...(e.flags||[]), e.stamp, e.fix ? "教務組已更正（" + e.fix.text + "）" : ""].filter(Boolean).join("；"))}</td></tr>`; };
     const big = (v) => v ? `新臺幣${bigNum(v)}` : "—";
     const rows = regs.map(row).join("")
-      + (regs.length ? `<tr class="tot"><td colspan="9">校內代課鐘點費 小計${s.d ? "（含代理導師）" : ""}</td><td class="r">${(s.fee+s.tfee).toLocaleString("zh-TW")}</td><td class="l">${big(s.fee+s.tfee)}</td></tr>` : "")
+      + (regs.length ? `<tr class="tot"><td colspan="9">校內代課鐘點費 小計${s.d ? "（含代理導師）" : ""}</td><td class="r nw">${(s.fee+s.tfee).toLocaleString("zh-TW")}</td><td class="l">${big(s.fee+s.tfee)}</td></tr>` : "")
       + (lives.length ? lives.map((e,i) => row(e, regs.length + i)).join("")
-        + `<tr class="tot"><td colspan="9">${SF ? SF.title : ""} 小計</td><td class="r">${s.lfee.toLocaleString("zh-TW")}</td><td class="l">${big(s.lfee)}</td></tr>` : "");
+        + `<tr class="tot"><td colspan="9">${SF ? SF.title : ""} 小計</td><td class="r nw">${s.lfee.toLocaleString("zh-TW")}</td><td class="l">${big(s.lfee)}</td></tr>` : "");
     html += `<div class="sheet"><h1>${roc}　${LIVE ? SF.short : "代課節數"}簽收確認單</h1>
       <p class="sub">南投縣草屯鎮土城國民小學　教師：<b>${esc(n)}</b></p>
       <div class="meta"><span>${LIVE ? `${SF.short} ${s.ln} 節${s.ld ? "、代導 " + s.ld + " 日" : ""}（另一個會計項目）` : `校內代課 ${s.n} 節、代導師 ${s.d} 日`}</span><span>列印日期：${printedAt()}</span></div>
