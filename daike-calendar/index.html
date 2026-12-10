@@ -2974,8 +2974,14 @@ var PAY = (function () {
   /* ---- 本土語直播共學代課費（115.11.23 管理者要求：直播共學請公假時別的老師的代課費要另外計算，是會計帳另外的項目，另外列出、不和校內代課列在一起）
    *      雲端標「本土語直播共學」不計校內代課費的代課／代導師 → 另列這一本；重複登錄的第二筆不算；備註寫「照常計費」的已改回校內代課，不在這裡。 */
   function isLive(e) { return !!e && (e.type === "sub" || e.type === "tutor") && e.exempt === "本土語直播共學" && !e.self && !(e.flags || []).some(function (f) { return /不重複計算/.test(f); }); }
-  function live(ctx, r) {
-    var list = ctx.events.filter(function (e) { return isLive(e) && payYm(e).indexOf(r) === 0; })
+  /* ---- 身心調適假代課鐘點費（115.12.10 會計退件：「身心調適假完全用預算經費」——教育部與地方政府補助的經費，和校內代課分開核銷）
+   *      網站讀資料時（feeFix）把假別是身心調適假的代課標成這一類（exempt＝MIND_EXEMPT、nofee），所以不算進校內代課；這裡另外列一本。 */
+  var MIND_EXEMPT = "身心調適假代課（預算經費）";
+  function isMind(e) { return !!e && e.type === "sub" && e.exempt === MIND_EXEMPT && !e.self && !(e.flags || []).some(function (f) { return /不重複計算/.test(f); }); }
+  function mind(ctx, r) { return sepList(ctx, r, isMind); }
+  function live(ctx, r) { return sepList(ctx, r, isLive); }
+  function sepList(ctx, r, test) {
+    var list = ctx.events.filter(function (e) { return test(e) && payYm(e).indexOf(r) === 0; })
       .sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : (+a.period || 0) - (+b.period || 0); });
     var T = {}, total = 0, n = 0, days = 0;
     list.forEach(function (e) {
@@ -3014,7 +3020,7 @@ var PAY = (function () {
   return { groups: groups, bigNum: bigNum, dow: dow, fmtMD: fmtMD, payUnits: payUnits, unitsText: unitsText, heliCls: heliCls, isHeliSub: isHeliSub,
            days: days, ins: ins, laborEmp: laborEmp, laborEr: laborEr, occEr: occEr, pensionEr: pensionEr, nhiEmp: nhiEmp, nhiEr: nhiEr, suppFee: suppFee, taxWh: taxWh,
            deductFor: deductFor, deductSum: deductSum, deductText: deductText, slots: slots, heli: heli, acct: acct,
-           payYm: payYm, backFrom: backFrom, backText: backText, backLabel: backLabel, setBackNote: setBackNote, isLive: isLive, live: live };
+           payYm: payYm, backFrom: backFrom, backText: backText, backLabel: backLabel, setBackNote: setBackNote, isLive: isLive, live: live, isMind: isMind, mind: mind, MIND_EXEMPT: MIND_EXEMPT };
 })();
 
 /* ---------- 呼叫後端 ---------- */
@@ -3038,7 +3044,7 @@ function tickClock(){
 }
 tickClock(); setInterval(tickClock, 20000);
 /* 版本號：看到這個日期＝最新版本（粉色、深色兩種模式都一樣） */
-const APP_VERSION = "專業版 2026.12.08c";
+const APP_VERSION = "專業版 2026.12.10";
 { const v = document.getElementById("appVer"); if(v) v.textContent = APP_VERSION; document.querySelectorAll(".appfoot .ver").forEach(x => x.textContent = "代課・調課查詢 " + APP_VERSION); }
 function setTheme(t){
   const dark = t === "dark";
@@ -3083,7 +3089,7 @@ async function api0(params){
     await new Promise(ok => setTimeout(ok, 1200 * (i + 1)));
   }
 }
-const fetchData = (name, h, as, fresh) => api({action:"data", name, h, as, fresh: fresh ? "1" : ""}).then(d => { if(d && d.events) d.events.forEach(feeFix); return d; });
+const fetchData = (name, h, as, fresh) => api({action:"data", name, h, as, fresh: fresh ? "1" : ""}).then(d => { if(d && d.events) d.events.forEach(e => feeFix(e, d.heli || state.heli || [])); return d; });
 /* 本土語直播共學代課費只算「直播共學老師」請假的（115.11.27 管理者：「只有代課（直播共學老師）才是放在直播共學的代課費用…代（另兩位本土語老師）的放在一般代課費用，
  * 因為會計科目不同，請特別處理不要出錯」）。直播共學的課（客家語、原住民語）課表上是兩位老師一起上：
  *   ‧ 直播共學老師請假 → 代課費列「本土語直播共學代課費」（另一個會計科目）；
@@ -3095,10 +3101,18 @@ const nameHash = s => { let h = 0x811c9dc5; for(const ch of String(s || "").trim
 const LIVE_T = new Set(["86ccfa3a"]);                          // 本土語直播共學老師（姓名雜湊）
 const isLiveTeacher = n => !!n && LIVE_T.has(nameHash(n));
 const liveLeaverOf = e => !e ? "" : (e.type === "leave" || e.type === "tutorLeave" || e.type === "absent") ? e.who : e.other;   // 這節是誰請假
-function feeFix(e){
+/* 115.12.10 會計第一次退件（11 月短代教師鐘點費）：「身心調適假完全用預算經費」——身心調適假的代課鐘點費由教育部與地方政府補助，
+ * 和校內代課（公假等）分開核銷。讀進來時把「假別是身心調適假」的代課標成另一本（PAY.isMind／PAY.mind），金額照算（405／合班 608），
+ * 只是不算在校內代課鐘點費裡，另外印「身心調適假代課鐘點費」。重複登錄第二筆、假日停課（本來就不計）、費用自理、代合理員額教師課（合理員額經費）不動。
+ * 代導師費（老師請身心調適假那天的代導師）仍算校內代導師費——補助的是「所遺課務代課鐘點費」，這是 Claude 判斷的，會計若說也要改再改。 */
+const MIND_LEAVE_RE = /身心/;
+function feeFix(e, heli){
   if(e && e.exempt === "本土語直播共學" && !e.self && !isLiveTeacher(liveLeaverOf(e))){
     e.exempt = ""; e.liveReg = true;                              // 直播共學的課，但請假的是本土語老師 → 校內代課
     if(!(e.flags || []).some(f => /不重複計算|假日|颱風|停課|停班/.test(f))) e.nofee = false;   // 重複登錄的第二筆、假日停課的照舊不計
+  }
+  if(e && e.type === "sub" && !e.self && !e.nofee && !e.exempt && MIND_LEAVE_RE.test(e.leaveType || "") && !PAY.isHeliSub(e, heli || [])){
+    e.exempt = PAY.MIND_EXEMPT; e.nofee = true; e.mind = true;   // 身心調適假代課：另一本（預算經費）
   }
   return e;
 }
@@ -4543,6 +4557,7 @@ function describe(e){
   const r = describe0(e);
   if(r && e.self && e.type!=="swap") r.f = "費用自理：老師自付，不列入公費";
   else if(r && e.liveReg && !e.nofee && e.type!=="swap") r.f += "（本土語直播共學的課，請假的是本土語老師：算校內代課費，不列直播共學代課費）";
+  else if(r && PAY.isMind(e)) r.f = `身心調適假代課：${yuan(e.rate || RATE_SUB)}，另一個經費（預算經費，另列「身心調適假代課鐘點費」），不算在校內代課費`;
   else if(r && e.nofee && e.type!=="swap") r.f = e.live && e.exempt === "本土語直播共學" && !(e.flags||[]).length ? "本土語直播共學：另一個會計項目（另列「本土語直播共學代課費」），不算在校內代課費" : "這筆不計費（原因寫在下面）";
   return r;
 }
@@ -4632,8 +4647,9 @@ function cellEntry(e){
 
 /* 一段期間的金額統計 */
 function tally(evs){
-  const t = {subN:0, subFee:0, tutorD:0, tutorFee:0, leaveN:0, unN:0, heliN:0, heliFee:0, liveN:0, liveD:0, liveFee:0};
+  const t = {subN:0, subFee:0, tutorD:0, tutorFee:0, leaveN:0, unN:0, heliN:0, heliFee:0, liveN:0, liveD:0, liveFee:0, mindN:0, mindFee:0};
   for(const e of evs){
+    if(PAY.isMind(e)){ t.mindN++; t.mindFee += liveFeeOf(e); continue; }   // 身心調適假代課：預算經費，另一本（115.12.10 會計退件）
     if(PAY.isLive(e)){ if(e.type === "sub") t.liveN++; else t.liveD += (+e.days||1); t.liveFee += liveFeeOf(e); continue; }   // 本土語直播共學：另一個會計科目
     if(e.type === "leave" && isLiveRec(e)){ if(!e.other) t.unN++; continue; }
     if(e.nofee && e.type!=="swap") continue;                // 颱風假、假日、重複的不算
@@ -4652,11 +4668,13 @@ function monthSummary(evs){
     parts.push(`全校代課 ${t.subN} 節，代課費 ${yuan(t.subFee)}`);
     if(t.tutorD) parts.push(`代導師 ${t.tutorD} 日，代導費 ${yuan(t.tutorFee)}`);
     if(t.liveN || t.liveD) parts.push(`本土語直播共學代課 ${t.liveN} 節${t.liveD ? `、代導 ${t.liveD} 日` : ""}，${yuan(t.liveFee)}（另一個會計科目，另外計算）`);
+    if(t.mindN) parts.push(`身心調適假代課 ${t.mindN} 節，${yuan(t.mindFee)}（預算經費，另外計算）`);
     if(t.unN) parts.push(`還沒安排代課 ${t.unN} 筆`);
   }else{
     if(t.subN)   parts.push(`${N}代別人上課 ${t.subN} 節，領 ${yuan(t.subFee)}`);
     if(t.tutorD) parts.push(`${N}代導師 ${t.tutorD} 日，領 ${yuan(t.tutorFee)}`);
     if(t.liveN || t.liveD) parts.push(`${N}代本土語直播共學 ${t.liveN} 節，領 ${yuan(t.liveFee)}（另一個會計科目）`);
+    if(t.mindN) parts.push(`${N}代身心調適假的課 ${t.mindN} 節，領 ${yuan(t.mindFee)}（預算經費，另一本）`);
     if(t.leaveN) parts.push(`${N}請假、由別人代課 ${t.leaveN} 節`);
   }
   return "本月：" + (parts.join("；") || "只有調課紀錄");
@@ -4749,7 +4767,7 @@ function renderYear(){
 const DASH_W = ["一","二","三","四","五"];
 function dashData(r){
   const ev = state.events.filter(e => inRange(e, r));
-  const ok = e => !(e.nofee && e.type !== "swap");
+  const ok = e => !(e.nofee && e.type !== "swap") || PAY.isMind(e);   // 身心調適假代課是另一本經費，照樣是代課
   const subs = ev.filter(e => e.type === "sub" && ok(e)), leaves = ev.filter(e => e.type === "leave" && ok(e));
   const swaps = ev.filter(e => e.type === "swap" && e.dir === "調出");
   const t = tally(ev), absN = ev.filter(e => e.type === "absent").length;
@@ -4858,7 +4876,7 @@ function renderDash(){
 function subLoad(date){
   const ym = String(date || "").slice(0, 7), out = {}; if(!ym) return out;
   const ev = isAll() ? state.events : (state.school || state.events);
-  ev.forEach(e => { if(e.type === "sub" && !e.nofee && e.date.startsWith(ym)) out[e.who] = (out[e.who] || 0) + 1; });
+  ev.forEach(e => { if(e.type === "sub" && (!e.nofee || PAY.isMind(e)) && e.date.startsWith(ym)) out[e.who] = (out[e.who] || 0) + 1; });
   return out;
 }
 /* ---------- 快速指令（10/31）：Ctrl＋K 或 / 打開；輸入老師、日期、序號、功能；也有單鍵快捷鍵 ---------- */
@@ -5329,7 +5347,7 @@ function termMonths(){                       // 本學期包含的月份 [[年, 
 /* ================================================================
  * 排調代課（管理者）：填寫時即時檢查衝突，儲存後寫進雲端表格
  * ================================================================ */
-const LEAVES = ["公假","差假","身心假","事假","家庭照顧假","病假","喪假","產假","其他"];   // 身心假＝身心調適假；代課費一律學校支出；「其他」要寫備註
+const LEAVES = ["公假","差假","身心假","事假","家庭照顧假","病假","喪假","產假","其他"];   // 身心假＝身心調適假：代課鐘點費另列「身心調適假代課鐘點費」（預算經費，115.12.10 會計室）；「其他」要寫備註
 const CLASSES = ["一甲","二甲","三甲","四甲","五甲","六甲","低年級","中年級","高年級"];
 const todayYmd = () => ymd(new Date());
 const newSwapRow = () => ({cls:"",fromDate:"",fromPeriod:"",fromSubject:"",toDate:"",toPeriod:"",toSubject:"",partner:"",auto:{}});
@@ -6744,7 +6762,7 @@ function renderSummary(){
   const m = (k, n, unit, sub) => `<div class="meter"><div class="k">${esc(R + " " + k)}</div><b data-n="${n}" data-u="${esc(unit)}"></b><span>${esc(sub)}</span></div>`;
   $("#summary").innerHTML = isAll()
     ? m("全校代課", t.subN, "節", `代課費 ${yuan(t.subFee)}${hN ? `（含代合理員額教師課 ${hN} 節，這幾節實發依合理員額報表進位計算）` : ""}`) + m("全校代導師", t.tutorD, "日", `代導費 ${yuan(t.tutorFee)}`)
-      + m("合計要發", t.subFee+t.tutorFee, "元", "代課費＋代導費（不含直播共學）") + (t.liveN || t.liveD ? m("本土語直播共學", t.liveFee, "元", `代課 ${t.liveN} 節，另一個會計科目`) : "") + m("還沒安排代課", t.unN, "筆", "請假但代課老師空白")
+      + m("合計要發", t.subFee+t.tutorFee, "元", `代課費＋代導費（不含直播共學${t.mindN ? "、身心調適假" : ""}）`) + (t.liveN || t.liveD ? m("本土語直播共學", t.liveFee, "元", `代課 ${t.liveN} 節，另一個會計科目`) : "") + (t.mindN ? m("身心調適假代課", t.mindFee, "元", `代課 ${t.mindN} 節，預算經費，另一本`) : "") + m("還沒安排代課", t.unN, "筆", "請假但代課老師空白")
     : (() => { const D = heliMineName() && state.meta ? heliMineData(state.range || ymd(new Date()).slice(0,7)) : null;
         return D ? m(`${N}合理員額鐘點費`, D.t.amt, "元", `${D.t.pay} 節 × ${RATE_SUB}（${R}）`) + m(`${N}代別人上課`, t.subN, "節", `另領代課費 ${yuan(t.subFee)}`)
                    + m(`${N}實領`, D.t.amt - D.ic.empTotal - D.mineDed + t.subFee + t.tutorFee, "元", `扣勞保等 ${yuan(D.ic.empTotal + D.mineDed)} 後，含代課費`) + m(`${N}請假、別人代課`, D.t.subN + D.t.none, "節", "不算本人鐘點費")
@@ -7712,6 +7730,7 @@ function totalsFor(evs){
     : [[`${state.viewing}代課`, `${t.subN} 節`, t.subFee], [`${state.viewing}代導師`, `${t.tutorD} 日`, t.tutorFee], [`${state.viewing}合計領`, "", t.subFee + t.tutorFee]];
   if(t.heliN) out.push(["其中代合理員額教師課（合理員額經費，每月加總後進位）", `${t.heliN} 節`, t.heliFee]);
   if(t.liveN || t.liveD) out.push(["本土語直播共學代課（另一個會計科目，不含在上面合計）", `${t.liveN} 節`, t.liveFee]);
+  if(t.mindN) out.push(["身心調適假代課（預算經費，另一本，不含在上面合計）", `${t.mindN} 節`, t.mindFee]);
   return out;
 }
 const whoLabel = () => isAll() ? "全校" : `${state.viewing} 老師`;
@@ -7818,51 +7837,59 @@ $("#openSign").onclick = () => { let r = $("#rangeSel").value; if(!r){ r = ymd(n
 const pubOnly = list => (list || []).filter(e => !e.self);
 /* 115.11.25 管理者要求「所有的直播共學跟代課費都要分列，所以要多其他的按鈕」：
  * 老師簽收單分兩個按鈕——校內代課（mode 省略）只列校內代課；「本土語直播共學簽收單」（mode="live"）只列直播共學。 */
+/* 另一本經費（和校內代課鐘點費分開核銷）：本土語直播共學（115.11.25）、身心調適假（115.12.10 會計退件：「身心調適假完全用預算經費」）。
+ * 簽收單、印領清冊、會計總覽、會計總帳 Excel 都依這張表各印一份；校內代課那一份不含這兩種。 */
+const SEP_FUND = {
+  live: {test: e => PAY.isLive(e), list: (evs, r) => liveOf(evs, r), title: "本土語直播共學代課費", short: "本土語直播共學代課", fund: "本土語直播共學經費", sign: "本土語直播共學簽收單", acct: "本土語直播共學印領清冊", sheet: "本土語直播共學代課費"},
+  mind: {test: e => PAY.isMind(e), list: (evs, r) => mindOf(evs, r), title: "身心調適假代課鐘點費", short: "身心調適假代課", fund: "身心調適假預算經費（教育部及地方政府補助）", sign: "身心調適假簽收單", acct: "身心調適假印領清冊", sheet: "身心調適假代課鐘點費"}
+};
+const isSepFund = e => PAY.isLive(e) || PAY.isMind(e);
 async function printSign(r, mode){
-  const LIVE = mode === "live";
+  const SF = SEP_FUND[mode] || null, LIVE = !!SF;
   applySettingsAt(r);
   let all;
   try{ all = pubOnly(await allEvents()); } catch(err){ toast("讀取失敗：" + err.message); return; }
   const heliN = LIVE ? 0 : all.filter(e => inPayRange(e, r) && isHeliSub(e) && !e.nofee).length;
   const evs0 = all.filter(e => inPayRange(e, r) && (e.type==="sub" || e.type==="tutor") && !isHeliSub(e));   // 代合理員額教師課屬合理員額，在合理員額簽到表簽名
-  const evs = evs0.filter(e => LIVE ? PAY.isLive(e) : !PAY.isLive(e)), otherN = evs0.length - evs.length;
-  if(!evs.length){ toast(LIVE ? `${rangeLabel(r)}沒有本土語直播共學代課紀錄` : `${rangeLabel(r)}沒有校內代課紀錄${otherN ? `（本土語直播共學 ${otherN} 筆請按「本土語直播共學簽收單」）` : ""}${heliN ? `（代合理員額教師課 ${heliN} 節請用「合理員額簽到表」）` : ""}`); return; }
+  const evs = evs0.filter(e => LIVE ? SF.test(e) : !isSepFund(e)), otherN = evs0.length - evs.length;
+  const otherTxt = LIVE ? "" : Object.values(SEP_FUND).map(F => { const k = evs0.filter(F.test).length; return k ? `${F.short} ${k} 筆請按「${F.sign}」` : ""; }).filter(Boolean).join("；");
+  if(!evs.length){ toast(LIVE ? `${rangeLabel(r)}沒有${SF.short}紀錄` : `${rangeLabel(r)}沒有校內代課紀錄${otherTxt ? `（${otherTxt}）` : ""}${heliN ? `（代合理員額教師課 ${heliN} 節請用「合理員額簽到表」）` : ""}`); return; }
   const by = {}; evs.forEach(e => (by[e.who] ||= []).push(e));
   const names = Object.keys(by).sort((a,b) => a.localeCompare(b, "zh-Hant"));
   const roc = `${+r.slice(0,4)-1911} 年 ${+r.slice(5,7)} 月`;
   /* 115.11.25 管理者要求：本土語直播共學（另一個會計項目）在簽收單上金額分開列清楚，老師確認時才看得懂 */
   const liveAmt = e => e.type === "tutor" ? (e.rate || RATE_TUTOR) * (+e.days || 1) : (e.rate || RATE_SUB);
-  const sum = list => { const s = list.filter(e=>e.type==="sub"&&(LIVE || !e.nofee)), t = list.filter(e=>e.type==="tutor"&&(LIVE || !e.nofee)), L = list.filter(e => PAY.isLive(e));
+  const sum = list => { const s = list.filter(e=>e.type==="sub"&&(LIVE || !e.nofee)), t = list.filter(e=>e.type==="tutor"&&(LIVE || !e.nofee)), L = list.filter(isSepFund);
     const fo = e => LIVE ? liveAmt(e) : feeOf(e);
     return {n:s.length, fee:s.reduce((a,e)=>a+fo(e),0), d:t.reduce((a,e)=>a+(+e.days||1),0), tfee:t.reduce((a,e)=>a+fo(e),0),
             ln:L.filter(e=>e.type==="sub").length, ld:L.filter(e=>e.type==="tutor").reduce((a,e)=>a+(+e.days||1),0), lfee:L.reduce((a,e)=>a+liveAmt(e),0)}; };
   const totals = names.map(n => [n, sum(by[n])]);
   const G = totals.reduce((a,[,s]) => ({n:a.n+s.n, fee:a.fee+s.fee, d:a.d+s.d, tfee:a.tfee+s.tfee, ln:a.ln+s.ln, lfee:a.lfee+s.lfee}), {n:0,fee:0,d:0,tfee:0,ln:0,lfee:0});
-  const voids = evs.filter(e => e.nofee && !PAY.isLive(e)).length, flags = evs.filter(e => (e.flags||[]).length && !e.nofee).length;
-  let html = `<div class="sheet"><h1>南投縣草屯鎮土城國民小學　${roc}${LIVE ? "本土語直播共學代課費" : "校內代課鐘點費"}簽收總表</h1>${LIVE ? `<p class="sub"><b>另一個會計項目，和校內代課鐘點費分開核銷</b></p>` : ""}
+  const voids = evs.filter(e => e.nofee && !isSepFund(e)).length, flags = evs.filter(e => (e.flags||[]).length && !e.nofee).length;
+  let html = `<div class="sheet"><h1>南投縣草屯鎮土城國民小學　${roc}${LIVE ? SF.title : "校內代課鐘點費"}簽收總表</h1>${LIVE ? `<p class="sub"><b>另一個會計項目（${SF.fund}），和校內代課鐘點費分開核銷</b></p>` : ""}
     <p class="sub">計算期間：${r}-01 ～ ${r}-${String(new Date(+r.slice(0,4), +r.slice(5,7), 0).getDate()).padStart(2,"0")}</p>
     <div class="meta"><span>共 ${names.length} 人</span><span>列印日期：${printedAt()}</span></div>
     <table><thead><tr><th style="width:5%">序</th><th style="width:12%">教師</th><th>代課節數</th><th>代課費</th><th>代導師日數</th><th>代導費</th><th>合計（元）</th><th style="width:16%">簽收（簽名）</th><th style="width:11%">日期</th></tr></thead><tbody>
     ${totals.map(([n,s],i) => `<tr style="height:34px"><td>${i+1}</td><td>${esc(n)}</td><td>${s.n} 節</td><td class="r">${s.fee.toLocaleString("zh-TW")}</td><td>${s.d ? s.d + " 日" : "—"}</td><td class="r">${s.tfee ? s.tfee.toLocaleString("zh-TW") : "—"}</td><td class="r"><b>${(s.fee+s.tfee).toLocaleString("zh-TW")}</b></td><td></td><td></td></tr>`).join("")}
     <tr class="tot"><td colspan="2">合計</td><td>${G.n} 節</td><td class="r">${G.fee.toLocaleString("zh-TW")}</td><td>${G.d} 日</td><td class="r">${G.tfee.toLocaleString("zh-TW")}</td><td class="r">${(G.fee+G.tfee).toLocaleString("zh-TW")}</td><td colspan="2" class="l">新臺幣${bigNum(G.fee+G.tfee)}</td></tr></tbody></table>
-    <p class="note">說明：1. 每節 ${RATE_SUB} 元；合班每節 ${RATE_COMB} 元（${RATE_SUB}×1.5＝${RATE_SUB*1.5} 進位），但代的是協同老師的課仍是 ${RATE_SUB} 元；代導師每日 ${RATE_TUTOR} 元。2. 重複登錄只算一次；颱風假、國定假日當天的紀錄，以及由其他經費支應的紀錄，不列入本表的合計；${LIVE ? "本表只列本土語直播共學（另一個會計項目），校內代課鐘點費請看「老師簽收單」" : `本土語直播共學代課費是另一個會計項目，不在本表，請按「本土語直播共學簽收單」另外列印${otherN ? `（本月 ${otherN} 筆）` : ""}`}${voids ? `（本月有 ${voids} 筆不計費，明細見各人頁面）` : ""}。${[flags ? `本月有 ${flags} 筆標「⚠」需確認（例如衝堂），請教務組確認後再送出。` : "", "各人代課明細附於後頁，請老師核對後簽名。", heliN ? `代合理員額教師（${esc((state.heli||[]).join("、"))}）的課 ${heliN} 節屬合理員額經費，不列入本表，請代課老師在「合理員額簽到表」簽名。` : ""].filter(Boolean).map((t, i) => `${i + 3}. ${t}`).join(" ")}</p>
+    <p class="note">說明：1. 每節 ${RATE_SUB} 元；合班每節 ${RATE_COMB} 元（${RATE_SUB}×1.5＝${RATE_SUB*1.5} 進位），但代的是協同老師的課仍是 ${RATE_SUB} 元；代導師每日 ${RATE_TUTOR} 元。2. 重複登錄只算一次；颱風假、國定假日當天的紀錄，以及由其他經費支應的紀錄，不列入本表的合計；${LIVE ? `本表只列${SF.short}（${SF.fund}，另一個會計項目），校內代課鐘點費請看「老師簽收單」` : `本土語直播共學代課費、身心調適假代課鐘點費是另外的會計項目，不在本表${otherTxt ? `（本月${otherTxt}另外列印）` : ""}`}${voids ? `（本月有 ${voids} 筆不計費，明細見各人頁面）` : ""}。${[flags ? `本月有 ${flags} 筆標「⚠」需確認（例如衝堂），請教務組確認後再送出。` : "", "各人代課明細附於後頁，請老師核對後簽名。", heliN ? `代合理員額教師（${esc((state.heli||[]).join("、"))}）的課 ${heliN} 節屬合理員額經費，不列入本表，請代課老師在「合理員額簽到表」簽名。` : ""].filter(Boolean).map((t, i) => `${i + 3}. ${t}`).join(" ")}</p>
     </div>`;   /* 10/31 主計提醒：自製表格不放核章欄（查核時空白核章欄會有問題） */
   names.forEach(n => {
     const list = by[n].sort((a,b) => a.date.localeCompare(b.date) || (+a.period||0) - (+b.period||0)), s = sum(list);
     const regs = LIVE ? [] : list, lives = LIVE ? list : [];
-    const row = (e,i) => { const d = new Date(e.date+"T00:00:00"), lv = PAY.isLive(e), fee = lv ? liveAmt(e) : feeOf(e);
-      return `<tr><td>${i+1}</td><td>${d.getMonth()+1}/${d.getDate()}</td><td>${DOW[d.getDay()]}</td><td>${e.type==="tutor" ? "全日" : "第" + esc(e.period) + "節"}</td><td>${esc(e.cls)}</td><td>${e.type==="tutor" ? "代理導師" : esc(e.subject||"")}</td><td>${esc(e.other)}</td><td>${esc(e.leaveType||"")}</td><td class="r">${e.type==="tutor" ? RATE_TUTOR : (e.rate||RATE_SUB)}</td><td class="r">${(e.nofee && !lv) ? "0" : fee.toLocaleString("zh-TW")}</td><td class="l">${esc([lv ? "本土語直播共學（另一個會計項目，另外核銷）" : "", (e.nofee && !lv) ? "不計費" + (e.exempt ? "：" + e.exempt : "") : "", PAY.backText(e), ...(e.flags||[]), e.stamp, e.fix ? "教務組已更正（" + e.fix.text + "）" : ""].filter(Boolean).join("；"))}</td></tr>`; };
+    const row = (e,i) => { const d = new Date(e.date+"T00:00:00"), lv = isSepFund(e), fee = lv ? liveAmt(e) : feeOf(e);
+      return `<tr><td>${i+1}</td><td>${d.getMonth()+1}/${d.getDate()}</td><td>${DOW[d.getDay()]}</td><td>${e.type==="tutor" ? "全日" : "第" + esc(e.period) + "節"}</td><td>${esc(e.cls)}</td><td>${e.type==="tutor" ? "代理導師" : esc(e.subject||"")}</td><td>${esc(e.other)}</td><td>${esc(e.leaveType||"")}</td><td class="r">${e.type==="tutor" ? RATE_TUTOR : (e.rate||RATE_SUB)}</td><td class="r">${(e.nofee && !lv) ? "0" : fee.toLocaleString("zh-TW")}</td><td class="l">${esc([lv ? `${PAY.isMind(e) ? "身心調適假（預算經費）" : "本土語直播共學"}，另一個會計項目，另外核銷` : "", (e.nofee && !lv) ? "不計費" + (e.exempt ? "：" + e.exempt : "") : "", PAY.backText(e), ...(e.flags||[]), e.stamp, e.fix ? "教務組已更正（" + e.fix.text + "）" : ""].filter(Boolean).join("；"))}</td></tr>`; };
     const big = (v) => v ? `新臺幣${bigNum(v)}` : "—";
     const rows = regs.map(row).join("")
       + (regs.length ? `<tr class="tot"><td colspan="9">校內代課鐘點費 小計${s.d ? "（含代理導師）" : ""}</td><td class="r">${(s.fee+s.tfee).toLocaleString("zh-TW")}</td><td class="l">${big(s.fee+s.tfee)}</td></tr>` : "")
       + (lives.length ? lives.map((e,i) => row(e, regs.length + i)).join("")
-        + `<tr class="tot"><td colspan="9">本土語直播共學代課費 小計</td><td class="r">${s.lfee.toLocaleString("zh-TW")}</td><td class="l">${big(s.lfee)}</td></tr>` : "");
-    html += `<div class="sheet"><h1>${roc}　${LIVE ? "本土語直播共學代課" : "代課節數"}簽收確認單</h1>
+        + `<tr class="tot"><td colspan="9">${SF ? SF.title : ""} 小計</td><td class="r">${s.lfee.toLocaleString("zh-TW")}</td><td class="l">${big(s.lfee)}</td></tr>` : "");
+    html += `<div class="sheet"><h1>${roc}　${LIVE ? SF.short : "代課節數"}簽收確認單</h1>
       <p class="sub">南投縣草屯鎮土城國民小學　教師：<b>${esc(n)}</b></p>
-      <div class="meta"><span>${LIVE ? `本土語直播共學代課 ${s.ln} 節${s.ld ? "、代導 " + s.ld + " 日" : ""}（另一個會計項目）` : `校內代課 ${s.n} 節、代導師 ${s.d} 日`}</span><span>列印日期：${printedAt()}</span></div>
+      <div class="meta"><span>${LIVE ? `${SF.short} ${s.ln} 節${s.ld ? "、代導 " + s.ld + " 日" : ""}（另一個會計項目）` : `校內代課 ${s.n} 節、代導師 ${s.d} 日`}</span><span>列印日期：${printedAt()}</span></div>
       <table><thead><tr><th style="width:4%">序</th><th style="width:7%">日期</th><th style="width:5%">星期</th><th style="width:7%">節次</th><th style="width:7%">班級</th><th style="width:14%">科目</th><th style="width:10%">代誰的課</th><th style="width:6%">假別</th><th style="width:8%">每節／日</th><th style="width:8%">金額</th><th>說明</th></tr></thead>
       <tbody>${rows}${false ? `<tr class="tot"><td colspan="9">兩項合計（校內代課 ${(s.fee+s.tfee).toLocaleString("zh-TW")} ＋ 本土語直播共學 ${s.lfee.toLocaleString("zh-TW")}）</td><td class="r">${(s.fee+s.tfee+s.lfee).toLocaleString("zh-TW")}</td><td class="l">${big(s.fee+s.tfee+s.lfee)}</td></tr>` : ""}</tbody></table>
-      <p class="note">本人確認 ${roc}${regs.length ? `校內代課共 <b>${s.n}</b> 節${s.d ? `、代理導師 <b>${s.d}</b> 日` : ""}，合計新臺幣 <b>${(s.fee+s.tfee).toLocaleString("zh-TW")}</b> 元（${bigNum(s.fee+s.tfee)}）` : ""}${s.lfee ? `本土語直播共學代課 <b>${s.ln}</b> 節${s.ld ? `、代導 <b>${s.ld}</b> 日` : ""}，合計新臺幣 <b>${s.lfee.toLocaleString("zh-TW")}</b> 元（${bigNum(s.lfee)}；本土語直播共學經費，另外核銷）` : ""}，以上明細無誤。如有不符，請於簽名前告知教務組更正。</p>
+      <p class="note">本人確認 ${roc}${regs.length ? `校內代課共 <b>${s.n}</b> 節${s.d ? `、代理導師 <b>${s.d}</b> 日` : ""}，合計新臺幣 <b>${(s.fee+s.tfee).toLocaleString("zh-TW")}</b> 元（${bigNum(s.fee+s.tfee)}）` : ""}${s.lfee ? `${SF ? SF.short : ""} <b>${s.ln}</b> 節${s.ld ? `、代導 <b>${s.ld}</b> 日` : ""}，合計新臺幣 <b>${s.lfee.toLocaleString("zh-TW")}</b> 元（${bigNum(s.lfee)}；${SF ? SF.fund : ""}，另外核銷）` : ""}，以上明細無誤。如有不符，請於簽名前告知教務組更正。</p>
       <div class="sign"><div>教師簽名：</div><div>日期：　　　年　　　月　　　日</div></div></div>`;
   });
   printSheets(html);
@@ -7891,6 +7918,10 @@ function renderMonthly(){
       <p>本土語直播共學請公假時別的老師代課的費用，簽收單、印領清冊都和校內代課分開印。上面選的月份同時套用。</p>
       <div class="mrow"><button class="btn" type="button" id="lvSign" title="只列本土語直播共學，印給代課老師核對、簽名">本土語直播共學簽收單（列印／PDF）</button>
         <button class="btn ghost" type="button" id="lvAcct" title="只列本土語直播共學，送出納、會計另外核銷">本土語直播共學印領清冊（列印／PDF）</button></div></div>
+    <div class="heli-panel live-panel"><h3>身心調適假代課鐘點費 <span>（預算經費，和校內代課分開核銷）</span></h3>
+      <p>老師請身心調適假、別的老師代課的鐘點費，會計室 115/12/10 說明全部用預算經費（教育部及地方政府補助），簽收單、印領清冊都和校內代課分開印。上面選的月份同時套用。</p>
+      <div class="mrow"><button class="btn" type="button" id="mdSign" title="只列身心調適假的代課，印給代課老師核對、簽名">身心調適假簽收單（列印／PDF）</button>
+        <button class="btn ghost" type="button" id="mdAcct" title="只列身心調適假的代課，送出納、會計另外核銷">身心調適假印領清冊（列印／PDF）</button></div></div>
     ${(state.heli||[]).length ? `<div class="heli-panel"><h3>合理員額代課教師鐘點費 <span>（另一個會計項目：${esc(state.heli.join("、"))}）</span></h3>
       <p>依課表逐節計算；合班且只有一位老師上的課 ×1.5。上面選的月份同時套用。簽到表月初印給老師簽，月底印清冊送出納、會計。</p>
       <div class="mrow"><button class="btn" type="button" id="hSignIn">合理員額簽到表（列印）</button>
@@ -7926,12 +7957,23 @@ function renderMonthly(){
   $("#mSign").onclick = () => printSign($("#mSel").value);
   $("#lvSign").onclick = () => printSign($("#mSel").value, "live");
   $("#lvAcct").onclick = () => printAcct($("#mSel").value, "live");
+  $("#mdSign").onclick = () => printSign($("#mSel").value, "mind");
+  $("#mdAcct").onclick = () => printAcct($("#mSel").value, "mind");
   $("#mAcct").onclick = () => printAcct($("#mSel").value);
   $("#mExcel").onclick = () => { $("#rangeSel").value = $("#mSel").value; $("#dlExcel").click(); };
   $("#mAcctX").onclick = () => acctExcel($("#mSel").value);
 }
 /* 會計總覽：選定月份的金額，依老師、依假別；同一份資料用三種方式加總互相核對 */
 function liveOf(evs, r){ return PAY.live({events: pubOnly(evs), rateSub: RATE_SUB, rateTutor: RATE_TUTOR}, r); }   // 本土語直播共學代課費（另一個會計項目）
+function mindOf(evs, r){ return PAY.mind({events: pubOnly(evs), rateSub: RATE_SUB, rateTutor: RATE_TUTOR}, r); }   // 身心調適假代課鐘點費（預算經費，115.12.10）
+function mindHtml(r){
+  const L = mindOf(state.events, r); if(!L.list.length) return "";
+  const f = v => Number(v).toLocaleString("zh-TW"), names = Object.keys(L.T).sort((a,b) => a.localeCompare(b, "zh-Hant"));
+  return `<div class="acct-back acct-live"><h5>身心調適假代課鐘點費（預算經費，和校內代課分開核銷）共 ${L.n} 節 ${f(L.total)} 元</h5>
+    <ul>${names.map(n => `<li><b>${esc(n)}</b>：${L.T[n].n} 節　<b>${f(L.T[n].amt)}</b> 元
+      <small>（${L.T[n].list.map(e => `${fmtMD(e.date)} 第${e.period}節 ${e.cls||""} ${e.subject||""}，代 ${e.other||""}${e.id ? "，" + e.id : ""}${PAY.backFrom(e) ? "，前期補發" : ""}`).map(esc).join("；")}）</small></li>`).join("")}</ul>
+    <p class="hint" style="margin:4px 0 0">115.12.10 會計室：身心調適假的代課鐘點費全部用預算經費，不含在上面「校內代課」的應發合計裡；請用下面「身心調適假簽收單」「身心調適假印領清冊」另外印，會計總帳 Excel 也是另外一張。</p></div>`;
+}
 function liveHtml(r){
   const L = liveOf(state.events, r); if(!L.list.length) return "";
   const f = v => Number(v).toLocaleString("zh-TW"), names = Object.keys(L.T).sort((a,b) => a.localeCompare(b, "zh-Hant"));
@@ -7949,7 +7991,8 @@ function renderAcct(r){
   const okAll = A.total === A.byTeacher && A.total === A.recSum && A.total === A.byLeave;
   const names = Object.keys(A.T).sort((a,b) => ((state.heli||[]).includes(a) - (state.heli||[]).includes(b)) || a.localeCompare(b, "zh-Hant"));
   const leaves = Object.entries(A.L).sort((a,b) => b[1].amt - a[1].amt);
-  if(!names.length){ box.innerHTML = `<div class="acct-head"><h4>${roc} 會計總覽</h4></div><p class="hint" style="margin:6px 0 0">這個月沒有要發的校內代課費、代導費。</p>${liveHtml(r)}`; return; }
+  const sepN = state.events.filter(e => (e.type === "sub" || e.type === "tutor") && isSepFund(e) && PAY.payYm(e).indexOf(r) === 0).length;   // 另一本經費的不是「不計費」
+  if(!names.length){ box.innerHTML = `<div class="acct-head"><h4>${roc} 會計總覽</h4></div><p class="hint" style="margin:6px 0 0">這個月沒有要發的校內代課費、代導費。</p>${liveHtml(r)}${mindHtml(r)}`; return; }
   box.innerHTML = `<div class="acct-head"><h4>${roc} 會計總覽</h4><span>依目前資料即時計算${$("#updated").textContent ? "・" + esc($("#updated").textContent) : ""}</span></div>
     <div class="acct-kpi">
       <div><span class="k">代課</span><b>${f(A.n)}<small>節</small></b></div>
@@ -7961,7 +8004,7 @@ function renderAcct(r){
       <span class="${okAll ? "ok" : "bad"}">${okAll ? "✓" : "✗"} 核對：依老師 ${f(A.byTeacher)}＝逐筆明細 ${f(A.recSum)}＝依假別 ${f(A.byLeave)}${okAll ? "，三方一致" : "，不一致，請先不要送出"}</span>
       ${A.flagN ? `<span class="w">⚠ 待確認 ${A.flagN} 筆</span>` : `<span>沒有待確認的項目</span>`}
       ${A.back.length ? `<span class="w">含前期補發 ${A.back.length} 筆 ${f(A.backAmt)} 元</span>` : ""}${A.out.length ? `<span>${A.out.length} 筆改到後面月份補發（${f(A.outAmt)} 元，不算在本月）</span>` : ""}
-      ${A.voidN ? `<span>不計費 ${A.voidN} 筆</span>` : ""}${A.fixN ? `<span>管理者修正 ${A.fixN} 筆</span>` : ""}${A.unassigned ? `<span class="w">還沒安排代課 ${A.unassigned} 筆</span>` : ""}${A.heliN ? `<span>代合理員額教師課 ${A.heliN} 節（${A.heliAmt.toLocaleString("zh-TW")} 元）列在下方合理員額</span>` : ""}</div>
+      ${Math.max(0, A.voidN - sepN) ? `<span>不計費 ${A.voidN - sepN} 筆</span>` : ""}${A.fixN ? `<span>管理者修正 ${A.fixN} 筆</span>` : ""}${A.unassigned ? `<span class="w">還沒安排代課 ${A.unassigned} 筆</span>` : ""}${A.heliN ? `<span>代合理員額教師課 ${A.heliN} 節（${A.heliAmt.toLocaleString("zh-TW")} 元）列在下方合理員額</span>` : ""}</div>
     <div class="acct-cols">
       <div class="scroll" tabindex="0" aria-label="表格（可左右捲動）"><table><caption>依老師（和出納會計月報表同一套算法）</caption>
         <thead><tr><th scope="col">姓名</th><th scope="col">一般 ${RATE_SUB}</th><th scope="col">代課他人 ${RATE_SUB}</th><th scope="col">合班 ${RATE_COMB}</th><th scope="col">代導師</th><th scope="col">應領（元）</th><th scope="col">待確認</th></tr></thead>
@@ -7971,7 +8014,7 @@ function renderAcct(r){
         <thead><tr><th scope="col">假別</th><th scope="col">代課節數</th><th scope="col">代導日數</th><th scope="col">金額（元）</th></tr></thead>
         <tbody>${leaves.map(([k,x]) => `<tr><td>${esc(k)}</td><td>${x.n || "–"}</td><td>${x.days || "–"}</td><td><b>${f(x.amt)}</b></td></tr>`).join("")}</tbody>
         <tfoot><tr><td>合計</td><td>${A.n}</td><td>${A.days}</td><td>${f(A.byLeave)}</td></tr></tfoot></table></div>
-    </div>${backHtml(A, r)}${liveHtml(r)}`;
+    </div>${backHtml(A, r)}${liveHtml(r)}${mindHtml(r)}`;
 }
 /* 前期補發（115.11.23）：以前月份漏列、晚交代課單，改在這個月補發的；以及這個月的紀錄改到後面月份補發的 */
 function backHtml(A, r){
@@ -8395,7 +8438,7 @@ const SIG7 = [["製表員",1,3],["出納員",4,5],["勞保承辦人",6,8],["總�
 function buildAcctSheets(K, all, r, A){
   const {wb, NUM, HEAD, TOT, font, center, boxAll, page, col} = K, P = periodOf(r), heli = state.heli || [];
   const inM = all.filter(e => inPayRange(e, r));
-  const subs = inM.filter(e => e.type==="sub" && !isHeliSub(e)).sort((a,b) => a.date.localeCompare(b.date) || (+a.period||0) - (+b.period||0));
+  const subs = inM.filter(e => e.type==="sub" && !isHeliSub(e) && !PAY.isMind(e)).sort((a,b) => a.date.localeCompare(b.date) || (+a.period||0) - (+b.period||0));   // 身心調適假的代課另一張
   const tutors = inM.filter(e => e.type==="tutor").sort((a,b) => a.date.localeCompare(b.date));
   // ---------- 印領清冊 ----------
   const s1 = wb.addWorksheet("校內代課鐘點費", {pageSetup: Object.assign({printTitlesRow:"4:5"}, page), views:[{state:"frozen", ySplit:5, xSplit:1}]});
@@ -9138,11 +9181,12 @@ async function ledgerExcel(r){
 }
 /* 會計總帳 Excel（整本）：下載和月結歸檔共用；回傳 {wb, K, name}，沒有資料回 null */
 /* 本土語直播共學代課費（另一個會計項目，115.11.23）：一張印領清冊＋逐筆明細 */
-function buildLiveSheet(K, LV, r){
+function buildLiveSheet(K, LV, r, F){
   if(!LV.list.length) return null;
-  const P = periodOf(r), ws = K.wb.addWorksheet("本土語直播共學代課費", {pageSetup: Object.assign({}, K.page)});
+  F = F || SEP_FUND.live;
+  const P = periodOf(r), ws = K.wb.addWorksheet(F.sheet, {pageSetup: Object.assign({}, K.page)});
   ws.columns = [12,8,10,12,14,60].map(w => ({width:w}));
-  K.title(ws, 6, `${P.mon}月本土語直播共學代課費（另一個會計項目，和校內代課分開核銷）`, P.text);
+  K.title(ws, 6, `${P.mon}月${F.title}（另一個會計項目：${F.fund}，和校內代課分開核銷）`, P.text);
   K.head(ws, 4, ["員工姓名","節數","代導師日數","金額","簽收","明細（日期、節次、班級、代誰）"]);
   let row = 5; const names = Object.keys(LV.T).sort((a,b) => a.localeCompare(b, "zh-Hant"));
   names.forEach(n => { const t = LV.T[n];
@@ -9151,15 +9195,15 @@ function buildLiveSheet(K, LV, r){
   ws.getRow(row).values = [`共 ${names.length} 人`, LV.n, LV.days, {formula: `SUM(D5:D${row-1})`, result: LV.total}, "", `新臺幣${bigNum(LV.total)}`];
   for(let i=4; i<=row; i++) ws.getRow(i).eachCell({includeEmpty:true}, (c, cc) => { if(cc<=6){ c.font = K.font({size:10, bold: i===4 || i===row}); if(cc===4) c.numFmt = K.NUM; c.alignment = cc===6 ? {wrapText:true, vertical:"middle"} : {horizontal:"center", vertical:"middle"}; if(i===row) c.fill = K.TOT; } });
   K.boxAll(ws, 4, 1, row, 6);
-  ws.mergeCells(row+2, 1, row+2, 6); ws.getCell(row+2, 1).value = "註：本土語直播共學屬另一個經費項目，金額不含在「校內代課鐘點費」與總表合計裡，請另外核銷。";
+  ws.mergeCells(row+2, 1, row+2, 6); ws.getCell(row+2, 1).value = `註：${F === SEP_FUND.mind ? "身心調適假的代課鐘點費全部用預算經費（115.12.10 會計室）" : "本土語直播共學屬另一個經費項目"}，金額不含在「校內代課鐘點費」與總表合計裡，請另外核銷。`;
   ws.getCell(row+2, 1).font = K.font({size:9, color:{argb:"FF555555"}});
   return {row};
 }
 async function ledgerWorkbook(r){
   let all, H; try{ all = await allEvents(); await ensureMeta(); applySettingsAt(r); H = heliOf(all, r); } catch(err){ toast("讀取失敗：" + err.message); return null; }
   const A = acctOf(all, r), inM = all.filter(e => inPayRange(e, r));
-  const hasAcct = inM.some(e => (e.type==="sub" && !isHeliSub(e)) || e.type==="tutor"), hasHeli = H.T.some(t => t.L.length) || H.subs.length, LV = liveOf(all, r);
-  if(!hasAcct && !hasHeli && !LV.list.length){ toast(`${rangeLabel(r)}沒有任何代課、合理員額紀錄`); return null; }
+  const hasAcct = inM.some(e => (e.type==="sub" && !isHeliSub(e)) || e.type==="tutor"), hasHeli = H.T.some(t => t.L.length) || H.subs.length, LV = liveOf(all, r), MD = mindOf(all, r);
+  if(!hasAcct && !hasHeli && !LV.list.length && !MD.list.length){ toast(`${rangeLabel(r)}沒有任何代課、合理員額紀錄`); return null; }
   busy(true);
   try{
     await loadExcelJS(); const wb = new ExcelJS.Workbook(); wb.creator = "代課查詢系統"; wb.created = new Date(); const K = xlKit(wb), P = periodOf(r);
@@ -9172,6 +9216,7 @@ async function ledgerWorkbook(r){
     buildCalcSheet(K, H, r, INSOUT);
     const ck = buildHeliCheck(K, H, HR, r);
     buildLiveSheet(K, LV, r);
+    buildLiveSheet(K, MD, r, SEP_FUND.mind);
     buildTableSheet(K); buildLawSheet(K);
     // ---------- 總表 ----------
     S.columns = [6,34,16,16,16,16,16,40].map(w => ({width:w}));
@@ -9192,8 +9237,10 @@ async function ledgerWorkbook(r){
     S.mergeCells(11, 1, 11, 8); S.getCell(11,1).value = `實領合計新臺幣（大寫）：${bigNum(X.subTotal+X.tTot+H.total-emp-dedAll)}（實支現金給與 − 應扣${dedAll ? `，含扣款調整 ${dedAll.toLocaleString("zh-TW")}` : ""}）　　機關補助（雇主負擔勞保、職災、勞退、健保，不發給老師）合計 ${er.toLocaleString("zh-TW")} 元`; S.getCell(11,1).font = K.font({bold:true, size:12});
     S.mergeCells(12, 1, 12, 8); S.getCell(12,1).value = `1 和 2 為校內代課（公假等）經費；3 和 4 為合理員額經費，分開核銷。網站會計總覽：校內代課＋代導 ${A.total.toLocaleString("zh-TW")} 元、合理員額 ${H.total.toLocaleString("zh-TW")} 元。${H.warn.length ? "要確認：" + H.warn.join("；") : "無待確認事項。"} 產生時間：${new Date().toLocaleString("zh-TW",{hour12:false})}`;
     S.getCell(12,1).font = K.font({size:9, color:{argb:"FF555555"}}); S.getCell(12,1).alignment = {wrapText:true, vertical:"top"}; S.getRow(12).height = 44;
-    if(LV.list.length){ S.mergeCells(13, 1, 13, 8); S.getCell(13,1).value = `另一個會計項目：本土語直播共學代課費 ${LV.total.toLocaleString("zh-TW")} 元（${Object.keys(LV.T).length} 人、${LV.list.length} 筆）→「本土語直播共學代課費」工作表，不含在上面的合計，請另外核銷。`;
-      S.getCell(13,1).font = K.font({size:10, bold:true}); S.getCell(13,1).alignment = {wrapText:true, vertical:"top"}; S.getRow(13).height = 30; }
+    const sepTxt = [LV.list.length ? `本土語直播共學代課費 ${LV.total.toLocaleString("zh-TW")} 元（${Object.keys(LV.T).length} 人、${LV.list.length} 筆）→「本土語直播共學代課費」工作表` : "",
+      MD.list.length ? `身心調適假代課鐘點費（預算經費）${MD.total.toLocaleString("zh-TW")} 元（${Object.keys(MD.T).length} 人、${MD.n} 節）→「身心調適假代課鐘點費」工作表` : ""].filter(Boolean);
+    if(sepTxt.length){ S.mergeCells(13, 1, 13, 8); S.getCell(13,1).value = `另外的會計項目：${sepTxt.join("；")}。不含在上面的合計，請另外核銷。`;
+      S.getCell(13,1).font = K.font({size:10, bold:true}); S.getCell(13,1).alignment = {wrapText:true, vertical:"top"}; S.getRow(13).height = sepTxt.length > 1 ? 44 : 30; }
     S.mergeCells(14, 1, 14, 8); S.getCell(14,1).value = "工作表：總表｜報帳檢查｜校內代課鐘點費｜校內代課明細｜代理導師費｜合理員額教師鐘點費｜代合理員額教師課｜合理員額明細｜保險計算｜會計印領清冊（會計室格式：所有領合理員額經費的人同一張）｜計算過程｜合理員額核對｜級距表｜法規依據。淡黃格可改，改了全部跟著重算。"; S.getCell(14,1).font = K.font({size:9});
     return {wb, K, name: `土城國小_${P.rocY}年${P.mon}月_代課鐘點費會計總帳.xlsx`};
   }catch(err){ toast("產生失敗：" + err.message); return null; }
@@ -9208,38 +9255,41 @@ async function printAcct(r, mode){
   applySettingsAt(r);
   let all;
   try{ all = pubOnly(await allEvents()); } catch(err){ toast("讀取失敗：" + err.message); return; }
-  const evs = all.filter(e => inPayRange(e, r)), heli = state.heli || [];
-  const subs = evs.filter(e => e.type==="sub" && !isHeliSub(e)).sort((a,b) => a.date.localeCompare(b.date) || (+a.period||0) - (+b.period||0));
-  const tutors = evs.filter(e => e.type==="tutor"), LV = mode === "live" ? liveOf(all, r) : {list: []};
-  if(mode === "live" && !LV.list.length){ toast(`${rangeLabel(r)}沒有本土語直播共學代課紀錄`); return; }
-  if(mode !== "live" && !subs.length && !tutors.length){ toast(`${rangeLabel(r)}沒有校內代課紀錄`); return; }
+  const evs = all.filter(e => inPayRange(e, r)), heli = state.heli || [], SF = SEP_FUND[mode] || null;
+  const subs = evs.filter(e => e.type==="sub" && !isHeliSub(e) && !PAY.isMind(e)).sort((a,b) => a.date.localeCompare(b.date) || (+a.period||0) - (+b.period||0));   // 身心調適假的代課另印一本，不列在校內代課明細
+  const tutors = evs.filter(e => e.type==="tutor"), LV = SF ? SF.list(all, r) : {list: []};
+  if(SF && !LV.list.length){ toast(`${rangeLabel(r)}沒有${SF.short}紀錄`); return; }
+  if(!SF && !subs.length && !tutors.length){ toast(`${rangeLabel(r)}沒有校內代課紀錄${mindOf(all, r).list.length ? "（身心調適假代課請按「身心調適假印領清冊」）" : ""}`); return; }
   const roc = `${+r.slice(0,4)-1911}`, mon = +r.slice(5,7), last = new Date(+r.slice(0,4), mon, 0).getDate();
   const by = {};
   subs.forEach(e => { const t = (by[e.who] ||= {b:0, c:0, d:0, dAmt:0}); if(e.nofee) return;
     const rate = e.rate || RATE_SUB;
     if(rate !== RATE_SUB){ t.d++; t.dAmt += rate; } else if(heli.includes(e.who)) t.c++; else t.b++; });
-  const names = Object.keys(by).filter(n => by[n].b + by[n].c + by[n].d > 0)
+  /* 115.12.10 會計退件「導師費未填」：代理導師費（每日 133 元）和鐘點費列在同一個人的同一列（實支現金給與第 4 欄），小計(A) 含代理導師費，
+   * 出納照這張登打時就不會只寫鐘點費、漏了導師費。代理導師費的逐日明細仍在後面「代理導師費」頁。 */
+  tutors.forEach(e => { const t = (by[e.who] ||= {b:0, c:0, d:0, dAmt:0}); if(e.nofee) return; t.td = (t.td || 0) + (+e.days || 1); t.tAmt = (t.tAmt || 0) + (e.rate || RATE_TUTOR) * (+e.days || 1); });
+  const names = Object.keys(by).filter(n => by[n].b + by[n].c + by[n].d + (by[n].td || 0) > 0)
     .sort((a,b) => (heli.includes(a) - heli.includes(b)) || a.localeCompare(b, "zh-Hant"));
   const f = n => n ? n.toLocaleString("zh-TW") : "-";
   const amt = (n, rate, money) => n ? `<td class="r amt"><small>${n.toFixed(2)}*${rate}=</small>${f(money)}</td>` : `<td class="r">-</td>`;
-  let T = {b:0, c:0, d:0, B:0, C:0, D:0};
-  const rows = names.map(n => { const t = by[n], B = t.b*RATE_SUB, C = t.c*RATE_SUB, D = t.dAmt, A = B + C + D;
-    T.b += t.b; T.c += t.c; T.d += t.d; T.B += B; T.C += C; T.D += D;
+  let T = {b:0, c:0, d:0, td:0, B:0, C:0, D:0, TD:0};
+  const rows = names.map(n => { const t = by[n], B = t.b*RATE_SUB, C = t.c*RATE_SUB, D = t.dAmt, TD = t.tAmt || 0, A = B + C + D + TD;
+    T.b += t.b; T.c += t.c; T.d += t.d; T.td += t.td || 0; T.B += B; T.C += C; T.D += D; T.TD += TD;
     const flags = subs.filter(e => e.who===n && !e.nofee && (e.flags||[]).length).length, bk = subs.filter(e => e.who===n && !e.nofee && PAY.backFrom(e));
-    return `<tr style="height:26px"><td><b>${esc(n)}</b></td>${amt(t.b, RATE_SUB, B)}${amt(t.c, RATE_SUB, C)}${amt(t.d, RATE_COMB, D)}<td class="r"><b>${f(A)}</b></td>
-      <td></td><td></td><td></td><td class="r">${f(A)}</td><td></td><td></td><td></td><td></td><td></td><td></td><td class="r"><b>${f(A)}</b></td><td class="l" style="font-size:10px">${[bk.length ? `含前期補發 ${bk.length} 節（${bk.map(e => fmtMD(e.date)).join("、")}）` : "", flags ? `有 ${flags} 筆標⚠，請確認` : ""].filter(Boolean).join("；")}</td></tr>`; }).join("");
-  const A = T.B + T.C + T.D;
+    return `<tr style="height:26px"><td><b>${esc(n)}</b></td>${amt(t.b, RATE_SUB, B)}${amt(t.c, RATE_SUB, C)}${amt(t.d, RATE_COMB, D)}${amt(t.td || 0, RATE_TUTOR, TD)}<td class="r"><b>${f(A)}</b></td>
+      <td></td><td></td><td></td><td class="r">${f(A)}</td><td></td><td></td><td></td><td></td><td></td><td></td><td class="r"><b>${f(A)}</b></td><td class="l" style="font-size:10px">${[bk.length ? `含前期補發 ${bk.length} 節（${bk.map(e => fmtMD(e.date)).join("、")}）` : "", TD ? `含代理導師費 ${t.td} 日` : "", flags ? `有 ${flags} 筆標⚠，請確認` : ""].filter(Boolean).join("；")}</td></tr>`; }).join("");
+  const SUBA = T.B + T.C + T.D, A = SUBA + T.TD;               // SUBA＝鐘點費（對逐節明細）；A＝實支現金給與合計（含代理導師費）
   const head = (title, extra) => `<h1>南投縣草屯鎮土城國民小學</h1><p class="sub" style="font-size:16px;font-weight:700;margin-bottom:4px">${title}</p>
     <div class="meta"><span>資料年月：＿＿＿＿　梯次：＿＿　計薪期間：${roc}/${String(mon).padStart(2,"0")}/01－${roc}/${String(mon).padStart(2,"0")}/${last}</span><span>列印日期：${printedAt()}　${extra||""}</span></div>`;
   const stamp = "";   // 10/31 主計提醒：自製表格不放核章欄（查核時空白核章欄會有問題）
   let html = `<div class="sheet land">${head(`${mon}月校內代課鐘點費`, "共 1 頁，第 1 頁")}
     <table><thead>
-      <tr class="grp"><th rowspan="2" style="width:8%">員工姓名</th><th colspan="3">實　支　現　金　給　與</th><th rowspan="2">小計(A)</th><th colspan="3">機　關　補　助(B)</th><th rowspan="2">請領金額<br>(A+B)</th><th colspan="6">應　　扣　　項　　目</th><th rowspan="2">實領金額</th><th rowspan="2" style="width:9%">備註</th></tr>
-      <tr><th>鐘點費<br>${RATE_SUB}元</th><th>代課他人<br>${RATE_SUB}元</th><th>合班非協同<br>${RATE_COMB}元</th><th>勞保</th><th>勞退</th><th>健保</th><th>勞保</th><th>勞退</th><th>健保</th><th>所得稅</th><th>補充保費</th><th>小計</th></tr></thead>
-    <tbody>${rows}<tr style="height:20px"><td>以下空白</td>${"<td></td>".repeat(15)}</tr>
-      <tr class="tot"><td>共 ${names.length} 人</td><td class="r amt"><small>${T.b.toFixed(2)}</small>${f(T.B)}</td><td class="r amt"><small>${T.c.toFixed(2)}</small>${f(T.C)}</td><td class="r amt"><small>${T.d.toFixed(2)}</small>${f(T.D)}</td><td class="r">${f(A)}</td><td></td><td></td><td></td><td class="r">${f(A)}</td><td></td><td></td><td></td><td></td><td></td><td></td><td class="r">${f(A)}</td><td></td></tr></tbody></table>
+      <tr class="grp"><th rowspan="2" style="width:8%">員工姓名</th><th colspan="4">實　支　現　金　給　與</th><th rowspan="2">小計(A)</th><th colspan="3">機　關　補　助(B)</th><th rowspan="2">請領金額<br>(A+B)</th><th colspan="6">應　　扣　　項　　目</th><th rowspan="2">實領金額</th><th rowspan="2" style="width:9%">備註</th></tr>
+      <tr><th>鐘點費<br>${RATE_SUB}元</th><th>代課他人<br>${RATE_SUB}元</th><th>合班非協同<br>${RATE_COMB}元</th><th>代理導師費<br>每日${RATE_TUTOR}元</th><th>勞保</th><th>勞退</th><th>健保</th><th>勞保</th><th>勞退</th><th>健保</th><th>所得稅</th><th>補充保費</th><th>小計</th></tr></thead>
+    <tbody>${rows}<tr style="height:20px"><td>以下空白</td>${"<td></td>".repeat(16)}</tr>
+      <tr class="tot"><td>共 ${names.length} 人</td><td class="r amt"><small>${T.b.toFixed(2)}</small>${f(T.B)}</td><td class="r amt"><small>${T.c.toFixed(2)}</small>${f(T.C)}</td><td class="r amt"><small>${T.d.toFixed(2)}</small>${f(T.D)}</td><td class="r amt"><small>${T.td.toFixed(2)}</small>${f(T.TD)}</td><td class="r">${f(A)}</td><td></td><td></td><td></td><td class="r">${f(A)}</td><td></td><td></td><td></td><td></td><td></td><td></td><td class="r">${f(A)}</td><td></td></tr></tbody></table>
     <p style="font-weight:700;margin:8px 0 2px">實領合計新臺幣（大寫）：${bigNum(A)}</p>
-    <p class="note">註：1. 本表依代課紀錄逐節計算，明細見「代課明細」頁；一般教師代課列「鐘點費 ${RATE_SUB} 元」，合理員額教師代課他人列「代課他人 ${RATE_SUB} 元」；合班每節 ${RATE_COMB} 元（${RATE_SUB}×1.5＝${RATE_SUB*1.5}，進位），代協同老師的課與一般班級每節 ${RATE_SUB} 元。2. 重複登錄只算一次；颱風假、國定假日當天的紀錄，以及由其他經費支應（例如本土語直播共學）的紀錄，不列入本表；合理員額代課教師請假由他人代課者，列入「合理員額代課教師鐘點費」印領清冊。3. 機關補助及應扣項目（勞保、勞退、健保、所得稅、補充保費）由人事、出納依實際計算填入，如有扣款請更正實領金額。</p>${stamp}</div>`;
+    <p class="note">註：1. 本表依代課紀錄逐節計算，明細見「代課明細」頁；一般教師代課列「鐘點費 ${RATE_SUB} 元」，合理員額教師代課他人列「代課他人 ${RATE_SUB} 元」；合班每節 ${RATE_COMB} 元（${RATE_SUB}×1.5＝${RATE_SUB*1.5}，進位），代協同老師的課與一般班級每節 ${RATE_SUB} 元；代理導師費每日 ${RATE_TUTOR} 元，列在同一列，小計(A) 已含代理導師費（逐日明細見「代理導師費」頁）。2. 重複登錄只算一次；颱風假、國定假日當天的紀錄，以及由其他經費支應（例如本土語直播共學、身心調適假）的紀錄，不列入本表；合理員額代課教師請假由他人代課者，列入「合理員額代課教師鐘點費」印領清冊。3. 機關補助及應扣項目（勞保、勞退、健保、所得稅、補充保費）由人事、出納依實際計算填入，如有扣款請更正實領金額。</p>${stamp}</div>`;
   if(tutors.length){
     const tb = {}; tutors.forEach(e => { const t = (tb[e.who] ||= {d:0, list:[]}); t.list.push(e); if(!e.nofee) t.d += (+e.days||1); });
     const tn = Object.keys(tb).sort((a,b) => a.localeCompare(b, "zh-Hant")), TT = tn.reduce((s,n) => s + tb[n].d, 0);
@@ -9252,17 +9302,21 @@ async function printAcct(r, mode){
     return `<tr${e.nofee?' style="color:#888;text-decoration:line-through"':""}><td>${i+1}</td><td class="nw">${esc(e.id||"")}</td><td class="nw">${roc}/${String(d.getMonth()+1).padStart(2,"0")}/${String(d.getDate()).padStart(2,"0")}</td><td>${DOW[d.getDay()]}</td><td class="nw">第${esc(e.period)}節</td><td class="nw">${esc(e.cls)}</td><td>${esc(e.subject||"")}</td><td class="nw">${esc(e.other)}</td><td class="nw">${esc(e.leaveType||"")}</td><td class="nw"><b>${esc(e.who)}</b></td><td class="r">${e.rate||RATE_SUB}</td><td class="r">${e.nofee?0:f(e.rate||RATE_SUB)}</td><td class="l" style="text-decoration:none">${esc([PAY.backText(e), ...(e.flags||[]), e.fix ? "管理者已修正（" + e.fix.text + "）" : ""].filter(Boolean).join("；"))}</td></tr>`; }).join("");
   html += `<div class="sheet land">${head(`${mon}月校內代課明細（逐節）`, "")}
     <table><thead><tr><th>序</th><th>序號</th><th>日期</th><th>星期</th><th>節次</th><th>班級</th><th>科目</th><th>請假教師</th><th>假別</th><th>代課教師</th><th>單價</th><th>金額</th><th style="width:26%">說明</th></tr></thead>
-    <tbody>${detail}<tr class="tot"><td colspan="11">合計（劃線的不計費）</td><td class="r">${f(A)}</td><td></td></tr></tbody></table>
-    <p class="note">核對：本頁合計 ${f(A)} 元＝第一頁實支現金給與合計 ${f(A)} 元 ${A === subs.filter(e=>!e.nofee).reduce((s,e)=>s+(e.rate||RATE_SUB),0) ? "✓ 相符" : "✗ 不符，請檢查"}。</p></div>`;
-  if(mode === "live"){                                     // 本土語直播共學代課費：另一個會計項目，自己的按鈕、自己的一張（115.11.25）
-    const ln = Object.keys(LV.T).sort((a,b) => a.localeCompare(b, "zh-Hant"));
-    html = `<div class="sheet land one">${head(`${mon}月本土語直播共學代課費`, "另一個會計項目，和校內代課分開核銷")}
-      <table><thead><tr><th style="width:9%">員工姓名</th><th style="width:5%">節數</th><th style="width:7%">代導師日數</th><th style="width:8%">金額</th><th style="width:15%">簽收</th><th>明細（日期、節次、班級、代誰）</th></tr></thead><tbody>
-      ${ln.map(n => { const t = LV.T[n]; return `<tr style="height:36px"><td class="nw"><b>${esc(n)}</b></td><td class="nw">${t.n || "-"}</td><td class="nw">${t.days || "-"}</td><td class="r nw"><b>${f(t.amt)}</b></td><td></td><td class="l" style="font-size:11px">${t.list.map(e => `${fmtMD(e.date)}${e.period ? " 第" + esc(e.period) + "節" : ""} ${esc(e.cls||"")} ${esc(e.subject||"")}（代 ${esc(e.other||"")}${e.id ? "，" + esc(e.id) : ""}${PAY.backFrom(e) ? "，前期補發" : ""}）`).join("；")}</td></tr>`; }).join("")}
-      <tr class="tot"><td class="nw">共 ${ln.length} 人</td><td class="nw">${LV.n}</td><td class="nw">${LV.days}</td><td class="r nw">${f(LV.total)}</td><td colspan="2" class="l">新臺幣${bigNum(LV.total)}</td></tr></tbody></table>
-      <p class="note">註：本土語直播共學屬另一個經費項目，這張的金額不含在「${mon}月校內代課鐘點費」裡，請另外核銷。</p></div>`;
-  } else if(liveOf(all, r).list.length){
-    html = html.replace("</p></div>", `</p><p class="note">另：本月有本土語直播共學代課 ${liveOf(all, r).list.length} 筆，屬另一個會計項目，不在本表，請按「本土語直播共學印領清冊」另外列印。</p></div>`);
+    <tbody>${detail}<tr class="tot"><td colspan="11">合計（劃線的不計費）</td><td class="r">${f(SUBA)}</td><td></td></tr></tbody></table>
+    <p class="note">核對：本頁合計 ${f(SUBA)} 元＝第一頁鐘點費（實支現金給與前三欄）合計 ${f(SUBA)} 元 ${SUBA === subs.filter(e=>!e.nofee).reduce((s,e)=>s+(e.rate||RATE_SUB),0) ? "✓ 相符" : "✗ 不符，請檢查"}${T.TD ? `；第一頁另含代理導師費 ${f(T.TD)} 元（見「代理導師費」頁），實支現金給與合計 ${f(A)} 元` : ""}。</p></div>`;
+  if(SF){                                                   // 另一本經費（本土語直播共學 115.11.25、身心調適假 115.12.10）：自己的按鈕、自己的一張
+    const ln = Object.keys(LV.T).sort((a,b) => a.localeCompare(b, "zh-Hant")), MIND = mode === "mind";
+    /* 身心調適假：會計要看「節數*單價=金額」（和校內代課印領清冊一樣的寫法）；合班 608 的另寫一段 */
+    const calc = list => { const g = {}; list.forEach(e => { const k = e.rate || RATE_SUB; g[k] = (g[k] || 0) + 1; });
+      return Object.keys(g).sort((a,b) => a - b).map(k => `${g[k].toFixed(2)}*${k}=${f(g[k] * k)}`).join("＋"); };
+    html = `<div class="sheet land one">${head(`${mon}月${SF.title}${MIND ? "（預算經費）" : ""}`, "另一個會計項目，和校內代課分開核銷")}
+      <table><thead><tr><th style="width:9%">員工姓名</th><th style="width:5%">節數</th>${MIND ? `<th style="width:14%">實支現金給與</th>` : `<th style="width:7%">代導師日數</th>`}<th style="width:8%">金額</th><th style="width:15%">簽收</th><th>明細（日期、節次、班級、代誰${MIND ? "、請假假別" : ""}）</th></tr></thead><tbody>
+      ${ln.map(n => { const t = LV.T[n]; return `<tr style="height:36px"><td class="nw"><b>${esc(n)}</b></td><td class="nw">${t.n || "-"}</td>${MIND ? `<td class="r nw">${calc(t.list)}</td>` : `<td class="nw">${t.days || "-"}</td>`}<td class="r nw"><b>${f(t.amt)}</b></td><td></td><td class="l" style="font-size:11px">${t.list.map(e => `${fmtMD(e.date)}${e.period ? " 第" + esc(e.period) + "節" : ""} ${esc(e.cls||"")} ${esc(e.subject||"")}（代 ${esc(e.other||"")}${MIND && e.leaveType ? " " + esc(e.leaveType) : ""}${e.id ? "，" + esc(e.id) : ""}${PAY.backFrom(e) ? "，前期補發" : ""}）`).join("；")}</td></tr>`; }).join("")}
+      <tr class="tot"><td class="nw">共 ${ln.length} 人</td><td class="nw">${LV.n}</td><td class="nw">${MIND ? "" : LV.days}</td><td class="r nw">${f(LV.total)}</td><td colspan="2" class="l">新臺幣${bigNum(LV.total)}</td></tr></tbody></table>
+      <p class="note">註：${MIND ? `身心調適假所遺課務的代課鐘點費由${SF.fund}支應，每節 ${RATE_SUB} 元（合班 ${RATE_COMB} 元，和校內代課同一套算法），` : "本土語直播共學屬另一個經費項目，"}這張的金額不含在「${mon}月校內代課鐘點費」裡，請另外核銷。</p></div>`;
+  } else {
+    const other = Object.values(SEP_FUND).map(F => { const k = F.list(all, r).list.length; return k ? `${F.short} ${k} 筆（請按「${F.acct}」）` : ""; }).filter(Boolean);
+    if(other.length) html = html.replace("</p></div>", `</p><p class="note">另：本月有${other.join("、")}，屬另外的會計項目，不在本表，請另外列印。</p></div>`);
   }
   landscape(true);
   const done = () => { landscape(false); window.removeEventListener("afterprint", done); };
