@@ -1618,6 +1618,8 @@ html[data-theme=dark] .wb-todo li.ok{background:rgba(79,209,161,.10)}
 .rot-hint{margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);font-size:14px;line-height:1.6}
 .rot-hint .rot-ok{color:var(--ok,#1B7F4B);font-weight:700} .rot-hint .rot-note{color:var(--ink);margin-top:4px} .rot-hint .rot-warn{color:#8A4B00;margin-top:4px;font-weight:600}
 .rot-hint .linkbtn{background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;font-weight:700}
+.rot-hint .rot-next{color:var(--ink-2);margin-top:4px;font-size:13px}
+.wb-greet p.wb-rot{margin-top:6px;color:var(--ink);font-size:13px}
 .rot-set{margin:12px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 .rot-set summary{cursor:pointer;font-weight:700} .rot-set textarea{width:100%;box-sizing:border-box;margin:6px 0 10px}
 .rot-set .rot-row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
@@ -3044,7 +3046,7 @@ function tickClock(){
 }
 tickClock(); setInterval(tickClock, 20000);
 /* 版本號：看到這個日期＝最新版本（粉色、深色兩種模式都一樣） */
-const APP_VERSION = "專業版 2026.12.11";
+const APP_VERSION = "專業版 2026.12.11b";
 { const v = document.getElementById("appVer"); if(v) v.textContent = APP_VERSION; document.querySelectorAll(".appfoot .ver").forEach(x => x.textContent = "代課・調課查詢 " + APP_VERSION); }
 function setTheme(t){
   const dark = t === "dark";
@@ -3151,35 +3153,59 @@ const store = {
 /* ---------- 代導師輪值提醒（11/16 管理者要求）：校長決定的輪流順序；選代導師時提醒「依順序輪到誰」，可以改選別人。
  * 順序和起算點只存在這台電腦（localStorage），不進程式碼和倉庫（公開倉庫不放老師姓名）。
  * 算法：從起算那一位的「下一位」開始當作輪到的人；之後每一筆代導師，若是輪到的人代的，就換下一位；
- * 若是別人代的（輪到的人那天有事），輪到的人不變，下次仍然輪到他。同一位連續代好幾天只算一次。 */
+ * 若是別人代的（輪到的人那天有事），輪到的人不變，下次仍然輪到他。同一位連續代好幾天只算一次。
+ * 115.12.11 管理者給了校長排定的順序（恒○ → 怡○ → 詠○ → 繼○ → 再回到恒○…，11/17 恒○第 1 輪、怡○第 2 輪），
+ * 「下次要再系統提示接下來是誰代導」：這份順序直接放在程式裡（ROT_DEFAULT，姓名雜湊，公開倉庫不放姓名），每台電腦都會提示；
+ * 只有恒○支領代導費（TUTOR_FEE_T），提示上一併寫「代導一日支領 133 元／無代導費用」。
+ * 這台電腦另外存了順序（設定裡「改這台電腦的順序」）就以那份為準；11/16 舊版存的（rotList）不再使用，避免蓋掉校長排定的順序。 */
+const ROT_DEFAULT = { order: [["adc4eb8b", "d608af6f"], ["86ccfa3a"], ["53488239"], ["b63dc2f0"]], before: "2026-11-16" };   // 11/17 起算：起算點＝最後一位、前一天
 const ROT = {
-  list(){ try{ const a = JSON.parse(localStorage.getItem(K + "rotList") || "[]"); return Array.isArray(a) ? a.filter(x => typeof x === "string" && x) : []; }catch(e){ return []; } },
-  anchor(){ try{ return JSON.parse(localStorage.getItem(K + "rotAnchor") || "null"); }catch(e){ return null; } },
-  save(list, anchor){ try{ localStorage.setItem(K + "rotList", JSON.stringify(list)); if(anchor) localStorage.setItem(K + "rotAnchor", JSON.stringify(anchor)); else localStorage.removeItem(K + "rotAnchor"); }catch(e){} },
+  local(){ try{ const a = JSON.parse(localStorage.getItem(K + "rotList2") || "[]"); return Array.isArray(a) ? a.filter(x => typeof x === "string" && x) : []; }catch(e){ return []; } },
+  localAnchor(){ try{ return JSON.parse(localStorage.getItem(K + "rotAnchor2") || "null"); }catch(e){ return null; } },
+  /* 程式內建的順序：用老師名單（和代導師紀錄）把雜湊換回姓名；名單上找不到任何一位就不用 */
+  builtin(){
+    const pool = [].concat(state.teachers || [], (state.school && state.school.length ? state.school : state.events || []).filter(e => e.type === "tutor").map(e => e.who));
+    const L = ROT_DEFAULT.order.map(g => pool.find(n => n && g.includes(nameHash(n))) || "");
+    return L.every(Boolean) ? L : [];
+  },
+  isLocal(){ return ROT.local().length > 0; },
+  list(){ return ROT.isLocal() ? ROT.local() : ROT.builtin(); },
+  anchor(){ if(ROT.isLocal()) return ROT.localAnchor(); const L = ROT.builtin(); return L.length ? { name: L[L.length - 1], date: ROT_DEFAULT.before, start: true } : null; },
+  save(list, anchor){ try{ if(!list){ localStorage.removeItem(K + "rotList2"); localStorage.removeItem(K + "rotAnchor2"); return; }
+    localStorage.setItem(K + "rotList2", JSON.stringify(list)); if(anchor) localStorage.setItem(K + "rotAnchor2", JSON.stringify(anchor)); else localStorage.removeItem(K + "rotAnchor2"); }catch(e){} },
   next(){
     const L = ROT.list(); if(!L.length) return null;
     const A = ROT.anchor(); let p = 0, last = null;
-    if(A && L.indexOf(A.name) >= 0){ p = (L.indexOf(A.name) + 1) % L.length; last = { name: A.name, date: A.date }; }
+    if(A && L.indexOf(A.name) >= 0){ p = (L.indexOf(A.name) + 1) % L.length; if(!A.start) last = { name: A.name, date: A.date }; }
     const ev = (state.school && state.school.length ? state.school : state.events || []).filter(e => e.type === "tutor" && L.indexOf(e.who) >= 0 && (!A || !A.date || e.date > A.date)).sort((a, b) => a.date.localeCompare(b.date));
-    ev.forEach(e => { if(e.who === L[p]){ p = (p + 1) % L.length; last = { name: e.who, date: e.date }; } });
-    return { name: L[p], last, list: L };
+    ev.forEach(e => { if(e.who === L[p]){ p = (p + 1) % L.length; last = { name: e.who, date: e.date, id: e.id || "" }; } });
+    return { name: L[p], last, list: L, after: L.slice(p + 1).concat(L.slice(0, p)) };
   },
 };
+const rotFee = n => tutorFeeOk(n) ? `代導一日支領 ${RATE_TUTOR} 元` : "無代導費用";
+/* 一行文字：下次輪到誰（給工作台用） */
+function rotLine(){
+  const R = ROT.next(); if(!R) return "";
+  return `代導師輪值：下次輪到 <b>${esc(R.name)}</b>（${rotFee(R.name)}）${R.after.length ? `，之後 ${R.after.map(esc).join(" → ")}` : ""}${R.last ? `。上一次是 ${esc(CF.md(R.last.date))}${esc(R.last.name)}` : ""}`;
+}
 function rotHint(scope, cur, date){
   const R = ROT.next();
   if(!R) return `<div class="rot-hint">代導師輪值：<button type="button" class="linkbtn" data-rotedit="1">設定輪值順序</button></div>`;
   const away = date && awayOf(R.name, date);
-  const lastTxt = R.last ? `（上一次輪到 ${esc(R.last.name)}，${esc(CF.md(R.last.date))}）` : "";
-  let h = `<div class="rot-hint${cur && cur !== R.name ? " off" : ""}"><b>輪值提醒：依順序輪到 ${esc(R.name)}</b>${lastTxt}`;
+  const lastTxt = R.last ? `。上一次是 ${esc(CF.md(R.last.date))}${esc(R.last.name)}` : "";
+  let h = `<div class="rot-hint${cur && cur !== R.name ? " off" : ""}"><b>輪值提醒：依順序輪到 ${esc(R.name)}</b>（${rotFee(R.name)}）${lastTxt}`;
   if(cur === R.name) h += `　<span class="rot-ok">✓ 目前選的就是他</span>`;
   else h += `　<button type="button" class="btn small" data-rotpick="${scope}" data-name="${esc(R.name)}">選 ${esc(R.name)}</button>`;
+  if(R.after.length) h += `<div class="rot-next">之後依序：${R.after.map(n => `${esc(n)}（${tutorFeeOk(n) ? `${RATE_TUTOR} 元` : "無代導費"}）`).join(" → ")}</div>`;
   if(cur && cur !== R.name) h += `<div class="rot-note">你選的是 ${esc(cur)}；這樣下一次仍然輪到 ${esc(R.name)}。</div>`;
   if(away) h += `<div class="rot-warn">⚠ ${esc(away)}</div>`;
   return h + `</div>`;
 }
 function rotEditor(){
-  const L = ROT.list(), A = ROT.anchor() || {};
-  return `<details class="rot-set"${L.length ? "" : " open"}><summary>代導師輪值順序設定（只存在這台電腦）</summary>
+  const loc = ROT.isLocal(), L = ROT.list(), A = (loc ? ROT.localAnchor() : null) || {}, B = ROT.builtin();
+  return `<details class="rot-set"${L.length ? "" : " open"}><summary>代導師輪值順序設定</summary>
+    <p class="hintline">${loc ? `這台電腦用的是自己存的順序。${B.length ? `<button type="button" class="linkbtn" id="rotReset">改回校長排定的順序</button>（${B.map(esc).join(" → ")}）` : ""}`
+      : B.length ? `目前用校長排定的順序（每台電腦都一樣）：${B.map(esc).join(" → ")}，從 11/17 起輪。順序要改，在下面改好按儲存（只存在這台電腦）。` : `輸入輪流順序後按儲存（只存在這台電腦）。`}</p>
     <label for="rotList">輪流順序（一行一位，照校長的表由上到下）</label>
     <textarea id="rotList" rows="5" placeholder="每行一位老師姓名">${esc(L.join("\n"))}</textarea>
     <div class="rot-row"><div><label for="rotLast">最近一次輪到（這位之後的下一位就是下次）</label><input id="rotLast" value="${esc(A.name || "")}" placeholder="姓名"></div>
@@ -3187,13 +3213,16 @@ function rotEditor(){
     <button type="button" class="btn" id="rotSave">儲存輪值順序</button></div></details>`;
 }
 document.addEventListener("click", e => {
-  const t = e.target.closest && e.target.closest("[data-rotpick],[data-rotedit],#rotSave"); if(!t) return;
+  const t = e.target.closest && e.target.closest("[data-rotpick],[data-rotedit],#rotSave,#rotReset"); if(!t) return;
+  if(t.id === "rotReset"){ ROT.save(null); toast("已改回校長排定的順序"); renderPlan(); return; }
   if(t.id === "rotSave"){
     const L = ($("#rotList").value || "").split(/[\n、,，\s]+/).map(x => x.trim()).filter(Boolean).filter((x, i, a) => a.indexOf(x) === i);
     const n = ($("#rotLast").value || "").trim(), d = $("#rotDate").value || "";
     if(!L.length){ toast("請輸入至少一位老師"); return; }
     if(n && L.indexOf(n) < 0){ toast("「最近一次輪到」的姓名要在順序名單裡：" + n); return; }
-    ROT.save(L, n ? { name: n, date: d } : null); toast("已儲存輪值順序"); renderPlan(); return;
+    const B = ROT.builtin();
+    if(!n && B.length && L.join() === B.join()){ ROT.save(null); toast("和校長排定的順序一樣，照原本的方式輪"); renderPlan(); return; }
+    ROT.save(L, n ? { name: n, date: d } : null); toast("已儲存輪值順序（這台電腦）"); renderPlan(); return;
   }
   if(t.dataset.rotedit){ plan.kind = "tutor"; renderPlan(); const d = $(".rot-set"); if(d) d.open = true; return; }
   const nm = t.dataset.name;
@@ -7094,7 +7123,7 @@ function renderWorkbench(){
   const teachers = state.teachers || [], months = termMonths().map(([y,m]) => `${y-1911} 年 ${m+1} 月`);
   box.innerHTML = `<section class="wb" aria-label="教務組工作台">
     <div class="wb-top">
-      <div class="wb-greet"><h2>${hi}，${esc2(state.user)}</h2><p>今天 ${esc2(md(today))}${off ? `・${esc2(off.name)}` : ""}・看的是 <b>${roc}</b>（月份選單可換）</p></div>
+      <div class="wb-greet"><h2>${hi}，${esc2(state.user)}</h2><p>今天 ${esc2(md(today))}${off ? `・${esc2(off.name)}` : ""}・看的是 <b>${roc}</b>（月份選單可換）</p>${(() => { const r = rotLine(); return r ? `<p class="wb-rot">${r}</p>` : ""; })()}</div>
       <form class="wb-find" id="wbFind" autocomplete="off"><input id="wbQ" list="wbList" placeholder="找老師、日期（10/27）、序號（調-11511001）或功能" aria-label="找老師、日期、序號或功能"><datalist id="wbList">${teachers.map(t => `<option value="${esc2(t)}">`).join("")}${months.map(m => `<option value="${m}">`).join("")}${WB_FUNCS.map(x => `<option value="${esc2(x[0])}">`).join("")}</datalist><button class="btn small" type="submit">前往</button></form>
     </div>
     <div class="wb-grid">

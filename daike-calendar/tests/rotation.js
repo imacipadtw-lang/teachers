@@ -9,9 +9,34 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m)
   await p.selectOption('#name', '王教務'); await p.fill('#pw', 'demo'); await p.click('#loginForm button[type=submit]');
   await p.waitForFunction(() => typeof state !== 'undefined' && state.cred && document.querySelectorAll('#pageTabs [data-pg]').length > 0);
   // 1 沒有設定：顯示設定入口
-  await p.evaluate(() => { localStorage.removeItem(K + 'rotList'); localStorage.removeItem(K + 'rotAnchor'); });
+  await p.evaluate(() => { localStorage.removeItem(K + 'rotList2'); localStorage.removeItem(K + 'rotAnchor2'); });
   const r1 = await p.evaluate(() => rotHint('t', '', ''));
-  ok(/設定輪值順序/.test(r1), '沒設定時有「設定輪值順序」入口');
+  ok(/設定輪值順序/.test(r1), '沒設定、名單上也沒有內建順序的老師時有「設定輪值順序」入口');
+  // 1b 程式內建的順序（115.12.11 校長排定；姓名雜湊）：用代稱測，換掉 ROT_DEFAULT 的雜湊
+  const bi = await p.evaluate(() => {
+    const keep = ROT_DEFAULT.order, keepT = state.teachers, keepS = state.school, keepE = state.events;
+    ROT_DEFAULT.order = [[nameHash('甲師')], [nameHash('乙師')], [nameHash('丙師')], [nameHash('丁師')]];
+    TUTOR_FEE_T.add(nameHash('甲師'));
+    localStorage.setItem(K + 'rotList', JSON.stringify(['子', '丑']));      // 11/16 舊版存的：不再使用
+    state.teachers = ['丁師', '甲師', '乙師', '丙師', '戊師']; state.school = [];
+    state.events = [{type:'tutor', who:'乙師', date:'2026-10-16'}];        // 起算前的不算
+    const a = ROT.next();
+    state.events.push({type:'tutor', who:'甲師', date:'2026-11-17'}, {type:'tutor', who:'戊師', date:'2026-11-20'});   // 戊師不在輪值裡，不影響
+    const b = ROT.next();
+    state.events.push({type:'tutor', who:'乙師', date:'2026-12-14'});
+    const c = ROT.next(), h = rotHint('t', '', ''), line = rotLine(), local = ROT.isLocal();
+    ROT.save(['丙師', '甲師'], {name:'丙師', date:'2026-12-01'}); const d = ROT.next().name, ed = rotEditor();
+    ROT.save(null); const e = ROT.next().name;
+    localStorage.removeItem(K + 'rotList');
+    ROT_DEFAULT.order = keep; state.teachers = keepT; state.school = keepS; state.events = keepE; TUTOR_FEE_T.delete(nameHash('甲師'));
+    return {a: a.name, aLast: a.last, b: b.name, c: c.name, after: c.after.join(','), h, line, local, d, ed, e};
+  });
+  ok(bi.a === '甲師' && !bi.aLast, '內建順序 11/17 起第 1 輪是甲師（' + bi.a + '），舊版存的順序不用');
+  ok(bi.b === '乙師', '甲師 11/17 代了 → 輪到乙師；不在輪值裡的人代導不影響（' + bi.b + '）');
+  ok(bi.c === '丙師' && bi.after === '丁師,甲師,乙師', '乙師 12/14 代了 → 下次丙師，之後 丁師→甲師→乙師（' + bi.c + '；' + bi.after + '）');
+  ok(/依順序輪到 丙師<\/b>（無代導費用）/.test(bi.h) && /甲師（133 元）/.test(bi.h), '提示寫出代導費：丙師無代導費、甲師 133 元');
+  ok(/下次輪到 <b>丙師<\/b>（無代導費用），之後 丁師 → 甲師 → 乙師。上一次是 12\/14（一）乙師/.test(bi.line), '工作台那一行：' + bi.line.replace(/<\/?b>/g, ''));
+  ok(!bi.local && bi.d === '甲師' && /改回校長排定的順序/.test(bi.ed) && bi.e === '丙師', '這台電腦另存順序會優先，「改回校長排定的順序」就回到內建（' + bi.d + '→' + bi.e + '）');
   // 2 起算點＝甲（11/17），之後沒有紀錄 → 下一位乙
   const t = await p.evaluate(() => {
     ROT.save(['甲','乙','丙','丁','戊'], {name:'甲', date:'2026-11-17'}); state.school = []; state.events = [];
