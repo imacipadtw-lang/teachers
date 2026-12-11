@@ -355,6 +355,7 @@ details.panel>summary{cursor:pointer;font-weight:800;font-size:18px}
 .cell h2 .no{display:inline-grid;place-items:center;width:1.3em;height:1.3em;border-radius:50%;background:var(--nori);color:var(--tray);font-size:.66em;margin-right:8px;vertical-align:.14em;font-variant-numeric:tabular-nums}
 .cell.main h2 .no{background:#24190A;color:var(--egg)}
 .cell.full{grid-column:1/-1;min-height:0}
+.cell.taskcell{background:var(--egg);color:#24190A}.cell.taskcell p{color:#3E2F12}.cell.taskcell .who{background:#24190A;color:var(--egg)}
 .pm-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
 @media (max-width:900px){.pm-grid{grid-template-columns:repeat(5,1fr)}}
 @media (max-width:560px){.pm-grid{grid-template-columns:repeat(3,1fr)}}
@@ -610,8 +611,9 @@ function home(){
   <section class="hero"><div class="hero-text"><p class="eyebrow">五甲英語・FOOD FOR ANKITA’S DIWALI PARTY</p><h1>Lunch Box Lab</h1>
     <p class="lede">Ankita 的排燈節派對要開始了！幫派對準備食物：聽、選、說。句型 I want some ___.</p></div>
     <div class="hero-art" aria-hidden="true">${['diya','noodles','apple','dumplings','curry','samosa'].map((k,i)=>`<span class="hf hf${i}" style="--i:${i}">${tile(k,'')}</span>`).join('')}</div></section>
-  <h2 class="sec">今天上課：照 1 → 5 走</h2>
+  <h2 class="sec">今天上課：先看任務，再照 1 → 5 走</h2>
   <div class="bento">
+    <a class="cell full taskcell" href="../diwali-party/class.html#s2"><span class="who">揭示任務・大螢幕</span><span class="pic">${tile('diya','🎯')}</span><h2>今天的任務</h2><p>打開上課簡報第 2 頁：幫 Ankita 的派對準備吃的。聽得出是哪一種食物、會說 I want some ___.、會問 Can you count it?</p></a>
     <a class="cell main" href="#spin"><span class="who">導學・大螢幕</span><h2><span class="no">1</span>Spin</h2><p>轉輪盤抽一個食物，全班唸兩次，比 ✔ △ ?。不熟的字留在 Box 1，這就是今天的目標。</p><span class="pic">${tile('rice','🍱')}</span></a>
     <a class="cell" href="#catch"><span class="who">自學・iPad</span><span class="pic">${tile('fish','🎧')}</span><h2><span class="no">2</span>Catch</h2><p>只聽不看字，點對的食物。做完把沒聽對的字再聽一次、跟著唸。</p></a>
     <a class="cell" href="#party"><span class="who">共學・一組一台</span><span class="pic">${tile('samosa','🎉')}</span><h2><span class="no">3</span>Party Menu</h2><p>三人各選一種食物帶去派對，再唸給另一組聽。</p></a>
