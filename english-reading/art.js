@@ -8,11 +8,15 @@
   const g = (s, x = 0, y = 0, k = 1, flip = false) =>
     `<g transform="translate(${x},${y}) scale(${flip ? -k : k},${k})">${s}</g>`;
 
+
+  let _ad = 0;
+  const anim = (cls, inner, d) => `<g class="an ${cls}" style="animation-delay:-${(d != null ? d : ((_ad = (_ad * 7 + 3) % 17) / 6)).toFixed(2)}s">${inner}</g>`;
+  const CH = (s, mood) => anim("ch m-" + (mood || "smile"), s);
   function eyes(mood, dx, y, r = 5) {
     if (mood === "happy") return `<path d="M${-dx - 6},${y} q6,-7 12,0 M${dx - 6},${y} q6,-7 12,0" stroke="${C.ink}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
     if (mood === "tired") return `<path d="M${-dx - 6},${y} h12 M${dx - 6},${y} h12" stroke="${C.ink}" stroke-width="3.5" stroke-linecap="round"/>`;
-    let s = `<circle cx="${-dx}" cy="${y}" r="${r}" fill="${C.ink}"/><circle cx="${dx}" cy="${y}" r="${r}" fill="${C.ink}"/>` +
-      `<circle cx="${-dx + 1.6}" cy="${y - 1.8}" r="${r * 0.38}" fill="#fff"/><circle cx="${dx + 1.6}" cy="${y - 1.8}" r="${r * 0.38}" fill="#fff"/>`;
+    let s = anim("blink", `<circle cx="${-dx}" cy="${y}" r="${r}" fill="${C.ink}"/><circle cx="${dx}" cy="${y}" r="${r}" fill="${C.ink}"/>` +
+      `<circle cx="${-dx + 1.6}" cy="${y - 1.8}" r="${r * 0.38}" fill="#fff"/><circle cx="${dx + 1.6}" cy="${y - 1.8}" r="${r * 0.38}" fill="#fff"/>`);
     if (mood === "sad" || mood === "worried" || mood === "hurt")
       s += `<path d="M${-dx - 8},${y - 8} l12,-5 M${dx + 8},${y - 8} l-12,-5" stroke="${C.ink}" stroke-width="3" stroke-linecap="round"/>`;
     return s;
@@ -25,8 +29,10 @@
     return `<path d="M${-w * 0.6},${y} q${w * 0.6},6 ${w * 1.2},0" stroke="${C.ink}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
   }
   const blush = (dx, y, c = "#FF9AA8") => `<ellipse cx="${-dx}" cy="${y}" rx="8" ry="5" fill="${c}" opacity=".75"/><ellipse cx="${dx}" cy="${y}" rx="8" ry="5" fill="${c}" opacity=".75"/>`;
-  const tear = (x, y) => `<path d="M${x},${y} q-6,10 0,14 q6,-4 0,-14z" fill="#7CC8F5" stroke="#3B8DC4" stroke-width="1.5"/>`;
-  const sweat = (x, y) => `<path d="M${x},${y} q-7,11 0,15 q7,-4 0,-15z" fill="#BFE8FF" stroke="#4A9BD0" stroke-width="2"/>`;
+  const tear0 = (x, y) => `<path d="M${x},${y} q-6,10 0,14 q6,-4 0,-14z" fill="#7CC8F5" stroke="#3B8DC4" stroke-width="1.5"/>`;
+  const tear = (...a) => anim("drip", tear0(...a));
+  const sweat0 = (x, y) => `<path d="M${x},${y} q-7,11 0,15 q7,-4 0,-15z" fill="#BFE8FF" stroke="#4A9BD0" stroke-width="2"/>`;
+  const sweat = (...a) => anim("drip", sweat0(...a));
 
   // ---------- characters (origin = feet center) ----------
   function bear(mood = "smile", o = {}) {
@@ -55,7 +61,7 @@
       s += `<rect x="12" y="-108" width="70" height="26" rx="13" fill="${C.bear}" stroke="${C.ink}" stroke-width="4"/>`;
     } else if (o.arms === "wave") {
       s += `<rect x="-72" y="-104" width="26" height="54" rx="13" transform="rotate(14 -59 -77)" fill="${C.bear}" stroke="${C.ink}" stroke-width="4"/>`;
-      s += `<rect x="52" y="-164" width="26" height="62" rx="13" transform="rotate(24 65 -110)" fill="${C.bear}" stroke="${C.ink}" stroke-width="4"/>`;
+      s += anim("wave", `<rect x="52" y="-164" width="26" height="62" rx="13" transform="rotate(24 65 -110)" fill="${C.bear}" stroke="${C.ink}" stroke-width="4"/>`, 0);
     } else {
       s += `<rect x="-72" y="-104" width="26" height="54" rx="13" transform="rotate(14 -59 -77)" fill="${C.bear}" stroke="${C.ink}" stroke-width="4"/>`;
       s += `<rect x="46" y="-104" width="26" height="54" rx="13" transform="rotate(-14 59 -77)" fill="${C.bear}" stroke="${C.ink}" stroke-width="4"/>`;
@@ -70,7 +76,7 @@
     s += eyes(mood, 24, hy - 8, 6.5) + blush(36, hy + 14) + mouth(mood, hy + 24, 9);
     if (mood === "sad") s += tear(-34, hy + 2);
     if (o.sweat) s += sweat(56, hy - 32) + sweat(70, hy - 8);
-    return s;
+    return CH(s, mood);
   }
 
   function rabbit(mood = "smile", o = {}) {
@@ -91,12 +97,12 @@
     s += eyes(mood, 14, hy - 4, 4.5) + blush(22, hy + 9) + `<ellipse cx="0" cy="${hy + 6}" rx="5" ry="3.5" fill="#F07C91"/>` + mouth(mood, hy + 14, 6);
     if (mood === "sad") s += tear(-20, hy + 2);
     if (o.arms === "up") s += `<ellipse cx="-30" cy="-58" rx="8" ry="18" transform="rotate(30 -30 -58)" fill="${C.rab}" stroke="${C.ink}" stroke-width="3"/><ellipse cx="30" cy="-58" rx="8" ry="18" transform="rotate(-30 30 -58)" fill="${C.rab}" stroke="${C.ink}" stroke-width="3"/>`;
-    return s;
+    return CH(s, mood);
   }
 
   function fox(mood = "smile", o = {}) {
     let s = `<ellipse cx="0" cy="2" rx="44" ry="8" fill="#000" opacity=".12"/>`;
-    s += `<path d="M24,-30 q60,-10 52,-62 q-26,10 -40,34 z" fill="${C.fox}" stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"/><path d="M76,-92 q-14,4 -20,18 q14,0 20,-18z" fill="${C.fox2}"/>`;
+    s += anim("wag", `<path d="M24,-30 q60,-10 52,-62 q-26,10 -40,34 z" fill="${C.fox}" stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"/><path d="M76,-92 q-14,4 -20,18 q14,0 20,-18z" fill="${C.fox2}"/>`);
     s += `<rect x="-26" y="-34" width="16" height="34" rx="8" fill="${C.fox}" stroke="${C.ink}" stroke-width="3.5"/><rect x="10" y="-34" width="16" height="34" rx="8" fill="${C.fox}" stroke="${C.ink}" stroke-width="3.5"/>`;
     s += `<ellipse cx="0" cy="-52" rx="32" ry="34" fill="${C.fox}" stroke="${C.ink}" stroke-width="3.5"/><ellipse cx="0" cy="-46" rx="18" ry="22" fill="${C.fox2}"/>`;
     const hy = -110;
@@ -106,21 +112,28 @@
     s += `<path d="M-40,${hy + 6} q20,30 40,30 q20,0 40,-30 q-20,8 -40,-4 q-20,12 -40,4z" fill="${C.fox2}"/>`;
     s += eyes(mood, 17, hy - 6, 5) + blush(28, hy + 8) + `<ellipse cx="0" cy="${hy + 12}" rx="6" ry="4.5" fill="${C.ink}"/>` + mouth(mood, hy + 20, 7);
     if (o.arms === "up") s += `<ellipse cx="-34" cy="-66" rx="8" ry="20" transform="rotate(35 -34 -66)" fill="${C.fox}" stroke="${C.ink}" stroke-width="3"/><ellipse cx="34" cy="-66" rx="8" ry="20" transform="rotate(-35 34 -66)" fill="${C.fox}" stroke="${C.ink}" stroke-width="3"/>`;
-    return s;
+    return CH(s, mood);
   }
 
   // ---------- props & scenery ----------
-  const cloud = (x, y, k = 1) => g(`<g fill="#fff" opacity=".95"><ellipse cx="0" cy="0" rx="44" ry="22"/><ellipse cx="-30" cy="6" rx="28" ry="17"/><ellipse cx="32" cy="6" rx="30" ry="18"/><ellipse cx="6" cy="-14" rx="26" ry="20"/></g>`, x, y, k);
-  const sun = (x, y) => `<g transform="translate(${x},${y})">${Array.from({ length: 10 }, (_, i) => `<rect x="-4" y="-64" width="8" height="16" rx="4" fill="#FFC93C" transform="rotate(${i * 36})"/>`).join("")}<circle r="38" fill="#FFD95A" stroke="#F2B21B" stroke-width="4"/><circle cx="-12" cy="-4" r="4" fill="${C.ink}"/><circle cx="12" cy="-4" r="4" fill="${C.ink}"/><path d="M-10,10 q10,9 20,0" stroke="${C.ink}" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="-22" cy="8" rx="6" ry="4" fill="#FF9AA8"/><ellipse cx="22" cy="8" rx="6" ry="4" fill="#FF9AA8"/></g>`;
-  const tree = (x, y, k = 1) => g(`<rect x="-14" y="-70" width="28" height="74" rx="10" fill="${C.trunk}" stroke="${C.ink}" stroke-width="4"/><circle cx="0" cy="-120" r="60" fill="${C.tree}" stroke="${C.ink}" stroke-width="4"/><circle cx="-36" cy="-90" r="34" fill="${C.tree}" stroke="${C.ink}" stroke-width="4"/><circle cx="38" cy="-92" r="34" fill="${C.tree}" stroke="${C.ink}" stroke-width="4"/><circle cx="0" cy="-104" r="46" fill="${C.tree}"/><circle cx="-20" cy="-134" r="10" fill="#fff" opacity=".35"/><circle cx="24" cy="-100" r="6" fill="#E8505B"/><circle cx="-30" cy="-96" r="6" fill="#E8505B"/><circle cx="6" cy="-150" r="6" fill="#E8505B"/>`, x, y, k);
+  const cloud0 = (x, y, k = 1) => g(`<g fill="#fff" opacity=".95"><ellipse cx="0" cy="0" rx="44" ry="22"/><ellipse cx="-30" cy="6" rx="28" ry="17"/><ellipse cx="32" cy="6" rx="30" ry="18"/><ellipse cx="6" cy="-14" rx="26" ry="20"/></g>`, x, y, k);
+  const cloud = (...a) => anim("drift", cloud0(...a));
+  const sun = (x, y) => `<g transform="translate(${x},${y})">${anim("spin", Array.from({ length: 10 }, (_, i) => `<rect x="-4" y="-64" width="8" height="16" rx="4" fill="#FFC93C" transform="rotate(${i * 36})"/>`).join(""), 0)}<circle r="38" fill="#FFD95A" stroke="#F2B21B" stroke-width="4"/><circle cx="-12" cy="-4" r="4" fill="${C.ink}"/><circle cx="12" cy="-4" r="4" fill="${C.ink}"/><path d="M-10,10 q10,9 20,0" stroke="${C.ink}" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="-22" cy="8" rx="6" ry="4" fill="#FF9AA8"/><ellipse cx="22" cy="8" rx="6" ry="4" fill="#FF9AA8"/></g>`;
+  const tree0 = (x, y, k = 1) => g(`<rect x="-14" y="-70" width="28" height="74" rx="10" fill="${C.trunk}" stroke="${C.ink}" stroke-width="4"/><circle cx="0" cy="-120" r="60" fill="${C.tree}" stroke="${C.ink}" stroke-width="4"/><circle cx="-36" cy="-90" r="34" fill="${C.tree}" stroke="${C.ink}" stroke-width="4"/><circle cx="38" cy="-92" r="34" fill="${C.tree}" stroke="${C.ink}" stroke-width="4"/><circle cx="0" cy="-104" r="46" fill="${C.tree}"/><circle cx="-20" cy="-134" r="10" fill="#fff" opacity=".35"/><circle cx="24" cy="-100" r="6" fill="#E8505B"/><circle cx="-30" cy="-96" r="6" fill="#E8505B"/><circle cx="6" cy="-150" r="6" fill="#E8505B"/>`, x, y, k);
+  const tree = (...a) => anim("sway", tree0(...a));
   const bush = (x, y, k = 1) => g(`<g fill="${C.grass2}" stroke="${C.ink}" stroke-width="3.5"><circle cx="-24" cy="-14" r="20"/><circle cx="24" cy="-14" r="20"/><circle cx="0" cy="-24" r="24"/></g><rect x="-40" y="-14" width="80" height="16" fill="${C.grass2}"/>`, x, y, k);
-  const flower = (x, y, c = "#FF8FB1") => `<g transform="translate(${x},${y})"><path d="M0,0 v-18" stroke="#4E9A3E" stroke-width="3"/>${[0, 72, 144, 216, 288].map(a => `<circle cx="0" cy="-26" r="6" fill="${c}" transform="rotate(${a} 0 -20)"/>`).join("")}<circle cx="0" cy="-20" r="5" fill="#FFD95A"/></g>`;
-  const heart = (x, y, k = 1, c = "#FF6B8B") => g(`<path d="M0,10 C-22,-4 -16,-24 0,-12 C16,-24 22,-4 0,10z" fill="${c}" stroke="${C.ink}" stroke-width="2.5"/>`, x, y, k);
-  const spark = (x, y, k = 1) => g(`<path d="M0,-16 L4,-4 L16,0 L4,4 L0,16 L-4,4 L-16,0 L-4,-4z" fill="#FFE066" stroke="#F2B21B" stroke-width="2"/>`, x, y, k);
+  const flower0 = (x, y, c = "#FF8FB1") => `<g transform="translate(${x},${y})"><path d="M0,0 v-18" stroke="#4E9A3E" stroke-width="3"/>${[0, 72, 144, 216, 288].map(a => `<circle cx="0" cy="-26" r="6" fill="${c}" transform="rotate(${a} 0 -20)"/>`).join("")}<circle cx="0" cy="-20" r="5" fill="#FFD95A"/></g>`;
+  const flower = (...a) => anim("sway", flower0(...a));
+  const heart0 = (x, y, k = 1, c = "#FF6B8B") => g(`<path d="M0,10 C-22,-4 -16,-24 0,-12 C16,-24 22,-4 0,10z" fill="${c}" stroke="${C.ink}" stroke-width="2.5"/>`, x, y, k);
+  const heart = (...a) => anim("float", heart0(...a));
+  const spark0 = (x, y, k = 1) => g(`<path d="M0,-16 L4,-4 L16,0 L4,4 L0,16 L-4,4 L-16,0 L-4,-4z" fill="#FFE066" stroke="#F2B21B" stroke-width="2"/>`, x, y, k);
+  const spark = (...a) => anim("twinkle", spark0(...a));
   const log = (x, y, w = 120, r = 0) => `<g transform="translate(${x},${y}) rotate(${r})"><rect x="${-w / 2}" y="-14" width="${w}" height="28" rx="14" fill="${C.wood}" stroke="${C.ink}" stroke-width="3.5"/><ellipse cx="${w / 2 - 6}" cy="0" rx="10" ry="13" fill="#E7B98A" stroke="${C.ink}" stroke-width="3"/><circle cx="${w / 2 - 6}" cy="0" r="4" fill="none" stroke="${C.wood2}" stroke-width="2"/><path d="M${-w / 2 + 16},-4 h${w * 0.35} M${-w / 2 + 30},6 h${w * 0.3}" stroke="${C.wood2}" stroke-width="2.5" stroke-linecap="round"/></g>`;
-  const vine = (x, y, k = 1) => g(`<path d="M0,0 c20,-30 -20,-50 0,-80" stroke="#3F8F3A" stroke-width="5" fill="none" stroke-linecap="round"/>${[[-8, -20], [10, -40], [-8, -62]].map(([a, b]) => `<ellipse cx="${a}" cy="${b}" rx="10" ry="6" fill="#6CC060" stroke="#3F8F3A" stroke-width="2" transform="rotate(${a > 0 ? 30 : -30} ${a} ${b})"/>`).join("")}`, x, y, k);
+  const vine0 = (x, y, k = 1) => g(`<path d="M0,0 c20,-30 -20,-50 0,-80" stroke="#3F8F3A" stroke-width="5" fill="none" stroke-linecap="round"/>${[[-8, -20], [10, -40], [-8, -62]].map(([a, b]) => `<ellipse cx="${a}" cy="${b}" rx="10" ry="6" fill="#6CC060" stroke="#3F8F3A" stroke-width="2" transform="rotate(${a > 0 ? 30 : -30} ${a} ${b})"/>`).join("")}`, x, y, k);
+  const vine = (...a) => anim("sway", vine0(...a));
   const basket = (x, y, k = 1) => g(`<circle cx="-22" cy="-44" r="14" fill="#E8505B" stroke="${C.ink}" stroke-width="3"/><circle cx="4" cy="-50" r="14" fill="#F7B733" stroke="${C.ink}" stroke-width="3"/><circle cx="28" cy="-42" r="13" fill="#E8505B" stroke="${C.ink}" stroke-width="3"/><path d="M-8,-56 l6,-10" stroke="#4E9A3E" stroke-width="3"/><path d="M-46,-34 h92 l-12,38 h-68z" fill="#E0A458" stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"/><path d="M-40,-20 h80 M-36,-6 h72" stroke="#B9783A" stroke-width="3"/><path d="M-34,-34 q34,-60 68,0" fill="none" stroke="${C.ink}" stroke-width="4"/>`, x, y, k);
-  const bubble = (x, y, txt, w = 70) => `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="-34" width="${w}" height="56" rx="24" fill="#fff" stroke="${C.ink}" stroke-width="3.5"/><path d="M-8,20 l-8,18 l20,-18" fill="#fff" stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"/><rect x="-14" y="16" width="26" height="8" fill="#fff"/><text x="0" y="8" text-anchor="middle" font-size="34" font-weight="800" fill="${C.ink}" font-family="Arial Rounded MT Bold,Arial,sans-serif">${txt}</text></g>`;
+  const bubble0 = (x, y, txt, w = 70) => `<g transform="translate(${x},${y})"><rect x="${-w / 2}" y="-34" width="${w}" height="56" rx="24" fill="#fff" stroke="${C.ink}" stroke-width="3.5"/><path d="M-8,20 l-8,18 l20,-18" fill="#fff" stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"/><rect x="-14" y="16" width="26" height="8" fill="#fff"/><text x="0" y="8" text-anchor="middle" font-size="34" font-weight="800" fill="${C.ink}" font-family="Arial Rounded MT Bold,Arial,sans-serif">${txt}</text></g>`;
+  const bubble = (...a) => anim("pop", bubble0(...a));
   const thinkCloud = (x, y, inner) => `<g transform="translate(${x},${y})"><circle cx="-34" cy="54" r="7" fill="#fff" stroke="${C.ink}" stroke-width="3"/><circle cx="-22" cy="36" r="10" fill="#fff" stroke="${C.ink}" stroke-width="3"/><ellipse cx="20" cy="-6" rx="78" ry="40" fill="#fff" stroke="${C.ink}" stroke-width="3.5"/>${inner}</g>`;
 
   function base(kind) {
@@ -133,8 +146,8 @@
       const lines = kind === "riverFast" ? 9 : 5;
       for (let i = 0; i < lines; i++) {
         const yy = 300 + i * 17, xx = 350 + i * 6 + (i % 2) * 30;
-        s += `<path d="M${xx},${yy} q12,-8 24,0 t24,0" stroke="${C.water2}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
-        if (kind === "riverFast") s += `<path d="M${xx + 60},${yy + 6} h34" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".9"/>`;
+        s += anim(kind === "riverFast" ? "flow fast" : "flow", `<path d="M${xx},${yy} q12,-8 24,0 t24,0" stroke="${C.water2}" stroke-width="4" fill="none" stroke-linecap="round"/>`, i * 0.3);
+        if (kind === "riverFast") s += anim("flow fast", `<path d="M${xx + 60},${yy + 6} h34" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".9"/>`, i * 0.2);
       }
     }
     return s;
@@ -182,7 +195,7 @@
     if (o.bow) s += `<path d="M10,${hy - 36} l-16,-10 v20z M10,${hy - 36} l16,-10 v20z" fill="${o.bow}" stroke="${C.ink}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="10" cy="${hy - 36}" r="4" fill="${o.bow}" stroke="${C.ink}" stroke-width="2"/>`;
     s += eyes(mood, 12, hy + 4, 4.5) + blush(20, hy + 16) + mouth(mood, hy + 20, 6);
     if (mood === "sad") s += tear(-18, hy + 8);
-    return s;
+    return CH(s, mood);
   }
   function elder(kind = "man", mood = "smile") {
     const skin = "#FFE0C7";
@@ -203,7 +216,7 @@
     s += eyes(mood, 12, hy - 2, 3.5) + blush(22, hy + 10);
     if (kind !== "man") s += mouth(mood, hy + 16, 6);
     else s += mouth(mood === "happy" ? "happy" : mood, hy + 14, 5);
-    return s;
+    return CH(s, mood);
   }
   function turtle(mood = "smile", o = {}) {
     let s = `<ellipse cx="0" cy="2" rx="70" ry="8" fill="#000" opacity=".12"/>`;
@@ -217,10 +230,12 @@
     s += `<circle cx="${hx - 10}" cy="${hy - 4}" r="9" fill="none" stroke="${C.ink}" stroke-width="2.5"/><circle cx="${hx + 10}" cy="${hy - 4}" r="9" fill="none" stroke="${C.ink}" stroke-width="2.5"/>`;
     s += g(eyes(mood, 10, -4, 3.5) + blush(17, 8) + mouth(mood, 12, 6), hx, hy);
     if (o.photo) s += `<g transform="translate(${hx + 28},${hy + 20}) rotate(-8)"><rect x="-22" y="-30" width="44" height="38" rx="3" fill="#fff" stroke="${C.ink}" stroke-width="3"/><rect x="-16" y="-24" width="32" height="24" fill="#BFE6FF"/><ellipse cx="0" cy="-6" rx="10" ry="6" fill="#5FA35A"/><circle cx="10" cy="-10" r="5" fill="#9BD37A"/></g>`;
-    return s;
+    return CH(s, mood);
   }
-  const bird = (x, y, k = 1, o = {}) => g(`<ellipse cx="0" cy="0" rx="34" ry="24" fill="#D9A06A" stroke="${C.ink}" stroke-width="3.5"/>${o.broken ? `<path d="M6,-2 l34,22 l-18,4z" fill="#B97A45" stroke="${C.ink}" stroke-width="3" transform="translate(8,26) rotate(40)"/>` : `<path d="M-4,-4 q22,-22 40,-4 q-18,12 -40,4z" fill="#B97A45" stroke="${C.ink}" stroke-width="3"/>`}<circle cx="-22" cy="-20" r="18" fill="#D9A06A" stroke="${C.ink}" stroke-width="3.5"/><path d="M-38,-22 l-14,5 l14,5z" fill="#F7B733" stroke="${C.ink}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="-26" cy="-24" r="3.5" fill="${C.ink}"/><ellipse cx="-16" cy="-14" rx="4" ry="2.5" fill="#FF9AA8"/><path d="M28,-6 l22,-10 l-4,14z" fill="#B97A45" stroke="${C.ink}" stroke-width="2.5" stroke-linejoin="round"/>`, x, y, k);
-  const notes = (x, y) => `<g font-family="Arial,sans-serif" font-size="34" font-weight="700" fill="#7B5BD6"><text x="${x}" y="${y}">♪</text><text x="${x + 36}" y="${y - 26}">♫</text><text x="${x + 76}" y="${y - 6}">♪</text></g>`;
+  const bird0 = (x, y, k = 1, o = {}) => g(`<ellipse cx="0" cy="0" rx="34" ry="24" fill="#D9A06A" stroke="${C.ink}" stroke-width="3.5"/>${o.broken ? `<path d="M6,-2 l34,22 l-18,4z" fill="#B97A45" stroke="${C.ink}" stroke-width="3" transform="translate(8,26) rotate(40)"/>` : `<path d="M-4,-4 q22,-22 40,-4 q-18,12 -40,4z" fill="#B97A45" stroke="${C.ink}" stroke-width="3"/>`}<circle cx="-22" cy="-20" r="18" fill="#D9A06A" stroke="${C.ink}" stroke-width="3.5"/><path d="M-38,-22 l-14,5 l14,5z" fill="#F7B733" stroke="${C.ink}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="-26" cy="-24" r="3.5" fill="${C.ink}"/><ellipse cx="-16" cy="-14" rx="4" ry="2.5" fill="#FF9AA8"/><path d="M28,-6 l22,-10 l-4,14z" fill="#B97A45" stroke="${C.ink}" stroke-width="2.5" stroke-linejoin="round"/>`, x, y, k);
+  const bird = (...a) => anim("hop", bird0(...a));
+  const notes0 = (x, y) => `<g font-family="Arial,sans-serif" font-size="34" font-weight="700" fill="#7B5BD6"><text x="${x}" y="${y}">♪</text><text x="${x + 36}" y="${y - 26}">♫</text><text x="${x + 76}" y="${y - 6}">♪</text></g>`;
+  const notes = (...a) => anim("float", notes0(...a));
   const house = (x, y, k = 1) => g(`<rect x="-70" y="-90" width="140" height="90" rx="6" fill="#FFE9C7" stroke="${C.ink}" stroke-width="4"/><path d="M-86,-86 l86,-62 l86,62z" fill="#E8735A" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><rect x="-16" y="-48" width="32" height="48" rx="4" fill="#B97A45" stroke="${C.ink}" stroke-width="3.5"/><rect x="-56" y="-70" width="30" height="26" rx="3" fill="#BFE6FF" stroke="${C.ink}" stroke-width="3"/><rect x="26" y="-70" width="30" height="26" rx="3" fill="#BFE6FF" stroke="${C.ink}" stroke-width="3"/>`, x, y, k);
   const school = (x, y, k = 1) => g(`<rect x="-150" y="-140" width="300" height="140" rx="6" fill="#FFF3D6" stroke="${C.ink}" stroke-width="4"/><path d="M-40,-140 v-30 h80 v30" fill="#F5C26B" stroke="${C.ink}" stroke-width="4"/><circle cx="0" cy="-156" r="10" fill="#fff" stroke="${C.ink}" stroke-width="3"/>${[-110, -60, 40, 90].map(a => `<rect x="${a}" y="-112" width="34" height="30" rx="3" fill="#BFE6FF" stroke="${C.ink}" stroke-width="3"/>`).join("")}<rect x="-20" y="-56" width="40" height="56" rx="4" fill="#4BA3E3" stroke="${C.ink}" stroke-width="3.5"/>`, x, y, k);
   const desk = (x, y) => `<g transform="translate(${x},${y})"><rect x="-150" y="-20" width="300" height="24" rx="6" fill="${C.wood}" stroke="${C.ink}" stroke-width="4"/><rect x="-130" y="4" width="20" height="90" fill="${C.wood2}" stroke="${C.ink}" stroke-width="3.5"/><rect x="110" y="4" width="20" height="90" fill="${C.wood2}" stroke="${C.ink}" stroke-width="3.5"/></g>`;
@@ -228,12 +243,15 @@
   const box = (x, y, k = 1, open = false) => g(open
     ? `<rect x="-70" y="-50" width="140" height="64" rx="8" fill="${C.wood}" stroke="${C.ink}" stroke-width="4"/><path d="M-70,-50 l-10,-56 h140 l10,56" fill="#D9A06A" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><rect x="-60" y="-60" width="120" height="14" fill="#7A4B2A"/>`
     : `<rect x="-70" y="-60" width="140" height="74" rx="8" fill="${C.wood}" stroke="${C.ink}" stroke-width="4"/><path d="M-70,-60 l12,-30 h116 l12,30" fill="#D9A06A" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><rect x="-12" y="-44" width="24" height="26" rx="5" fill="#FFD95A" stroke="${C.ink}" stroke-width="3"/><circle cx="0" cy="-34" r="4" fill="${C.ink}"/>`, x, y, k);
-  const key = (x, y, k = 1, r = 0) => `<g transform="translate(${x},${y}) rotate(${r}) scale(${k})"><circle cx="0" cy="0" r="22" fill="#FFD95A" stroke="#C9921B" stroke-width="5"/><circle cx="0" cy="0" r="9" fill="#FFF6D0" stroke="#C9921B" stroke-width="4"/><rect x="18" y="-6" width="70" height="12" rx="5" fill="#FFD95A" stroke="#C9921B" stroke-width="4"/><rect x="66" y="4" width="10" height="18" rx="3" fill="#FFD95A" stroke="#C9921B" stroke-width="3.5"/><rect x="80" y="4" width="8" height="12" rx="3" fill="#FFD95A" stroke="#C9921B" stroke-width="3.5"/></g>`;
-  const bell = (x, y, k = 1) => g(`<path d="M-26,10 q0,-46 26,-46 q26,0 26,46z" fill="#DDE3EA" stroke="${C.ink}" stroke-width="3.5"/><rect x="-32" y="8" width="64" height="10" rx="5" fill="#C3CCD6" stroke="${C.ink}" stroke-width="3"/><circle cx="0" cy="24" r="7" fill="#C3CCD6" stroke="${C.ink}" stroke-width="3"/><circle cx="0" cy="-40" r="6" fill="none" stroke="${C.ink}" stroke-width="3"/><path d="M-12,-20 q-4,12 0,22" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>`, x, y, k);
+  const key0 = (x, y, k = 1, r = 0) => `<g transform="translate(${x},${y}) rotate(${r}) scale(${k})"><circle cx="0" cy="0" r="22" fill="#FFD95A" stroke="#C9921B" stroke-width="5"/><circle cx="0" cy="0" r="9" fill="#FFF6D0" stroke="#C9921B" stroke-width="4"/><rect x="18" y="-6" width="70" height="12" rx="5" fill="#FFD95A" stroke="#C9921B" stroke-width="4"/><rect x="66" y="4" width="10" height="18" rx="3" fill="#FFD95A" stroke="#C9921B" stroke-width="3.5"/><rect x="80" y="4" width="8" height="12" rx="3" fill="#FFD95A" stroke="#C9921B" stroke-width="3.5"/></g>`;
+  const key = (...a) => anim("wiggle", key0(...a));
+  const bell0 = (x, y, k = 1) => g(`<path d="M-26,10 q0,-46 26,-46 q26,0 26,46z" fill="#DDE3EA" stroke="${C.ink}" stroke-width="3.5"/><rect x="-32" y="8" width="64" height="10" rx="5" fill="#C3CCD6" stroke="${C.ink}" stroke-width="3"/><circle cx="0" cy="24" r="7" fill="#C3CCD6" stroke="${C.ink}" stroke-width="3"/><circle cx="0" cy="-40" r="6" fill="none" stroke="${C.ink}" stroke-width="3"/><path d="M-12,-20 q-4,12 0,22" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>`, x, y, k);
+  const bell = (...a) => anim("swing", bell0(...a));
   const notebook = (x, y, k = 1) => g(`<rect x="-30" y="-40" width="60" height="78" rx="6" fill="#7CC8F5" stroke="${C.ink}" stroke-width="3.5"/><rect x="-30" y="-40" width="12" height="78" fill="#4BA3E3" stroke="${C.ink}" stroke-width="3"/><rect x="-8" y="-24" width="30" height="16" rx="3" fill="#fff"/>`, x, y, k);
   const photo = (x, y, k = 1, r = 0) => `<g transform="translate(${x},${y}) rotate(${r}) scale(${k})"><rect x="-34" y="-28" width="68" height="56" rx="4" fill="#fff" stroke="${C.ink}" stroke-width="3"/><rect x="-26" y="-20" width="52" height="34" fill="#BFE6FF"/><path d="M-26,14 l18,-16 l14,10 l12,-8 l8,14z" fill="#7CC06A"/><circle cx="14" cy="-10" r="5" fill="#FFD95A"/></g>`;
   const rock = (x, y, k = 1) => g(`<path d="M-80,0 q-6,-50 40,-60 q50,-14 90,20 q20,26 10,40z" fill="#B7BCC4" stroke="${C.ink}" stroke-width="4"/><path d="M-40,-40 q20,-10 40,-4" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/>`, x, y, k);
-  const leaves = (x, y) => `<g transform="translate(${x},${y})">${[[-40, 0, -20, "#F2A541"], [-10, -6, 30, "#E8735A"], [22, 2, -40, "#F7C948"], [46, -4, 20, "#9ED46B"], [6, 8, 70, "#F2A541"]].map(([a, b, r, c]) => `<ellipse cx="${a}" cy="${b}" rx="22" ry="11" fill="${c}" stroke="${C.ink}" stroke-width="2.5" transform="rotate(${r} ${a} ${b})"/>`).join("")}</g>`;
+  const leaves0 = (x, y) => `<g transform="translate(${x},${y})">${[[-40, 0, -20, "#F2A541"], [-10, -6, 30, "#E8735A"], [22, 2, -40, "#F7C948"], [46, -4, 20, "#9ED46B"], [6, 8, 70, "#F2A541"]].map(([a, b, r, c]) => `<ellipse cx="${a}" cy="${b}" rx="22" ry="11" fill="${c}" stroke="${C.ink}" stroke-width="2.5" transform="rotate(${r} ${a} ${b})"/>`).join("")}</g>`;
+  const leaves = (...a) => anim("twinkle2", leaves0(...a));
   const gift = (x, y, k = 1) => g(`<rect x="-30" y="-50" width="60" height="50" rx="5" fill="#7CC8F5" stroke="${C.ink}" stroke-width="3.5"/><rect x="-36" y="-62" width="72" height="16" rx="4" fill="#4BA3E3" stroke="${C.ink}" stroke-width="3.5"/><rect x="-6" y="-62" width="12" height="62" fill="#FF6B8B"/><path d="M0,-62 q-24,-24 -26,-4z M0,-62 q24,-24 26,-4z" fill="#FF6B8B" stroke="${C.ink}" stroke-width="3"/>`, x, y, k);
   const rainbow = () => `<path d="M120,300 a280,240 0 0 1 560,0" fill="none" stroke="#FF8A8A" stroke-width="16"/><path d="M136,300 a264,226 0 0 1 528,0" fill="none" stroke="#FFC46B" stroke-width="16"/><path d="M152,300 a248,212 0 0 1 496,0" fill="none" stroke="#FFF07A" stroke-width="16"/><path d="M168,300 a232,198 0 0 1 464,0" fill="none" stroke="#8FD88F" stroke-width="16"/><path d="M184,300 a216,184 0 0 1 432,0" fill="none" stroke="#7CC8F5" stroke-width="16"/>`;
   const room = () => `<rect width="800" height="450" fill="#FFF1DC"/><rect y="330" width="800" height="120" fill="#E7C49A"/><path d="M0,330 h800" stroke="${C.ink}" stroke-width="3"/><g transform="translate(600,70)"><rect x="-80" y="0" width="160" height="120" rx="8" fill="#BFE6FF" stroke="${C.ink}" stroke-width="4"/><path d="M0,0 v120 M-80,60 h160" stroke="${C.ink}" stroke-width="3"/>${cloud(-20, 40, 0.4)}</g>`;
@@ -242,18 +260,18 @@
   const SCENES = {
     // ---------- Story 1: The Little Wooden Bird ----------
     "1-1": () => base("forest") + sun(700, 80) + house(170, 330, 1) + tree(660, 320, 0.85) + flower(300, 400) + g(elder("grandma", "smile"), 300, 420, 0.8) + g(girl("sad", LILY), 470, 420, 1) + thinkCloud(560, 150, `<text x="20" y="10" text-anchor="middle" font-size="28" font-weight="800" fill="#7A869A" font-family="Arial,sans-serif">play…?</text>`),
-    "1-2": () => base("forest") + tree(560, 330, 1.05) + bush(160, 380, 0.9) + g(elder("man", "smile"), 560, 430, 0.9) + g(girl("smile", Object.assign({ arms: "out" }, LILY)), 330, 430, 1) + sandwich(395, 290, 0.8, true) + sandwich(230, 300, 0.6, true),
+    "1-2": () => base("forest") + tree(560, 330, 1.05) + bush(160, 380, 0.9) + g(elder("man", "tired"), 560, 430, 0.9) + thinkCloud(660, 150, `<text x="20" y="12" text-anchor="middle" font-size="30" font-weight="800" fill="#7A869A" font-family="Arial,sans-serif">hungry…</text>`) + g(girl("smile", Object.assign({ arms: "out" }, LILY)), 320, 430, 1) + anim("float", sandwich(420, 300, 1.3, true), 0),
     "1-3": () => base("forest") + sun(90, 80) + tree(660, 320, 0.95) + g(elder("man", "happy"), 520, 430, 0.95) + g(girl("happy", Object.assign({ arms: "front" }, LILY)), 300, 430, 1) + bird(410, 270, 0.9) + spark(410, 200) + spark(460, 230, 0.6),
     "1-4": () => room() + desk(330, 320) + bird(330, 270, 1.2) + notes(380, 190) + g(girl("happy", Object.assign({ arms: "up" }, LILY)), 560, 430, 1) + heart(220, 200, 1),
     "1-5": () => room() + g(girl("worried", LILY), 200, 430, 0.95) + g(girl("worried", Object.assign({ arms: "out" }, ANNA)), 560, 430, 0.95) + bird(390, 410, 0.9, { broken: true }) + bubble(390, 170, "Oops!", 140),
     "1-6": () => room() + desk(400, 330) + bird(330, 296, 1, { broken: true }) + g(girl("sad", Object.assign({ arms: "front" }, LILY)), 520, 430, 1),
     "1-7": () => base("forest") + school(400, 300, 0.9) + g(girl("sad", Object.assign({ sit: true }, ANNA)), 560, 430, 0.85) + g(girl("smile", Object.assign({ arms: "out" }, LILY)), 300, 430, 0.95) + bubble(300, 120, "Let's play!", 200),
-    "1-8": () => base("forest") + sun(700, 80) + tree(100, 320, 0.9) + tree(700, 330, 0.8) + flower(250, 410) + flower(560, 410, "#B48CF2") + g(girl("happy", Object.assign({ arms: "up" }, LILY)), 320, 430, 1) + g(girl("happy", Object.assign({ arms: "up" }, ANNA)), 480, 430, 1) + spark(400, 140) + heart(400, 200, 1),
+    "1-8": () => base("forest") + sun(700, 80) + tree(90, 320, 0.9) + tree(710, 330, 0.8) + flower(240, 410) + flower(570, 410, "#B48CF2") + g(girl("happy", Object.assign({ arms: "up" }, LILY)), 300, 430, 1) + g(girl("happy", Object.assign({ arms: "up" }, ANNA)), 500, 430, 1) + anim("hop", `<g transform="translate(400,380)"><circle r="26" fill="#FF8A8A" stroke="${C.ink}" stroke-width="3.5"/><path d="M-26,0 h52 M0,-26 q-14,26 0,52" stroke="#fff" stroke-width="5" fill="none"/></g>`, 0) + bubble(250, 140, "Ha ha!", 130) + bubble(560, 120, "Let's talk!", 190),
     "1-9": () => base("forest") + sun(700, 80) + g(girl("happy", Object.assign({ arms: "out" }, LILY)), 330, 430, 1) + g(girl("happy", Object.assign({ arms: "out" }, ANNA)), 470, 430, 1) + heart(400, 140, 2.2),
     "1-10": () => base("forest") + sun(700, 80) + rainbow() + g(girl("happy", Object.assign({ arms: "up" }, LILY)), 330, 430, 1) + g(girl("happy", Object.assign({ arms: "up" }, ANNA)), 470, 430, 1) + spark(220, 160) + spark(590, 160) + heart(400, 110, 1.4),
     // ---------- Story 3: The Little Rabbit and the Golden Key ----------
     "3-1": () => base("forest") + sun(700, 80) + tree(110, 330) + tree(620, 320, 0.9) + tree(380, 290, 0.6) + flower(260, 400) + flower(520, 410, "#B48CF2") + g(rabbit("happy"), 400, 420, 1.1),
-    "3-2": () => base("forest") + tree(520, 330, 1.2) + leaves(560, 400) + spark(560, 380, 0.9) + g(rabbit("worried"), 300, 420, 1.05) + bubble(300, 170, "?", 64),
+    "3-2": () => base("forest") + tree(520, 330, 1.2) + leaves(560, 400) + spark(560, 380, 0.9) + g(rabbit("smile", { arms: "up" }), 300, 420, 1.05) + bubble(300, 170, "!", 64),
     "3-3": () => base("forest") + sun(700, 80) + leaves(400, 400) + key(330, 250, 1.8, -8) + spark(260, 170) + spark(560, 190, 1.2) + spark(470, 320, 0.7),
     "3-4": () => base("forest") + tree(110, 320) + g(rabbit("smile", { arms: "up" }), 280, 420, 1.05) + key(250, 230, 0.6, -20) + thinkCloud(520, 160, `<g transform="translate(20,20) scale(.5)">${box(0, 0, 1)}</g>`),
     "3-5": () => base("river") + rock(600, 420, 1.2) + box(600, 380, 0.9, true) + spark(600, 260) + spark(660, 300, 0.7) + g(rabbit("happy", { arms: "up" }), 200, 420, 1) + key(560, 330, 0.5, 0),
@@ -286,6 +304,63 @@
     "3-cover": () => base("river") + tree(110, 320) + tree(720, 320, 0.8) + g(rabbit("happy", { arms: "up" }), 250, 420, 1.05) +
       `<g transform="translate(520,360)"><rect x="-80" y="-60" width="160" height="80" rx="10" fill="${C.wood}" stroke="${C.ink}" stroke-width="4"/><path d="M-80,-60 l20,-50 h120 l20,50" fill="#D9A06A" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/><rect x="-14" y="-40" width="28" height="30" rx="6" fill="#FFD95A" stroke="${C.ink}" stroke-width="3"/><circle cx="0" cy="-28" r="5" fill="${C.ink}"/></g>` +
       g(`<circle cx="0" cy="0" r="22" fill="#FFD95A" stroke="#C9921B" stroke-width="5"/><circle cx="0" cy="0" r="9" fill="#BFE6FF" stroke="#C9921B" stroke-width="4"/><rect x="18" y="-6" width="70" height="12" rx="5" fill="#FFD95A" stroke="#C9921B" stroke-width="4"/><rect x="66" y="4" width="10" height="18" rx="3" fill="#FFD95A" stroke="#C9921B" stroke-width="3.5"/><rect x="80" y="4" width="8" height="12" rx="3" fill="#FFD95A" stroke="#C9921B" stroke-width="3.5"/>`, 330, 170, 1.3) + spark(470, 140) + spark(300, 110, 0.7),
+  };
+
+  (function addCss() {
+    if (typeof document === "undefined" || document.getElementById("artAnim")) return;
+    const st = document.createElement("style"); st.id = "artAnim";
+    st.textContent = `
+.an{transform-box:fill-box;transform-origin:50% 100%;animation-timing-function:ease-in-out;animation-iteration-count:infinite}
+.ch{animation-name:bob;animation-duration:2.4s}
+.ch.m-happy{animation-name:hop;animation-duration:1.3s}
+.ch.m-sad,.ch.m-hurt{animation-name:sadsway;animation-duration:3.6s}
+.ch.m-worried{animation-name:shiver;animation-duration:1.4s}
+.ch.m-tired{animation-name:breathe;animation-duration:2.8s}
+.ch.m-talk{animation-name:nod;animation-duration:1s}
+.blink{transform-origin:50% 50%;animation-name:blink;animation-duration:4.2s}
+.wave{transform-origin:50% 100%;animation-name:wave;animation-duration:.9s;animation-direction:alternate}
+.wag{transform-origin:0% 100%;animation-name:wag;animation-duration:1.1s;animation-direction:alternate}
+.drift{animation-name:drift;animation-duration:16s;animation-direction:alternate}
+.spin{transform-origin:50% 50%;animation-name:spin;animation-duration:20s;animation-timing-function:linear}
+.sway{animation-name:sway;animation-duration:4s;animation-direction:alternate}
+.float{transform-origin:50% 50%;animation-name:float;animation-duration:2.6s}
+.twinkle{transform-origin:50% 50%;animation-name:twinkle;animation-duration:1.6s}
+.twinkle2{transform-origin:50% 50%;animation-name:twinkle2;animation-duration:2s}
+.drip{transform-origin:50% 0%;animation-name:drip;animation-duration:1.8s}
+.hop{animation-name:hop;animation-duration:1s}
+.wiggle{transform-origin:50% 50%;animation-name:wiggle;animation-duration:1.4s}
+.swing{transform-origin:50% 0%;animation-name:swing;animation-duration:1.2s;animation-direction:alternate}
+.pop{transform-origin:50% 100%;animation-name:pop;animation-duration:2s}
+.flow{animation-name:flow;animation-duration:2.2s;animation-timing-function:linear}
+.flow.fast{animation-duration:.9s}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@keyframes hop{0%,100%{transform:translateY(0) scale(1,1)}15%{transform:translateY(0) scale(1.04,.96)}45%{transform:translateY(-16px) scale(.98,1.03)}75%{transform:translateY(0) scale(1.03,.97)}}
+@keyframes sadsway{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg) translateY(2px)}}
+@keyframes shiver{0%,100%{transform:translateX(0)}20%{transform:translateX(-2px)}40%{transform:translateX(2px)}60%{transform:translateX(-2px)}80%{transform:translateX(1px)}}
+@keyframes breathe{50%{transform:scale(1.02,.97)}}
+@keyframes nod{50%{transform:rotate(2deg) translateY(-3px)}}
+@keyframes blink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.08)}}
+@keyframes wave{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@keyframes wag{from{transform:rotate(-8deg)}to{transform:rotate(12deg)}}
+@keyframes drift{from{transform:translateX(-30px)}to{transform:translateX(40px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes sway{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+@keyframes float{0%{transform:translateY(6px) scale(.9);opacity:.3}50%{transform:translateY(-8px) scale(1.08);opacity:1}100%{transform:translateY(6px) scale(.9);opacity:.3}}
+@keyframes twinkle{0%,100%{transform:scale(.5) rotate(0);opacity:.4}50%{transform:scale(1.2) rotate(45deg);opacity:1}}
+@keyframes twinkle2{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px) rotate(2deg)}}
+@keyframes drip{0%{transform:translateY(0);opacity:1}80%{transform:translateY(16px);opacity:0}100%{opacity:0}}
+@keyframes wiggle{0%,100%{transform:rotate(0) scale(1)}25%{transform:rotate(-8deg) scale(1.05)}75%{transform:rotate(8deg) scale(1.05)}}
+@keyframes swing{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@keyframes pop{0%,100%{transform:scale(1)}50%{transform:scale(1.06) translateY(-4px)}}
+@keyframes flow{from{transform:translateX(-14px);opacity:.2}50%{opacity:1}to{transform:translateX(18px);opacity:.2}}
+.pbtn .an{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.an{animation:none!important}}`;
+    document.head.appendChild(st);
+  })();
+  window.SCENE_GROUP = {
+    "1-1": "a", "1-2": "b", "1-3": "b", "1-4": "c", "1-5": "d", "1-6": "d", "1-7": "e", "1-8": "f", "1-9": "f", "1-10": "f",
+    "2-1": "a", "2-2": "b", "2-3": "b", "2-4": "b", "2-5": "c", "2-6": "d", "2-7": "e", "2-8": "f", "2-11": "f", "2-9": "g", "2-10": "h",
+    "3-1": "a", "3-2": "b", "3-3": "b", "3-4": "b", "3-5": "c", "3-6": "c", "3-7": "d", "3-8": "d", "3-9": "d", "3-10": "e", "3-11": "f", "3-12": "f", "3-13": "f",
   };
   window.drawScene = function (id) {
     const f = SCENES[id];

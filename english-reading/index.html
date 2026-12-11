@@ -242,7 +242,9 @@ function listen(s,p){
 function pick(s,p){
   const pn=document.getElementById("panel"); const order=shuffle(p.sentences.map((_,i)=>i)); let q=0, res=[];
   const pool=s.paragraphs.flatMap(pp=>pp.sentences);
-  function distract(t){ const same=p.sentences.filter(x=>x.en!==t.en); const others=shuffle(pool.filter(x=>x.en!==t.en&&!same.includes(x)));
+  const wset=e=>new Set(e.toLowerCase().match(/[a-z']+/g)||[]);
+  function similar(a,b){ const A=wset(a),B=wset(b); let n=0; A.forEach(w=>{if(B.has(w))n++;}); return n/Math.max(A.size,B.size)>=0.6; }
+  function distract(t){ const ok=x=>x.en!==t.en&&!similar(x.en,t.en); const same=p.sentences.filter(ok); const others=shuffle(pool.filter(x=>ok(x)&&!same.includes(x)));
     return shuffle(same).concat(others).slice(0,2); }
   function ask(){
     if(q>=order.length) return endRound();
@@ -339,10 +341,16 @@ let echoRun=0;
 // 故事大挑戰：聽句子，選圖片
 function picGame(){
   const s=S[st.story]; const all=s.paragraphs.flatMap((p,pi)=>p.sentences.map(x=>({x,pi})));
-  const qs=shuffle(all).slice(0,10); let q=0, good=0;
+  // Only sentences a picture can show: skip short feeling-only lines ("Tommy was very happy.") that fit several pictures.
+  const FEEL=/\b(was|were|felt|looked)\b.*\b(happy|sad|excited|lonely|tired|worried|hungry)\b/i;
+  const grp=pi=>(window.SCENE_GROUP||{})[s.paragraphs[pi].scene]||("p"+pi);
+  const usable=all.filter(a=>!(FEEL.test(a.x.en)&&a.x.en.split(" ").length<=7));
+  const qs=shuffle(usable).slice(0,10); let q=0, good=0;
   function ask(){
     if(q>=qs.length){ app.querySelector("#pg").innerHTML=`<div class="say">🏆 答對 ${good} / ${qs.length}</div><div class="bigrow" style="justify-content:center"><button class="btn" onclick="go({view:'picgame'})">🔁 再挑戰</button><button class="btn ghost" onclick="go({view:'story'})">回段落</button></div>`; if(good>=8){beep(true);confetti();} return; }
-    const t=qs[q]; const others=shuffle(s.paragraphs.map((_,i)=>i).filter(i=>i!==t.pi)).slice(0,2); const ch=shuffle([t.pi,...others]); let first=true;
+    const t=qs[q]; const used=new Set([grp(t.pi)]); const others=[];
+    for(const i of shuffle(s.paragraphs.map((_,i)=>i))){ if(others.length===2)break; if(!used.has(grp(i))){ used.add(grp(i)); others.push(i);} }
+    const ch=shuffle([t.pi,...others]); let first=true;
     app.querySelector("#pg").innerHTML=`<div class="prog"><span>第 ${q+1} / ${qs.length} 題・答對 ${good}</span></div>
       <p class="hint">聽一句話，選出它是哪一張圖的故事！</p><div class="bigrow"><button class="btn" id="pl">🔊 再聽一次</button></div>
       <div class="picgrid">${ch.map((pi,i)=>`<button data-i="${i}">${drawScene(s.paragraphs[pi].scene)}</button>`).join("")}</div>`;
