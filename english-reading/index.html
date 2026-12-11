@@ -47,7 +47,16 @@ header.top h1{font-size:22px;margin:0;flex:1;line-height:1.25}
 .scene .num{position:absolute;left:12px;top:10px;background:#fff;border-radius:14px;padding:4px 12px;font-weight:800;font-size:16px;box-shadow:0 3px 0 rgba(0,0,0,.08)}
 .pnav{display:flex;align-items:center;gap:8px;margin:12px 0}
 .pnav .t{flex:1;text-align:center;font-weight:800;font-size:18px}
-.modes{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:4px 0 12px}
+.modes{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:4px 0 12px}
+.mode .cnt{display:block;font-size:12px;color:#A05A1E;margin-top:2px}
+.mode .cnt.zero{color:#B9A68E}
+.pcnt{font-size:12px;color:#A05A1E;font-weight:800}
+.rec{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.score{font-weight:800;font-size:18px}
+.score.good{color:#2F8A4C}.score.mid{color:#C07A12}.score.low{color:#C8414E}
+.wd{padding:0 2px;border-radius:6px}.wd.hit{background:#DDF5E4}.wd.miss{background:#FDE0E4;color:#B3263A;text-decoration:underline wavy}
+.mic-on{background:#EF5B6B!important;box-shadow:0 5px 0 #B83A49!important;animation:pulse 1s infinite}
+.heard{font-size:15px;color:#6B5B4B;margin-top:4px}
 .mode{background:#fff;border:3px solid var(--line);border-radius:16px;padding:8px 4px;font-size:14px;font-weight:800;line-height:1.25;position:relative}
 .mode .ic{font-size:26px;display:block}
 .mode.on{border-color:var(--pri);background:#FFF1DE}
@@ -91,7 +100,7 @@ header.top h1{font-size:22px;margin:0;flex:1;line-height:1.25}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
 .playing{animation:pulse 1s infinite}
 @keyframes pulse{50%{transform:scale(1.04)}}
-@media (max-width:640px){.modes{grid-template-columns:repeat(5,1fr);gap:5px}.mode{font-size:12px;padding:6px 2px}.mode .ic{font-size:22px}.sent{font-size:19px}.choice{font-size:18px}.qbox{font-size:19px}header.top h1{font-size:18px}.picgrid{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){.modes{grid-template-columns:repeat(3,1fr);gap:5px}.mode{font-size:12px;padding:6px 2px}.mode .ic{font-size:22px}.sent{font-size:19px}.choice{font-size:18px}.qbox{font-size:19px}header.top h1{font-size:18px}.picgrid{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -113,6 +122,7 @@ const MODES = [
   {k:"fill",   ic:"✏️", name:"聽音填空"},
   {k:"order",  ic:"🧩", name:"聽完排序"},
   {k:"echo",   ic:"🦜", name:"跟讀"},
+  {k:"speak",  ic:"🎤", name:"唸給我聽"},
 ];
 const STOP = new Set("a an the and or but so of to in on at for with from by as is was were be been he she it they them his her its their him we you i me my your our this that these those there here then when what who how not no did do does had has have could would can will very too some one two all any over into up down out off just soon also many more much never always only after before because".split(" "));
 
@@ -121,8 +131,10 @@ let st = { view:"home", story:1, p:0, mode:"listen", rate:1, zh:true };
 let prog = {};
 try { prog = JSON.parse(localStorage.getItem("readTrainer.v1") || "{}"); } catch(e) {}
 function save(){ try{ localStorage.setItem("readTrainer.v1", JSON.stringify(prog)); }catch(e){} }
-function done(s,p,m){ return !!(prog[s]&&prog[s][p]&&prog[s][p][m]); }
-function mark(s,p,m){ prog[s]=prog[s]||{}; prog[s][p]=prog[s][p]||{}; if(!prog[s][p][m]){prog[s][p][m]=1; save();} }
+function cnt(s,p,m){ return +((prog[s]&&prog[s][p]&&prog[s][p][m])||0); }
+function done(s,p,m){ return cnt(s,p,m)>0; }
+function mark(s,p,m){ prog[s]=prog[s]||{}; prog[s][p]=prog[s][p]||{}; prog[s][p][m]=cnt(s,p,m)+1; save(); }
+function pTotal(s,p){ return MODES.reduce((a,m)=>a+cnt(s,p,m.k),0); }
 function storyPct(si){ const n=S[si].paragraphs.length*MODES.length; let c=0; S[si].paragraphs.forEach((_,p)=>MODES.forEach(m=>{if(done(si,p,m.k))c++;})); return Math.round(c/n*100); }
 
 // ---------- audio ----------
@@ -166,8 +178,8 @@ function render(){
 function home(){
   app.innerHTML = `
   <header class="top"><h1>🎤 英語朗讀小選手｜聽力特訓營</h1></header>
-  <div class="hero"><b>先把故事「聽熟」，再開口唸！</b><br>每一段都有 5 個小關卡，照順序闖關最有效：
-    <div class="steps"><span>👂 先聽</span><span>🎯 聽句選句</span><span>✏️ 聽音填空</span><span>🧩 聽完排序</span><span>🦜 跟讀</span></div></div>
+  <div class="hero"><b>先把故事「聽熟」，再開口唸！</b><br>每一段都有 6 個小關卡，照順序闖關最有效：
+    <div class="steps"><span>👂 先聽</span><span>🎯 聽句選句</span><span>✏️ 聽音填空</span><span>🧩 聽完排序</span><span>🦜 跟讀</span><span>🎤 唸給我聽（打分數）</span></div></div>
   <div class="cards">${S.map((s,i)=>`
     <button class="scard ${s.ready?"":"lock"}" onclick="go({view:'story',story:${i}})">
       <div class="pic">${drawScene(s.no+"-cover")}</div>
@@ -188,11 +200,11 @@ function story(){
     <button class="btn ghost" onclick="stop()">⏹ 停</button>
     <button class="btn green" onclick="go({view:'picgame'})">🖼️ 大挑戰：聽句選圖</button>
   </div>
-  <div class="hint">👇 點一段開始練習。每段 5 個小圖示，練完一關亮一個。</div>
+  <div class="hint">👇 點一段開始練習。每段 6 個小圖示，練完一關亮一個，下面會寫已經練了幾次。</div>
   <div class="paramap">${s.paragraphs.map((p,i)=>`
     <button class="pbtn" onclick="go({view:'para',p:${i},mode:'listen'})">
       <div class="pic">${drawScene(p.scene)}</div>
-      <div class="lab"><span>第 ${i+1} 段</span><span class="badges">${s.ready?MODES.map(m=>done(st.story,i,m.k)?m.ic:"·").join(""):"🔒"}</span></div>
+      <div class="lab"><span>第 ${i+1} 段</span><span class="badges">${s.ready?MODES.map(m=>done(st.story,i,m.k)?m.ic:"·").join("")+(pTotal(st.story,i)?`<br><span class="pcnt">已練 ${pTotal(st.story,i)} 次</span>`:""):"🔒"}</span></div>
     </button>`).join("")}</div>`;
 }
 
@@ -206,10 +218,10 @@ function para(){
     <div class="t">${p.sentences.length} 句</div>
     <button class="btn ghost small" ${st.p===n-1?"disabled":""} onclick="go({p:${st.p+1}})">下一段 ▶</button>
   </div>
-  ${s.ready?"":`<div class="panel"><h2>📖 先看圖讀一讀</h2><p class="hint">示範音檔製作中，上線後這裡就會出現 5 個聽力關卡。</p>${p.sentences.map(x=>`<div class="sent">${esc(x.en)}<span class="zh">${x.zh}</span></div>`).join("")}</div>`}
-  <div class="modes" style="${s.ready?"":"display:none"}">${MODES.map(m=>`<button class="mode ${st.mode===m.k?"on":""}" onclick="go({mode:'${m.k}'})"><span class="ic">${m.ic}</span>${m.name}${done(st.story,st.p,m.k)?'<span class="done">⭐</span>':""}</button>`).join("")}</div>
+  ${s.ready?"":`<div class="panel"><h2>📖 先看圖讀一讀</h2><p class="hint">示範音檔製作中，上線後這裡就會出現 6 個關卡。</p>${p.sentences.map(x=>`<div class="sent">${esc(x.en)}<span class="zh">${x.zh}</span></div>`).join("")}</div>`}
+  <div class="modes" style="${s.ready?"":"display:none"}">${MODES.map(m=>`<button class="mode ${st.mode===m.k?"on":""}" onclick="go({mode:'${m.k}'})"><span class="ic">${m.ic}</span>${m.name}${done(st.story,st.p,m.k)?'<span class="done">⭐</span>':""}<span class="cnt ${cnt(st.story,st.p,m.k)?"":"zero"}">${cnt(st.story,st.p,m.k)?`✔ 練習 ${cnt(st.story,st.p,m.k)} 次`:"還沒練"}</span></button>`).join("")}</div>
   <div class="panel" id="panel"></div>`;
-  if(s.ready) ({listen,pick,fill,order,echo})[st.mode](s,p); else document.getElementById("panel").remove();
+  if(s.ready) ({listen,pick,fill,order,echo,speak})[st.mode](s,p); else document.getElementById("panel").remove();
 }
 function finishMode(msg){ mark(st.story,st.p,st.mode); beep(true); confetti(); toast(msg||"⭐ 過關！",1500);
   const i=MODES.findIndex(m=>m.k===st.mode); const nx=MODES[i+1];
@@ -337,6 +349,70 @@ function echo(s,p){
   };
 }
 let echoRun=0;
+
+// 6. 唸給我聽：收音、用語音辨識比對每個字，給分數
+const SRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+let scores = {};
+try { scores = JSON.parse(localStorage.getItem("readTrainer.scores") || "{}"); } catch(e) {}
+function saveScores(){ try{ localStorage.setItem("readTrainer.scores", JSON.stringify(scores)); }catch(e){} }
+const words = t => (t.toLowerCase().replace(/[’']/g,"").replace(/colour/g,"color").match(/[a-z0-9]+/g) || []);
+function matchWords(target, heard){ // longest common subsequence → which target words were heard
+  const a=words(target), b=words(heard), n=a.length, m=b.length;
+  const d=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+  for(let i=n-1;i>=0;i--) for(let j=m-1;j>=0;j--) d[i][j]=a[i]===b[j]?d[i+1][j+1]+1:Math.max(d[i+1][j],d[i][j+1]);
+  const hit=new Array(n).fill(false); let i=0,j=0;
+  while(i<n&&j<m){ if(a[i]===b[j]){hit[i]=true;i++;j++;} else if(d[i+1][j]>=d[i][j+1]) i++; else j++; }
+  return { hit, score: n ? Math.round(100*hit.filter(Boolean).length/n) : 0 };
+}
+function recognizeOnce(maxMs){
+  return new Promise(res=>{
+    let r, done=false, alts=null; const fin=v=>{ if(!done){ done=true; res(v); } };
+    try{ r=new SRec(); }catch(e){ return fin({err:"unsupported"}); }
+    r.lang="en-US"; r.interimResults=false; r.maxAlternatives=5; r.continuous=false;
+    r.onresult=e=>{ alts=[...e.results[0]].map(a=>a.transcript); };
+    r.onerror=e=>fin({err:e.error||"error"});
+    r.onend=()=>fin(alts&&alts.length?{alts}:{err:"no-speech"});
+    try{ r.start(); }catch(e){ return fin({err:"busy"}); }
+    setTimeout(()=>{ try{ r.stop(); }catch(e){} }, maxMs);
+  });
+}
+function speak(s,p){
+  const pn=document.getElementById("panel"); const key=i=>`${st.story}-${st.p}-${i}`;
+  if(!SRec){
+    pn.innerHTML=`<h2>🎤 唸給我聽</h2><div class="hero">這個瀏覽器不能收音。請用 <b style="font-size:16px">iPad／iPhone 的 Safari</b> 或 <b style="font-size:16px">Chrome</b> 打開這個網址再試一次（LINE 裡直接開的網頁不行，要選「用瀏覽器開啟」）。</div>`;
+    return;
+  }
+  const tried=new Set(p.sentences.map((_,i)=>scores[key(i)]!=null?i:null).filter(v=>v!=null));
+  pn.innerHTML=`<h2>🎤 唸給我聽，看看幾分！</h2><p class="hint">先按 🔊 聽示範，再按 🎤 大聲、清楚地唸一句。綠色是唸對的字，紅色波浪線是要再練的字。第一次使用請按「允許」麥克風。</p>
+    ${p.sentences.map((x,i)=>`<div class="sent" id="k${i}"><span class="tx">${esc(x.en)}</span><span class="zh">${x.zh}</span>
+      <div class="rec"><button class="btn small blue" data-l="${i}">🔊 聽示範</button><button class="btn small" data-r="${i}">🎤 換我唸</button><span class="score" id="sc${i}">${scores[key(i)]!=null?`最高 ${scores[key(i)]} 分`:""}</span></div>
+      <div class="heard" id="hd${i}"></div></div>`).join("")}`;
+  pn.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>play(p.sentences[+b.dataset.l].audio,{btn:b}));
+  let busy=false;
+  pn.querySelectorAll("[data-r]").forEach(b=>b.onclick=async()=>{
+    if(busy) return; busy=true; stop();
+    const i=+b.dataset.r, x=p.sentences[i], card=pn.querySelector("#k"+i), sc=pn.querySelector("#sc"+i), hd=pn.querySelector("#hd"+i);
+    b.classList.add("mic-on"); b.textContent="🔴 請唸…"; sc.className="score"; sc.textContent=""; hd.textContent="";
+    const r=await recognizeOnce(Math.max(5000, x.dur*1000*2.2+2500));
+    b.classList.remove("mic-on"); b.textContent="🎤 再唸一次"; busy=false;
+    if(r.err){
+      const msg={ "not-allowed":"沒有麥克風權限。請按網址列旁的設定，允許這個網站使用麥克風。", "service-not-allowed":"沒有麥克風權限。請允許這個網站使用麥克風。", "audio-capture":"找不到麥克風，請檢查耳機或麥克風。", "network":"語音辨識需要網路，請確認有連上網路。", "unsupported":"這個瀏覽器不能收音，請用 Safari 或 Chrome。" }[r.err]
+        || "😮 聽不清楚耶！請大聲、清楚一點點，再試試看！";
+      sc.className="score low"; sc.textContent=msg; beep(false); return;
+    }
+    let best={score:-1};
+    r.alts.forEach(a=>{ const m=matchWords(x.en,a); if(m.score>best.score) best={...m,heard:a}; });
+    if(best.score<35){ sc.className="score low"; sc.textContent="😮 聽不清楚耶！請大聲、清楚一點點，再試試看！"; hd.textContent="我聽到："+best.heard; beep(false); return; }
+    const tw=x.en.match(/\S+/g)||[]; let wi=0;
+    card.querySelector(".tx").innerHTML=tw.map(t=>{ const has=/[A-Za-z0-9]/.test(t); const cls=has?(best.hit[wi++]?"hit":"miss"):""; return `<span class="wd ${cls}">${esc(t)}</span>`; }).join(" ");
+    const stars=best.score>=90?"⭐⭐⭐":best.score>=70?"⭐⭐":"⭐";
+    const praise=best.score>=90?"太棒了！":best.score>=70?"很不錯！紅色的字再練一下":"加油！先聽示範，再大聲慢慢唸";
+    sc.className="score "+(best.score>=90?"good":best.score>=70?"mid":"low"); sc.textContent=`${best.score} 分 ${stars} ${praise}`;
+    hd.textContent="我聽到："+best.heard; beep(best.score>=70);
+    scores[key(i)]=Math.max(scores[key(i)]||0,best.score); saveScores(); tried.add(i);
+    if(tried.size===p.sentences.length && !pn.dataset.done){ pn.dataset.done=1; finishMode("⭐ 每一句都唸過了！"); }
+  });
+}
 
 // 故事大挑戰：聽句子，選圖片
 function picGame(){
