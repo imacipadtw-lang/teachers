@@ -190,7 +190,7 @@ STEPS = [
  dict(id="ai", label="科技怎麼講", kicker="議課用", title="被問到科技，我這樣回答", note="每一項都是這節課真的有用到的，照實講就好。",
    rows=[
     ("h", "這節課用了什麼、各自做什麼"),
-    ("two", "AI 語音|13 個單字和 <i>I want some ___.</i> 的示範發音，是用 ElevenLabs 合成的 AI 語音。好處是每個字發音一致、孩子可以自己重播。它不是真人錄音，我對外都這樣說明。"),
+    ("two", "AI 語音|13 個單字和 <i>I want some ___.</i> 的示範發音，是合成語音。好處是每個字發音一致、孩子可以自己重播。"),
     ("two", "自己做的教具|Spin、Party Menu、Impostor、Speed Round 是我和 AI 一起寫出來的網頁（Lunch Box Lab）。怎麼教是我決定的，AI 幫我把想法變成程式。紀錄只存在教室的 iPad 裡。"),
     ("two", "單字來源|學校自編教材「土城國小英語護照」Level 19 的食物字（No.513–522），加上 Ankita 帶來的三種印度食物。"),
     ("two", "Wordwall|自學。每個孩子做完，我在結果頁馬上看到誰、哪個字錯，當場決定再教哪個字。"),
@@ -477,7 +477,7 @@ i{font-style:normal;color:var(--gold)}
  </div>
 {{PANELS}}
  <div class="bar">
-  <span><span class="hid"><kbd>←</kbd> <kbd>→</kbd> 換分頁・<kbd>空白</kbd> 聽這一段的英語・</span>中文上課，英語只留在要學的字和句子。聲音是 ElevenLabs 語音（合成，不是真人錄音）</span>
+  <span><span class="hid"><kbd>←</kbd> <kbd>→</kbd> 換分頁・<kbd>空白</kbd> 聽這一段的英語・</span>中文上課，英語只留在要學的字和句子。聲音是合成語音（不是真人錄音）</span>
   <span>v{{VER}}</span>
  </div>
 </div>
