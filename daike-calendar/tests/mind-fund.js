@@ -8,7 +8,7 @@ const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const i = html.indexOf("var PAY = (function"), j = html.indexOf("})();", i) + 5;
 const PAY = new Function(html.slice(i, j) + "; return PAY;")();
 const a = html.indexOf("const FEE_ON_RE"), b = html.indexOf("async function apiPost0");
-const F = new Function("PAY", html.slice(a, b) + "; return { feeFix };")(PAY);
+const F = new Function("PAY", html.slice(a, b) + "; ['乙老師', '丙老師'].forEach(n => TUTOR_FEE_T.add(nameHash(n))); return { feeFix };")(PAY);   // 當作可領代導費的人（115.12.11 代導費名單）
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; console.log("  ✓ " + m); };
 
 const base = { type: "sub", date: "2026-11-23", cls: "五甲", subject: "社會", other: "甲老師", leaveType: "身心假", rate: 405 };
@@ -55,7 +55,7 @@ console.log(`✓ 身心調適假另列 ${n} 項全部通過`);
   await p.selectOption("#name", "王教務"); await p.fill("#pw", "demo"); await p.click("#loginForm button[type=submit]");
   await p.waitForFunction(() => typeof state !== "undefined" && state.cred && document.querySelectorAll("#pageTabs [data-pg]").length > 0);
   const R = await p.evaluate(async () => {
-    await ensureMeta();
+    await ensureMeta(); TUTOR_FEE_T.add(nameHash("甲老師"));   // 甲老師當作可領代導費的人
     const mk = o => feeFix(Object.assign({ type: "sub", date: "2026-11-23", cls: "五甲", subject: "社會", other: "丁老師", leaveType: "身心假", rate: 405 }, o), state.heli || []);
     const EV = [mk({ id: "代-11511016", who: "乙老師", period: "3", cls: "六甲", subject: "國語" }), mk({ id: "代-11511017", who: "丙老師", period: "4" }), mk({ id: "代-11511018", who: "丙老師", period: "5" }),
       mk({ id: "代-11511009", who: "甲老師", period: "1", date: "2026-11-17", leaveType: "公假" }),

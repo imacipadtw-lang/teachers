@@ -5,7 +5,7 @@ const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const i = html.indexOf("var PAY = (function"), j = html.indexOf("})();", i) + 5;
 const PAY = new Function(html.slice(i, j) + "; return PAY;")();
 const a = html.indexOf("const FEE_ON_RE"), b = html.indexOf("async function apiPost0");
-const F = new Function(html.slice(a, b) + "; return { nameHash, LIVE_T, isLiveTeacher, liveLeaverOf, feeFix };")();
+const F = new Function("PAY", html.slice(a, b) + "; TUTOR_FEE_T.add(nameHash('丙老師')); return { nameHash, LIVE_T, isLiveTeacher, liveLeaverOf, feeFix };")(PAY);   // 丙老師當作可領代導費的人（115.12.11 代導費名單）
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; console.log("  ✓ " + m); };
 ok(F.LIVE_T.size === 1, "設定了一位直播共學老師（姓名雜湊，倉庫裡沒有姓名）");
 ok(!F.isLiveTeacher("己老師") && !F.isLiveTeacher("") && !F.isLiveTeacher(undefined), "其他人、空白都不是直播共學老師");

@@ -3044,7 +3044,7 @@ function tickClock(){
 }
 tickClock(); setInterval(tickClock, 20000);
 /* 版本號：看到這個日期＝最新版本（粉色、深色兩種模式都一樣） */
-const APP_VERSION = "專業版 2026.12.10b";
+const APP_VERSION = "專業版 2026.12.11";
 { const v = document.getElementById("appVer"); if(v) v.textContent = APP_VERSION; document.querySelectorAll(".appfoot .ver").forEach(x => x.textContent = "代課・調課查詢 " + APP_VERSION); }
 function setTheme(t){
   const dark = t === "dark";
@@ -3106,6 +3106,12 @@ const liveLeaverOf = e => !e ? "" : (e.type === "leave" || e.type === "tutorLeav
  * 只是不算在校內代課鐘點費裡，另外印「身心調適假代課鐘點費」。重複登錄第二筆、假日停課（本來就不計）、費用自理、代合理員額教師課（合理員額經費）不動。
  * 代導師費（老師請身心調適假那天的代導師）仍算校內代導師費——補助的是「所遺課務代課鐘點費」，這是 Claude 判斷的，會計若說也要改再改。 */
 const MIND_LEAVE_RE = /身心/;
+/* 115.12.11 管理者：「代導 133 元只有恒○能支領，其他行政不能支領代導費用，因此其他人代導都是 0 元」——
+ * 代導師費（每日 133 元）只發給下面名單上的人；其他人（行政人員）代導師照樣登記、照樣列出，但 0 元。
+ * 公開倉庫不放姓名：用姓名雜湊（nameHash）；以後有別人可以領代導費，把他的 nameHash 加進來（「恒／恆」兩種寫法都要加）。 */
+const TUTOR_FEE_T = new Set(["adc4eb8b", "d608af6f"]);
+const TUTOR_NOFEE = "行政人員代導（不支領代導費）";
+const tutorFeeOk = n => !!n && TUTOR_FEE_T.has(nameHash(n));
 function feeFix(e, heli){
   if(e && e.exempt === "本土語直播共學" && !e.self && !isLiveTeacher(liveLeaverOf(e))){
     e.exempt = ""; e.liveReg = true;                              // 直播共學的課，但請假的是本土語老師 → 校內代課
@@ -3113,6 +3119,9 @@ function feeFix(e, heli){
   }
   if(e && e.type === "sub" && !e.self && !e.nofee && !e.exempt && MIND_LEAVE_RE.test(e.leaveType || "") && !PAY.isHeliSub(e, heli || [])){
     e.exempt = PAY.MIND_EXEMPT; e.nofee = true; e.mind = true;   // 身心調適假代課：另一本（預算經費）
+  }
+  if(e && e.type === "tutor" && !e.self && (!e.nofee || PAY.isLive(e)) && !tutorFeeOk(e.who)){
+    e.exempt = TUTOR_NOFEE; e.nofee = true; e.adminTutor = true;   // 行政人員代導：0 元（115.12.11）
   }
   return e;
 }
@@ -4557,6 +4566,7 @@ function describe(e){
   const r = describe0(e);
   if(r && e.self && e.type!=="swap") r.f = "費用自理：老師自付，不列入公費";
   else if(r && e.liveReg && !e.nofee && e.type!=="swap") r.f += "（本土語直播共學的課，請假的是本土語老師：算校內代課費，不列直播共學代課費）";
+  else if(r && e.adminTutor) r.f = `${e.who}代導師：行政人員不支領代導費（0 元）`;
   else if(r && PAY.isMind(e)) r.f = `身心調適假代課：${yuan(e.rate || RATE_SUB)}，另一個經費（預算經費，另列「身心調適假代課鐘點費」），不算在校內代課費`;
   else if(r && e.nofee && e.type!=="swap") r.f = e.live && e.exempt === "本土語直播共學" && !(e.flags||[]).length ? "本土語直播共學：另一個會計項目（另列「本土語直播共學代課費」），不算在校內代課費" : "這筆不計費（原因寫在下面）";
   return r;
@@ -5935,7 +5945,8 @@ function renderPlan(){
       html += `<div class="rowc"><div class="rhead"><b>${esc(CF.md(d))}</b><span class="abs-sc">${esc(home||"")}${home ? " 導師" : ""}${T.sub ? "・由 " + esc(T.sub) + " 代" : ""}</span></div><div data-chk="tutor.${i}"></div></div>`;
     });
     if(!days.length && T.from) html += `<div class="empty">這段期間都是週末，沒有要登記的日子（假日要代導師請勾「週六、週日也列」）</div>`;
-    if(days.length && T.sub) html += `<p class="fee">代導師 <b>${days.length}</b> 日 × ${RATE_TUTOR} 元 ＝ <b>${(days.length*RATE_TUTOR).toLocaleString()} 元</b>（由 ${esc(T.sub)} 領）</p>`;
+    if(days.length && T.sub) html += tutorFeeOk(T.sub) ? `<p class="fee">代導師 <b>${days.length}</b> 日 × ${RATE_TUTOR} 元 ＝ <b>${(days.length*RATE_TUTOR).toLocaleString()} 元</b>（由 ${esc(T.sub)} 領）</p>`
+      : `<p class="fee">代導師 <b>${days.length}</b> 日：<b>0 元</b>（${esc(T.sub)}是行政人員，不支領代導費；照樣登記）</p>`;
   } else if(plan.kind==="absent"){
     const A = plan.absent, days = absDays();
     html += `<div class="fields">
@@ -6056,7 +6067,7 @@ function refreshPlan(){
     if(fee){
       const live = U.rows.map(r => isLiveTeacher(U.leaver) && liveAt(U.date, r.period, r.cls, r.subject)), nLive = live.filter(Boolean).length;   // 115.11.27：只有直播共學老師請假才另列
       const n = U.rows.length, rates = U.rows.map((r, i) => live[i] ? 0 : rateFor(U.leaver, U.date, r.period, r.cls, r.subject, U.note)), comb = rates.filter(x => x && x !== RATE_SUB).length;
-      const tut = U.tutor&&home?`；代導師 1 日 <b>${RATE_TUTOR} 元</b>（由代導師領）`:"";
+      const tut = !(U.tutor&&home) ? "" : (U.tutorSub && !tutorFeeOk(U.tutorSub)) ? `；代導師 1 日 <b>0 元</b>（${esc(U.tutorSub)}是行政人員，不支領代導費）` : `；代導師 1 日 <b>${RATE_TUTOR} 元</b>（由代導師領）`;
       fee.innerHTML = U.self
         ? `<b>費用自理</b>：代課 <b>${n}</b> 節${U.tutor&&home?"、代導師 1 日":""}由 ${esc(U.leaver||"請假老師")} 自己付給代課老師，<b>不列入公費</b>（會計報表、簽收單不會出現）`
         : nLive === n && n
@@ -8519,7 +8530,7 @@ function buildAcctSheets(K, all, r, A){
   s3.columns = [11,46,8,8,11,16,18].map(w => ({width:w}));
   K.title(s3, 7, `${P.mon}月代理導師費印領清冊`, P.text);
   K.head(s3, 4, ["員工姓名","代理日期（代誰、班級）","日數","每日","金額","簽收","備註"]);
-  const tb = {}; tutors.forEach(e => (tb[e.who] ||= []).push(e));
+  const tb = {}, adm = tutors.filter(e => e.adminTutor); tutors.filter(e => !e.adminTutor).forEach(e => (tb[e.who] ||= []).push(e));   // 行政人員代導：0 元，不列（115.12.11）
   let k = 5;
   Object.keys(tb).sort((a,b) => a.localeCompare(b, "zh-Hant")).forEach(n => {
     const list = tb[n], dd = list.filter(e => !e.nofee).reduce((s,e) => s + (+e.days||1), 0);
@@ -8529,12 +8540,14 @@ function buildAcctSheets(K, all, r, A){
     R.eachCell({includeEmpty:true}, (c, cc) => { if(cc<=7){ c.font = font({size:10, bold: cc===1 || cc===5}); c.alignment = cc===2 ? {wrapText:true, vertical:"middle"} : cc>=3 && cc<=5 ? {horizontal:"right", vertical:"middle"} : {horizontal:"center", vertical:"middle"}; if(cc>=4 && cc<=5) c.numFmt = NUM; } });
     R.height = 30; k++;
   });
-  if(!tutors.length){ s3.mergeCells(k,1,k,7); s3.getCell(k,1).value = "本月沒有代理導師"; s3.getCell(k,1).alignment = center; k++; }
+  const tbN = Object.keys(tb).length;
+  if(!tbN){ s3.mergeCells(k,1,k,7); s3.getCell(k,1).value = adm.length ? "本月代理導師都是行政人員（不支領代導費）" : "本月沒有代理導師"; s3.getCell(k,1).alignment = center; k++; }
   tRow = k;
-  s3.getRow(tRow).values = [`共 ${Object.keys(tb).length} 人`, "", {formula: tutors.length ? `SUM(C5:C${k-1})` : "0"}, "", {formula: tutors.length ? `SUM(E5:E${k-1})` : "0", result: tTot}, "", ""];
+  s3.getRow(tRow).values = [`共 ${Object.keys(tb).length} 人`, "", {formula: tbN ? `SUM(C5:C${k-1})` : "0"}, "", {formula: tbN ? `SUM(E5:E${k-1})` : "0", result: tTot}, "", ""];
   s3.getRow(tRow).eachCell({includeEmpty:true}, (c, cc) => { if(cc<=7){ c.font = font({bold:true}); c.fill = TOT; if(cc===5) c.numFmt = NUM; } });
   boxAll(s3, 4, 1, tRow, 7);
   s3.mergeCells(tRow+1, 1, tRow+1, 7); s3.getCell(tRow+1,1).value = `合計新臺幣（大寫）：${bigNum(tTot)}`; s3.getCell(tRow+1,1).font = font({bold:true, size:12});
+  if(adm.length){ s3.mergeCells(tRow+2, 1, tRow+2, 7); const c = s3.getCell(tRow+2, 1); c.value = `另有行政人員代導師 ${adm.length} 日（${adm.map(e => `${e.who} ${fmtMD(e.date)} 代 ${e.other}（${e.cls}）`).join("、")}），行政人員不支領代導費，0 元，不列入本表。`; c.font = font({size:10}); c.alignment = {wrapText:true, vertical:"top"}; s3.getRow(tRow+2).height = 30; }
   K.sig(s3, tRow + 3, 7, [["製表員",1,1],["出納員",2,2],["人事管理員",3,4],["會計主任",5,5],["校長",6,7]]);
   return {tr, qt, tRow, subTotal, tTot, names, subs, tutors, dedAcct};
 }
@@ -9291,12 +9304,14 @@ async function printAcct(r, mode){
     <p style="font-weight:700;margin:8px 0 2px">實領合計新臺幣（大寫）：${bigNum(A)}</p>
     <p class="note">註：1. 本表依代課紀錄逐節計算，明細見「代課明細」頁；一般教師代課列「鐘點費 ${RATE_SUB} 元」，合理員額教師代課他人列「代課他人 ${RATE_SUB} 元」；合班每節 ${RATE_COMB} 元（${RATE_SUB}×1.5＝${RATE_SUB*1.5}，進位），代協同老師的課與一般班級每節 ${RATE_SUB} 元；代理導師費每日 ${RATE_TUTOR} 元，列在同一列，小計(A) 已含代理導師費（逐日明細見「代理導師費」頁）。2. 重複登錄只算一次；颱風假、國定假日當天的紀錄，以及由其他經費支應（例如本土語直播共學、身心調適假）的紀錄，不列入本表；合理員額代課教師請假由他人代課者，列入「合理員額代課教師鐘點費」印領清冊。3. 機關補助及應扣項目（勞保、勞退、健保、所得稅、補充保費）由人事、出納依實際計算填入，如有扣款請更正實領金額。</p>${stamp}</div>`;
   if(tutors.length){
-    const tb = {}; tutors.forEach(e => { const t = (tb[e.who] ||= {d:0, list:[]}); t.list.push(e); if(!e.nofee) t.d += (+e.days||1); });
+    const adm = tutors.filter(e => e.adminTutor);              // 行政人員代導：0 元，不列在印領表裡，下面註明
+    const tb = {}; tutors.filter(e => !e.adminTutor).forEach(e => { const t = (tb[e.who] ||= {d:0, list:[]}); t.list.push(e); if(!e.nofee) t.d += (+e.days||1); });
     const tn = Object.keys(tb).sort((a,b) => a.localeCompare(b, "zh-Hant")), TT = tn.reduce((s,n) => s + tb[n].d, 0);
     html += `<div class="sheet land">${head(`${mon}月代理導師費`, "")}
       <table><thead><tr><th>員工姓名</th><th>代理日期（代誰）</th><th>日數</th><th>每日</th><th>金額</th><th style="width:16%">簽收</th><th>備註</th></tr></thead><tbody>
       ${tn.map(n => `<tr style="height:36px"><td><b>${esc(n)}</b></td><td class="l">${tb[n].list.map(e => `${fmtMD(e.date)}（${esc(e.other)}，${esc(e.cls)}）${e.nofee?"不計":""}`).join("、")}</td><td>${tb[n].d}</td><td class="r">${RATE_TUTOR}</td><td class="r"><b>${f(tb[n].d*RATE_TUTOR)}</b></td><td></td><td></td></tr>`).join("")}
-      <tr class="tot"><td>共 ${tn.length} 人</td><td></td><td>${TT}</td><td></td><td class="r">${f(TT*RATE_TUTOR)}</td><td colspan="2" class="l">新臺幣${bigNum(TT*RATE_TUTOR)}</td></tr></tbody></table>${stamp}</div>`;
+      <tr class="tot"><td>共 ${tn.length} 人</td><td></td><td>${TT}</td><td></td><td class="r">${f(TT*RATE_TUTOR)}</td><td colspan="2" class="l">新臺幣${bigNum(TT*RATE_TUTOR)}</td></tr></tbody></table>${stamp}
+      ${adm.length ? `<p class="note">另有行政人員代導師 ${adm.length} 日（${adm.map(e => `${esc(e.who)} ${fmtMD(e.date)} 代 ${esc(e.other)}（${esc(e.cls)}）`).join("、")}），行政人員不支領代導費，0 元，不列入本表。</p>` : ""}</div>`;
   }
   const detail = subs.map((e,i) => { const d = new Date(e.date+"T00:00:00");
     return `<tr${e.nofee?' style="color:#888;text-decoration:line-through"':""}><td>${i+1}</td><td class="nw">${esc(e.id||"")}</td><td class="nw">${roc}/${String(d.getMonth()+1).padStart(2,"0")}/${String(d.getDate()).padStart(2,"0")}</td><td>${DOW[d.getDay()]}</td><td class="nw">第${esc(e.period)}節</td><td class="nw">${esc(e.cls)}</td><td>${esc(e.subject||"")}</td><td class="nw">${esc(e.other)}</td><td class="nw">${esc(e.leaveType||"")}</td><td class="nw"><b>${esc(e.who)}</b></td><td class="r">${e.rate||RATE_SUB}</td><td class="r">${e.nofee?0:f(e.rate||RATE_SUB)}</td><td class="l" style="text-decoration:none">${esc([PAY.backText(e), ...(e.flags||[]), e.fix ? "管理者已修正（" + e.fix.text + "）" : ""].filter(Boolean).join("；"))}</td></tr>`; }).join("");
