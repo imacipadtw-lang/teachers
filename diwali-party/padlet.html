@@ -1,0 +1,168 @@
+<!doctype html>
+<!-- 著作權所有 © 2026 imacipadtw-lang，保留一切權利。本檔公開可見不代表授權，見倉庫根目錄 LICENSE。 -->
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noai,noimageai">
+<title>Padlet 互學看板</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" media="print" onload="this.media='all'">
+<style>
+/* VOICE everyday: a build sheet a teacher keeps open beside Padlet
+   IDEA 照著做的看板藍圖：上面是建好的樣子，下面一步一步、每一格文字都能一鍵複製
+   PICTURE 完成後的 Padlet 看板（金盞花橘桌布、Team A／Team B 兩欄、錄音貼文與留言）
+   COLOUR warm paper ground, saffron #C2541B accent, indigo #2E2A6B headings, marigold wallpaper
+   TYPE Baloo 2 for the board title, Noto Sans TC for everything else
+   LAYOUT laptop: board mockup full width, then steps left + class flow right; phone: stacked */
+:root{--bg:#FFF8EE;--card:#FFFFFF;--ink:#2A1E14;--mut:#6B5B4B;--line:#E8D9C4;--acc:#C2541B;--acc2:#9A3E10;--ind:#2E2A6B;--soft:#FCEFDD;--ok:#1F6B45;
+ --f:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--e:"Baloo 2","Noto Sans TC",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1A1410;--card:#241C16;--ink:#F6EBDD;--mut:#C9B8A5;--line:#43362A;--acc:#F08A4B;--acc2:#FFB27F;--ind:#C9C4FF;--soft:#2E241B;--ok:#7FD9A9;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--f);overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding-block:28px 56px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+h1{margin:0;font:900 clamp(28px,3.4vw,40px)/1.15 var(--f);color:var(--ind);text-wrap:balance}
+.lede{margin:10px 0 0;max-width:62em;color:var(--mut)}
+.lede b{color:var(--ink)}
+h2{margin:40px 0 12px;font:900 24px/1.3 var(--f);color:var(--ind)}
+h3{margin:0 0 6px;font:700 18px/1.4 var(--f)}
+a{color:var(--acc2)}
+/* 看板示意 */
+.board{margin-top:22px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#E98A2E;background-image:radial-gradient(circle at 12% 18%,rgba(255,226,140,.55) 0 3px,transparent 4px),radial-gradient(circle at 78% 32%,rgba(255,226,140,.5) 0 3px,transparent 4px),radial-gradient(circle at 42% 78%,rgba(255,226,140,.45) 0 3px,transparent 4px),linear-gradient(135deg,#F2A541,#D9621F);background-size:220px 220px,260px 260px,240px 240px,auto;color:#2A1E14}
+.bhead{display:flex;gap:14px;align-items:center;padding:18px 22px;background:rgba(255,248,238,.92)}
+.bhead .ic{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;background:#FFF1D6;font-size:28px;flex:none}
+.bhead b{display:block;font:800 clamp(20px,2.4vw,26px)/1.15 var(--e)}
+.bhead span{font-size:14.5px;color:#5A4634}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:18px 22px 22px}
+.col h4{margin:0 0 10px;font:800 17px/1.3 var(--e);color:#FFF8EE;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+.post{background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:10px;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.post .sub{font-weight:700;font-size:14px;color:#7A4A1E}
+.post .body{margin:2px 0 8px;font:600 16px/1.4 "Baloo 2",var(--f)}
+.aud{display:flex;align-items:center;gap:8px;background:#FFF1D6;border-radius:999px;padding:5px 12px 5px 6px;font-size:13px;color:#7A4A1E}
+.aud i{width:26px;height:26px;border-radius:50%;background:#D9621F;display:grid;place-items:center;color:#fff;font-style:normal;font-size:12px;flex:none}
+.aud s{flex:1;height:14px;background:repeating-linear-gradient(90deg,#E1A46A 0 3px,transparent 3px 6px);text-decoration:none;border-radius:4px}
+.cm{margin-top:8px;border-top:1px solid #F0E2CF;padding-top:6px;font-size:13.5px;color:#5A4634}
+.cm div+div{margin-top:3px}
+.star{color:#D9621F;font-weight:700}
+.note{font-size:13px;color:var(--mut);margin:8px 2px 0}
+/* 步驟 */
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:28px;align-items:start}
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+ol.steps>li{counter-increment:s;position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px 16px 62px;margin-bottom:12px}
+ol.steps>li::before{content:counter(s);position:absolute;left:16px;top:14px;width:32px;height:32px;border-radius:50%;background:var(--acc);color:#fff;font:800 17px/32px var(--e);text-align:center}
+.steps p{margin:4px 0}
+.steps ul{margin:6px 0 0;padding-left:1.2em}.steps li li{margin:3px 0}
+.cp{display:flex;align-items:stretch;gap:8px;margin:8px 0}
+.cp code{flex:1;display:block;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font:500 15.5px/1.5 var(--f);white-space:pre-wrap;overflow-wrap:anywhere}
+.cp button{flex:none;min-width:64px;min-height:44px;border-radius:10px;border:1.5px solid var(--acc);background:transparent;color:var(--acc2);font:700 15px/1 var(--f);cursor:pointer}
+.cp button.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.lab{font-size:13.5px;font-weight:700;color:var(--mut);margin-top:10px}
+.kbd{display:inline-block;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:0 6px;background:var(--card);font-size:14px;line-height:1.5}
+.side{position:sticky;top:12px;display:flex;flex-direction:column;gap:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.box.warn{background:var(--soft);border-color:var(--acc)}
+.flow{list-style:none;margin:8px 0 0;padding:0}
+.flow li{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.flow li:first-child{border-top:0}
+.flow time{font:800 15px/1.5 var(--e);color:var(--acc2);white-space:nowrap}
+.en{font-family:"Baloo 2",var(--f);font-weight:700}
+.small{font-size:14px;color:var(--mut)}
+.src{font-size:13.5px;color:var(--mut);margin-top:28px}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.side{position:static}}
+@media (max-width:560px){.cols{grid-template-columns:minmax(0,1fr)}ol.steps>li{padding-left:18px;padding-top:54px}.cp{flex-direction:column}.cp button{width:100%}}
+</style></head><body>
+<main class="wrap">
+<h1>Padlet 互學看板：Ankita's Diwali Party Menu</h1>
+<p class="lede">這是教案「30:00-33:00 互學」用的 Padlet：一組一台 iPad，三人輪流錄一句 <span class="en">I want some ___.</span>，另一組聽完回應、檢查有沒有加 s，有錯就重錄。下面先看建好的樣子，再照步驟建立；<b>灰底的文字都可以按「複製」直接貼進 Padlet</b>，大約 10 分鐘建好。</p>
+
+<div class="board" role="img" aria-label="建好的 Padlet 示意：橘色桌布，標題 Ankita's Diwali Party Menu，Team A 與 Team B 兩欄，每欄有錄音貼文與留言">
+ <div class="bhead"><div class="ic" aria-hidden="true">🪔</div><div><b>Ankita's Diwali Party Menu</b><span>按 ＋ → 寫座號 → 錄音說 I want some ___. → 發布</span></div></div>
+ <div class="cols">
+  <div class="col"><h4>Team A</h4>
+   <div class="post"><div class="sub">中師示範</div><div class="body">I want some apples.</div><div class="aud"><i>▶</i><s></s>0:03</div></div>
+   <div class="post"><div class="sub">1 號</div><div class="body">I want some dumplings.</div><div class="aud"><i>▶</i><s></s>0:04</div>
+    <div class="cm"><div>Team B：<span class="en">Yummy! I like your dumplings.</span></div><div class="star">★ ★ ★</div></div></div>
+   <div class="post"><div class="sub">3 號</div><div class="body">I want some rices.</div><div class="aud"><i>▶</i><s></s>0:03</div>
+    <div class="cm"><div>Team B 檢查員：<span class="en">Can you count it?</span></div><div>→ 3 號重錄：<span class="en">I want some rice.</span></div></div></div>
+  </div>
+  <div class="col"><h4>Team B</h4>
+   <div class="post"><div class="sub">中師示範</div><div class="body">I want some rice.</div><div class="aud"><i>▶</i><s></s>0:03</div></div>
+   <div class="post"><div class="sub">2 號</div><div class="body">I want some samosas.</div><div class="aud"><i>▶</i><s></s>0:04</div>
+    <div class="cm"><div>Team A：<span class="en">Yummy! I like your samosas.</span></div></div></div>
+  </div>
+ </div>
+</div>
+<p class="note">示意圖：學生貼文的座號與句子是舉例，上課時由學生自己錄。</p>
+
+<div class="grid">
+<section aria-labelledby="h-steps">
+<h2 id="h-steps">照著做：建立看板</h2>
+<ol class="steps">
+ <li><h3>建立新的看板，格式選「欄」</h3>
+  <p>用電腦登入 padlet.com，按「建立」→ 空白看板，格式選<b>「欄」（Columns）</b>。Padlet 的按鈕名稱常改版，以畫面為準。</p></li>
+ <li><h3>標題與說明</h3>
+  <p>按右上角 ⚙ 設定，貼上：</p>
+  <div class="lab">標題</div><div class="cp"><code>Ankita's Diwali Party Menu</code><button type="button">複製</button></div>
+  <div class="lab">說明</div><div class="cp"><code>按 ＋ → 寫座號 → 錄音說 I want some ___. → 發布</code><button type="button">複製</button></div>
+  <p class="small">圖示選油燈 🪔 或派對；桌布選橘色、金色系（像排燈節的金盞花），字要看得清楚。</p></li>
+ <li><h3>兩欄：Team A、Team B</h3>
+  <p>把預設的欄位改名，只留兩欄：</p>
+  <div class="cp"><code>Team A</code><button type="button">複製</button></div>
+  <div class="cp"><code>Team B</code><button type="button">複製</button></div></li>
+ <li><h3>貼文欄位：只寫座號、只能錄音</h3>
+  <p>⚙ 設定 →「貼文」→「貼文欄位」（Post fields）：</p>
+  <div class="lab">主旨的提示字</div><div class="cp"><code>座號（只寫號碼）</code><button type="button">複製</button></div>
+  <div class="lab">內文的提示字</div><div class="cp"><code>I want some ___.</code><button type="button">複製</button></div>
+  <ul><li>附件選「自訂」，只留<b>錄音</b>（Audio recorder），其他關掉；附件提示字貼：</li></ul>
+  <div class="cp"><code>按這裡錄音</code><button type="button">複製</button></div>
+  <ul><li>顏色選項關掉，畫面越少按鈕越好。</li></ul></li>
+ <li><h3>互動與保護</h3>
+  <ul>
+   <li><b>留言</b>打開（另一組在這裡回應）。</li>
+   <li><b>反應</b>選「星星」，聽完可以給一到三顆星。</li>
+   <li><b>作者與時間</b>關掉：學生不登入、不顯示名字，只看座號。</li>
+   <li>不雅字詞過濾打開。</li>
+  </ul></li>
+ <li><h3>分享設定</h3>
+  <p>按右上角「分享」：連結隱私選<b>「秘密」</b>，訪客權限選<b>「可撰寫」（Writer）</b>，學生不用帳號就能貼文。同一頁有 QR code，上課時投影在大螢幕讓兩台 iPad 掃。</p></li>
+ <li><h3>老師先貼兩則示範</h3>
+  <p>每一欄最上面各貼一則，主旨寫「中師示範」，自己錄音（數得出來和數不出來各一個）：</p>
+  <div class="lab">Team A 欄</div><div class="cp"><code>I want some apples.</code><button type="button">複製</button></div>
+  <div class="lab">Team B 欄</div><div class="cp"><code>I want some rice.</code><button type="button">複製</button></div></li>
+ <li><h3>用學生的 iPad 試錄一次</h3>
+  <p>Padlet 官方說明提到：手機、平板的瀏覽器可能不能錄音，建議改用 Padlet App。所以<b>兩台學生 iPad 先裝 Padlet App</b>，掃 QR code 打開看板，試一次「＋ → 錄音 → 發布」，讓 iPad 允許麥克風；試完把測試貼文刪掉。</p></li>
+</ol>
+</section>
+
+<aside class="side" aria-label="上課怎麼用">
+ <div class="box">
+  <h3>上課怎麼用（30:00-33:00）</h3>
+  <ol class="flow">
+   <li><time>30:00</time><div>大螢幕示範一次：＋ → 寫座號 → 錄音 → 發布。</div></li>
+   <li><time>30:30</time><div>兩組同時錄：三人輪流各說一句 <span class="en">I want some ___.</span></div></li>
+   <li><time>31:30</time><div>大螢幕播 Team A 的錄音。Team B 說 <span class="en">Yummy! I like your ___.</span>，檢查員問 <span class="en">Can you count it?</span>；有錯就請 A 組重錄。</div></li>
+   <li><time>32:15</time><div>換播 Team B，Team A 回應。外師聽完說 <span class="en">Thank you!</span></div></li>
+  </ol>
+ </div>
+ <div class="box warn">
+  <h3>和現在教案的關係</h3>
+  <p class="small">目前的教案、上課簡報與學生入口，互學用的是自製的「<a href="record.html">錄音站</a>」（12/7 改的，因為 Padlet 操作步驟較多）。這個 Padlet 照同一個活動設計，可以當備案；若決定上課改用 Padlet，教案、簡報、學生入口要一起改。</p>
+ </div>
+ <div class="box">
+  <h3>學生資料</h3>
+  <p class="small">只寫座號、不寫姓名；不顯示作者；連結設成秘密。課後錄音可以當評量紀錄，用完再封存或刪除看板。</p>
+ </div>
+</aside>
+</div>
+
+<p class="src">操作步驟依 Padlet 官方說明（2026 年 12 月查閱）：<a href="https://padlet.help/l/en/article/fke6b4lkst-post-audio-on-a-padlet">錄音貼文</a>、<a href="https://padlet.help/l/en/article/fjy8dv39wg-post-fields">貼文欄位</a>、<a href="https://padlet.help/l/en/get-started/privacy-settings">隱私與權限</a>。回 <a href="./">入口頁</a>。</p>
+</main>
+<script>
+document.querySelectorAll('.cp button').forEach(function(b){
+ b.addEventListener('click',function(){
+  var c=b.previousElementSibling,t=c.textContent;
+  function done(ok){b.textContent=ok?'已複製':'請長按';b.classList.toggle('done',ok);setTimeout(function(){b.textContent='複製';b.classList.remove('done');},1600);
+   if(!ok){var r=document.createRange();r.selectNodeContents(c);var s=getSelection();s.removeAllRanges();s.addRange(r);}}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){done(true)},function(){done(false)});}else done(false);
+ });
+});
+</script>
+</body></html>

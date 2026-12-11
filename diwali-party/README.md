@@ -19,6 +19,7 @@
 | `record.src.html` → `record.html` | 互學錄音站（115.12.7 取代 Padlet，管理者：學生不太會用 Padlet）：一組一台 iPad，按 A／B 組 → ＋ 選食物 → 🎤 說 I want some ___. → ■ 停止 → 電腦用瀏覽器內建的英語語音辨識打分數（I／want／some 各 10／15／15、食物 40、加不加 s 20；3 顆星 90 分以上），少了 s 會播 Can you count it?；全組說完按 Publish 發布、「播放全組」給另一組聽。錄音只存在那台 iPad 的 IndexedDB，不上傳；不能辨識時改成只看有沒有說完整（畫面寫出來）。`record.html#teacher` 老師看每人第一次／最後分數、錄了幾次、重播。改原始檔後跑 `python3 build.py`；測試 `node diwali-party/tests/record.js`（假麥克風＋假語音辨識）。**沒有在真的 iPad 上試過**，課前一定要每台試錄一次 |
 | `plan.html` | 教案（115.12.4 重寫；12.7 互學改錄音站；上方有「列印教案」，`plan.html#print` 直接跳出列印，Lunch Box Lab 首頁的「列印教案」就是連到這裡；列印時可填授課教師姓名，只存在那台電腦）：基本資料、設計理念、學生分析、課綱對應、學習目標、數位工具、教學活動（中師／外師／學生分欄）、評量、差異化、觀課焦點與兩張觀課表對照、課前準備。用第一人稱、平常的口氣寫；條文逐條對過教育部課綱原文。公開版不放老師姓名；有姓名的正式版在老師自己的 Claude 文件裡，兩邊內容要一起改 |
 | `nantou/` | 南投縣主題式教學設計教案格式（公版）的 Word 產生器：`make_nantou.js`＋`nantou_content.json`（`DP_DESIGNER=姓名 NODE_PATH=$(npm root -g) node make_nantou.js 輸出.docx`；產出的檔有老師姓名，不進倉庫）。`check_indicators.py` 下載官方課綱文件，逐字核對教案引用的每一條指標（`python3 diwali-party/nantou/check_indicators.py --fetch diwali-party/plan.html`），改指標後必跑 |
+| `padlet.html` | Padlet 互學看板的設計與建立步驟（115.12.11）：建好的樣子示意＋8 步、每格文字可一鍵複製。互學目前用錄音站，這是備案 |
 | `ai_editor/` | **教案 AI 修改**（claude.ai Artifact，只有老師本人能開：https://claude.ai/artifact/SH17MJWTy8d23rPyXExoX3 ）：寫一句指令，AI 改好的段落用紅色刪除線、綠色底線標出，逐段採用、可還原、可下載 Word。`build_editor.py` 把 plan.html 與 29 條課綱原文嵌進 `editor.src.html`；採用的修改套回 plan.html 用 `apply_edits.py`。測試 `tests/ai_editor.js` |
 | `download/` | 教案下載檔：PDF、Word、南投縣公版 Word（`make_downloads.js` 產生）。頁尾都有教案內碼 115-1-G5-EN-01 與頁碼 |
 
