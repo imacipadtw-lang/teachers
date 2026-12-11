@@ -1,4 +1,5 @@
 // 南投縣主題式教學設計教案格式 — Food for Ankita's Diwali Party（五年甲班，115.12.28）
+// 115.12.11 起公版 Word 改用 fill_form.py 直接填縣府原檔；這支程式保留備用。
 // 用法：DP_DESIGNER=<中師姓名> node make_nantou.js <輸出.docx>   （要先 npm i -g docx，或設 NODE_PATH=$(npm root -g)）
 // 內容都在 nantou_content.json；改完跑 python3 check_indicators.py --fetch <輸出.docx> 核對指標原文。
 const fs = require('fs');
