@@ -1,0 +1,348 @@
+<title>教案 AI 修改</title>
+<meta name="claude:search" content="一個修改教案的工作頁：左邊是整份正式教案，右邊輸入修改指令，AI 改好後用紅色刪除線與綠色底線標出改了哪裡，按採用才寫進教案。可以看修改紀錄、還原，並下載 Word 或網頁檔。像校對稿或文件審閱模式。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* VOICE work: a proofreading desk for a formal lesson plan going to the minister
+   IDEA 校對稿：教案是一張紙，AI 的修改像紅筆刪、綠筆加，老師逐段蓋章採用
+   PICTURE the plan itself on paper, sections with pending changes bracketed in proof red
+   COLOUR desk grey-blue ground, paper white, plan navy #1F3A5F, proof red #B3261E, insert green #0B6E4F
+   TYPE 標楷體 stack (LXGW WenKai TC fallback) for the plan; Noto Sans TC for controls
+   LAYOUT laptop: paper left, sticky instruction panel right 420px; phone: title, panel, then paper */
+:root{color-scheme:light dark;
+ --desk:light-dark(#E6EAF0,#12151A);--paper:light-dark(#FFFFFF,#1B1F26);--card:light-dark(#FFFFFF,#1F242C);
+ --ink:light-dark(#1D1B18,#ECE9E3);--mut:light-dark(#5A5650,#A9A49B);--line:light-dark(#CFC8BB,#3A404A);
+ --head:light-dark(#1F3A5F,#A9C3E6);--th:light-dark(#F4F1EA,#262B33);--soft:light-dark(#EEF1F5,#232A35);--ank:light-dark(#FBF6EC,#2B2720);
+ --red:light-dark(#B3261E,#FF8F86);--redbg:light-dark(#FCE9E7,#3B1F1D);--grn:light-dark(#0B6E4F,#7FE0B8);--grnbg:light-dark(#E2F3EA,#16342A);
+ --btn:light-dark(#1F3A5F,#A9C3E6);--btnink:light-dark(#FFFFFF,#0D1828);--focus:light-dark(#B3261E,#FF8F86);
+ --f:"DFKai-SB","標楷體","BiauKai","TW-Kai","LXGW WenKai TC","Noto Serif TC",serif;--e:"Times New Roman","LXGW WenKai TC",serif;
+ --ui:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.6 var(--ui);overflow-x:clip}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+button,select,textarea,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.bar{background:var(--head);color:var(--btnink);padding-block:20px 18px}
+.bar-in{max-width:1320px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+.bar h1{margin:0;font:700 clamp(26px,3.2vw,36px)/1.1 var(--ui);letter-spacing:-.01em}
+.bar .meta{margin:6px 0 0;font-size:15px;opacity:.92}
+.bar .meta b{font-family:var(--e);font-weight:400;letter-spacing:.05em;white-space:nowrap}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.acts .state{margin:0 6px 0 0;font-size:14px;max-width:26em}
+.bar .btn{background:var(--btnink);color:var(--head);border-color:var(--btnink)}
+.bar .btn.ghost{background:transparent;color:var(--btnink);border-color:currentColor}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:10px;border:1.5px solid var(--btn);background:var(--btn);color:var(--btnink);font-weight:700;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--btn)}
+.btn.danger{color:var(--red);border-color:var(--red)}
+.btn:disabled{background:var(--soft);color:var(--mut);border-color:var(--line);cursor:not-allowed}
+.desk{max-width:calc(1320px + 10vw);margin:0 auto;padding-block:22px 48px;display:grid;grid-template-columns:minmax(0,1fr) 420px;grid-template-areas:"paper panel";gap:24px;align-items:start}
+.panel{grid-area:panel;position:sticky;top:12px;max-height:calc(100svh - 24px);overflow:auto;display:flex;flex-direction:column;gap:14px;padding-bottom:4px}
+.paper{grid-area:paper}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.ask h2{margin:0 0 10px;font:700 21px/1.3 var(--ui);color:var(--head)}
+.ask label{display:block;font-weight:700;font-size:15px;margin:10px 0 5px}
+.ask select,.ask textarea{width:100%;font-size:16px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);padding:10px 12px}
+.ask select{min-height:46px}
+.ask textarea{resize:vertical;line-height:1.6;min-height:7.5em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.chips button{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:7px 12px;font-size:14px;line-height:1.35;cursor:pointer;text-align:left;min-height:36px}
+.chips button:hover{border-color:var(--head)}
+.ask .chk{display:flex;align-items:center;gap:8px;font-weight:500;margin:10px 0 0}
+.ask .chk input{width:20px;height:20px;accent-color:var(--head)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.status{margin:10px 0 0;font-size:15px;color:var(--mut);min-height:1.6em}
+.status.err{color:var(--red);font-weight:700}
+.note b{color:var(--head)}.note p{margin:6px 0 0}
+.prop{border-color:var(--red);border-width:1.5px}
+.ph{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 10px}
+.ph b{font:700 18px/1.4 var(--f);color:var(--head)}
+.pill{font-size:13px;color:var(--mut)}
+.why{margin:6px 0 0}
+.warn{margin:10px 0 0;padding:10px 12px 10px 30px;background:var(--redbg);color:var(--ink);border-radius:10px;font-size:14.5px}
+.warn li+li{margin-top:4px}
+.seg{display:inline-flex;margin:12px 0 8px;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:7px 14px;font-size:14.5px;cursor:pointer;min-height:38px}
+.seg button[aria-pressed=true]{background:var(--head);color:var(--btnink);font-weight:700}
+.diff{font:15.5px/1.75 var(--f);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px;max-height:46vh;overflow:auto}
+.diff p{margin:0 0 6px}.diff .gap{color:var(--mut);font:13px/1.6 var(--ui)}
+.diff .dl{color:var(--mut)}.diff .dl.c{color:var(--ink)}
+del{color:var(--red);background:var(--redbg);text-decoration:line-through 1.5px}
+ins{color:var(--grn);background:var(--grnbg);text-decoration:underline 1.5px;text-underline-offset:3px}
+.mini{max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:4px 14px;background:var(--paper)}
+.hist summary{cursor:pointer;font-weight:700;color:var(--head);min-height:32px}
+.hitem{border-top:1px solid var(--line);padding:10px 0}
+.hitem:first-child{border-top:0}
+.hitem .t{font-size:13.5px;color:var(--mut)}
+.hitem .p{margin:2px 0 0;font-size:14.5px}
+.hitem .btn{min-height:36px;padding:0 12px;font-size:14px;margin-top:6px}
+.reset{border-top:1px solid var(--line);padding-top:12px;margin-top:6px}
+.foot{margin:0;font-size:14px;color:var(--mut)}
+.empty{color:var(--mut);font-size:14.5px;margin:6px 0}
+/* 教案紙 */
+.paper{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:clamp(18px,3.4vw,48px) clamp(16px,3vw,44px) 56px}
+.doc{font:400 17px/1.8 var(--f);color:var(--ink)}
+.dochead{text-align:center;border-bottom:2px solid var(--head);padding-bottom:16px;margin-bottom:8px}
+.dochead .school{margin:0 0 6px;font-size:15px;letter-spacing:.06em;color:var(--mut)}
+.dochead .dt{border:0;padding:0;margin:0;font:700 clamp(24px,2.6vw,30px)/1.3 var(--e);color:var(--head)}
+.dochead .dt span{display:block;font:700 clamp(18px,2vw,22px)/1.5 var(--f);letter-spacing:.05em}
+.dochead .sub,.dochead .code{margin:6px 0 0;font-size:15px;color:var(--mut)}
+.doc h2{margin:32px 0 10px;font:700 22px/1.4 var(--f);color:var(--head);padding-bottom:6px;border-bottom:2px solid var(--head)}
+.doc h3{margin:18px 0 6px;font:700 18px/1.5 var(--f)}
+.doc p{margin:8px 0;text-align:justify}.doc ul,.doc ol{margin:6px 0;padding-left:1.6em}.doc li{margin:4px 0}
+.doc .tablewrap{overflow-x:auto;margin:10px 0}
+.doc table{border-collapse:collapse;width:100%;min-width:600px;font-size:15.5px;line-height:1.65}
+.doc th,.doc td{text-align:left;vertical-align:top;padding:8px 10px;border:1px solid var(--line)}
+.doc thead th{background:var(--soft);text-align:center;color:var(--head);white-space:nowrap}
+.doc tbody th{background:var(--th);white-space:nowrap;width:1%}
+.doc tr.ank td,.doc tr.ank th{background:var(--ank)}
+.doc .en{font-family:var(--e);font-weight:700;color:var(--head)}
+.doc small.src{color:var(--mut);font-size:13.5px}
+.sec{position:relative;scroll-margin-top:12px}
+.sec>h2:first-of-type{margin-top:10px}
+.stool{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;margin-top:26px;font:14px/1.4 var(--ui)}
+.tag{padding:3px 9px;border-radius:999px;background:var(--grnbg);color:var(--grn);font-weight:700}
+.tag.p{background:var(--redbg);color:var(--red)}
+.pick{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 12px;min-height:34px;cursor:pointer;font-size:14px;color:var(--head);font-weight:700}
+.pick:hover{border-color:var(--head)}
+.sec.pending{box-shadow:-14px 0 0 -10px var(--red)}
+@media(max-width:980px){.desk{grid-template-columns:minmax(0,1fr);grid-template-areas:"panel" "paper"}.panel{position:static;max-height:none;overflow:visible}}
+@media(max-width:600px){.doc table{font-size:14px}.doc th,.doc td{padding:6px 6px}.acts .state{flex-basis:100%}.paper{border-radius:0}}
+@media (prefers-reduced-motion:no-preference){.prop{animation:rise .25s ease-out}@keyframes rise{from{transform:translateY(6px)}to{transform:none}}}
+</style>
+
+<header class="bar band"><div class="bar-in">
+ <div><h1>教案 AI 修改</h1><p class="meta">Food for Ankita's Diwali Party　教案內碼 <b id="codeTop"></b></p></div>
+ <div class="acts"><p class="state" id="saveState" aria-live="polite">讀取已採用的修改…</p><button class="btn" id="dlWord" type="button">下載 Word</button><button class="btn ghost" id="dlHtml" type="button">下載網頁檔</button></div>
+</div></header>
+
+<div class="desk band">
+ <aside class="panel" aria-label="修改指令">
+  <div class="card ask">
+   <h2>要怎麼改？</h2>
+   <label for="scope">修改範圍</label>
+   <select id="scope"></select>
+   <label for="instr">修改指令</label>
+   <textarea id="instr" placeholder="例如：伍、學習目標的每一條，都寫出學生要做到的具體行為，讓觀課老師看得出有沒有達成。"></textarea>
+   <div class="chips" id="chips" aria-label="常用指令"></div>
+   <label class="chk"><input type="checkbox" id="deep"> 仔細模式（比較慢，適合大幅改寫）</label>
+   <div class="row"><button class="btn" id="go" type="button">請 AI 修改</button><button class="btn ghost" id="stop" type="button" hidden>停止</button></div>
+   <p class="status" id="status" aria-live="polite"></p>
+  </div>
+  <div id="props"></div>
+  <details class="card hist" id="histBox"><summary>修改紀錄 <span id="histN"></span></summary><div id="hist"></div>
+   <div class="reset"><button class="btn ghost danger" id="resetAll" type="button">全部還原成原始教案</button></div></details>
+  <p class="foot">AI 改的內容要按「採用」才會寫進教案；採用後存在這個網頁，下次打開還在。要讓網站上的教案、PDF 和南投縣公版 Word 一起更新，請回到對話跟 Claude 說「套用 AI 修改」。</p>
+ </aside>
+ <main class="paper doc" id="paper" aria-label="教案全文"></main>
+</div>
+
+<script type="application/json" id="plan-data">/*PLAN_JSON*/</script>
+<script type="application/json" id="code-data">/*CODES_JSON*/</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PLAN=JSON.parse($('#plan-data').textContent),OFFICIAL=JSON.parse($('#code-data').textContent);
+const HEAD=PLAN.head,ORDER=PLAN.sections.map(s=>s.id);
+const KEEP={H2:0,H3:0,H4:0,P:0,OL:0,UL:['class'],LI:0,TABLE:0,THEAD:0,TBODY:0,TR:['class'],TH:['colspan','rowspan'],TD:['colspan','rowspan'],B:0,STRONG:0,I:0,EM:0,SPAN:['class','lang','id'],BR:0,DIV:['class'],SMALL:['class'],SUP:0,SUB:0};
+const DROP=new Set(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','LINK','META','IMG','SVG','MATH','TEMPLATE','VIDEO','AUDIO','CANVAS','FORM','INPUT','BUTTON','SELECT','TEXTAREA','NOSCRIPT']);
+const CLS=new Set(['tablewrap','ank','en','src','refs','note']);
+function scrub(n){for(const c of [...n.childNodes]){if(c.nodeType===3){c.nodeValue=c.nodeValue.replace(/(\d)\s*[–—]\s*(\d)/g,'$1-$2');continue}if(c.nodeType!==1){c.remove();continue}const t=c.tagName;if(DROP.has(t)){c.remove();continue}if(!(t in KEEP)){scrub(c);c.replaceWith(...c.childNodes);continue}const ok=KEEP[t]||[];for(const a of [...c.attributes])if(!ok.includes(a.name))c.removeAttribute(a.name);if(c.hasAttribute('id')&&c.getAttribute('id')!=='tcell')c.removeAttribute('id');if(c.hasAttribute('class')){const v=c.getAttribute('class').split(/\s+/).filter(x=>CLS.has(x)).join(' ');v?c.setAttribute('class',v):c.removeAttribute('class')}scrub(c)}}
+function tidy(html){const b=new DOMParser().parseFromString('<body>'+html+'</body>','text/html').body;scrub(b);for(const t of [...b.querySelectorAll('table')]){if(!t.parentElement.classList.contains('tablewrap')){const w=b.ownerDocument.createElement('div');w.className='tablewrap';t.replaceWith(w);w.appendChild(t)}}return b.innerHTML.trim()}
+const BASE=Object.fromEntries(PLAN.sections.map(s=>[s.id,tidy(s.html)]));
+const S={cur:{...BASE},meta:{},hist:[],props:[],note:'',busy:false,ctl:null,db:null,sample:null,dl:null,dbState:'wait',k:0};
+const titleOf=h=>{const d=document.createElement('div');d.innerHTML=h;return (d.querySelector('h2')||d).textContent.trim().slice(0,40)};
+const fmt=ts=>{const d=new Date(ts),p=n=>String(n).padStart(2,'0');return `${d.getMonth()+1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`};
+
+/* 改了哪裡：先比對每一行，再比對同一行裡的字 */
+function tx(el){const c=el.cloneNode(true);c.querySelectorAll('br').forEach(b=>b.replaceWith(' ／ '));return c.textContent.replace(/\s+/g,' ').trim()}
+function lines(html){const d=document.createElement('div');d.innerHTML=html;const out=[];const walk=el=>{for(const c of el.children){const t=c.tagName;if(t==='TR')out.push([...c.children].map(tx).join(' ｜ '));else if(/^(H[2-4]|P|LI)$/.test(t)&&!c.querySelector('p,li,table'))out.push((t==='LI'?'・':'')+tx(c));else walk(c)}};walk(d);return out.filter(Boolean)}
+function lcs(a,b){const n=a.length,m=b.length,dp=[];for(let i=0;i<=n;i++)dp.push(new Uint16Array(m+1));for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)dp[i][j]=a[i]===b[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);const o=[];let i=0,j=0;while(i<n&&j<m){if(a[i]===b[j]){o.push(['=',a[i]]);i++;j++}else if(dp[i+1][j]>=dp[i][j+1])o.push(['-',a[i++]]);else o.push(['+',b[j++]])}while(i<n)o.push(['-',a[i++]]);while(j<m)o.push(['+',b[j++]]);return o}
+function charDiff(a,b){const A=[...a],B=[...b];if(A.length*B.length>360000)return `<del>${esc(a)}</del><ins>${esc(b)}</ins>`;const sg=[];for(const [t,c] of lcs(A,B)){const l=sg[sg.length-1];if(l&&l[0]===t)l[1]+=c;else sg.push([t,c])}
+ const r=[];sg.forEach((g,i)=>{if(g[0]==='='&&[...g[1]].length<=2&&i>0&&i<sg.length-1)r.push(['-',g[1]],['+',g[1]]);else r.push(g)});
+ let h='',dd='',aa='';const fl=()=>{if(dd)h+=`<del>${esc(dd)}</del>`;if(aa)h+=`<ins>${esc(aa)}</ins>`;dd=aa=''};for(const g of r){if(g[0]==='='){fl();h+=esc(g[1])}else if(g[0]==='-')dd+=g[1];else aa+=g[1]}fl();return h}
+function diffOf(before,after){const o=lcs(lines(before),lines(after)),rows=[];let i=0,n=0;
+ while(i<o.length){if(o[i][0]==='='){rows.push({t:'=',a:o[i][1]});i++;continue}const del=[],add=[];while(i<o.length&&o[i][0]!=='='){(o[i][0]==='-'?del:add).push(o[i][1]);i++}
+  const m=Math.max(del.length,add.length);for(let k=0;k<m;k++){n++;rows.push(k<del.length&&k<add.length?{t:'~',h:charDiff(del[k],add[k])}:k<del.length?{t:'-',h:`<del>${esc(del[k])}</del>`}:{t:'+',h:`<ins>${esc(add[k])}</ins>`})}}
+ const near=i=>rows[i]&&rows[i].t!=='=';let h='',skip=0;const gap=()=>{if(skip)h+=`<p class="gap">⋯ 沒有改的 ${skip} 行</p>`;skip=0};
+ rows.forEach((r,i)=>{if(r.t==='='&&!near(i-1)&&!near(i+1)){skip++;return}gap();h+=r.t==='='?`<p class="dl">${esc(r.a)}</p>`:`<p class="dl c">${r.h}</p>`});gap();return {html:h,n}}
+
+/* 課綱代碼只能用已核對過原文的 29 條 */
+const norm=t=>t.normalize('NFKC').replace(/([資國多性環品生法科戶安防閱涯原家能海人])\s+E(?=\d)/g,'$1E');
+const flat=t=>norm(t).replace(/\s/g,'');
+const CODE_RE=/(英-E-[ABC]\d|(?<![英\w-])E-[ABC]\d|\d-III-\d+|(?<![\w-])[A-D][a-e]?-III-\d+|[資國多性環品生法科戶安防閱涯原家能海人]E\d+)/g;
+const ORIG={},OFFN={};for(const k in OFFICIAL){ORIG[norm(k)]=k;OFFN[norm(k)]=flat(OFFICIAL[k])}
+const show=c=>ORIG[c]||c.replace(/-III-/g,'-Ⅲ-');
+const plain=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent};
+const codes=t=>new Set(norm(t).match(CODE_RE)||[]);
+function checks(before,after){const o=plain(before),n=plain(after),oc=codes(o),nc=codes(n),w=[];
+ for(const c of nc){if(!(c in OFFN))w.push(`${show(c)} 不在已核對過課綱原文的 29 條指標裡，採用前請先確認原文。`);else if(flat(o).includes(OFFN[c])&&!flat(n).includes(OFFN[c]))w.push(`${show(c)} 的條文和課綱原文不一樣了。原文是：「${OFFICIAL[ORIG[c]]}」`)}
+ const gone=[...oc].filter(c=>!nc.has(c));if(gone.length)w.push(`拿掉了課綱代碼：${gone.map(show).join('、')}。`);
+ if(/紙本/.test(n)&&!/紙本/.test(o))w.push('提到了「紙本」，之前決定教案不寫這件事。');
+ const kid=s=>(s.match(/孩子/g)||[]).length;if(kid(n)>kid(o))w.push('用了「孩子」，正式教案統一寫「學生」。');
+ return w}
+
+/* 給 AI 的指令 */
+function prompt(instr,ids){
+ const secs=ORDER.map(id=>`<section id="${id}">\n${S.cur[id]}\n</section>`).join('\n');
+ const list=Object.entries(OFFICIAL).map(([k,v])=>`${k}：${v}`).join('\n');
+ return `你是國小教案的編輯，協助一位英語教師修改要給教育部長與訪視委員看的正式教案。教案分段放在 <section id="..."> 裡，教師的修改指令在最後。
+
+修改規則：
+1. 只做指令要求的修改。指令沒有提到的內容——時間、流程、人數、分組、工具名稱、課綱代碼與條文、評量規準——照原文保留，不要順手改寫。
+2. 用正式書面語：稱「學生」「教學者」「中師」「外師」，不用「孩子」「我」「我們」。語氣自然、具體，不寫口號，不用「不是…而是…」句型，不堆砌理論名詞，不寫任何真實姓名，不加表情符號。
+3. 保留原本的 HTML 標籤與 class（h2、h3、p、ol、ul、li、div class="tablewrap"、table、thead、tbody、tr、th、td、colspan、tr class="ank"、span class="en"、small class="src"、ul class="refs"、span id="tcell"），只改文字；要加段落或表格列時沿用同樣的標籤。不要加 style、script、連結或圖片。
+4. 數字範圍用半形連字號（20-40、第 1-24 頁），不用「–」；中文用全形標點。
+5. 課綱代碼只能用下面的清單，條文一字不改：
+${list}
+指令若要求加入清單外的代碼或改寫條文，不要照做，在 note 說明。
+6. 不要提到「紙本」或「不使用紙本」。
+7. 只能修改這些段落：${ids.join('、')}。其他段落只供參考，不要回傳。
+8. 指令不清楚、或照做會讓教案出錯、前後矛盾時，不要改，在 note 用一兩句話說明原因並建議怎麼下指令。
+9. why 與 note 用繁體中文。
+
+只回傳一個 JSON 物件，不要其他文字：
+{"changes":[{"id":"s05","html":"<h2>伍、學習目標</h2>…（這一段修改後的完整 HTML，含 h2 標題）","why":"一句話說明改了什麼"}],"note":""}
+沒有需要修改的段落時，changes 給空陣列。每一段最多回傳一次。
+
+教案基本資料：${HEAD.school}；${HEAD.title}（${HEAD.subtitle}）；${HEAD.sub}；教案內碼 ${HEAD.code}
+
+教案全文：
+${secs}
+
+教師的修改指令：
+${instr}`}
+const ERR={not_granted:'沒有允許這個網頁使用 Claude，所以不能修改。重新整理網頁後，跳出詢問時按允許。',rate_limited:'AI 現在比較忙，請等一兩分鐘再按一次。',invalid_json:'AI 回傳的內容不完整。請再按一次，或一次只改一段、把指令說得更具體。',prompt_too_large:'內容太長，請一次只改一段。',cancelled:'已停止，這次沒有修改。',refused:'AI 沒有接受這個指令，請換個說法。',session_expired:'登入逾時，請重新整理網頁。',sampling_disabled:'這個帳號目前不能使用 AI。',empty_completion:'AI 沒有回覆，請再按一次。',upstream_error:'連線有問題，請再按一次。',queue_overflow:'送出太多次了，請稍等再試。'};
+const errText=e=>ERR[e&&e.code]||`沒有成功（${esc(e&&e.code||'未知原因')}），請再按一次。`;
+
+/* 畫面 */
+const paper=$('#paper'),scope=$('#scope'),ta=$('#instr'),go=$('#go'),stop=$('#stop'),stat=$('#status');
+function status(t,err){stat.textContent=t;stat.classList.toggle('err',!!err)}
+function paintPaper(){const pend=new Set(S.props.map(p=>p.id));
+ paper.innerHTML=`<header class="dochead"><p class="school">${esc(HEAD.school)}</p><h2 class="dt">${esc(HEAD.title)}<span>${esc(HEAD.subtitle)}</span></h2><p class="sub">${esc(HEAD.sub)}</p><p class="code">教案內碼 ${esc(HEAD.code)}</p></header>`+
+ ORDER.map(id=>{const m=S.meta[id];return `<section class="sec${pend.has(id)?' pending':''}" id="sec-${id}"><div class="stool">${m?`<span class="tag">已修改 ${esc(fmt(m.at))}</span>`:''}${pend.has(id)?'<span class="tag p">有待確認的修改</span>':''}<button class="pick" type="button" data-pick="${id}">改這一段</button></div>${S.cur[id]}</section>`}).join('')}
+function paintScope(){const v=scope.value||'all';scope.innerHTML=`<option value="all">整份教案（AI 判斷要改哪幾段）</option>`+ORDER.map(id=>`<option value="${id}">${esc(titleOf(S.cur[id]))}</option>`).join('');scope.value=[...scope.options].some(o=>o.value===v)?v:'all'}
+function paintState(){const el=$('#saveState'),ids=Object.keys(S.meta);
+ if(S.dbState==='wait')el.textContent='讀取已採用的修改…';
+ else if(S.dbState==='none')el.textContent='這個畫面不能存檔；採用的修改只留到關閉網頁，請記得下載 Word。';
+ else if(S.dbState==='slow')el.textContent='讀不到已存的修改，先顯示原始教案。';
+ else el.textContent=ids.length?`已修改 ${ids.length} 段，最近一次 ${fmt(Math.max(...ids.map(i=>S.meta[i].at)))}`:'目前是原始教案，還沒有修改。'}
+function paintProps(){const box=$('#props');let h='';
+ if(S.note)h+=`<div class="card note"><b>AI 的說明</b><p>${esc(S.note)}</p></div>`;
+ if(S.props.length>1)h+=`<div class="row" style="margin:0"><button class="btn" type="button" data-all>全部採用（${S.props.length} 段）</button><button class="btn ghost" type="button" data-none>全部不要</button></div>`;
+ h+=S.props.map(p=>{const d=p.d;return `<div class="card prop" data-k="${p.k}"><div class="ph"><b>${esc(p.title)}</b><span class="pill">改了 ${d.n} 行</span></div>${p.why?`<p class="why">${esc(p.why)}</p>`:''}${p.warn.length?`<ul class="warn">${p.warn.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}
+  <div class="seg" role="group" aria-label="顯示方式"><button type="button" data-view="diff" aria-pressed="${p.view!=='new'}">改了哪裡</button><button type="button" data-view="new" aria-pressed="${p.view==='new'}">改好的樣子</button></div>
+  ${p.view==='new'?`<div class="doc mini">${p.after}</div>`:`<div class="diff">${d.html||'<p class="gap">只改了格式，文字沒有變。</p>'}</div>`}
+  <div class="row"><button class="btn" type="button" data-acc>採用</button><button class="btn ghost" type="button" data-rej>不要</button></div></div>`}).join('');
+ box.innerHTML=h}
+function paintHist(){$('#histN').textContent=S.hist.length?`（${S.hist.length}）`:'';
+ $('#hist').innerHTML=S.hist.length?S.hist.map((x,i)=>`<div class="hitem"><div class="t">${esc(fmt(x.at))}　${esc(x.kind==='restore'?'還原':x.kind==='reset'?'全部還原':'AI 修改')}　${esc(x.title||'')}</div>${x.prompt?`<p class="p">指令：${esc(String(x.prompt).slice(0,120))}</p>`:''}${x.why?`<p class="p">${esc(x.why)}</p>`:''}${x.before&&x.sec?`<button class="btn ghost" type="button" data-undo="${i}">還原這次修改</button>`:''}</div>`).join(''):'<p class="empty">還沒有修改紀錄。</p>'}
+function paintBusy(){go.disabled=S.busy||!S.sample;stop.hidden=!S.busy;ta.disabled=S.busy}
+function paintAll(){paintPaper();paintScope();paintState();paintProps();paintHist();paintBusy()}
+
+/* 請 AI 修改 */
+async function ask(){const instr=ta.value.trim();if(!S.sample)return;if(!instr){status('請先寫下要怎麼改。',true);ta.focus();return}
+ const ids=scope.value==='all'?ORDER:[scope.value];S.busy=true;S.ctl=new AbortController();S.note='';paintBusy();paintProps();status('AI 正在讀教案，通常要半分鐘到兩分鐘…');
+ let res;try{res=await S.sample.json(prompt(instr,ids),{signal:S.ctl.signal,cache:false,modelTier:$('#deep').checked?'complex':'default',onText:({text})=>status(`AI 正在寫修改（已寫 ${text.length} 字）…`)})}
+ catch(e){S.busy=false;paintBusy();status(errText(e),e&&e.code!=='cancelled');return}
+ S.busy=false;take(res,instr,ids)}
+function take(res,instr,ids){const ch=Array.isArray(res&&res.changes)?res.changes:[];let skipped=0;const seen=new Set();S.props=S.props.filter(p=>!ch.some(c=>c&&c.id===p.id));
+ for(const c of ch){if(!c||!ids.includes(c.id)||typeof c.html!=='string'||seen.has(c.id)){skipped++;continue}seen.add(c.id);
+  let after=tidy(c.html);if(!/<h2[\s>]/i.test(after)){const m=S.cur[c.id].match(/<h2[\s\S]*?<\/h2>/i);if(m)after=m[0]+after}
+  if(after===S.cur[c.id])continue;const before=S.cur[c.id];
+  S.props.push({k:++S.k,id:c.id,title:titleOf(after),before,after,why:String(c.why||'').slice(0,300),prompt:instr,warn:checks(before,after),d:diffOf(before,after),view:'diff'})}
+ S.note=String(res&&res.note||'').slice(0,600);
+ status(S.props.length?`AI 改好了 ${S.props.length} 段，請看過再按「採用」。`+(skipped?`（另有 ${skipped} 段不在修改範圍，已略過）`:''):'AI 認為這次不需要修改。'+(S.note?'請看下面的說明。':''));
+ paintPaper();paintProps();paintBusy();const f=$('#props .prop');if(f)f.scrollIntoView({block:'nearest',behavior:'smooth'})}
+
+/* 採用、不要、還原 */
+async function save(id,html,entry){S.cur[id]=html;S.meta[id]={at:entry.at};const atBase=html===BASE[id];if(atBase)delete S.meta[id];
+ if(!S.db){S.hist.unshift(entry);return}
+ const ref=S.db.collection('sections').doc(id);if(atBase)await ref.delete();else await ref.set({html,title:titleOf(html),at:entry.at});
+ await S.db.collection('history').add(entry)}
+async function accept(p){const entry={sec:p.id,title:p.title,before:p.before,after:p.after,prompt:p.prompt,why:p.why,at:Date.now(),kind:'ai'};
+ S.props=S.props.filter(x=>x!==p);try{await save(p.id,p.after,entry);status(`已採用：${p.title}`)}catch(e){status('存檔沒有成功，請再按一次「採用」或下載 Word 保存。',true);S.props.unshift(p);S.cur[p.id]=p.before;if(p.before===BASE[p.id])delete S.meta[p.id]}paintAll()}
+async function undo(x){const entry={sec:x.sec,title:x.title,before:S.cur[x.sec],after:x.before,prompt:'',why:`還原 ${fmt(x.at)} 的修改`,at:Date.now(),kind:'restore'};
+ try{await save(x.sec,x.before,entry);status(`已還原：${x.title}`)}catch(e){status('還原沒有成功，請再試一次。',true)}paintAll()}
+async function resetAll(){const ids=Object.keys(S.meta);const at=Date.now();try{for(const id of ids){S.cur[id]=BASE[id];delete S.meta[id];if(S.db)await S.db.collection('sections').doc(id).delete()}
+ const e={kind:'reset',title:'整份教案',why:`還原 ${ids.length} 段`,at};if(S.db)await S.db.collection('history').add(e);else S.hist.unshift(e);status('已全部還原成原始教案。')}catch(e){status('還原沒有成功，請再試一次。',true)}paintAll()}
+function arm(btn,label,fn){if(btn.dataset.armed){delete btn.dataset.armed;fn();return}btn.dataset.armed='1';const old=btn.textContent;btn.textContent=label;setTimeout(()=>{if(btn.isConnected&&btn.dataset.armed){delete btn.dataset.armed;btn.textContent=old}},5000)}
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.pick){scope.value=b.dataset.pick;ta.focus();ta.scrollIntoView({block:'center',behavior:'smooth'});status(`修改範圍：${titleOf(S.cur[b.dataset.pick])}`);return}
+ const card=b.closest('.prop'),p=card&&S.props.find(x=>x.k===+card.dataset.k);
+ if(p&&b.dataset.view){p.view=b.dataset.view;paintProps();return}
+ if(p&&b.hasAttribute('data-acc')){accept(p);return}
+ if(p&&b.hasAttribute('data-rej')){S.props=S.props.filter(x=>x!==p);status(`不採用：${p.title}`);paintPaper();paintProps();return}
+ if(b.hasAttribute('data-all')){(async()=>{for(const q of [...S.props])await accept(q)})();return}
+ if(b.hasAttribute('data-none')){S.props=[];status('這次的修改都不採用。');paintPaper();paintProps();return}
+ if(b.dataset.undo){const x=S.hist[+b.dataset.undo];if(x)arm(b,'再按一次：改回這次之前的樣子',()=>undo(x));return}
+});
+go.addEventListener('click',ask);stop.addEventListener('click',()=>S.ctl&&S.ctl.abort());
+ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();ask()}});
+$('#resetAll').addEventListener('click',e=>{if(!Object.keys(S.meta).length){status('目前就是原始教案。');return}arm(e.currentTarget,'再按一次：全部改回原始教案',resetAll)});
+const CHIPS=[['改得更正式、精簡，意思、時間與流程都不變','all'],['檢查錯字、標點，以及前後用詞是否一致','all'],['學習目標寫成可觀察、可評量的具體行為','s05'],['把數位工具怎麼幫助學生學習寫得更清楚','s06'],['補上對學習較慢學生的具體支持做法','s09']];
+$('#chips').innerHTML=CHIPS.map((c,i)=>`<button type="button" data-chip="${i}">${esc(c[0])}</button>`).join('');
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-chip]');if(!b)return;const c=CHIPS[+b.dataset.chip];ta.value=c[0];if(ORDER.includes(c[1])||c[1]==='all')scope.value=c[1];ta.focus()});
+
+/* 下載：Word（docx 9.5.1）與網頁檔 */
+const DOCX='https://cdn.jsdelivr.net/npm/docx@9.5.1/dist/index.iife.js';
+function loadDocx(){return window.docx?Promise.resolve(window.docx):new Promise((ok,no)=>{const s=document.createElement('script');s.src=DOCX;s.onload=()=>window.docx?ok(window.docx):no(new Error('docx'));s.onerror=()=>no(new Error('docx'));document.head.appendChild(s)})}
+const fileBase=()=>{const d=new Date();return `教案_Diwali Party_五甲_${d.getFullYear()-1911}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`};
+async function makeDocx(){const D=await loadDocx();const {Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType,BorderStyle,ShadingType,AlignmentType,Footer,PageNumber,LevelFormat}=D;
+ const FN='標楷體',F={ascii:FN,hAnsi:FN,eastAsia:FN,cs:FN},NAVY='1F3A5F',W=9860;let inst=0;
+ const run=(text,o={})=>new TextRun({text,font:F,size:Math.round((o.size||12)*2),bold:!!o.bold,italics:!!o.it,color:o.color});
+ const inl=(node,o)=>{const out=[];for(const c of node.childNodes){if(c.nodeType===3){const t=c.textContent.replace(/\s+/g,' ');if(t.trim())out.push(run(out.length?t:t.trimStart(),o));else if(t&&out.length)out.push(run(' ',o))}else if(c.nodeType===1){if(c.tagName==='BR')out.push(new TextRun({break:1}));else if(!/^(UL|OL|TABLE)$/.test(c.tagName))out.push(...inl(c,{...o,bold:o.bold||/^(B|STRONG|TH)$/.test(c.tagName),it:o.it||/^(I|EM)$/.test(c.tagName),size:c.tagName==='SMALL'?(o.size||12)-1.5:o.size}))}}return out};
+ const list=(el,o,out)=>{const ref=el.tagName==='OL'?'ol':'ul',n=++inst;for(const li of el.children)if(li.tagName==='LI')out.push(new Paragraph({children:inl(li,o),numbering:{reference:ref,level:0,instance:n},spacing:{after:60,line:Math.round(o.size*2*12.5)}}))};
+ const B={style:BorderStyle.SINGLE,size:4,color:'888888'};
+ function table(tb){const rows=[...tb.querySelectorAll('tr')];const span=c=>+c.getAttribute('colspan')||1;const nc=Math.max(...rows.map(r=>[...r.children].reduce((s,c)=>s+span(c),0)));
+  const len=Array(nc).fill(4);rows.forEach(r=>{let i=0;for(const c of r.children){if(span(c)===1)len[i]=Math.max(len[i],Math.min(36,c.textContent.trim().length));i+=span(c)}});
+  let w=len.map(x=>Math.max(x,5));const sum=w.reduce((a,b)=>a+b,0);w=w.map(x=>Math.round(x/sum*W));w[w.length-1]+=W-w.reduce((a,b)=>a+b,0);
+  return new Table({width:{size:W,type:WidthType.DXA},columnWidths:w,borders:{top:B,bottom:B,left:B,right:B,insideHorizontal:B,insideVertical:B},rows:rows.map(r=>{const head=r.parentElement.tagName==='THEAD';let i=0;
+   return new TableRow({tableHeader:head,cantSplit:true,children:[...r.children].map(c=>{const sp=span(c),cw=w.slice(i,i+sp).reduce((a,b)=>a+b,0);i+=sp;const th=c.tagName==='TH',fill=head?'E8EDF4':th?'F4F1EA':r.classList.contains('ank')?'FBF6EC':null,o={size:10.5,bold:th||head};
+    const kids=[...c.children].filter(x=>/^(P|UL|OL)$/.test(x.tagName));const paras=[];if(kids.length){for(const k of kids){if(k.tagName==='P')paras.push(new Paragraph({children:inl(k,o)}));else list(k,o,paras)}}else paras.push(new Paragraph({children:inl(c,o),alignment:head?AlignmentType.CENTER:AlignmentType.LEFT}));
+    return new TableCell({columnSpan:sp>1?sp:undefined,width:{size:cw,type:WidthType.DXA},margins:{top:50,bottom:50,left:90,right:90},shading:fill?{type:ShadingType.CLEAR,fill,color:'auto'}:undefined,children:paras})})})})})}
+ const body=[];const P=(kids,opt={})=>body.push(new Paragraph({children:kids,...opt}));
+ P([run(HEAD.school,{size:12})],{alignment:AlignmentType.CENTER});P([run(HEAD.title,{size:20,bold:true,color:NAVY})],{alignment:AlignmentType.CENTER,spacing:{before:120}});P([run(HEAD.subtitle,{size:16,bold:true,color:NAVY})],{alignment:AlignmentType.CENTER});P([run(HEAD.sub,{size:12})],{alignment:AlignmentType.CENTER,spacing:{before:80}});P([run('教案內碼 '+HEAD.code,{size:11})],{alignment:AlignmentType.CENTER,spacing:{after:160}});
+ const walk=el=>{for(const c of el.children){const t=c.tagName;
+  if(t==='H2')P(inl(c,{size:15,bold:true,color:NAVY}),{keepNext:true,spacing:{before:320,after:120},border:{bottom:{style:BorderStyle.SINGLE,size:12,color:NAVY,space:4}}});
+  else if(t==='H3'||t==='H4')P(inl(c,{size:13,bold:true}),{keepNext:true,spacing:{before:200,after:80}});
+  else if(t==='P')P(inl(c,{size:12}),{alignment:AlignmentType.JUSTIFIED,spacing:{after:80,line:360}});
+  else if(t==='OL'||t==='UL')list(c,{size:12},body);
+  else if(t==='TABLE'){body.push(table(c));P([],{spacing:{after:60}})}
+  else walk(c)}};
+ for(const id of ORDER){const d=document.createElement('div');d.innerHTML=S.cur[id];walk(d)}
+ const foot=new Footer({children:[new Paragraph({alignment:AlignmentType.CENTER,children:[run(`教案內碼 ${HEAD.code}　　第 `,{size:10}),new TextRun({children:[PageNumber.CURRENT],font:F,size:20}),run(' 頁，共 ',{size:10}),new TextRun({children:[PageNumber.TOTAL_PAGES],font:F,size:20}),run(' 頁',{size:10})]})]});
+ const lv=(fmt2,text)=>[{level:0,format:fmt2,text,alignment:AlignmentType.LEFT,style:{paragraph:{indent:{left:480,hanging:360}}}}];
+ const doc=new Document({creator:'',title:`${HEAD.title} 教案`,styles:{default:{document:{run:{font:F,size:24}}}},numbering:{config:[{reference:'ol',levels:lv(LevelFormat.DECIMAL,'%1.')},{reference:'ul',levels:lv(LevelFormat.BULLET,'•')}]},
+  sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:1020,bottom:1020,left:1020,right:1020}}},footers:{default:foot},children:body}]});
+ return Packer.toBlob(doc)}
+function makeHtml(){return `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(HEAD.title)} 教案</title>
+<style>body{margin:0;background:#fff;color:#1D1B18;font:400 17px/1.8 "DFKai-SB","標楷體","BiauKai","TW-Kai",serif}main{max-width:900px;margin:0 auto;padding:32px 20px 48px}header{text-align:center;border-bottom:2px solid #1F3A5F;padding-bottom:14px}header p{margin:4px 0;color:#444}h1{margin:6px 0;font:700 28px/1.35 "Times New Roman",serif;color:#1F3A5F}h1 span{display:block;font:700 21px/1.5 "DFKai-SB","標楷體",serif}h2{margin:30px 0 10px;font-size:21px;color:#1F3A5F;border-bottom:2px solid #1F3A5F;padding-bottom:5px}h3{margin:18px 0 6px;font-size:18px}p{margin:8px 0;text-align:justify}table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.6;margin:10px 0}th,td{border:1px solid #888;padding:6px 8px;text-align:left;vertical-align:top}thead th{background:#E8EDF4;text-align:center}tbody th{background:#F4F1EA;white-space:nowrap;width:1%}tr.ank td,tr.ank th{background:#FBF6EC}.en{font-family:"Times New Roman",serif;font-weight:700}small.src{color:#555}tr,li{break-inside:avoid}h2,h3{break-after:avoid}
+@page{size:A4;margin:16mm 14mm 18mm;@bottom-center{content:"教案內碼 ${esc(HEAD.code)}　第 " counter(page) " 頁，共 " counter(pages) " 頁";font:10pt "DFKai-SB","標楷體",serif}}@media print{main{padding:0;max-width:none}}</style></head><body><main>
+<header><p>${esc(HEAD.school)}</p><h1>${esc(HEAD.title)}<span>${esc(HEAD.subtitle)}</span></h1><p>${esc(HEAD.sub)}</p><p>教案內碼 ${esc(HEAD.code)}</p></header>
+${ORDER.map(id=>S.cur[id]).join('\n')}
+</main></body></html>`}
+async function offer(btn,kind){if(!S.dl)return;const old=btn.textContent;btn.disabled=true;btn.textContent='準備中…';
+ try{const data=kind==='docx'?await makeDocx():makeHtml();await S.dl.save({filename:`${fileBase()}${kind==='docx'?'.docx':'.html'}`,data});status(kind==='docx'?'Word 檔已交給瀏覽器下載。':'網頁檔已交給瀏覽器下載，用瀏覽器打開可以直接列印。')}
+ catch(e){if(e&&e.code==='declined')status('沒有下載。');else if(e&&e.message==='docx')status('Word 產生器載入失敗，請檢查網路後再按一次。',true);else status('下載沒有成功，請再按一次。',true)}
+ btn.disabled=false;btn.textContent=old}
+$('#dlWord').addEventListener('click',e=>offer(e.currentTarget,'docx'));$('#dlHtml').addEventListener('click',e=>offer(e.currentTarget,'html'));
+
+/* 存檔：sections（目前內容，只存改過的段落）、history（修改紀錄） */
+function hook(db){S.db=db;let got=false;const t=setTimeout(()=>{if(!got){S.dbState='slow';paintState()}},10000);
+ db.collection('sections').onSnapshot(snap=>{got=true;clearTimeout(t);S.dbState='ok';const cur={...BASE},meta={};for(const d of snap.docs){const v=d.data()||{};if(ORDER.includes(d.id)&&typeof v.html==='string'){cur[d.id]=tidy(v.html);meta[d.id]={at:+v.at||0}}}S.cur=cur;S.meta=meta;paintPaper();paintScope();paintState()},()=>{clearTimeout(t);S.dbState='slow';paintState()});
+ db.collection('history').orderBy('at','desc').limit(60).onSnapshot(snap=>{S.hist=snap.docs.map(d=>d.data()||{}).filter(x=>x&&x.at);paintHist()},()=>{})}
+function start(saved){saved=saved||{};if(typeof saved.draft==='string')ta.value=saved.draft;if(Array.isArray(saved.props))S.props=saved.props.filter(p=>p&&ORDER.includes(p.id));S.k=S.props.reduce((m,p)=>Math.max(m,p.k||0),0);S.note=saved.note||'';$('#deep').checked=!!saved.deep;
+ $('#codeTop').textContent=HEAD.code;paintAll();if(saved.scope)scope.value=saved.scope;
+ window.claude?.hot?.snapshot?.(()=>({draft:ta.value,scope:scope.value,deep:$('#deep').checked,props:S.props,note:S.note}));
+ const use=n=>window.claude&&window.claude.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+ use('sample').then(s=>{S.sample=s;if(!s)status('這個畫面不能使用 AI 修改；請在 claude.ai 打開這個網頁。',true);paintBusy()});
+ use('downloads').then(d=>{S.dl=d;$('#dlWord').hidden=$('#dlHtml').hidden=!d});
+ use('db').then(db=>{if(db)hook(db);else{S.dbState='none';paintState()}})}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>

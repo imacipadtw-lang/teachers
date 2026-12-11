@@ -92,19 +92,26 @@ st.element.rPr.rFonts.set(qn('w:eastAsia'), FONT)
 st.paragraph_format.space_after = Pt(4)
 st.paragraph_format.line_spacing = 1.3
 
-# 頁尾頁碼
+# 頁尾：教案內碼＋第 X 頁，共 Y 頁（內碼讀 plan.html 的 <meta name="plan-code">）
+CODE = (soup.find('meta', attrs={'name': 'plan-code'}) or {}).get('content', '').strip()
 fp = sec.footer.paragraphs[0]; fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-r = fp.add_run()
-for tag, txt in (('begin', None), (None, 'PAGE'), ('end', None)):
-    if tag:
-        e = OxmlElement('w:fldChar'); e.set(qn('w:fldCharType'), tag); r._r.append(e)
-    else:
-        e = OxmlElement('w:instrText'); e.set(qn('xml:space'), 'preserve'); e.text = txt; r._r.append(e)
-set_font(r, 10)
+def field(par, code):
+    r = par.add_run()
+    for tag, txt in (('begin', None), (None, code), ('end', None)):
+        if tag:
+            e = OxmlElement('w:fldChar'); e.set(qn('w:fldCharType'), tag); r._r.append(e)
+        else:
+            e = OxmlElement('w:instrText'); e.set(qn('xml:space'), 'preserve'); e.text = ' %s ' % txt; r._r.append(e)
+    set_font(r, 10)
+if CODE:
+    set_font(fp.add_run('教案內碼 %s　　' % CODE), 10)
+set_font(fp.add_run('第 '), 10); field(fp, 'PAGE'); set_font(fp.add_run(' 頁，共 '), 10); field(fp, 'NUMPAGES'); set_font(fp.add_run(' 頁'), 10)
 
 # 標題區
 top = soup.select_one('header.top')
-for el, size, bold in ((top.select_one('.school'), 12, False), (top.h1, 18, True), (top.select_one('.sub'), 12, False)):
+for el, size, bold in ((top.select_one('.school'), 12, False), (top.h1, 18, True), (top.select_one('.sub'), 12, False), (top.select_one('.code'), 11, False)):
+    if el is None:
+        continue
     if el.name == 'h1':
         span = el.span.extract()
         for t, sz in ((el.get_text(), 20), (span.get_text(), 16)):

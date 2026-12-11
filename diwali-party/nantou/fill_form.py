@@ -253,6 +253,32 @@ new_par(end_el, '（四）數位學習觀課表對照', 12, True)
 new_table(end_el, [['項目', '本節課的對應']] + D['obs2'], [3.4, 12.8])
 end_el.getparent().remove(end_el)
 
+# 頁尾：教案內碼＋第 X 頁，共 Y 頁（原檔沒有頁尾；內碼和 plan.html 的 plan-code 一樣）
+def _field(par, code):
+    r = par.add_run()
+    for tag, txt in (('begin', None), (None, code), ('end', None)):
+        if tag:
+            e = OxmlElement('w:fldChar'); e.set(qn('w:fldCharType'), tag); r._r.append(e)
+        else:
+            e = OxmlElement('w:instrText'); e.set(qn('xml:space'), 'preserve'); e.text = ' %s ' % txt; r._r.append(e)
+    return r
+for sec in doc.sections:
+    fp = sec.footer.paragraphs[0]
+    for r in list(fp.runs):
+        r._r.getparent().remove(r._r)
+    fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    parts = []
+    if D.get('code'):
+        parts.append(fp.add_run('教案內碼 %s　　' % D['code']))
+    parts += [fp.add_run('第 '), _field(fp, 'PAGE'), fp.add_run(' 頁，共 '), _field(fp, 'NUMPAGES'), fp.add_run(' 頁')]
+    for r in parts:
+        r.font.size = Pt(10); r.font.name = FONT
+        rpr = r._r.get_or_add_rPr(); rf = rpr.find(qn('w:rFonts'))
+        if rf is None:
+            rf = OxmlElement('w:rFonts'); rpr.insert(0, rf)
+        for a in ('w:ascii', 'w:hAnsi', 'w:eastAsia', 'w:cs'):
+            rf.set(qn(a), FONT)
+
 for z in doc.settings.element.findall(qn('w:zoom')):
     if z.get(qn('w:percent')) is None:
         z.set(qn('w:percent'), '100')

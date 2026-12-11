@@ -3,6 +3,7 @@
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noai,noimageai">
+<meta name="plan-code" content="115-1-G5-EN-01"><!-- 教案內碼：make_plan_docx.py 讀這裡；nantou_content.json 的 code 要一樣 -->
 <title>Diwali Party 教案</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@500;700&display=swap">
@@ -17,6 +18,8 @@ header.top{background:var(--head);color:#fff;text-align:center}header.top .wrap{
 .school{margin:0 0 8px;font-size:15px;letter-spacing:.08em;color:#DCE4EF}
 h1{margin:0;font:700 28px/1.35 var(--e);text-wrap:balance}h1 span{display:block;margin-top:4px;font:700 22px/1.4 var(--f);letter-spacing:.06em}
 .sub{margin:10px 0 0;color:#DCE4EF;font-size:15px}
+header.top p{text-align:center}
+.code{margin:6px 0 0;color:#DCE4EF;font-size:14px;letter-spacing:.04em}.code b{font-family:var(--e);font-weight:400;letter-spacing:.06em}
 h2{margin:36px 0 12px;font:700 22px/1.4 var(--f);color:var(--head);padding-bottom:6px;border-bottom:2px solid var(--head)}
 h3{margin:20px 0 6px;font:700 18px/1.5 var(--f);color:var(--ink)}
 p{margin:8px 0;text-align:justify}ul,ol{margin:6px 0;padding-left:1.6em}li{margin:4px 0}
@@ -37,8 +40,8 @@ a{color:#1F4E8C}small.src{color:var(--mut);font-size:13.5px}
 .printbar label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:700;font-size:15px}
 .printbar input{font:600 16px/1.2 inherit;font-family:inherit;padding:9px 12px;border:1.5px solid var(--line);border-radius:8px;width:11em;background:#fff;color:var(--ink)}
 .printbar small{color:var(--mut);font-size:13.5px}
-@page{size:A4;margin:16mm 14mm 16mm}
-@media print{body{background:#fff;font-size:12pt}header.top{background:#fff;color:#000;border-bottom:2px solid #000}.school,.sub{color:#333}
+@page{size:A4;margin:16mm 14mm 18mm;@bottom-center{content:"教案內碼 115-1-G5-EN-01　　第 " counter(page) " 頁，共 " counter(pages) " 頁";font:10pt "DFKai-SB","標楷體","BiauKai","LXGW WenKai TC",serif;color:#333}}
+@media print{body{background:#fff;font-size:12pt}header.top{background:#fff;color:#000;border-bottom:2px solid #000}.school,.sub,.code{color:#333}
  main.wrap{border:0;box-shadow:none;margin:0}.printbar,.noprint{display:none}.wrap{max-width:none;padding:0}header.top .wrap{padding:0 0 8px}
  h2{color:#000;border-color:#000}thead th{color:#000;background:#eee}tbody th{background:#f5f5f5}.en{color:#000}
  table{min-width:0;font-size:10.5pt}tbody th{white-space:normal;width:auto;min-width:5.5em;max-width:9.5em}th,td{padding:5px 7px;border-color:#888}tr,li{break-inside:avoid}h2,h3{break-after:avoid}
@@ -48,6 +51,7 @@ a{color:#1F4E8C}small.src{color:var(--mut);font-size:13.5px}
  <p class="school">南投縣草屯鎮土城國民小學　115 學年度第 1 學期　英語文領域公開授課</p>
  <h1>Food for Ankita's Diwali Party<span>幫 Ankita 辦一場排燈節派對　教學設計</span></h1>
  <p class="sub">五年甲班｜中外師協同教學｜115 年 12 月 28 日｜1 節 40 分鐘</p>
+ <p class="code">教案內碼 <b>115-1-G5-EN-01</b></p>
 </div></header>
 <div class="printbar"><a class="dl" href="download/diwali-plan.pdf" download="教案_Diwali_Party_五甲.pdf">⬇ 下載 PDF</a><a class="dl" href="download/diwali-plan.docx" download="教案_Diwali_Party_五甲.docx">⬇ 下載 Word</a><a class="dl" href="download/diwali-plan-nantou.docx" download="教案_Diwali_Party_五甲_南投縣公版.docx">⬇ 南投縣公版 Word</a><button id="printBtn" type="button">🖨 直接列印</button>
  <label>授課教師（中師）姓名 <input id="tname" autocomplete="off" placeholder="列印時印在基本資料"></label>
@@ -56,6 +60,7 @@ a{color:#1F4E8C}small.src{color:var(--mut);font-size:13.5px}
 
 <h2>壹、基本資料</h2>
 <div class="tablewrap"><table><tbody>
+ <tr><th>教案內碼</th><td colspan="3">115-1-G5-EN-01（115 學年度第 1 學期・五年級・英語文・第 1 份）</td></tr>
  <tr><th>領域／科目</th><td>語文領域－英語文（部定課程）</td><th>實施年級</th><td>五年級（五年甲班，學生 6 人）</td></tr>
  <tr><th>單元名稱</th><td colspan="3">Food for Ankita's Diwali Party（幫 Ankita 辦一場排燈節派對）</td></tr>
  <tr><th>授課日期</th><td>115 年 12 月 28 日</td><th>教學節數</th><td>1 節，40 分鐘</td></tr>
@@ -63,7 +68,7 @@ a{color:#1F4E8C}small.src{color:var(--mut);font-size:13.5px}
  <tr><th>教學型態</th><td colspan="3">中外師協同教學，兩位教師全程在場、分段主教。第 0-20 分鐘由外師以全英語主教，中師協助；第 20-40 分鐘由中師主教，外師擔任派對主人、發音示範者與比賽裁判。學生分 A、B 兩組，每組 3 人。</td></tr>
  <tr><th>教材來源</th><td colspan="3">一、本校自編教材「土城國小英語護照」Level 19 食物字詞 No.513-522：rice、cream、egg、hamburger、cake、apple、noodles、fish、dumplings、chicken。<br>二、延伸字詞（以聽懂為原則）：naan、curry、samosa。<br>三、外師自編簡報〈Diwali – The Festival of Lights〉第 1-24 頁。</td></tr>
  <tr><th>數位資源</th><td colspan="3">Wordwall（自學）、教學者自製數位教具 Lunch Box Lab（導學、共學、比賽）、教學者自製錄音站（互學）、上課簡報、學生入口網頁</td></tr>
- <tr><th>教學設備</th><td colspan="3">學生平板（iPad）每人一台、教室大螢幕一台；全程不使用紙本</td></tr>
+ <tr><th>教學設備</th><td colspan="3">學生平板（iPad）每人一台、教室大螢幕一台、無線網路</td></tr>
 </tbody></table></div>
 
 <h2>貳、教學設計理念</h2>
