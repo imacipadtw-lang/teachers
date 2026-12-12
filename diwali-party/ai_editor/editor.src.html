@@ -55,6 +55,7 @@ button,select,textarea,input{font:inherit;color:inherit}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .status{margin:10px 0 0;font-size:15px;color:var(--mut);min-height:1.6em}
 .status.err{color:var(--red);font-weight:700}
+.dlhelp{margin:8px 0 0;font-size:14.5px;background:var(--soft);border-radius:10px;padding:10px 12px}.dlhelp a{color:var(--head);font-weight:700}
 .note b{color:var(--head)}.note p{margin:6px 0 0}
 .prop{border-color:var(--red);border-width:1.5px}
 .ph{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 10px}
@@ -115,7 +116,7 @@ ins{color:var(--grn);background:var(--grnbg);text-decoration:underline 1.5px;tex
 
 <header class="bar band"><div class="bar-in">
  <div><h1>教案 AI 修改</h1><p class="meta">Food for Ankita's Diwali Party　教案內碼 <b id="codeTop"></b></p></div>
- <div class="acts"><p class="state" id="saveState" aria-live="polite">讀取已採用的修改…</p><button class="btn" id="dlWord" type="button">下載 Word</button><button class="btn ghost" id="dlHtml" type="button">下載網頁檔</button></div>
+ <div class="acts"><p class="state" id="saveState" aria-live="polite">讀取已採用的修改…</p><button class="btn" id="dlWord" type="button">下載 Word</button><button class="btn ghost" id="dlHtml" type="button">下載網頁檔</button><a class="btn ghost" href="https://imacipadtw-lang.github.io/teachers/diwali-party/plan.html" target="_blank" rel="noopener">網站上的教案</a></div>
 </div></header>
 
 <div class="desk band">
@@ -130,6 +131,7 @@ ins{color:var(--grn);background:var(--grnbg);text-decoration:underline 1.5px;tex
    <label class="chk"><input type="checkbox" id="deep"> 仔細模式（比較慢，適合大幅改寫）</label>
    <div class="row"><button class="btn" id="go" type="button">請 AI 修改</button><button class="btn ghost" id="stop" type="button" hidden>停止</button></div>
    <p class="status" id="status" aria-live="polite"></p>
+   <p class="dlhelp" id="dlHelp" hidden>這個畫面不能直接存檔。請用電腦的瀏覽器打開 claude.ai 上的這個網頁再按一次；或先下載網站上的教案：<a href="https://imacipadtw-lang.github.io/teachers/diwali-party/download/diwali-plan.docx" target="_blank" rel="noopener">Word</a>、<a href="https://imacipadtw-lang.github.io/teachers/diwali-party/download/diwali-plan-nantou.docx" target="_blank" rel="noopener">南投縣公版 Word</a>、<a href="https://imacipadtw-lang.github.io/teachers/diwali-party/download/diwali-plan.pdf" target="_blank" rel="noopener">PDF</a>（不含這裡還沒套用的修改）。</p>
   </div>
   <div id="props"></div>
   <details class="card hist" id="histBox"><summary>修改紀錄 <span id="histN"></span></summary><div id="hist"></div>
@@ -326,7 +328,7 @@ function makeHtml(){return `<!doctype html><html lang="zh-Hant"><head><meta char
 <header><p>${esc(HEAD.school)}</p><h1>${esc(HEAD.title)}<span>${esc(HEAD.subtitle)}</span></h1><p>${esc(HEAD.sub)}</p><p>教案內碼 ${esc(HEAD.code)}</p></header>
 ${ORDER.map(id=>S.cur[id]).join('\n')}
 </main></body></html>`}
-async function offer(btn,kind){if(!S.dl)return;const old=btn.textContent;btn.disabled=true;btn.textContent='準備中…';
+async function offer(btn,kind){if(!S.dl){$('#dlHelp').hidden=false;status('這個畫面不能直接下載，請看下面的說明。',true);$('#dlHelp').scrollIntoView({block:'nearest',behavior:'smooth'});return}const old=btn.textContent;btn.disabled=true;btn.textContent='準備中…';
  try{const data=kind==='docx'?await makeDocx():makeHtml();await S.dl.save({filename:`${fileBase()}${kind==='docx'?'.docx':'.html'}`,data});status(kind==='docx'?'Word 檔已交給瀏覽器下載。':'網頁檔已交給瀏覽器下載，用瀏覽器打開可以直接列印。')}
  catch(e){if(e&&e.code==='declined')status('沒有下載。');else if(e&&e.message==='docx')status('Word 產生器載入失敗，請檢查網路後再按一次。',true);else status('下載沒有成功，請再按一次。',true)}
  btn.disabled=false;btn.textContent=old}
@@ -341,7 +343,7 @@ function start(saved){saved=saved||{};if(typeof saved.draft==='string')ta.value=
  window.claude?.hot?.snapshot?.(()=>({draft:ta.value,scope:scope.value,deep:$('#deep').checked,props:S.props,note:S.note}));
  const use=n=>window.claude&&window.claude.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
  use('sample').then(s=>{S.sample=s;if(!s)status('這個畫面不能使用 AI 修改；請在 claude.ai 打開這個網頁。',true);paintBusy()});
- use('downloads').then(d=>{S.dl=d;$('#dlWord').hidden=$('#dlHtml').hidden=!d});
+ use('downloads').then(d=>{S.dl=d});
  use('db').then(db=>{if(db)hook(db);else{S.dbState='none';paintState()}})}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
