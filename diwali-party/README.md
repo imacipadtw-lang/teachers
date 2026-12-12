@@ -16,15 +16,15 @@
 | `voice/<id>.mp3` | 73 句的 ElevenLabs 語音（Emma - Bright Kids Educator，`eleven_multilingual_v2`）。**合成語音，不是真人錄音**，畫面與文件都要這樣寫 |
 | `make_voice.py` | 語音流程：`plan` 分批並印出要錄的文字、`cut` 把錄好的批次切回每一句 |
 | `kids.html` | 學生入口：只有 1 Wordwall、2 Party Menu、3 錄音站 三個大按鈕；Wordwall 連結預設是老師的指派作業連結，也可以從網址 `#w=…` 讀（入口頁「老師設定」產生 QR） |
-| `record.src.html` → `record.html` | 互學錄音站（115.12.7 取代 Padlet，管理者：學生不太會用 Padlet）：一組一台 iPad，按 A／B 組 → ＋ 選食物 → 🎤 說 I want some ___. → ■ 停止 → 電腦用瀏覽器內建的英語語音辨識打分數（I／want／some 各 10／15／15、食物 40、加不加 s 20；3 顆星 90 分以上），少了 s 會播 Can you count it?；全組說完按 Publish 發布、「播放全組」給另一組聽。錄音只存在那台 iPad 的 IndexedDB，不上傳；不能辨識時改成只看有沒有說完整（畫面寫出來）。`record.html#teacher` 老師看每人第一次／最後分數、錄了幾次、重播。改原始檔後跑 `python3 build.py`；測試 `node diwali-party/tests/record.js`（假麥克風＋假語音辨識）。**沒有在真的 iPad 上試過**，課前一定要每台試錄一次 |
+| `record.src.html` → `record.html` | 組間互學錄音站（115.12.7 取代 Padlet，管理者：學生不太會用 Padlet）：一組一台 iPad，按 A／B 組 → ＋ 選食物 → 🎤 說 I want some ___. → ■ 停止 → 電腦用瀏覽器內建的英語語音辨識打分數（I／want／some 各 10／15／15、食物 40、加不加 s 20；3 顆星 90 分以上），少了 s 會播 Can you count it?；全組說完按 Publish 發布、「播放全組」給另一組聽。錄音只存在那台 iPad 的 IndexedDB，不上傳；不能辨識時改成只看有沒有說完整（畫面寫出來）。`record.html#teacher` 老師看每人第一次／最後分數、錄了幾次、重播。改原始檔後跑 `python3 build.py`；測試 `node diwali-party/tests/record.js`（假麥克風＋假語音辨識）。**沒有在真的 iPad 上試過**，課前一定要每台試錄一次 |
 | `plan.html` | 教案（115.12.4 重寫；12.7 互學改錄音站；上方有「列印教案」，`plan.html#print` 直接跳出列印，Lunch Box Lab 首頁的「列印教案」就是連到這裡；列印時可填授課教師姓名，只存在那台電腦）：基本資料、設計理念、學生分析、課綱對應、學習目標、數位工具、教學活動（中師／外師／學生分欄）、評量、差異化、觀課焦點與兩張觀課表對照、課前準備。用第一人稱、平常的口氣寫；條文逐條對過教育部課綱原文。公開版不放老師姓名；有姓名的正式版在老師自己的 Claude 文件裡，兩邊內容要一起改 |
 | `nantou/` | 南投縣主題式教學設計教案格式（公版）的 Word 產生器：`make_nantou.js`＋`nantou_content.json`（`DP_DESIGNER=姓名 NODE_PATH=$(npm root -g) node make_nantou.js 輸出.docx`；產出的檔有老師姓名，不進倉庫）。`check_indicators.py` 下載官方課綱文件，逐字核對教案引用的每一條指標（`python3 diwali-party/nantou/check_indicators.py --fetch diwali-party/plan.html`），改指標後必跑 |
-| `padlet.html` | Padlet 互學看板的設計與建立步驟（115.12.11）：建好的樣子示意＋8 步、每格文字可一鍵複製。互學目前用錄音站，這是備案 |
+| `padlet.html` | Padlet 組間互學看板的設計與建立步驟（115.12.11）：建好的樣子示意＋8 步、每格文字可一鍵複製。組間互學目前用錄音站，這是備案 |
 | `ai_editor/` | **教案 AI 修改**（claude.ai Artifact，只有老師本人能開：https://claude.ai/artifact/SH17MJWTy8d23rPyXExoX3 ）：寫一句指令，AI 改好的段落用紅色刪除線、綠色底線標出，逐段採用、可還原、可下載 Word。`build_editor.py` 把 plan.html 與 29 條課綱原文嵌進 `editor.src.html`；採用的修改套回 plan.html 用 `apply_edits.py`。測試 `tests/ai_editor.js` |
 | `download/` | 教案下載檔：PDF、Word、南投縣公版 Word（`make_downloads.js` 產生）。頁尾都有教案內碼 115-1-G5-EN-01 與頁碼 |
 
 ## 流程（單一事實來源，四個檔案與 Lunch Box Lab 的 `DEFAULT_PHASES` 要一致）
-0–20 Ankita 簡報 1–24 頁 → 20:00 交棒與任務 → 20:45 Spin → 22:00 自學 Wordwall（計時 3:30）→ 26:00 共學 Party Menu（3:30）→ 30:00 互學 錄音站 錄音互評、電腦自動給星星（2:30）→ 33:00 Can you count it?＋Impostor → 35:00 Speed Round（中師主持）→ 38:30 自我檢核＋對 Ankita 說離場句。（115.11.30 管理者要求拿掉酷英網與因材網，各頁都不再提。）
+**115.12.12 起（管理者：四學不一定照順序，要可行好操作、有理論依據；要有完整的四學：學生自學、組內共學、組間互學、教師導學）**：0–20 Ankita 簡報 1–24 頁 → 20:00 交棒與任務 → 20:45 教師導學（定標）Spin → 22:00 學生自學 Wordwall（計時 3:30）→ 26:00 教師導學（點撥）Can you count it?＋Impostor → 28:00 組內共學 Party Menu（3:30）→ 32:00 組間互學 錄音站 錄音互評、自動給星星（2:30）→ 35:00 教師導學（總結）Speed Round → 38:30 自我檢核＋對 Ankita 說離場句。各段長度沒有變，只是把「數得出來嗎？」從 33:00 移到分組之前（上課簡報第 5 頁；Party Menu 第 6 頁、錄音站第 7 頁）。教案的學習目標改成六項、附雙向細目表（見 `plan.html` 伍）。（115.11.30 管理者要求拿掉酷英網與因材網，各頁都不再提。）
 
 ## 上課簡報怎麼運作
 - 1920×1080 舞台等比例縮放；一直按「下一步」（點畫面右側、→、空白鍵）。每頁的步驟用 `data-s`，計時頁 `data-timer`（秒）＋`data-go`（第幾步開始倒數），要開 Lunch Box Lab 的頁面 `data-lab`（`spin`／`impostor`／`speed`）。

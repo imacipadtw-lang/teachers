@@ -276,7 +276,9 @@ a.ext{display:block;text-align:center;text-decoration:none}
 .lamp.lit .fl{transform:scale(1);animation:flick 1.3s ease-in-out infinite}
 .lamp.lit{color:#fff;border-color:rgba(255,197,49,.6)}
 .lamp.now{background:var(--gold);color:var(--ol);border-color:var(--ol);transform:translateY(-6px) scale(1.08);box-shadow:0 6px 0 var(--ol)}
-.lamp b{font-family:var(--z);font-weight:900;margin-right:2px}
+.lamp .lb{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:-3px}
+.lamp b{font:900 21px/1 var(--z)}
+.lamp .lb i{font:800 15px/1 var(--f);font-style:normal;letter-spacing:.02em}
 @keyframes flick{0%,100%{transform:scale(1) skewX(0)}30%{transform:scale(1.08,.94) skewX(-5deg)}60%{transform:scale(.95,1.08) skewX(4deg)}}
 #rail.party .lamp{animation:lampdance .7s ease-in-out infinite;animation-delay:calc(var(--i)*-.12s)}
 @keyframes lampdance{50%{transform:translateY(-12px)}}
@@ -362,8 +364,8 @@ a.ext{display:block;text-align:center;text-decoration:none}
  </section>
 
  <!-- 3 lead-in: Spin + self-rating -->
- <section class="slide" data-st="0" data-at="45" data-lab="spin" data-labname="1 Spin" data-labsec="75" data-host="wave" data-say="Say it with me!" data-note="導學｜先用 ✔ △ ? 說出自己會不會，再決定今天練什麼（自我調整學習的預想階段：Zimmerman, 2002；「還不熟」的成長式說法：Dweck, 2006）">
-  <div class="tag zhfirst">導學 <b>ALL TOGETHER</b></div>
+ <section class="slide" data-st="0" data-at="45" data-lab="spin" data-labname="1 Spin" data-labsec="75" data-host="wave" data-say="Say it with me!" data-note="教師導學・導入定標｜先用 ✔ △ ? 說出自己會不會，再決定今天練什麼（自我調整學習的預想階段：Zimmerman, 2002；「還不熟」的成長式說法：Dweck, 2006）">
+  <div class="tag zhfirst">教師導學 <b>ALL TOGETHER</b></div>
   <h2 class="ttl">Spin <span class="em">&amp;</span> Say!</h2>
   <p class="srcline"><span class="zh" style="margin:0;font-size:30px">今天的字來自</span> <b>土城國小英語護照</b></p>
   <div class="chips3">
@@ -376,8 +378,8 @@ a.ext{display:block;text-align:center;text-decoration:none}
  </section>
 
  <!-- 4 self-study: Wordwall -->
- <section class="slide" data-st="1" data-at="120" data-timer="210" data-go="2" data-host="none" data-say="" data-note="自學｜Wordwall 配對，每人一台 iPad：老師先示範一題再放手（逐步釋放責任：Pearson &amp; Gallagher, 1983）；點單字會唸出英文；老師看結果頁，把錯最多的字當場再練（形成性評量：Black &amp; Wiliam, 1998）">
-  <div class="tag zhfirst">自學 <b>ON MY OWN</b></div>
+ <section class="slide" data-st="1" data-at="120" data-timer="210" data-go="2" data-host="none" data-say="" data-note="學生自學｜Wordwall 配對，每人一台 iPad：老師先示範一題再放手（逐步釋放責任：Pearson &amp; Gallagher, 1983）；點單字會唸出英文；老師看結果頁，把錯最多的字當場再練（形成性評量：Black &amp; Wiliam, 1998）">
+  <div class="tag zhfirst">學生自學 <b>ON MY OWN</b></div>
   <h2 class="ttl">Match It!</h2>
   <ol class="how">
    <li class="rv" data-s="1"><i>1</i>按 <span class="key">1</span> Wordwall</li>
@@ -388,33 +390,9 @@ a.ext{display:block;text-align:center;text-decoration:none}
   <button class="ext rv" data-s="1" data-ext="wordwall">▶ 先看老師做</button>
  </section>
 
- <!-- 5 group work: Party Menu -->
- <section class="slide" data-st="2" data-at="360" data-timer="210" data-go="3" data-host="cheer" data-hostsize="small" data-say="Team up!" data-note="共學｜三人各有角色，合作完成一份菜單；選錯時只問 Can you count it?，不直接給答案（鷹架：Wood, Bruner &amp; Ross, 1976；合作學習：Johnson &amp; Johnson, 1999）">
-  <div class="tag zhfirst">共學 <b>WITH MY TEAM</b></div>
-  <h2 class="ttl sm">Plan the <span class="em">Party Menu!</span></h2>
-  <div class="rules rv" data-s="1"><span class="pill">選 3 樣食物</span><span class="pill india">1 樣來自印度 <img data-ph="naan" alt=""><img data-ph="curry" alt=""><img data-ph="samosa" alt=""></span></div>
-  <div class="roles">
-   <div class="role rv" data-s="2"><b>隊長</b><span>負責按 iPad</span><em>Leader</em></div>
-   <div class="role rv" data-s="2"><b>報告員</b><span>帶大家唸菜單</span><em>Reporter</em></div>
-   <div class="role rv" data-s="2"><b>檢查員</b><span>問一句：<br>Can you<br>count it?</span><em>Checker</em></div>
-  </div>
- </section>
-
- <!-- 6 team to team: the recorder (record.html) -->
- <section class="slide" data-st="3" data-at="600" data-timer="150" data-go="1" data-host="none" data-say="" data-note="互學｜錄音站：各組在自己的 iPad 錄下菜單，電腦自動給星星；另一組聽完回應，Checker 用 Can you count it? 檢查，原組依意見修正重錄（組間互學：比較、提出意見、依它組意見修改；互動假說：Long, 1996）">
-  <div class="tag zhfirst">互學 <b>TEAM TO TEAM</b></div>
-  <h2 class="ttl">Record <span class="em">Party!</span></h2>
-  <div class="talk">
-   <div class="bub a rv" data-s="1"><u>A 組</u>🎤 I want some <i class="blank"></i>.<small>＋ 選食物 → 🎤 → ■ 停止 → ★ → Publish</small></div>
-   <div class="bub b rv" data-s="2"><u>B 組</u>Yummy! I like your <i class="blank"></i>.</div>
-   <div class="bub k rv" data-s="3"><u>檢查員</u>Can you count it? <span class="em" style="color:#E06400">有錯就重錄！</span></div>
-  </div>
-  <a class="ext rv" data-s="1" href="record.html" target="_blank" rel="noopener">▶ 打開錄音站</a>
- </section>
-
- <!-- 7 language focus: countable or not -->
- <section class="slide" data-st="4" data-at="780" data-lab="impostor" data-labname="4 Impostor" data-labsec="100" data-host="wave" data-hostsize="small" data-say="" data-note="導學｜先用過、說過，再回頭注意語言形式；規則由學生自己歸納（聚焦形式：Long, 1991；注意假說：Schmidt, 1990）">
-  <div class="tag zhfirst">導學 <b>THINK</b></div>
+ <!-- 5 teacher-led: countable or not (before the group task) -->
+ <section class="slide" data-st="2" data-at="360" data-lab="impostor" data-labname="3 Impostor" data-labsec="100" data-host="wave" data-hostsize="small" data-say="" data-note="教師導學・點撥釐清｜小組任務前，先用兩個例子讓學生自己說出規則，再抓內鬼確認每個人都懂，才放手給小組（逐步釋放責任：Pearson &amp; Gallagher, 1983；形成性評量：Black &amp; Wiliam, 1998）">
+  <div class="tag zhfirst">教師導學 <b>THINK</b></div>
   <h2 class="ttl">Can you <span class="em">count</span> it?</h2>
   <div class="col yes rv" data-s="1"><h3>數得出來 <b>加 s</b></h3>
    <div class="plates"><figure><img data-ph="apple" alt="" style="--i:0"><figcaption>apple<b>s</b></figcaption></figure><figure><img data-ph="dumplings" alt="" style="--i:1"><figcaption>dumpling<b>s</b></figcaption></figure><figure><img data-ph="samosa" alt="" style="--i:2"><figcaption>samosa<b>s</b></figcaption></figure></div>
@@ -425,10 +403,34 @@ a.ext{display:block;text-align:center;text-decoration:none}
   <button class="cta rv" data-s="3" data-open style="top:826px;font-size:60px;padding:20px 50px 12px">▶ 抓內鬼！</button>
  </section>
 
+ <!-- 6 group work: Party Menu -->
+ <section class="slide" data-st="3" data-at="480" data-timer="210" data-go="3" data-host="cheer" data-hostsize="small" data-say="Team up!" data-note="組內共學｜三人各有角色，合作完成一份菜單；選錯時只問 Can you count it?，不直接給答案（鷹架：Wood, Bruner &amp; Ross, 1976；合作學習：Johnson &amp; Johnson, 1999）">
+  <div class="tag zhfirst">組內共學 <b>WITH MY TEAM</b></div>
+  <h2 class="ttl sm">Plan the <span class="em">Party Menu!</span></h2>
+  <div class="rules rv" data-s="1"><span class="pill">選 3 樣食物</span><span class="pill india">1 樣來自印度 <img data-ph="naan" alt=""><img data-ph="curry" alt=""><img data-ph="samosa" alt=""></span></div>
+  <div class="roles">
+   <div class="role rv" data-s="2"><b>隊長</b><span>負責按 iPad</span><em>Leader</em></div>
+   <div class="role rv" data-s="2"><b>報告員</b><span>帶大家唸菜單</span><em>Reporter</em></div>
+   <div class="role rv" data-s="2"><b>檢查員</b><span>問一句：<br>Can you<br>count it?</span><em>Checker</em></div>
+  </div>
+ </section>
+
+ <!-- 7 team to team: the recorder (record.html) -->
+ <section class="slide" data-st="4" data-at="720" data-timer="150" data-go="1" data-host="none" data-say="" data-note="組間互學｜錄音站：各組在自己的 iPad 錄下菜單，電腦自動給星星；另一組聽完回應，Checker 用 Can you count it? 檢查，原組依意見修正重錄（組間互學：比較、提出意見、依它組意見修改；互動假說：Long, 1996）">
+  <div class="tag zhfirst">組間互學 <b>TEAM TO TEAM</b></div>
+  <h2 class="ttl">Record <span class="em">Party!</span></h2>
+  <div class="talk">
+   <div class="bub a rv" data-s="1"><u>A 組</u>🎤 I want some <i class="blank"></i>.<small>＋ 選食物 → 🎤 → ■ 停止 → ★ → Publish</small></div>
+   <div class="bub b rv" data-s="2"><u>B 組</u>Yummy! I like your <i class="blank"></i>.</div>
+   <div class="bub k rv" data-s="3"><u>檢查員</u>Can you count it? <span class="em" style="color:#E06400">有錯就重錄！</span></div>
+  </div>
+  <a class="ext rv" data-s="1" href="record.html" target="_blank" rel="noopener">▶ 打開錄音站</a>
+ </section>
+
  <!-- 8 game: Speed Round -->
- <section class="slide" data-st="5" data-at="900" data-lab="speed" data-labname="5 Speed Round" data-labsec="210" data-host="fire" data-say="Speed!" data-note="統整｜每個人都要開口的表現任務；次數最少的人先被抽到，說不出來時全班一起接住（輸出假說：Swain, 1985；低焦慮環境：Krashen, 1982）">
+ <section class="slide" data-st="5" data-at="900" data-lab="speed" data-labname="5 Speed Round" data-labsec="210" data-host="fire" data-say="Speed!" data-note="教師導學・總結延伸｜每個人都要開口的表現任務；次數最少的人先被抽到，說不出來時全班一起接住（輸出假說：Swain, 1985；低焦慮環境：Krashen, 1982）">
   <div class="speedlines" aria-hidden="true"></div>
-  <div class="tag zhfirst">統整 <b>GAME TIME</b></div>
+  <div class="tag zhfirst">教師導學 <b>GAME TIME</b></div>
   <h2 class="ttl">Speed <span class="em">Round!</span></h2>
   <span class="racer a" data-char="samosa" data-mouth="open" style="left:1070px" aria-hidden="true"></span><span class="racer b" data-char="dumplings" data-mouth="wow" style="left:1260px" aria-hidden="true"></span>
   <div class="vs rv" data-s="1"><div class="team a"><b>A 隊</b><span>1 · 3 · 5</span></div><i>VS</i><div class="team b"><b>B 隊</b><span>2 · 4 · 6</span></div></div>
@@ -441,7 +443,7 @@ a.ext{display:block;text-align:center;text-decoration:none}
 
  <!-- 9 self-check against the success criteria -->
  <section class="slide" data-st="5" data-at="1110" data-host="cheer" data-say="You did it!" data-note="後設認知｜對照開頭的三個 I can 自我檢核，學生自己說出進步在哪裡（自我調整學習的自我反思階段：Zimmerman, 2002）">
-  <div class="tag zhfirst">統整 <b>HOW DID I DO?</b></div>
+  <div class="tag zhfirst">教師導學 <b>HOW DID I DO?</b></div>
   <h2 class="ttl">比給我看 <span class="ok">✔</span><span class="so">△</span><span class="no">?</span></h2>
   <div class="cans" style="top:470px">
    <div class="can rv" data-s="1"><i>1</i><b>聽</b><span>聽得出是<br>哪一種食物</span><em>LISTEN</em></div>
@@ -660,9 +662,9 @@ function pose(p,say,size){host.classList.remove('p-cheer','p-oops','p-win','p-wa
  $('#rangoli').innerHTML=`<svg viewBox="-460 -460 920 920">${s}<circle r="30" fill="none" stroke="#FFC531" stroke-width="9"/></svg>`;})();
 
 /* lamp rail */
-const STAGES=[['導學','Spin',2],['自學','Wordwall',3],['共學','Menu',4],['互學','錄音',5],['導學','Count',6],['統整','Speed',7]];
+const STAGES=[['教師導學','Spin',2],['學生自學','Wordwall',3],['教師導學','Count',4],['組內共學','Menu',5],['組間互學','錄音',6],['教師導學','Speed',7]];
 const diya=i=>`<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="dy${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E88A4A"/><stop offset="1" stop-color="#9A3F18"/></linearGradient><linearGradient id="df${i}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FF7A18"/><stop offset="1" stop-color="#FFE45C"/></linearGradient></defs><g class="fl"><path d="M50 2 C34 24 32 36 50 48 C68 36 66 24 50 2Z" fill="url(#df${i})" stroke="#24190A" stroke-width="3"/><path d="M50 22 C43 32 43 38 50 44 C57 38 57 32 50 22Z" fill="#fff8c9"/></g><path d="M8 50 Q50 64 92 50 Q90 84 50 88 Q10 84 8 50Z" fill="url(#dy${i})" stroke="#24190A" stroke-width="4" stroke-linejoin="round"/><path d="M20 60 Q50 70 80 60" fill="none" stroke="#FFD7A8" stroke-width="4" stroke-linecap="round" opacity=".7"/></svg>`;
-const lamps=$('#lamps');STAGES.forEach(([zh,en,to],i)=>{const b=document.createElement('button');b.className='lamp';b.style.setProperty('--i',i);b.innerHTML=diya(i)+`<span><b>${zh}</b> ${en}</span>`;b.setAttribute('aria-label',`跳到 ${zh} ${en}`);b.onclick=e=>{e.stopPropagation();go(to,0);};lamps.appendChild(b);});
+const lamps=$('#lamps');STAGES.forEach(([zh,en,to],i)=>{const b=document.createElement('button');b.className='lamp';b.style.setProperty('--i',i);b.innerHTML=diya(i)+`<span class="lb"><b>${zh}</b><i>${en}</i></span>`;b.setAttribute('aria-label',`跳到 ${zh} ${en}`);b.onclick=e=>{e.stopPropagation();go(to,0);};lamps.appendChild(b);});
 
 /* ---------- sound (made here: two soft bells) ---------- */
 let AC=null;const ac=()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC;};

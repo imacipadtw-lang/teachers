@@ -4,6 +4,7 @@
 - 內容讀 nantou_content.json（和 plan.html、Claude 文件三邊一起改）。
 - 原檔的「教學單元設計格式（說明版）」是填寫說明，拿掉；附錄(一) 評量標準與評分指引照原表填寫；
   後面另加附錄(二)～(四)：形成性評量規準、教學應變、觀課焦點與兩張觀課表對照。
+  （三）課程目標後面接雙向細目表（json 的 spec）。
 - 公開倉庫不放老師姓名：沒有 DP_DESIGNER 時設計者欄留白。
 """
 import copy, json, os, re, sys
@@ -102,7 +103,7 @@ def set_widths(t, widths):
             tcW = c._tc.get_or_add_tcPr().get_or_add_tcW(); tcW.set(qn('w:w'), str(v)); tcW.set(qn('w:type'), 'dxa')
 
 
-def new_table(before_el, rows, widths, head=True, size=10.5):
+def new_table(before_el, rows, widths, head=True, size=10.5, keep=False):
     t = doc.add_table(rows=len(rows), cols=len(rows[0]))
     t.style = 'Table Grid'
     before_el.addprevious(t._element)
@@ -118,6 +119,11 @@ def new_table(before_el, rows, widths, head=True, size=10.5):
             if head and i == 0:
                 sh = OxmlElement('w:shd'); sh.set(qn('w:val'), 'clear'); sh.set(qn('w:color'), 'auto'); sh.set(qn('w:fill'), 'E7E6E6')
                 c._tc.get_or_add_tcPr().append(sh)
+    if keep:  # 小表格整張留在同一頁：除了最後一列，每一段都「與下段同頁」
+        for tr in t.rows[:-1]:
+            for c in tr.cells:
+                for q in c.paragraphs:
+                    q.paragraph_format.keep_with_next = True
     new_par(before_el)  # 表格後空一行
     return t
 
@@ -138,6 +144,14 @@ new_table(anchor, [['時間', '學習階段', '學習活動', '教學資源']] +
 new_par(anchor, '（三）課程目標', 12, True)
 for s in D['goalsLong']:
     new_par(anchor, s, 12)
+new_par(anchor, D['specLead'], 12, indent=24).paragraph_format.keep_with_next = True
+def spec_cell(c):  # 「目標三：錄音站錄音、Speed Round、離場句」→ 目標編號一行，評量活動一項一行
+    if c.startswith('目標') and '：' in c:
+        g, acts = c.split('：', 1)
+        return [g] + acts.split('、')
+    return c
+spec_rows = [[spec_cell(c) for c in r] for r in D['spec']]
+new_table(anchor, [['學習內容', '記憶', '了解', '應用', '分析', '評鑑', '創造']] + spec_rows, [2.9, 2.2, 3.2, 2.6, 1.9, 2.1, 1.3], size=10, keep=True)
 
 # ── 二、主題說明（表 0） ──
 fill(cell(T0, 0, 2), D['t1']['category'])
@@ -232,9 +246,9 @@ last = [p for p in doc.paragraphs if p.text.strip().startswith('分數轉換')][
 fill_after = doc.add_paragraph(); last._element.addnext(fill_after._element)
 end_el = fill_after._element
 new_par(end_el, R['note'], 11)
-new_par(end_el, '附錄(二) 形成性評量規準', 14, True)
+new_par(end_el, '附錄(二) 形成性評量規準（對應六項學習目標）', 14, True)
 new_par(end_el, D['rubricNotes'][0], 12, indent=24)
-new_table(end_el, [['評量向度', '精熟（3 分）', '基礎（2 分）', '待加強（1 分）', '評量方式與證據']] + D['rubric'], [2.0, 3.8, 3.4, 3.2, 3.8])
+new_table(end_el, [['學習目標', '精熟（3 分）', '基礎（2 分）', '待加強（1 分）', '評量方式與證據']] + D['rubric'], [2.0, 3.8, 3.4, 3.2, 3.8])
 for s in D['rubricNotes'][1:]:
     new_par(end_el, s, 12)
 new_par(end_el, '附錄(三) 教學應變與學生資料保護', 14, True)

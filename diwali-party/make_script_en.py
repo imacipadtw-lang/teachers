@@ -52,7 +52,7 @@ STEPS = [
     ("say", "a02"), ("say", "a03"), ("say", "a04"), ("say", "a05"),
     ("tip", "每出現一張卡，指著大字帶全班唸一次。"),
    ]),
- dict(id="s2", label="20:45 Spin", kicker="20:45", title="導學｜Spin", note="第 3 頁・到 22:00",
+ dict(id="s2", label="20:45 Spin", kicker="20:45", title="教師導學｜Spin", note="第 3 頁・到 22:00",
    rows=[
     ("key", "<b>按一下</b>到第 3 頁，再<b>按一下</b>：出現 ✔ △ ?。"),
     ("say", "b02"),
@@ -64,7 +64,7 @@ STEPS = [
     ("ank", "Say it with me.（第二次唸由她帶）"),
     ("key", "22:00 按右下角「下一頁 →」。"),
    ]),
- dict(id="s3", label="22:00 Wordwall", kicker="22:00", title="自學｜Wordwall 配對", note="第 4 頁・每人一台 iPad・倒數 3:30",
+ dict(id="s3", label="22:00 Wordwall", kicker="22:00", title="學生自學｜Wordwall 配對", note="第 4 頁・每人一台 iPad・倒數 3:30",
    rows=[
     ("key", "<b>按一下</b>：出現四個步驟和「▶ Watch me first」。"),
     ("say", "d01"),
@@ -80,9 +80,22 @@ STEPS = [
     ("say", "d06"), ("say", "d07"), ("say", "d08"),
     ("tip", "把錯最多的那個字唸兩次（上面用 noodles 當例子）。這 20 秒就是「依評量結果給回饋」。"),
    ]),
- dict(id="s4", label="26:00 Menu", kicker="26:00", title="共學｜Party Menu", note="第 5 頁・一組一台 iPad・倒數 3:30",
+ dict(id="s4", label="26:00 Count it", kicker="26:00", title="教師導學｜Can you count it?＋Impostor", note="第 5 頁・2 分鐘・都懂了才分組",
    rows=[
-    ("key", "<b>按一下</b>換到第 5 頁。再<b>按一下</b>：規則。再<b>按一下</b>：三個角色。"),
+    ("key", "<b>按一下</b>換到第 5 頁，再<b>按一下</b>：YES 那一欄。"),
+    ("say", "g01"),
+    ("key", "再<b>按一下</b>：NO 那一欄。"),
+    ("say", "g02"), ("say", "g03"),
+    ("tip", "規則唸兩次，讓孩子自己說出來。"),
+    ("key", "<b>按兩下</b>：Impostor 在簡報裡打開。"),
+    ("say", "g04"),
+    ("do", "孩子指出來，我點那個字；整句都對就按「沒有內鬼」。抓 2 句。"),
+    ("ank", "把畫面上的句子照唸（錯的也照唸）。"),
+    ("key", "28:00 按「下一頁 →」，直接到第 6 頁。"),
+   ]),
+ dict(id="s5", label="28:00 Menu", kicker="28:00", title="組內共學｜Party Menu", note="第 6 頁・一組一台 iPad・倒數 3:30",
+   rows=[
+    ("key", "（已經在第 6 頁）<b>按一下</b>：規則。再<b>按一下</b>：三個角色。"),
     ("say", "e01"), ("say", "e02"),
     ("tip", "比 3，再比 1，指著 naan、curry、samosa 的圖。"),
     ("say", "e03"), ("say", "e04"), ("say", "e05"),
@@ -93,9 +106,9 @@ STEPS = [
     ("ank", "What food is from India? … Yes! I love samosas!"),
     ("say", "e07"),
    ]),
- dict(id="s5", label="30:00 錄音站", kicker="30:00", title="互學｜錄音站 錄音互評", note="第 6 頁・倒數 2:30",
+ dict(id="s6", label="32:00 錄音站", kicker="32:00", title="組間互學｜錄音站 錄音互評", note="第 7 頁・倒數 2:30",
    rows=[
-    ("key", "<b>按一下</b>換到第 6 頁，再<b>按一下</b>：Team A 的句子、「▶ 打開錄音站」，GO! 計時 2:30。"),
+    ("key", "<b>按一下</b>換到第 7 頁，再<b>按一下</b>：Team A 的句子、「▶ 打開錄音站」，GO! 計時 2:30。"),
     ("say", "f01"),
     ("do", "點「▶ 打開錄音站」，在大螢幕真的錄一次，邊做邊說下一句的五個步驟（plus＝＋ 選食物，publish＝Publish 發布）。"),
     ("say", "f02"), ("say", "f03"),
@@ -110,22 +123,9 @@ STEPS = [
     ("say", "f08"),
     ("ank", "Thank you!（每組聽完說一次）"),
    ]),
- dict(id="s6", label="33:00 Count it", kicker="33:00", title="導學｜Can you count it?＋Impostor", note="第 7 頁・2 分鐘",
+ dict(id="s7", label="35:00 Speed", kicker="35:00", title="教師導學｜Speed Round", note="第 8 頁・到 38:30・每個人至少開口一次",
    rows=[
-    ("key", "<b>按一下</b>換到第 7 頁，再<b>按一下</b>：YES 那一欄。"),
-    ("say", "g01"),
-    ("key", "再<b>按一下</b>：NO 那一欄。"),
-    ("say", "g02"), ("say", "g03"),
-    ("tip", "規則唸兩次，讓孩子自己說出來。"),
-    ("key", "<b>按兩下</b>：Impostor 在簡報裡打開。"),
-    ("say", "g04"),
-    ("do", "孩子指出來，我點那個字；整句都對就按「沒有內鬼」。抓 2 句。"),
-    ("ank", "把畫面上的句子照唸（錯的也照唸）。"),
-    ("key", "35:00 按「下一頁 →」。"),
-   ]),
- dict(id="s7", label="35:00 Speed", kicker="35:00", title="統整｜Speed Round", note="第 8 頁・到 38:30・每個人至少開口一次",
-   rows=[
-    ("key", "<b>按一下</b>：兩隊。再<b>按一下</b>：規則。再<b>按兩下</b>：Speed Round 在簡報裡打開。"),
+    ("key", "<b>按一下</b>換到第 8 頁。再<b>按一下</b>：兩隊。再<b>按一下</b>：規則。再<b>按兩下</b>：Speed Round 在簡報裡打開。"),
     ("say", "h01"), ("say", "h02"), ("say", "h03"), ("say", "h04"),
     ("do", "按「🎲 抽一位」（空白鍵）→ 唸座號 → 說對按 ✓（<kbd>1</kbd>），沒說出來按 ✗（<kbd>2</kbd>）。"),
     ("say", "h05"), ("say", "h06"), ("say", "h07"),
@@ -149,8 +149,8 @@ STEPS = [
     ("chk", "在 Lunch Box Lab「學習證據」看課前、課後的 ✔ △ ? 與每人開口次數，帶到議課。"),
     ("h", "時間不夠時，照這個順序省"),
     ("num", "1｜<b>Spin</b> 只轉 2 個字。"),
-    ("num", "2｜<b>錄音站</b> 只錄 A 組，B 組直接口頭說菜單。"),
-    ("num", "3｜<b>Impostor</b> 只抓 1 句。"),
+    ("num", "2｜<b>Impostor</b> 只抓 1 句。"),
+    ("num", "3｜<b>錄音站</b> 只錄 A 組，B 組直接口頭說菜單。"),
     ("num", "4｜<b>自我檢核</b> 只做 Number two。"),
     ("tip", "<b>不能省</b>：離場句。每人對 Ankita 說一句 <i>I want some ___.</i>"),
    ]),
@@ -170,9 +170,9 @@ STEPS = [
     ("two", "20:00|What food should we bring to the party?"),
     ("two", "Spin|Lead the second repeat: Say it with me."),
     ("two", "Wordwall|Sit next to a child: Say it with me."),
+    ("two", "Impostor|Read the sentence on the screen aloud, mistakes included."),
     ("two", "Party Menu|What food is from India? → Yes! I love samosas!"),
     ("two", "錄音站|After each team's recording: Thank you!"),
-    ("two", "Impostor|Read the sentence on the screen aloud, mistakes included."),
     ("two", "Speed Round|Judge. Repeat the correct sentence: I want some ___. Great!"),
     ("two", "At the door|Each child: I want some ___! You: Here you are! Happy Diwali!"),
    ]),
@@ -411,7 +411,7 @@ i{font-style:normal;color:var(--gold)}
  </div>
 {{PANELS}}
  <div class="bar">
-  <span><span class="hid"><kbd>←</kbd> <kbd>→</kbd> 換分頁・<kbd>空白</kbd> 播放這一段・</span>全部 {{N}} 句都是 ElevenLabs 語音（合成語音，不是真人錄音）</span>
+  <span><span class="hid"><kbd>←</kbd> <kbd>→</kbd> 換分頁・<kbd>空白</kbd> 播放這一段・</span>全部 {{N}} 句都是合成的示範語音（不是真人錄音）</span>
   <span>v{{VER}}</span>
  </div>
 </div>

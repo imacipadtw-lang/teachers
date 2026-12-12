@@ -101,7 +101,7 @@ canvas.rg{position:absolute;pointer-events:none}
 .hand{left:660px;top:640px;width:600px;text-align:center}
 .hand i{display:block;font:500 26px/1 var(--cn);font-style:normal;color:var(--mut);letter-spacing:.2em;margin-bottom:14px}
 .hand q{display:block;font:600 40px/1.35 var(--en);quotes:none;color:var(--ink)}
-.stg{top:522px;font:500 26px/1 var(--cn);color:var(--amber);white-space:nowrap}
+.stg{top:506px;font:500 26px/1.25 var(--cn);color:var(--amber);white-space:nowrap}
 .src5{left:960px;top:716px;width:800px;font:500 32px/1.6 var(--cn);color:var(--mut)}
 .src5 b{color:var(--ink);font-weight:700}
 
@@ -109,6 +109,14 @@ canvas.rg{position:absolute;pointer-events:none}
 .cols{left:160px;top:258px;width:1600px;display:grid;grid-template-columns:repeat(5,1fr);gap:22px}
 .col{background:var(--tile);border-radius:32px;padding:36px 26px 32px;height:604px;display:flex;flex-direction:column}
 .col.last h3{color:var(--amber)}
+.cols.six{grid-template-columns:repeat(6,1fr);gap:16px}
+.cols.six .col{padding:32px 20px 28px;border-radius:28px}
+.cols.six .col h3{font:700 50px/1.1 var(--cn);min-height:96px}
+.cols.six .col h3 small{display:block;font:500 24px/1 var(--cn);color:var(--mut);margin-top:10px}
+.cols.six .col.lead h3{color:var(--amber)}
+.cols.six .col .tool{font-size:27px;margin-top:10px}
+.cols.six .col p{font-size:24px}
+.cols.six .col p u{font-size:19px}
 .col .t{font:600 28px/1 var(--en);color:var(--mut)}
 .col h3{margin:12px 0 0;font:700 76px/1.05 var(--cn)}
 .col .tool{margin-top:14px;font:700 31px/1.2 var(--en);color:var(--amber);white-space:nowrap}
@@ -275,7 +283,7 @@ body.notes #notes{display:block;max-width:760px;margin:0 auto;padding:0 max(16px
 <section class="slide" data-t="一個要求" data-k="每個孩子至少三次，自己一個人開口" data-steps="1" data-sec="40">
  <h2 class="abs thesis a">每一個孩子，<br>都要<span class="hl">被聽見</span>。</h2>
  <p class="abs three rv" data-s="1">40 分鐘裡，每個人至少<b>3</b>次，自己一個人開口說英語。</p>
- <div class="abs chips rv" data-s="1"><span><i>30:00</i>小組錄音</span><span><i>35:00</i>搶答比賽</span><span><i>39:00</i>對 Ankita 說</span></div>
+ <div class="abs chips rv" data-s="1"><span><i>32:00</i>小組錄音</span><span><i>35:00</i>搶答比賽</span><span><i>39:00</i>對 Ankita 說</span></div>
  <aside>
   <p>就是每一個孩子，都要被聽見。</p>
   <p>以前全班一起跟讀，聲音很大，可是誰會、誰不會，我其實聽不出來。今天不一樣。</p>
@@ -308,18 +316,18 @@ body.notes #notes{display:block;max-width:760px;margin:0 auto;padding:0 max(16px
 <section class="slide" data-t="兩位老師" data-k="外師 20 分鐘全英語；我 20 分鐘換孩子自己說，指令用中文" data-long data-steps="2" data-sec="60">
  <h2 class="abs h2 a" style="left:160px;top:150px">兩位老師，各 20 分鐘</h2>
  <div class="abs who" style="left:160px" data-s="1"><b>Ankita 老師</b><span>全英語。排燈節是她自己的節日。</span></div>
- <div class="abs who" style="left:960px" data-s="2"><b>我</b><span>換孩子自己說。指令用中文，英語留給要學的那一句。</span></div>
+ <div class="abs who" style="left:960px;width:830px" data-s="2"><b>我</b><span>換孩子自己說。指令用中文，英語留給要學的那一句。</span></div>
  <div class="abs tl a" style="--d:.3s">
   <i class="L" data-s="1"></i>
   <i class="seg" data-s="2" style="left:804px;--w:76px;transition-delay:.0s;opacity:.55"></i>
   <i class="seg" data-s="2" style="left:884px;--w:156px;transition-delay:.25s"></i>
-  <i class="seg" data-s="2" style="left:1044px;--w:156px;transition-delay:.5s;opacity:.8"></i>
-  <i class="seg" data-s="2" style="left:1204px;--w:116px;transition-delay:.75s"></i>
-  <i class="seg" data-s="2" style="left:1324px;--w:76px;transition-delay:1s;opacity:.55"></i>
-  <i class="seg" data-s="2" style="left:1404px;--w:196px;transition-delay:1.25s;opacity:.8"></i>
+  <i class="seg" data-s="2" style="left:1044px;--w:76px;transition-delay:.5s;opacity:.55"></i>
+  <i class="seg" data-s="2" style="left:1124px;--w:156px;transition-delay:.75s;opacity:.8"></i>
+  <i class="seg" data-s="2" style="left:1284px;--w:116px;transition-delay:1s"></i>
+  <i class="seg" data-s="2" style="left:1404px;--w:196px;transition-delay:1.25s;opacity:.55"></i>
  </div>
  <span class="abs tick" style="left:160px">0:00</span><span class="abs tick" style="left:924px">20:00</span><span class="abs tick" style="left:1686px">40:00</span>
- <span class="abs stg" style="left:964px" data-s="2">導學</span><span class="abs stg" style="left:1044px" data-s="2">自學</span><span class="abs stg" style="left:1204px" data-s="2">共學</span><span class="abs stg" style="left:1364px" data-s="2">互學</span><span class="abs stg" style="left:1484px" data-s="2">導學</span><span class="abs stg" style="left:1564px" data-s="2">比賽</span>
+ <span class="abs stg" style="left:964px" data-s="2">教師<br>導學</span><span class="abs stg" style="left:1044px" data-s="2">學生<br>自學</span><span class="abs stg" style="left:1204px" data-s="2">教師<br>導學</span><span class="abs stg" style="left:1284px" data-s="2">組內<br>共學</span><span class="abs stg" style="left:1444px" data-s="2">組間<br>互學</span><span class="abs stg" style="left:1564px" data-s="2">教師<br>導學</span>
  <div class="abs hand" style="left:160px;top:716px;width:720px;text-align:left" data-s="1"><i>20:00 交棒的那一句</i><q>What food should we bring to the party?</q></div>
  <p class="abs src5" data-s="2">這 20 分鐘，孩子聽到的英語有三個來源：<br><b>Ankita 老師、AI 語音、同學的錄音。</b><br>我的中文，只用來交代「現在要做什麼」。</p>
  <aside>
@@ -331,36 +339,38 @@ body.notes #notes{display:block;max-width:760px;margin:0 auto;padding:0 max(16px
 </section>
 
 <!-- 6 -->
-<section class="slide" data-t="四學" data-k="導學、自學、共學、互學，最後全班比賽" data-steps="5" data-sec="85">
- <h2 class="abs h2 a" style="left:160px;top:96px;font-size:72px">後 20 分鐘：四學，再加一場比賽</h2>
- <div class="abs cols a" style="--d:.25s">
-  <div class="col" data-f="1"><span class="t">20:45</span><h3>導學</h3><div class="tool">Spin<small>自製</small></div><p><u>孩子</u>聽、跟著唸，<br>用手勢說會不會</p><p><u>我</u>帶全班；<br>規則讓孩子自己說</p></div>
-  <div class="col" data-f="2"><span class="t">22:00</span><h3>自學</h3><div class="tool">Wordwall</div><p><u>孩子</u>每人一台，<br>把單字拖到圖片上</p><p><u>我</u>看誰、哪一個字錯</p></div>
-  <div class="col" data-f="3"><span class="t">26:00</span><h3>共學</h3><div class="tool">Party Menu<small>自製</small></div><p><u>孩子</u>三人一台，<br>一起選三樣食物</p><p><u>我</u>聽檢查員<br>有沒有問那一句</p></div>
-  <div class="col" data-f="4"><span class="t">30:00</span><h3>互學</h3><div class="tool">錄音站<small>自製</small></div><p><u>孩子</u>錄音、電腦給星星，<br>另一組聽，有錯就重錄</p><p><u>我</u>看他們改了沒有</p></div>
-  <div class="col last" data-f="5"><span class="t">35:00</span><h3>比賽</h3><div class="tool">Speed Round<small>自製</small></div><p><u>孩子</u>抽到號碼，<br>十秒內說一句</p><p><u>我</u>記每個人開口幾次</p></div>
+<section class="slide" data-t="四學" data-k="學生自學、組內共學、組間互學，教師導學放在開頭、中間、最後" data-steps="6" data-sec="95">
+ <h2 class="abs h2 a" style="left:160px;top:96px;font-size:72px">後 20 分鐘：科技輔助自主學習</h2>
+ <div class="abs cols six a" style="--d:.25s">
+  <div class="col lead" data-f="1"><span class="t">20:45</span><h3>教師導學<small>定目標</small></h3><div class="tool">Spin<small>自製</small></div><p><u>孩子</u>聽、跟著唸，<br>用手勢說會不會</p><p><u>我</u>帶全班，知道<br>每個字的起點</p></div>
+  <div class="col" data-f="2"><span class="t">22:00</span><h3>學生自學</h3><div class="tool">Wordwall</div><p><u>孩子</u>每人一台，<br>把單字拖到圖片上</p><p><u>我</u>看誰、<br>哪一個字錯</p></div>
+  <div class="col lead" data-f="3"><span class="t">26:00</span><h3>教師導學<small>教規則</small></h3><div class="tool">Impostor<small>自製</small></div><p><u>孩子</u>自己說出規則，<br>找出用錯的字</p><p><u>我</u>先補最多人<br>錯的字</p></div>
+  <div class="col" data-f="4"><span class="t">28:00</span><h3>組內共學</h3><div class="tool">Party Menu<small>自製</small></div><p><u>孩子</u>三人一台，<br>一起選三樣食物</p><p><u>我</u>聽檢查員有沒有<br>問那一句</p></div>
+  <div class="col" data-f="5"><span class="t">32:00</span><h3>組間互學</h3><div class="tool">錄音站<small>自製</small></div><p><u>孩子</u>錄音、得到星星，<br>另一組聽了給建議</p><p><u>我</u>看他們<br>改了沒有</p></div>
+  <div class="col lead" data-f="6"><span class="t">35:00</span><h3>教師導學<small>做總結</small></h3><div class="tool">Speed Round<small>自製</small></div><p><u>孩子</u>抽到號碼，<br>十秒內說一句</p><p><u>我</u>記每個人<br>開口幾次</p></div>
  </div>
  <p class="abs foot6 small a" style="--d:.6s">單字來自自編教材「土城國小英語護照」</p>
  <aside>
-  <p>前 20 分鐘是 Ankita 老師；後面 20 分鐘換我，照導學、自學、共學、互學的順序走，最後是一場全班的比賽。</p>
-  <p><span class="cue">按</span>先是導學，我帶全班。用 Spin 轉出今天的字，孩子聽、跟著唸，再用手勢告訴我會不會。</p>
-  <p><span class="cue">按</span>自學，用 Wordwall。每個人一台 iPad，把單字拖到對的圖片上。這時候我看的是：誰、哪一個字錯。</p>
-  <p><span class="cue">按</span>共學，用 Party Menu，這是我自己做的。三個人一台，一起選三樣食物。檢查員只有一個工作，就是問那一句 Can you count it?</p>
-  <p><span class="cue">按</span>互學，用我自己做的錄音站。孩子選好食物、對著 iPad 說一句，電腦馬上聽、給星星；少了 s 會問他 Can you count it?。錄好播給另一組聽，另一組聽到有錯就請他們改、重錄。</p>
-  <p><span class="cue">按</span>最後是 Speed Round，也是自己做的。抽到號碼的人，十秒內說一句，每個人都會輪到。</p>
-  <p>單字來自我們學校自己編的英語護照。</p>
+  <p>前 20 分鐘是 Ankita 老師；後面 20 分鐘換我。這一段是科技輔助自主學習，四學都有：學生自學、組內共學、組間互學，還有教師導學。教師導學我放了三次，開頭、中間、最後各一次。</p>
+  <p><span class="cue">按</span>先是教師導學，定目標。用 Spin 轉出今天的字，孩子聽、跟著唸，再用手勢告訴我會不會。</p>
+  <p><span class="cue">按</span>學生自學，用 Wordwall。每個人一台 iPad，把單字拖到對的圖片上。這時候我看的是：誰、哪一個字錯。</p>
+  <p><span class="cue">按</span>再回到教師導學。字認得了，我才教今天的規則：數得出來加 s，數不出來不加。最多人錯的字我先補，然後全班一起玩 Impostor，把句子裡用錯的字找出來。</p>
+  <p><span class="cue">按</span>規則都懂了才分組。組內共學用 Party Menu，這是我自己做的。三個人一台，一起選三樣食物。檢查員只有一個工作，就是問那一句 Can you count it?</p>
+  <p><span class="cue">按</span>組間互學，用我自己做的錄音站。孩子選好食物、對著 iPad 說一句，馬上得到星星；少了 s 會問他 Can you count it?。錄好播給另一組聽，另一組聽到有錯就請他們改、重錄。</p>
+  <p><span class="cue">按</span>最後又是教師導學，做總結。Speed Round 也是自己做的：抽到號碼的人，十秒內說一句，每個人都會輪到。</p>
+  <p>規則放在分組之前，是因為這個班要一步一步帶：先全班弄懂，再放手給小組。單字來自我們學校自己編的英語護照。</p>
  </aside>
 </section>
 
 <!-- 7 -->
-<section class="slide" data-t="導學：Spin" data-k="轉到哪個字就聽、跟著唸，再用手勢自評；每個字的狀況都記下來" data-steps="2" data-sec="45" data-id="lab">
- <p class="abs eyebrow a" style="left:160px;top:200px">20:45　導學</p>
+<section class="slide" data-t="教師導學：Spin" data-k="轉到哪個字就聽、跟著唸，再用手勢自評；每個字的狀況都記下來" data-steps="2" data-sec="45" data-id="lab">
+ <p class="abs eyebrow a" style="left:160px;top:200px">20:45　教師導學</p>
  <h2 class="abs h1 a" style="left:160px;top:262px;font-size:100px;line-height:1.2">先知道<br>自己會多少</h2>
  <p class="abs lead a" style="left:160px;top:560px;width:580px;--d:.3s">轉到哪個字，<br>就聽、跟著唸，<br>再用手勢自評：<br>會了、有點熟、還不熟。</p>
  <div class="abs frame a" id="labbox" style="--d:.2s"><iframe id="labfr" title="Lunch Box Lab：Spin" allow="autoplay"></iframe><img id="labimg" src="talk-assets/spin.jpg" alt="Spin 的畫面"></div>
  <p class="abs livedot a" style="--d:.6s">每個孩子、每個字的狀況，都會記錄下來。</p>
  <aside>
-  <p>導學用的是 Spin，這是孩子等一下在大螢幕上看到的畫面。</p>
+  <p>一開始的教師導學用的是 Spin，這是孩子等一下在大螢幕上看到的畫面。</p>
   <p><span class="cue">按</span><em>（轉盤會轉，然後唸出單字，大約五秒）</em>它轉到哪個字，就唸哪個字。孩子聽完跟著唸，然後用手勢告訴我：會了、有點熟，還是還不熟。</p>
   <p><span class="cue">按</span><em>（再轉一次）</em>我按下去，它就記下來。下課的時候，每個孩子每個字的狀況都在。</p>
   <span class="me">如果轉盤沒有動：用滑鼠點一下畫面裡紅色的「轉！」就可以，講稿照常。</span>
@@ -440,23 +450,23 @@ body.notes #notes{display:block;max-width:760px;margin:0 auto;padding:0 max(16px
  <p class="abs qurl a" id="qurl" style="--d:.5s"></p>
  <aside>
   <p>說了這麼多，不如請各位自己試一次。</p>
-  <p>請拿出手機，掃這個 QR code。這就是孩子等一下小組共學要用的 Party Menu：選三樣食物，其中一樣要是印度的。選錯的話，它也會問您那一句。</p>
+  <p>請拿出手機，掃這個 QR code。這就是孩子等一下組內共學要用的 Party Menu：選三樣食物，其中一樣要是印度的。選錯的話，它也會問您那一句。</p>
   <p><em>（停十秒左右，讓大家掃、玩一下）</em></p>
  </aside>
 </section>
 
 <!-- 13 -->
-<section class="slide" data-t="請看三個地方" data-k="22:00、30:00、39:00" data-steps="3" data-sec="45">
+<section class="slide" data-t="請看三個地方" data-k="22:00、32:00、39:00" data-steps="3" data-sec="45">
  <h2 class="abs h2 a" style="left:160px;top:110px;font-size:72px">等一下，想請各位看三個地方</h2>
  <div class="abs watch">
   <div data-f="1"><b>22:00</b><p>孩子自己練習的時候，我先走向誰</p></div>
-  <div data-f="2"><b>30:00</b><p>聽完別組的錄音，他們改了沒有</p></div>
+  <div data-f="2"><b>32:00</b><p>聽完別組的錄音，他們改了沒有</p></div>
   <div data-f="3"><b>39:00</b><p>下課前，每個孩子對 Ankita 說的那一句</p></div>
  </div>
  <aside>
   <p>最後，等一下觀課，想請各位特別看三個地方。</p>
   <p><span class="cue">按</span>22 分，孩子自己練習的時候，請看我先走向誰。</p>
-  <p><span class="cue">按</span>30 分，聽完別組的錄音之後，請看他們有沒有改。</p>
+  <p><span class="cue">按</span>32 分，聽完別組的錄音之後，請看他們有沒有改。</p>
   <p><span class="cue">按</span>最後一分鐘，請聽每一個孩子對 Ankita 老師說的那一句。</p>
  </aside>
 </section>
@@ -466,14 +476,14 @@ body.notes #notes{display:block;max-width:760px;margin:0 auto;padding:0 max(16px
  <div class="abs bento">
   <div class="bt a"><b>6<small>個孩子</small></b><span>兩組，一組三個人</span></div>
   <div class="bt a" style="--d:.1s"><b>40<small>分鐘</small></b><span>外師 20 分鐘，我 20 分鐘</span></div>
-  <div class="bt a" style="--d:.2s"><b>0<small>張紙</small></b><span>每人一台 iPad</span></div>
+  <div class="bt a" style="--d:.2s"><b>1<small>人一台</small></b><span>學生自學每人一台 iPad，小組三人共用一台</span></div>
   <div class="bt a" style="--d:.3s"><b>13<small>個字</small></b><span>一個句子：I want some ___.</span></div>
   <div class="bt a" style="--d:.4s"><b class="hl">3<small style="color:var(--ink);-webkit-text-fill-color:var(--ink)">次</small></b><span>每個孩子至少三次，自己開口</span></div>
-  <div class="bt a" style="--d:.5s"><b>4<small>學</small></b><span>導學、自學、共學、互學</span></div>
+  <div class="bt a" style="--d:.5s"><b>4<small>學</small></b><span>學生自學、組內共學、<br>組間互學、教師導學</span></div>
  </div>
  <p class="abs foot14 small a" style="--d:.8s">教案與教學資源：<span class="en" id="home14" style="color:var(--ink)"></span></p>
  <aside>
-  <p>整理一下：六個孩子、兩位老師各 20 分鐘、不用一張紙；13 個字、一個句子；每個孩子至少三次自己開口。</p>
+  <p>整理一下：六個孩子、兩位老師各 20 分鐘、學生自學時每人一台 iPad；13 個字、一個句子；每個孩子至少三次自己開口；四學都有。</p>
  </aside>
 </section>
 
@@ -519,7 +529,7 @@ body.notes #notes{display:block;max-width:760px;margin:0 auto;padding:0 max(16px
   <p style="color:var(--ink)">照說課時請來賓看的那三個地方回報，前後就接得起來：</p>
   <ol>
    <li><b>22:00</b>　我先走向誰、為什麼是他；結果頁上最多人錯的是哪個字，我有沒有當場補。</li>
-   <li><b>30:00</b>　哪一組聽完之後改了什麼，改對了沒有。</li>
+   <li><b>32:00</b>　哪一組聽完之後改了什麼，改對了沒有。</li>
    <li><b>39:00</b>　六個孩子是不是都對 Ankita 說了那一句；誰還需要再練。</li>
   </ol>
   <p>最後講一件沒有照計畫走的事，和下次會怎麼改。來賓記得住的通常是這一段。</p>
@@ -579,7 +589,7 @@ function setShort(v){short=!!v;$('#hmode').textContent=short?'5 分鐘版':'完�
 function fit(){k=Math.min(innerWidth/W,innerHeight/H);stage.style.transform='scale('+k+')';}
 addEventListener('resize',fit);fit();
 
-/* ---------- sound: recorded clips only (ElevenLabs), drawn as a live line ---------- */
+/* ---------- sound: recorded clips only, drawn as a live line ---------- */
 const player=new Audio();player.preload='auto';let AC=null,an=null,buf=null;
 function audioOn(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();const src=AC.createMediaElementSource(player);
   an=AC.createAnalyser();an.fftSize=1024;an.smoothingTimeConstant=.6;src.connect(an);an.connect(AC.destination);buf=new Uint8Array(an.fftSize);}catch(e){AC=null;an=null;}}
@@ -682,7 +692,7 @@ const scenes={};
 scenes[0]=flameScene($('#fx-cover'),960,530);
 const LAST=slides.length-1;
 scenes[LAST]=textScene($('#fx-end'),'謝謝聆聽',"900 270px 'PingFang TC','Noto Sans TC','Noto Sans CJK TC','Microsoft JhengHei',sans-serif",470);
-/* a hover over each character of 謝謝聆聽 says it (recorded, ElevenLabs) */
+/* a hover over each character of 謝謝聆聽 says it (recorded) */
 let hot=-1,zh=null;
 function sayZh(i){try{if(zh)zh.pause();zh=new Audio('voice/zh_'+i+'.mp3');const p=zh.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
 function hover(){const sc=scenes[LAST];if(!sc||!sc.hit)return;const i=cur===LAST&&ptr.on?sc.hit(ptr.x,ptr.y):-1;if(i===hot)return;hot=sc.hot=i;if(i>=0){sc.kick(i);sayZh(i);}}
