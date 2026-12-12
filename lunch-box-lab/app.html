@@ -296,6 +296,14 @@ button.chip.on{background:var(--nori);color:var(--tray);border-color:var(--nori)
 .seats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .seat{min-height:56px;border:3px solid var(--line);border-radius:12px;background:var(--tray);font-family:var(--display);font-weight:800;font-size:24px;cursor:pointer}
 .seat.off{opacity:.35;text-decoration:line-through}
+.seatname{display:block;font-size:15px;line-height:1.2;font-weight:700;min-height:0}
+.seatname:empty{display:none}
+.nmbox{margin-top:12px}
+.nmbox summary{cursor:pointer;font-weight:700;padding:8px 0}
+.nmgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0}
+.nmrow{display:flex;align-items:center;gap:6px;min-width:0}
+.nmrow span{flex:none;font-weight:700}
+.nmrow input{flex:1;min-width:0;width:100%;min-height:44px;font-size:18px;padding:6px 8px;border:2px solid var(--line);border-radius:10px;background:var(--tray);color:inherit}
 .seat.hit{background:var(--egg);border-color:var(--egg);color:#24190A}
 
 /* words */
@@ -443,6 +451,20 @@ const S=load();
 /* devices that still hold the pre-passport sample list get the passport words once */
 if(S.example){S.words=DEFAULT_WORDS.map(w=>({...w}));S.example=false;S.boxes={};S.post={};save();}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+/* seat names: typed in by the teacher and kept only in this browser (never in this file, never uploaded) */
+const NAMES_KEY='lunchboxlab.names.v1';
+const cleanName=v=>String(v??'').replace(/[<>&"'`\\\s]/g,'').slice(0,6);
+function readNames(){try{const o=JSON.parse(localStorage.getItem(NAMES_KEY)||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{};}catch(e){return {};}}
+let NAMES=readNames();
+function saveNames(){try{localStorage.setItem(NAMES_KEY,JSON.stringify(NAMES));}catch(e){}}
+const nameOf=n=>cleanName(NAMES[n]);
+const seatTag=n=>{const v=nameOf(n);return v?`${n} 號 ${v}`:`${n} 號`;};
+/* one-time set-up link: …/#names=1:○○,2:○○ saves the names here and drops them from the address bar */
+let namesImported=0;
+(function(){const m=/^#names=(.*)$/.exec(location.hash||'');if(!m)return;
+  try{decodeURIComponent(m[1]).split(',').forEach(p=>{const i=p.indexOf(':');if(i<1)return;const k=+p.slice(0,i),v=cleanName(p.slice(i+1));if(k>=1&&k<=6&&Number.isInteger(k)){if(v){NAMES[k]=v;namesImported++;}else delete NAMES[k];}});}catch(e){}
+  saveNames();try{history.replaceState(null,'',location.pathname+location.search+'#teacher');}catch(e){try{location.hash='#teacher';}catch(e2){}}
+})();
 
 /* ---------- helpers ---------- */
 const $=(s,r=document)=>r.querySelector(s);
@@ -968,7 +990,7 @@ function speed(){
    <section class="panel"><h2>每位同學的開口次數</h2><div class="sr-board" id="sr-board"></div><p class="muted">輪到次數最少的同學會先被抽到，每人都有機會開口。缺席的座號請在「教師工具」點掉。</p></section>
   </div>`;
   const board=()=>{const tm=$('#sr-teams');if(tm)tm.innerHTML=`<span>A 組（1、3、5 號） <b>${S.groups[0]||0}</b></span><span>B 組（2、4、6 號） <b>${S.groups[1]||0}</b></span>`;$('#sr-board').innerHTML=[1,2,3,4,5,6].map(n=>{const x=S.speed[n]||{ok:0,t:0};const off=S.absent.includes(n);
-    return `<div class="sr-seat ${off?'off':''} ${cur&&cur.seat===n&&!cur.done?'now':''}"><span class="muted">${n} 號・${grp(n)} 組${off?'（缺席）':''}</span><b>✓ ${x.ok} / ${x.t}</b></div>`;}).join('');};
+    return `<div class="sr-seat ${off?'off':''} ${cur&&cur.seat===n&&!cur.done?'now':''}"><span class="muted">${esc(seatTag(n))}・${grp(n)} 組${off?'（缺席）':''}</span><b>✓ ${x.ok} / ${x.t}</b></div>`;}).join('');};
   const setBtns=active=>{$('#sr-ok').disabled=!active;$('#sr-no').disabled=!active;$('#sr-say').disabled=!cur;$('#sr-draw').disabled=active;};
   const reveal=()=>{if(!cur)return;$('#sr-frame').textContent=cur.sentence;};
   const timeUp=()=>{if(!cur||cur.done)return;const c=cur;beep();reveal();later(()=>{if(cur===c)say(c.sentence);},600);};
@@ -985,7 +1007,7 @@ function speed(){
     const goal=ws.filter(w=>S.boxes[w.en]===1);const w=(goal.length&&Math.random()<.6)?pick(goal):pick(ws);
     const like=false; /* this lesson's finale drills the target frame only */const frame=like?'I like':'I want some';
     cur={seat,w,sentence:`${frame} ${form(w)}.`,done:false,lastTick:0};
-    $('#sr-seat').textContent=`${seat} 號・${grp(seat)} 組`;
+    $('#sr-seat').textContent=`${seatTag(seat)}・${grp(seat)} 組`;
     $('#sr-pic').innerHTML=pic(w,'stage');$('#sr-pic').classList.remove('pop');void $('#sr-pic').offsetWidth;$('#sr-pic').classList.add('pop');
     $('#sr-frame').textContent=`${frame} ___.`;sfx.tick();setBtns(true);board();countdown();
   };
@@ -1232,8 +1254,12 @@ function teacher(){
       <button class="btn ghost" id="g-reset">兩組歸零</button>
     </section>
     <section class="panel" aria-label="抽座號"><h2>抽座號</h2><p class="muted">A 組 1、3、5 號；B 組 2、4、6 號（異質分組）。點座號可標成缺席。</p>
-      <div class="seats">${[1,2,3,4,5,6].map(n=>`<button class="seat ${S.absent.includes(n)?'off':''}" data-seat="${n}" aria-pressed="${S.absent.includes(n)}">${n}</button>`).join('')}</div>
+      <div class="seats">${[1,2,3,4,5,6].map(n=>`<button class="seat ${S.absent.includes(n)?'off':''}" data-seat="${n}" aria-pressed="${S.absent.includes(n)}">${n}<small class="seatname" id="sn-${n}">${esc(nameOf(n))}</small></button>`).join('')}</div>
       <button class="btn primary" id="s-pick">🎲 抽一位</button><p class="feedback" id="s-out" aria-live="polite">&nbsp;</p>
+      <details class="nmbox" id="nm-box" ${[1,2,3,4,5,6].some(n=>nameOf(n))?'':'open'}><summary>座號的名字（只存在這台裝置，不會上傳）</summary>
+        <div class="nmgrid">${[1,2,3,4,5,6].map(n=>`<label class="nmrow"><span>${n} 號</span><input id="nm-${n}" type="text" maxlength="6" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(nameOf(n))}" aria-label="${n} 號的名字"></label>`).join('')}</div>
+        <p class="muted">填了名字，抽座號和 Speed Round 會寫成「2 號 ＋名字」。只寫名字就好；清空就只顯示座號。</p>
+      </details>
     </section>
     <section class="panel" aria-label="學生開啟"><h2>學生用 iPad 開啟</h2>
       <div class="qr" role="img" aria-label="Lunch Box Lab 網址的 QR code"><!--QR--></div>
@@ -1264,11 +1290,13 @@ function teacher(){
   $$('[data-g]').forEach(b=>b.onclick=()=>{const g=+b.dataset.g;S.groups[g]=Math.max(0,(S.groups[g]||0)+(+b.dataset.d));save();$('#g-'+g).textContent=S.groups[g];});
   const gr=$('#g-reset');gr.onclick=()=>{if(gr.dataset.armed){S.groups=[0,0];save();$('#g-0').textContent=0;$('#g-1').textContent=0;gr.textContent='兩組歸零';delete gr.dataset.armed;}else{gr.dataset.armed='1';gr.textContent='再按一次確認歸零';later(()=>{gr.textContent='兩組歸零';delete gr.dataset.armed;},4000);}};
   $$('[data-seat]').forEach(b=>b.onclick=()=>{const n=+b.dataset.seat;S.absent=S.absent.includes(n)?S.absent.filter(x=>x!==n):[...S.absent,n];save();b.classList.toggle('off');b.setAttribute('aria-pressed',S.absent.includes(n));});
+  [1,2,3,4,5,6].forEach(n=>{const el=$('#nm-'+n);if(!el)return;el.oninput=()=>{const v=cleanName(el.value);if(v)NAMES[n]=v;else delete NAMES[n];saveNames();const sm=$('#sn-'+n);if(sm)sm.textContent=v;};el.onchange=()=>{el.value=nameOf(n);};});
+  if(namesImported){toast(`已存好 ${namesImported} 位同學的名字（只存在這台裝置）`);namesImported=0;}
   $('#s-pick').onclick=()=>{
     const pool=[1,2,3,4,5,6].filter(n=>!S.absent.includes(n));if(!pool.length){$('#s-out').textContent='全部標成缺席了';return;}
     const target=pick(pool);let i=0;const steps=reduce?1:14;$('#s-pick').disabled=true;
     const step=()=>{i++;const n=i<steps?pick(pool):target;$$('.seat').forEach(s=>s.classList.toggle('hit',+s.dataset.seat===n));
-      if(i<steps)later(step,50+i*i*1.5);else{$('#s-out').textContent=`${target} 號（${target%2?'A':'B'} 組）`;$('#s-pick').disabled=false;}};
+      if(i<steps)later(step,50+i*i*1.5);else{$('#s-out').textContent=`${seatTag(target)}（${target%2?'A':'B'} 組）`;$('#s-pick').disabled=false;}};
     step();
   };
 }
@@ -1485,6 +1513,7 @@ function route(){
   const act=$('#nav a.on'),nv=$('#nav');if(act&&nv)nv.scrollLeft=Math.max(0,act.offsetLeft-(nv.clientWidth-act.offsetWidth)/2);
 }
 addEventListener('storage',e=>{
+  if(e.key===NAMES_KEY){NAMES=readNames();return;}
   if(e.key!==KEY||!e.newValue)return;
   const fresh2=load();Object.keys(S).forEach(k=>{if(!(k in fresh2))delete S[k];});Object.assign(S,fresh2);delete S.mute;
   if(S.timer&&typeof S.timer==='object'){const wasRunning=T.running;Object.assign(T,S.timer);if(T.running){syncTimer();if(!wasRunning||!T.id)startTicking();}else{clearInterval(T.id);T.id=null;}}
