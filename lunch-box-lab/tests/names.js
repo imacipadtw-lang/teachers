@@ -23,8 +23,8 @@ const fs = require('fs');
   await p.goto(f + '#speed'); await p.waitForTimeout(400); const seen = new Set();
   for (let i = 0; i < 6; i++) { await p.keyboard.press('Space'); await p.waitForTimeout(250); seen.add((await p.textContent('#sr-seat')).trim()); await p.keyboard.press('1'); await p.waitForTimeout(120); }
   check(seen.size >= 5 && [...seen].every(t => { const m = /^([1-6]) 號 (\S{2})・([AB]) 組$/.exec(t); return m && want[m[1]] === m[2] && (m[1] % 2 ? 'A' : 'B') === m[3]; }), 'badge shows the right name for each seat: ' + [...seen].join(' | '));
-  check((await p.textContent('#sr-board')).includes('4 號 小美・B 組'), 'board lists seat and name');
-  { const tm = (await p.textContent('#sr-teams')).replace(/\s+/g, ' '); check(tm.includes('A 組（1 號 小明、3 號 王安、5 號 阿寶）') && tm.includes('B 組（2 號 小華、4 號 小美、6 號 小玉）'), 'the score line names each seat: ' + tm); }
+  check((await p.textContent('#sr-board')).includes('4 號・B 組小美'), 'board lists seat and name (name in big type under the seat)');
+  { const tm = (await p.textContent('#sr-teams')).replace(/\s+/g, ' '); check(tm.includes('A 組 1 小明・3 王安・5 阿寶') && tm.includes('B 組 2 小華・4 小美・6 小玉'), 'the score line names each seat: ' + tm); }
   // result card: the whole name
   await p.goto(f + '#card'); await p.waitForTimeout(300); await p.selectOption('#cd-seat', '4'); await p.waitForTimeout(150);
   check((await p.textContent('#cd-name')) === '歐陽小美' && (await p.$eval('#cd-seat', e => e.options[e.selectedIndex].textContent)) === '4 號 歐陽小美', 'the result card shows the whole name');
@@ -41,7 +41,7 @@ const fs = require('fs');
   check(st['1'] === '大雄' && !('6' in st) && st['2'] === '陳小華', 'saved under its own key: ' + JSON.stringify(st));
   check(!(await p.evaluate(() => localStorage.getItem('lunchboxlab.v1') || '')).includes('小華'), 'names stay out of the lesson records');
   await p.goto(f + '#speed'); await p.waitForTimeout(300);
-  { const t = await p.textContent('#sr-board'); check(t.includes('6 號・B 組') && t.includes('1 號 大雄・A 組'), 'a cleared seat shows the number only'); }
+  { const t = await p.textContent('#sr-board'); check(/6 號・B 組✓/.test(t) && t.includes('1 號・A 組大雄'), 'a cleared seat shows the number only'); }
   // phone width
   const q = await (await b.newContext({ viewport: { width: 390, height: 844 } })).newPage(); await q.goto(link); await q.waitForTimeout(500);
   for (const v of ['teacher', 'speed']) { await q.goto(f + '#' + v); await q.waitForTimeout(300); if (v === 'speed') { await q.click('#sr-draw'); await q.waitForTimeout(300); } const o = await q.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (o > 1) { bad++; console.log('FAIL page wider than screen 390', v, o); } }
