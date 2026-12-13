@@ -699,12 +699,11 @@ const scenes={};
 scenes[0]=flameScene($('#fx-cover'),960,530);
 const LAST=slides.length-1;
 scenes[LAST]=textScene($('#fx-end'),'謝謝聆聽',"900 270px 'PingFang TC','Noto Sans TC','Noto Sans CJK TC','Microsoft JhengHei',sans-serif",470);
-/* a hover over each character of 謝謝聆聽 says it (recorded) */
-let hot=-1,zh=null;
-function sayZh(i){try{if(zh)zh.pause();zh=new Audio('voice/zh_'+i+'.mp3');const p=zh.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
-function hover(){const sc=scenes[LAST];if(!sc||!sc.hit)return;const i=cur===LAST&&ptr.on?sc.hit(ptr.x,ptr.y):-1;if(i===hot)return;hot=sc.hot=i;if(i>=0){sc.kick(i);sayZh(i);}}
+/* 謝謝聆聽: one recording of the whole phrase, played once; hovering a character only moves it */
+let hot=-1;
+function hover(){const sc=scenes[LAST];if(!sc||!sc.hit)return;const i=cur===LAST&&ptr.on?sc.hit(ptr.x,ptr.y):-1;if(i===hot)return;hot=sc.hot=i;if(i>=0)sc.kick(i);}
 let thanksT=[];
-function thanks(){thanksT.forEach(clearTimeout);thanksT=[0,1,2,3].map(i=>setTimeout(()=>{if(cur!==LAST)return;scenes[LAST].kick(i);sayZh(i);},i*520));}
+function thanks(){thanksT.forEach(clearTimeout);if(cur===LAST)say('thanks');thanksT=[0,1,2,3].map(i=>setTimeout(()=>{if(cur!==LAST)return;scenes[LAST].kick(i);},i*300));}
 
 /* rangoli: a seeded, symmetric pattern that draws itself ring by ring (warm colours only) */
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
@@ -794,7 +793,7 @@ addEventListener('pointermove',wakeUp);wakeUp();
 let wake=null;const keepAwake=()=>{try{if(!wake&&navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{wake=w;w.addEventListener('release',()=>{wake=null;});},()=>{});}catch(e){}};
 addEventListener('keydown',keepAwake);addEventListener('pointerdown',keepAwake);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&t0)keepAwake();});
 function loop(t){if(scene&&scene.tick)scene.tick(t);if(slides[cur].dataset.id==='sent')drawWave(t);requestAnimationFrame(loop);}
-['s_apple','s_rice','zh_0','zh_1','zh_2','zh_3'].forEach(id=>{const a=new Audio();a.preload='auto';a.src='voice/'+id+'.mp3';});
+['s_apple','s_rice','thanks'].forEach(id=>{const a=new Audio();a.preload='auto';a.src='voice/'+id+'.mp3';});
 const m0=/^#(\d+)$/.exec(location.hash);
 slides[0].classList.remove('on');cur=0;
 show(m0?Math.min(slides.length,Math.max(1,+m0[1]))-1:0,false);

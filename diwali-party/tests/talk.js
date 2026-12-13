@@ -64,7 +64,7 @@ const ok = (c, m) => { if (!c) fail.push(m); };
   }
   ok(seen.size === n, `只按下一步應該經過 ${n} 頁，實際 ${seen.size}`);
   ok(audio.includes('s_apple.mp3') && audio.includes('s_rice.mp3'), `第 4 頁沒有播 apples／rice：${audio.join(',')}`);
-  ok(['zh_0.mp3', 'zh_1.mp3', 'zh_2.mp3', 'zh_3.mp3'].every(x => audio.includes(x)), '最後一頁沒有唸出「謝謝聆聽」');
+  ok(audio.includes('thanks.mp3'), '最後一頁沒有唸出「謝謝聆聽」');
   ok(await p.evaluate(() => !!document.querySelector('#qr img, #qr canvas')), 'QR code 沒有產生');
   ok(/lunch-box-lab\/#party$/.test(await p.textContent('#qurl')), 'QR code 的網址不是 Party Menu');
   // 往回按也回得去
