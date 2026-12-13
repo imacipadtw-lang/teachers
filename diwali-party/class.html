@@ -162,6 +162,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sig b{display:block;font:800 60px/1.05 var(--f)}
 .sig em{display:block;font:900 32px/1.3 var(--z);font-style:normal;color:#6A5B8F}
 .sig:nth-child(2).show{transition-delay:.1s}.sig:nth-child(3).show{transition-delay:.2s}
+/* thumb signals (115.12.13): up = 會了／數得出來, sideways = 有點熟, down = 還不熟／數不出來 */
+.th{display:inline-grid;place-items:center;width:104px;height:104px;border-radius:50%;background:#fff;border:6px solid var(--ol)}
+.th svg{width:66px;height:66px}
+.th.side svg{transform:rotate(90deg)}.th.down svg{transform:scaleY(-1)}
+.sig{position:relative}.sig .th{position:absolute;right:36px;top:96px}
+.col h3{font-size:58px;white-space:nowrap}
+.col h3 .th{width:68px;height:68px;border-width:5px;vertical-align:-12px;margin-right:8px}.col h3 .th svg{width:42px;height:42px}
 
 /* how-to lists */
 .how{position:absolute;left:96px;top:330px;margin:0;padding:0;list-style:none;display:grid;gap:22px;width:1300px}
@@ -364,14 +371,14 @@ a.ext{display:block;text-align:center;text-decoration:none}
  </section>
 
  <!-- 3 lead-in: Spin + self-rating -->
- <section class="slide" data-st="0" data-at="45" data-lab="spin" data-labname="1 Spin" data-labsec="60" data-host="wave" data-say="Say it with me!" data-note="教師導學・導入定標｜先用 ✔ △ ? 說出自己會不會，再決定今天練什麼（自我調整學習的預想階段：Zimmerman, 2002；「還不熟」的成長式說法：Dweck, 2006）">
+ <section class="slide" data-st="0" data-at="45" data-lab="spin" data-labname="1 Spin" data-labsec="60" data-host="wave" data-say="Say it with me!" data-note="教師導學・導入定標｜先用大拇指（✔ △ ?）說出自己會不會，再決定今天練什麼（自我調整學習的預想階段：Zimmerman, 2002；「還不熟」的成長式說法：Dweck, 2006）">
   <div class="tag zhfirst">教師導學 <b>ALL TOGETHER</b></div>
   <h2 class="ttl">Spin <span class="em">&amp;</span> Say!</h2>
   <p class="srcline"><span class="zh" style="margin:0;font-size:30px">今天的字來自</span> <b>土城國小英語護照</b></p>
   <div class="chips3">
-   <div class="sig ok rv" data-s="1"><i>✔</i><b>會了</b><em>I know it!</em></div>
-   <div class="sig so rv" data-s="1"><i>△</i><b>有點熟</b><em>So-so.</em></div>
-   <div class="sig no rv" data-s="1"><i>?</i><b>還不熟</b><em>Not yet.</em></div>
+   <div class="sig ok rv" data-s="1"><i>✔</i><span class="th up"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="7" y="27" width="15" height="30" rx="4" fill="#7C6BF2" stroke="#1B1440" stroke-width="4"/><path d="M26 28 L30 10 Q31 4 37 6 Q42 8 41 15 L39 26 H52 Q58 26 57 32 L54 50 Q53 56 47 56 H26 Z" fill="#FFD9A8" stroke="#1B1440" stroke-width="4" stroke-linejoin="round"/></svg></span><b>會了</b><em>I know it!</em></div>
+   <div class="sig so rv" data-s="1"><i>△</i><span class="th side"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="7" y="27" width="15" height="30" rx="4" fill="#7C6BF2" stroke="#1B1440" stroke-width="4"/><path d="M26 28 L30 10 Q31 4 37 6 Q42 8 41 15 L39 26 H52 Q58 26 57 32 L54 50 Q53 56 47 56 H26 Z" fill="#FFD9A8" stroke="#1B1440" stroke-width="4" stroke-linejoin="round"/></svg></span><b>有點熟</b><em>So-so.</em></div>
+   <div class="sig no rv" data-s="1"><i>?</i><span class="th down"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="7" y="27" width="15" height="30" rx="4" fill="#7C6BF2" stroke="#1B1440" stroke-width="4"/><path d="M26 28 L30 10 Q31 4 37 6 Q42 8 41 15 L39 26 H52 Q58 26 57 32 L54 50 Q53 56 47 56 H26 Z" fill="#FFD9A8" stroke="#1B1440" stroke-width="4" stroke-linejoin="round"/></svg></span><b>還不熟</b><em>Not yet.</em></div>
   </div>
   <p class="line rv" data-s="2" style="top:716px">還不熟？沒關係，今天就是來練的。</p>
   <button class="cta rv" data-s="2" data-open style="top:800px">▶ SPIN!</button>
@@ -394,10 +401,10 @@ a.ext{display:block;text-align:center;text-decoration:none}
  <section class="slide" data-st="2" data-at="360" data-lab="impostor" data-labname="3 Impostor" data-labsec="75" data-host="wave" data-hostsize="small" data-say="" data-note="教師導學・點撥釐清｜小組任務前，先用兩個例子讓學生自己說出規則，再抓內鬼確認每個人都懂，才放手給小組（逐步釋放責任：Pearson &amp; Gallagher, 1983；形成性評量：Black &amp; Wiliam, 1998）">
   <div class="tag zhfirst">教師導學 <b>THINK</b></div>
   <h2 class="ttl">Can you <span class="em">count</span> it?</h2>
-  <div class="col yes rv" data-s="1"><h3>數得出來 <b>加 s</b></h3>
+  <div class="col yes rv" data-s="1"><h3><span class="th up"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="7" y="27" width="15" height="30" rx="4" fill="#7C6BF2" stroke="#1B1440" stroke-width="4"/><path d="M26 28 L30 10 Q31 4 37 6 Q42 8 41 15 L39 26 H52 Q58 26 57 32 L54 50 Q53 56 47 56 H26 Z" fill="#FFD9A8" stroke="#1B1440" stroke-width="4" stroke-linejoin="round"/></svg></span>數得出來 <b>加 s</b></h3>
    <div class="plates"><figure><img data-ph="apple" alt="" style="--i:0"><figcaption>apple<b>s</b></figcaption></figure><figure><img data-ph="dumplings" alt="" style="--i:1"><figcaption>dumpling<b>s</b></figcaption></figure><figure><img data-ph="samosa" alt="" style="--i:2"><figcaption>samosa<b>s</b></figcaption></figure></div>
    <p>one apple → two apple<b>s</b></p></div>
-  <div class="col no rv" data-s="2"><h3>數不出來 <b>不加 s</b></h3>
+  <div class="col no rv" data-s="2"><h3><span class="th down"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="7" y="27" width="15" height="30" rx="4" fill="#7C6BF2" stroke="#1B1440" stroke-width="4"/><path d="M26 28 L30 10 Q31 4 37 6 Q42 8 41 15 L39 26 H52 Q58 26 57 32 L54 50 Q53 56 47 56 H26 Z" fill="#FFD9A8" stroke="#1B1440" stroke-width="4" stroke-linejoin="round"/></svg></span>數不出來 <b>不加 s</b></h3>
    <div class="plates"><figure><img data-ph="rice" alt="" style="--i:3"><figcaption>rice</figcaption></figure><figure><img data-ph="curry" alt="" style="--i:1"><figcaption>curry</figcaption></figure><figure><img data-ph="naan" alt="" style="--i:2"><figcaption>naan</figcaption></figure></div>
    <p>some rice <s>rices</s></p></div>
   <button class="cta rv" data-s="3" data-open style="top:826px;font-size:60px;padding:20px 50px 12px">▶ 抓內鬼！</button>

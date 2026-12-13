@@ -1,4 +1,4 @@
-"""Build lunch-box-lab.html: app.html + embedded ElevenLabs clips (clips-*.js)."""
+"""Build lunch-box-lab.html: app.html + embedded voice clips (clips-*.js), characters, photos, the anime layer and the home stage."""
 import glob, os
 here = os.path.dirname(os.path.abspath(__file__))
 app = open(os.path.join(here, 'app.html'), encoding='utf-8').read()
@@ -6,7 +6,7 @@ parts = [open(p, encoding='utf-8').read() for p in sorted(glob.glob(os.path.join
 # each clips file assigns into window.LBL_CLIPS (merge-safe)
 chars = open(os.path.join(here, 'chars.js'), encoding='utf-8').read()
 photos = open(os.path.join(here, 'photos.js'), encoding='utf-8').read() if os.path.exists(os.path.join(here, 'photos.js')) else 'window.LBL_PHOTOS={};'
-block = '<script>/* original clay-style food characters (SVG) */\n' + chars + '\n</script>\n<script>/* food photos (AI-generated, transparent, WebP) */\n' + photos + '\n</script>\n<script>/* ElevenLabs recordings (voice: Bella, eleven_v4) */\nwindow.LBL_CLIPS=window.LBL_CLIPS||{};\n' + '\n'.join(parts) + '</script>'
+block = '<script>/* original clay-style food characters (SVG) */\n' + chars + '\n</script>\n<script>/* food photos (AI-generated, transparent, WebP) */\n' + photos + '\n</script>\n<script>/* recorded voice clips */\nwindow.LBL_CLIPS=window.LBL_CLIPS||{};\n' + '\n'.join(parts) + '</script>'
 assert app.count('<!--CLIPS-->') == 1
 out = app.replace('<!--CLIPS-->', block)
 # QR code for the app link (generated once with the python qrcode package into qr.svg)
@@ -16,6 +16,11 @@ if '<!--ANIME-->' in out:   # anime layer: mascot + manga-style effects (anime.c
     css = open(os.path.join(here, 'anime.css'), encoding='utf-8').read()
     js = open(os.path.join(here, 'anime.js'), encoding='utf-8').read()
     out = out.replace('<!--ANIME-->', '<style>/* anime layer */\n' + css + '</style>\n<script>' + js + '</script>')
+if '<!--HOME-->' in out:    # home page: the party-table stage, the 40-minute strip and the timetable (home.css / home.js)
+    css = open(os.path.join(here, 'home.css'), encoding='utf-8').read()
+    js = open(os.path.join(here, 'home.js'), encoding='utf-8').read()
+    assert '</script' not in js and '</style' not in css
+    out = out.replace('<!--HOME-->', '<style>/* home */\n' + css + '</style>\n<script>' + js + '</script>')
 assert out.count('<!--QR-->') == 1
 out = out.replace('<!--QR-->', qr)
 dest = os.environ.get('LBL_OUT') or os.path.join(os.path.dirname(here), 'lunch-box-lab.html')

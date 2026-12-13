@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Noto+Sans+TC:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@900&display=swap">
 <style>
 /* Layout: a lunch box seen from above. Thick tray dividers, one oversized "main dish" compartment, side dishes around it. */
 :root{
@@ -395,6 +395,7 @@ details.panel>summary{cursor:pointer;font-weight:800;font-size:18px}
 
 <!--CLIPS-->
 <!--ANIME-->
+<!--HOME-->
 <script>
 (function(){
 'use strict';
@@ -629,38 +630,93 @@ let viewKeys=null;
 document.addEventListener('keydown',e=>{if(viewKeys&&!e.target.closest('input,textarea,select'))viewKeys(e);});
 
 /* ---------- home ---------- */
+/* The six stations of the second twenty minutes, in lesson order.  Times, devices and evidence follow the lesson plan
+   (diwali-party/plan.html, 柒、教學活動設計): change them there and here together.  sec = seconds in the lesson plan. */
+const STATIONS=[
+  {k:'spin',no:1,name:'Spin',ch:'rice',emoji:'🍱',four:'lead',sub:'導入定標',time:'20:45-22:00',dur:'1 分 15 秒',sec:75,t0:1245,where:'教室大螢幕，全班一起',
+   brief:'轉出 3 個食物字，跟讀兩次，用大拇指自評。',does:'轉出 3 個食物字，聽示範發音、跟讀兩次，再用大拇指比出自己熟不熟。',proof:'課前自評：每個字是會了、有點熟，還是還不熟。',href:'#spin'},
+  {k:'wordwall',no:2,name:'Wordwall',ch:'noodles',emoji:'🧩',four:'self',sub:'',time:'22:00-26:00',dur:'4 分鐘',sec:240,t0:1320,where:'每人一台平板',
+   brief:'輸入座號，照自己的速度把英文字配到圖片。',does:'輸入座號，照自己的速度把英文字拖到對的圖片上，做完看自己的得分和答錯的字。',proof:'每位學生的得分與答錯的字詞。',ext:true},
+  {k:'impostor',no:3,name:'Impostor',ch:'egg',emoji:'🕵️',four:'lead',sub:'點撥釐清',time:'26:00-28:00',dur:'2 分鐘',sec:120,t0:1560,where:'教室大螢幕，全班一起',
+   brief:'歸納加 s 的規則，再找出句子裡用錯的字。',does:'先用 apples 和 rice 歸納規則：數得出來才加 s。再看兩個句子，用大拇指回答 Can you count it?，找出用錯的字。',proof:'學生說出的規則、全班的大拇指回答、找到的錯字。',href:'#impostor'},
+  {k:'party',no:4,name:'Party Menu',ch:'samosa',emoji:'🎉',four:'team',sub:'',time:'28:00-32:00',dur:'4 分鐘',sec:240,t0:1680,where:'一組一台平板，三人一組',
+   brief:'三人合作選出派對菜單，其中一樣是印度食物。',does:'三人選三樣食物帶去派對，其中一樣是印度食物。隊長操作，檢查員問 Can you count it?，報告員帶大家讀菜單。',proof:'第一次就答對的題數、完成的菜單。',href:'#party'},
+  {k:'record',no:5,name:'錄音站',ch:'dumplings',emoji:'🎤',four:'cross',sub:'',time:'32:00-35:00',dur:'3 分鐘',sec:180,t0:1920,where:'一組一台平板，兩組互聽',
+   brief:'每人錄一句，兩組互相聽、互相回應。',does:'每人錄一句 I want some ___.，看系統給的星星，再播給另一組的聆聽夥伴聽。夥伴回應，或請你修正重錄。',proof:'每人第一次和最後一次的得分、錄音次數、夥伴的回應。',href:'../diwali-party/record.html',ext:true},
+  {k:'speed',no:6,name:'Speed Round',ch:'chicken',emoji:'⚡',four:'lead',sub:'總結延伸',time:'35:00-38:30',dur:'3 分 30 秒',sec:210,t0:2100,where:'教室大螢幕，兩組對抗',
+   brief:'抽到的人 10 秒內說出 I want some ___.',does:'抽座號、抽食物，被抽到的人 10 秒內說出 I want some ___.，說對得一分，每人至少開口一次。',proof:'每人開口的次數與表現。',href:'#speed'}
+];
+const LESSON_X={
+  pre:{time:'0:00-20:00',dur:'20 分鐘',name:'Ankita 介紹排燈節'},
+  mission:{time:'20:00-20:45',dur:'45 秒',sec:45,name:'揭示任務與目標',href:'../diwali-party/class.html#s2'},
+  exit:{time:'38:30-40:00',dur:'1 分 30 秒',sec:90,name:'回顧、自評與離場句',href:'../diwali-party/class.html#s9'}
+};
+/* lamps: a station the class has been to today.  Kept with the lesson record; a new day or 「新的一節課」 starts dark again */
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
+function lamps(){if(!S.lamps||typeof S.lamps!=='object'||S.lamps.d!==today()||!S.lamps.on||typeof S.lamps.on!=='object')S.lamps={d:today(),on:{},fresh:[]};if(!Array.isArray(S.lamps.fresh))S.lamps.fresh=[];return S.lamps;}
+/* later=true: only note it; it is written with the next thing the station itself saves (or when the class comes back to the home page).
+   Opening a station must not write anything by itself: the talk deck shows Spin as a demonstration that stays out of the lesson record. */
+function lightLamp(k,quiet,later){const L=lamps();if(L.on[k])return false;L.on[k]=1;if(!quiet)L.fresh.push(k);if(!later)save();return true;}
+const stationOf=k=>STATIONS.find(s=>s.k===k);
+function lessonElapsed(){
+  /* seconds into the 40-minute lesson, read from the phase timer; only when it is running on the lesson plan's own phases */
+  if(!T.running||S.phases.map(p=>+p.min).join()!=='20,2,4,2,4,3,5')return null;
+  let e=0;for(let i=0;i<T.idx;i++)e+=phaseSec(i);return e+phaseSec(T.idx)-(T.left==null?phaseSec(T.idx):T.left);
+}
 function home(){
+  const H=window.LBLHome;
+  const st=STATIONS.map(s=>s.k==='wordwall'?Object.assign({},s,{href:wwLink()}):s);
+  const ext=s=>s.ext?' target="_blank" rel="noopener"':'';
   app.innerHTML=`<div class="view">
   ${compatNote()}${exampleNote()}
-  <section class="hero"><div class="hero-text"><p class="eyebrow">五甲英語・FOOD FOR ANKITA’S DIWALI PARTY</p><h1>Lunch Box Lab</h1>
-    <p class="lede">Ankita 的排燈節派對要開始了！幫派對準備食物：聽、選、說。句型 I want some ___.</p></div>
-    <div class="hero-art" aria-hidden="true">${['diya','noodles','apple','dumplings','curry','samosa'].map((k,i)=>`<span class="hf hf${i}" style="--i:${i}">${tile(k,'')}</span>`).join('')}</div></section>
-  <h2 class="sec">今天上課：先看任務，再照 1 → 6 走</h2>
-  <div class="bento">
-    <a class="cell full taskcell" href="../diwali-party/class.html#s2"><span class="who">揭示任務・大螢幕</span><span class="pic">${tile('diya','🎯')}</span><h2>今天的任務</h2><p>打開上課簡報第 2 頁：幫 Ankita 的派對準備吃的。聽得出是哪一種食物、會說 I want some ___.、會問 Can you count it?</p></a>
-    <a class="cell main" href="#spin"><span class="who">教師導學・大螢幕</span><h2><span class="no">1</span>Spin</h2><p>轉輪盤抽一個食物，全班唸兩次，比 ✔ △ ?。不熟的字留在 Box 1，這就是今天的目標。</p><span class="pic">${tile('rice','🍱')}</span></a>
-    <a class="cell" href="${wwLink()}" target="_blank" rel="noopener"><span class="who">學生自學・每人一台</span><span class="pic">${tile('noodles','🧩')}</span><h2><span class="no">2</span>Wordwall</h2><p>學生入口按 1、輸入座號，把單字拖到對的圖片上。老師先在大螢幕示範一題。</p></a>
-    <a class="cell" href="#impostor"><span class="who">教師導學・大螢幕</span><span class="pic">${tile('egg','🕵️')}</span><h2><span class="no">3</span>Impostor</h2><p>全班一起抓內鬼：-s 用錯的字（該加沒加，或不該加卻加了）。都懂了才分組。</p></a>
-    <a class="cell" href="#party"><span class="who">組內共學・一組一台</span><span class="pic">${tile('samosa','🎉')}</span><h2><span class="no">4</span>Party Menu</h2><p>學生入口按 2：三人選三種食物帶去派對，其中一種是印度的。</p></a>
-    <a class="cell" href="../diwali-party/record.html" target="_blank" rel="noopener"><span class="who">組間互學・一組一台</span><span class="pic">${tile('dumplings','🎤')}</span><h2><span class="no">5</span>錄音站</h2><p>學生入口按 3：錄下小組的菜單、看星星，播給另一組聽，有錯就重錄。</p></a>
-    <a class="cell full" href="#speed"><span class="who">教師導學・大螢幕</span><span class="pic">${tile('chicken','⚡')}</span><h2><span class="no">6</span>Speed Round</h2><p>兩組對抗：抽座號＋抽食物，10 秒說一句 I want some ___.</p></a>
+  <section class="fest" id="fest"><div class="fest-copy"><p class="fest-eyebrow">五年甲班英語課</p><h1>Lunch Box Lab</h1><p class="fest-lede">幫 Ankita 的排燈節派對準備食物。</p></div></section>
+  <section class="plan" aria-labelledby="plan-h">
+    <div class="plan-head"><h2 class="sec" id="plan-h">這一節課的 40 分鐘</h2><p class="sec-sub">前 20 分鐘 Ankita 介紹排燈節，後 20 分鐘照 1 到 6 走。顏色代表這一段由誰主導。</p></div>
+    ${H?H.timeline(st,LESSON_X):''}
+    <div class="bento road">
+      <div class="prerow"><span class="r-time">${LESSON_X.pre.time}<small>共 ${LESSON_X.pre.dur}</small></span><h2>文化導入</h2><div class="r-what"><p>Ankita 介紹印度的排燈節，和我們的元宵節比一比。</p></div><span class="pic">${tile('diya','🪔')}</span></div>
+      <a class="cell plain" data-t0="1200" data-t1="1245" href="${LESSON_X.mission.href}"><span class="r-time">${LESSON_X.mission.time}<small>共 ${LESSON_X.mission.dur}</small></span><h2>今天的任務</h2><div class="r-what"><span class="r-meta"><span class="four four-lead">教師導學</span>導入定標，教室大螢幕</span><p>打開上課簡報第 2 頁：幫 Ankita 的派對準備吃的，看聽、說、想三張目標卡。</p></div><span class="pic">${tile('curry','🎯')}</span></a>
+      ${st.map(s=>`<a class="cell" data-four="${s.four}" data-st="${s.k}" data-t0="${s.t0}" data-t1="${s.t0+s.sec}" href="${esc(s.href)}"${ext(s)}><span class="r-time">${s.time}<small>共 ${s.dur}</small></span><h2><span class="no">${s.no}</span>${esc(s.name)}</h2><div class="r-what"><span class="r-meta"><span class="four four-${s.four}">${H?H.FOUR[s.four].name:''}</span>${s.sub?esc(s.sub)+'，':''}${esc(s.where)}</span><p>${esc(s.brief)}</p></div><span class="pic">${tile(s.ch,s.emoji)}</span></a>`).join('')}
+      <a class="cell plain" data-t0="2310" data-t1="2400" href="${LESSON_X.exit.href}"><span class="r-time">${LESSON_X.exit.time}<small>共 ${LESSON_X.exit.dur}</small></span><h2>回顧與離場句</h2><div class="r-what"><span class="r-meta"><span class="four four-lead">教師導學</span>總結延伸，教室大螢幕</span><p>對照三張目標卡回顧，再自評一次；每人走到 Ankita 面前說一句 I want some ___!</p></div><span class="pic">${tile('tangyuan','👋')}</span></a>
+    </div>
+  </section>
+  <h2 class="sec">延伸練習</h2>
+  <div class="bento rack">
+    <a class="cell" href="#catch"><span class="pic">${tile('fish','🎧')}</span><div class="s-t"><h2>Catch</h2><p>只聽不看字，點對的食物。</p></div></a>
+    <a class="cell" href="#pack"><span class="pic">${tile('box','🍱')}</span><div class="s-t"><h2>Pack the Box</h2><p>聽整句，把食物裝進便當。</p></div></a>
+    <a class="cell" href="#build"><span class="pic">${tile('hamburger','🧱')}</span><div class="s-t"><h2>Build It</h2><p>點字卡組出正確句子。</p></div></a>
+    <a class="cell" href="#check"><span class="pic">${tile('cake','✅')}</span><div class="s-t"><h2>Check</h2><p>6 題小檢核：數得出來嗎？</p></div></a>
+    <a class="cell" href="#card"><span class="pic">${tile('apple','🪪')}</span><div class="s-t"><h2>結果卡</h2><p>分數、印章、自評、下一步。</p></div></a>
   </div>
-  <h2 class="sec">延伸練習與老師工具</h2>
-  <div class="bento">
-    <a class="cell rice" href="#catch"><span class="who">延伸・iPad</span><span class="pic">${tile('fish','🎧')}</span><h2>Catch</h2><p>只聽不看字，點對的食物。</p></a>
-    <a class="cell rice" href="#pack"><span class="who">延伸・iPad</span><span class="pic">${tile('box','🍱')}</span><h2>Pack the Box</h2><p>聽整句，把食物裝進便當。</p></a>
-    <a class="cell rice" href="#build"><span class="who">延伸・iPad</span><span class="pic">${tile('hamburger','🧱')}</span><h2>Build It</h2><p>點字卡組出正確句子。</p></a>
-    <a class="cell rice" href="#check"><span class="who">延伸・iPad</span><span class="pic">${tile('cake','✅')}</span><h2>Check</h2><p>6 題小檢核：數得出來嗎？選對句子。</p></a>
-    <a class="cell rice" href="#card"><span class="who">iPad</span><span class="pic">${tile('tangyuan','🪪')}</span><h2>結果卡</h2><p>分數、印章、自評、下一步。</p></a>
-    <a class="cell rice" href="../diwali-party/download/diwali-plan-nantou.pdf" target="_blank" rel="noopener"><span class="who">老師・PDF</span><span class="pic">${tile('cream','🖨️')}</span><h2>列印教案</h2><p>打開 12/28 公開授課教案（南投縣公版）PDF，可直接列印或下載。</p></a>
-    <a class="cell rice" href="../diwali-party/download/diwali-plan-nantou.docx" download="教案_Diwali_Party_五甲_南投縣公版.docx"><span class="who">老師・Word</span><span class="pic">${tile('rice','📝')}</span><h2>教案 Word 檔</h2><p>下載 12/28 公開授課教案（南投縣公版）Word 檔，填上設計者姓名後再列印。</p></a>
-    <a class="cell rice" href="#evidence"><span class="who">老師</span><span class="pic">${tile('naan','📈')}</span><h2>學習證據</h2><p>課前課後 ✔△? 與每人開口次數。</p></a>
-    <a class="cell rice" href="#words"><span class="who">老師</span><span class="pic">${tile('apple','✏️')}</span><h2>單字設定</h2><p>換字、可數不可數、角色或 emoji。</p></a>
-    <a class="cell rice" href="#guide"><span class="who">老師</span><span class="pic">${tile('curry','📖')}</span><h2>使用說明</h2><p>Ankita 與中師的分工和提示句。</p></a>
-    <a class="cell full rice" href="#teacher"><span class="who">老師</span><span class="pic">${tile('diya','⏱️')}</span><h2>教師工具</h2><p>40 分鐘分段計時（Ankita 20＋中師 20）、兩組計分、抽座號、學生 QR code。</p></a>
+  <h2 class="sec">老師的工具</h2>
+  <div class="bento rack">
+    <a class="cell" href="#teacher"><span class="pic">${tile('diya','⏱️')}</span><div class="s-t"><h2>教師工具</h2><p>分段計時、兩組計分、抽座號。</p></div></a>
+    <a class="cell" href="#evidence"><span class="pic">${tile('naan','📈')}</span><div class="s-t"><h2>學習證據</h2><p>課前課後自評與開口次數。</p></div></a>
+    <a class="cell" href="../diwali-party/download/diwali-plan-nantou.pdf" target="_blank" rel="noopener"><span class="pic">${tile('cream','🖨️')}</span><div class="s-t"><h2>列印教案</h2><p>公開授課教案 PDF（南投縣公版）。</p></div></a>
+    <a class="cell" href="../diwali-party/download/diwali-plan-nantou.docx" download="教案_Diwali_Party_五甲_南投縣公版.docx"><span class="pic">${tile('rice','📝')}</span><div class="s-t"><h2>教案 Word 檔</h2><p>下載後可填上設計者姓名。</p></div></a>
+    <a class="cell" href="#words"><span class="pic">${tile('egg','✏️')}</span><div class="s-t"><h2>單字設定</h2><p>換字、可數不可數、圖示。</p></div></a>
+    <a class="cell" href="#guide"><span class="pic">${tile('samosa','📖')}</span><div class="s-t"><h2>使用說明</h2><p>Ankita 與中師的分工和提示句。</p></div></a>
   </div>
-  <p class="muted">13 個預設單字、兩個句型和所有鼓勵語都有預錄的示範語音；只有自己新加的字會改用裝置語音。分數和設定只存在這台裝置的瀏覽器。中師與 Ankita 的分工在 <a href="#guide">使用說明</a>。</p>
+  <p class="muted">Lunch Box Lab 是授課教師依本班學習需求設計的互動教具。13 個預設單字、兩個句型和所有鼓勵語都有預錄的示範語音；只有自己新加的字會改用裝置語音。分數和設定只存在這台裝置的瀏覽器。</p>
   </div>`;
+  /* a station that opens in another tab cannot tell us it was reached, so its lamp is lit as the link is used */
+  const usedLink=k=>{if(lightLamp(k,true)&&H&&H.refresh)later(()=>{if($('#fest'))H.refresh([k],false);},500);};
+  $('#app .view').addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-st]');const s=a&&stationOf(a.dataset.st);if(s&&s.ext)usedLink(s.k);});
+  if(!H)return;
+  const fest=$('#fest'),L=lamps(),fresh=L.fresh.slice();
+  if(fresh.length){L.fresh=[];save();}
+  try{
+    H.mount(fest,{stations:st,missionHref:LESSON_X.mission.href,reduce,animOn:()=>{try{const A=window.ANIME;return !(A&&A.isOn&&!A.isOn());}catch(e){return true;}},
+      lit:()=>lamps().on,setLit:(k,on)=>{const l=lamps();if(on)l.on[k]=1;else delete l.on[k];save();},resetLit:()=>{S.lamps={d:today(),on:{},fresh:[]};save();},
+      tick:()=>sfx.tick(),chime:()=>tone([[880,0,.14],[1320,.09,.3]]),win:()=>tone([[523,0,.15],[659,.12,.15],[784,.24,.15],[1047,.36,.35]]),later,
+      open:s=>{if(s.ext){usedLink(s.k);try{window.open(s.href,'_blank','noopener');}catch(e){}}else location.hash=s.href;},
+      onFront:i=>{$$('.tl-seg[data-i]').forEach(b=>b.classList.toggle('cur',+b.dataset.i===i));}});
+    $$('.tl-seg[data-i]').forEach(b=>b.onclick=()=>{H.turnTo(+b.dataset.i,true);const f=$('#fest');if(f&&f.getBoundingClientRect().bottom<120)f.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});});
+    $$('.road a[data-st]').forEach(a=>{const i=st.findIndex(s=>s.k===a.dataset.st);a.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')H.turnTo(i,false);});});
+    viewKeys=e=>{if(e.target.closest&&e.target.closest('a,button,summary'))return;H.keys(e);};
+    if(fresh.length)later(()=>{if($('#fest'))H.refresh(fresh,false);},reduce?0:900);
+    H.clock(lessonElapsed());
+  }catch(e){}
 }
 
 /* ---------- spin ---------- */
@@ -737,7 +793,7 @@ function spin(){
     $('#sp-pic').innerHTML=pic(null,'stage');$('#sp-word').textContent='Ready?';$('#sp-zh').innerHTML='&nbsp;';$('#sp-say').disabled=true;$('#sp-slow').disabled=true;draw();};
   $('#sp-pre').onclick=()=>setMode('pre');$('#sp-post').onclick=()=>setMode('post');
   const nl=$('#sp-new');
-  nl.onclick=()=>{if($('#sp-go').disabled)return;if(nl.dataset.armed){delete nl.dataset.armed;S.boxes={};S.post={};S.speed={};S.stamps={};S.groups=[0,0];S.rubric={};S.mode='pre';save();spin();}
+  nl.onclick=()=>{if($('#sp-go').disabled)return;if(nl.dataset.armed){delete nl.dataset.armed;S.boxes={};S.post={};S.speed={};S.stamps={};S.groups=[0,0];S.rubric={};S.mode='pre';S.lamps=null;lightLamp('spin',true);save();spin();}
     else{nl.dataset.armed='1';nl.textContent='再按一次：清空課前、課後、開口次數、印章和兩組分數';later(()=>{nl.textContent='🆕 新的一節課';delete nl.dataset.armed;},4000);}};
   $$('#sp-mark button').forEach(b=>b.onclick=()=>mark(+b.dataset.b));
   const noFull=()=>{$('#sp-full').textContent='這台裝置不支援全螢幕';$('#sp-full').disabled=true;};
@@ -1244,6 +1300,7 @@ function paintTimer(){
   if(T.left==null)T.left=phaseSec(T.idx);
   const mini=$('#mini');
   mini.hidden=!T.running;mini.innerHTML=`<span class="mn">${esc(S.phases[T.idx].name)} </span>${mmss(T.left)}`;
+  if(curView==='home'&&window.LBLHome)try{LBLHome.clock(lessonElapsed());}catch(e){}
   const c=$('#t-clock');if(!c)return;
   c.textContent=mmss(T.left);c.classList.toggle('low',T.left<=60);
   $('#t-name').textContent=S.phases[T.idx].name;$('#t-note').textContent=S.phases[T.idx].note;
@@ -1520,6 +1577,8 @@ function route(){
   let name=(location.hash||'#home').slice(1);if(!Object.prototype.hasOwnProperty.call(VIEWS,name))name='home';
   curView=name;if(!['spin','teacher','speed'].includes(name))keepAwake(false);
   $$('#nav a').forEach(a=>{const on=a.getAttribute('href')==='#'+name;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+  app.classList.toggle('is-home',name==='home');document.body.classList.toggle('at-home',name==='home');
+  if(stationOf(name))lightLamp(name,false,true);
   VIEWS[name]();paintTimer();window.scrollTo(0,0);
   const vw=app.querySelector('.view');if(vw)vw.classList.add('enter');
   const act=$('#nav a.on'),nv=$('#nav');if(act&&nv)nv.scrollLeft=Math.max(0,act.offsetLeft-(nv.clientWidth-act.offsetWidth)/2);

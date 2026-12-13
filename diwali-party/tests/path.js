@@ -35,7 +35,7 @@ const setLab = (p, fn) => p.evaluate(src => { const s = JSON.parse(localStorage.
   await t.goto(ROOT + '/lunch-box-lab/index.html#home'); await t.waitForTimeout(600);
   const path = await t.$$eval('.bento a.cell', as => as.filter(a => a.querySelector('.no')).map(a => a.querySelector('.no').textContent + ' ' + a.querySelector('h2').textContent.replace(/^\d/, '').trim() + ' → ' + a.getAttribute('href')));
   ok(path.length === 6 && /Spin → #spin/.test(path[0]) && /Wordwall → https:\/\/wordwall\.net\//.test(path[1]) && /Impostor → #impostor/.test(path[2]) && /Party Menu → #party/.test(path[3]) && /錄音站 → \.\.\/diwali-party\/record\.html/.test(path[4]) && /Speed Round → #speed/.test(path[5]), '首頁 1 → 6：' + path.join(' | '));
-  ok(await t.$$eval('.bento a.cell', as => as.some(a => !a.querySelector('.no') && /Catch/.test(a.textContent) && /延伸/.test(a.textContent))), 'Catch 在延伸練習那一區');
+  ok(await t.$$eval('.bento a.cell', as => as.some(a => !a.querySelector('.no') && /Catch/.test(a.textContent) && /延伸/.test((a.closest('.bento').previousElementSibling || {}).textContent || ''))), 'Catch 在延伸練習那一區');
   ok(await t.$$eval('.bento a.cell', as => as.filter(a => /教案/.test(a.querySelector('h2').textContent)).every(a => /diwali-plan-nantou\.(pdf|docx)$/.test(a.getAttribute('href')))), '教案兩格開的是南投縣公版');
   const nav = await t.$$eval('#nav a', as => as.map(a => a.getAttribute('href')).join(' '));
   ok(nav.indexOf('#spin') < nav.indexOf('#impostor') && nav.indexOf('#impostor') < nav.indexOf('#party') && nav.indexOf('#party') < nav.indexOf('#speed') && nav.indexOf('#speed') < nav.indexOf('#catch'), '上方選單照上課順序：' + nav);
