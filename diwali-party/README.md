@@ -21,10 +21,11 @@
 | `nantou/` | 南投縣主題式教學設計教案格式（公版）的 Word 產生器：`make_nantou.js`＋`nantou_content.json`（`DP_DESIGNER=姓名 NODE_PATH=$(npm root -g) node make_nantou.js 輸出.docx`；產出的檔有老師姓名，不進倉庫）。`check_indicators.py` 下載官方課綱文件，逐字核對教案引用的每一條指標（`python3 diwali-party/nantou/check_indicators.py --fetch diwali-party/plan.html`），改指標後必跑 |
 | `padlet.html` | Padlet 組間互學看板的設計與建立步驟（115.12.11）：建好的樣子示意＋8 步、每格文字可一鍵複製。組間互學目前用錄音站，這是備案 |
 | `ai_editor/` | **教案 AI 修改**（claude.ai Artifact，只有老師本人能開：https://claude.ai/artifact/SH17MJWTy8d23rPyXExoX3 ）：寫一句指令，AI 改好的段落用紅色刪除線、綠色底線標出，逐段採用、可還原、可下載 Word。`build_editor.py` 把 plan.html 與 29 條課綱原文嵌進 `editor.src.html`；採用的修改套回 plan.html 用 `apply_edits.py`。測試 `tests/ai_editor.js` |
-| `download/` | 教案下載檔：PDF、Word、南投縣公版 Word（`make_downloads.js` 產生）。頁尾都有教案內碼 115-1-G5-EN-01 與頁碼 |
+| `download/` | 教案下載檔（`make_downloads.js` 產生）。**正式教案＝南投縣公版**：`diwali-plan-nantou.docx`（`nantou/fill_form.py` 填縣府原檔）與 `diwali-plan-nantou.pdf`（`nantou/make_pdf.py` 用 LibreOffice 轉；這台機器沒有標楷體，用 AR PL UKai 代替，分頁以老師的 Word 為準）。`diwali-plan.pdf`／`.docx` 是 plan.html 網頁版的排版。頁尾都有教案內碼 115-1-G5-EN-01 與頁碼 |
+| `tests/path.js` | 當天那一條路從頭走一次（115.12.13）：Lunch Box Lab 首頁 1 → 6、Impostor 的句子、學生入口 2 → Party Menu →「去錄音站」→ 錄音站帶入菜單，以及 iPad 上留著課前試錄、舊菜單時的處理 |
 
 ## 流程（單一事實來源，四個檔案與 Lunch Box Lab 的 `DEFAULT_PHASES` 要一致）
-**115.12.12 起（管理者：四學不一定照順序，要可行好操作、有理論依據；要有完整的四學：學生自學、組內共學、組間互學、教師導學）**：0–20 Ankita 簡報 1–24 頁 → 20:00 交棒與任務 → 20:45 教師導學（定標）Spin → 22:00 學生自學 Wordwall（計時 3:30）→ 26:00 教師導學（點撥）Can you count it?＋Impostor → 28:00 組內共學 Party Menu（3:30）→ 32:00 組間互學 錄音站 錄音互評、自動給星星（2:30）→ 35:00 教師導學（總結）Speed Round → 38:30 自我檢核＋對 Ankita 說離場句。各段長度沒有變，只是把「數得出來嗎？」從 33:00 移到分組之前（上課簡報第 5 頁；Party Menu 第 6 頁、錄音站第 7 頁）。教案的學習目標改成六項、附雙向細目表（見 `plan.html` 伍）。（115.11.30 管理者要求拿掉酷英網與因材網，各頁都不再提。）
+**115.12.12 起（管理者：四學不一定照順序，要可行好操作、有理論依據；要有完整的四學：學生自學、組內共學、組間互學、教師導學）**：0–20 Ankita 簡報 1–24 頁 → 20:00 交棒與任務 → 20:45 教師導學（定標）Spin → 22:00 學生自學 Wordwall（計時 3:00）→ 26:00 教師導學（點撥）Can you count it?＋Impostor → 28:00 組內共學 Party Menu（3:00，菜單頁有「去錄音站」）→ 32:00 組間互學 錄音站（帶入該組菜單）錄音互評、自動給星星（2:30）→ 35:00 教師導學（總結）Speed Round → 38:30 自我檢核＋對 Ankita 說離場句。各段長度沒有變，只是把「數得出來嗎？」從 33:00 移到分組之前（上課簡報第 5 頁；Party Menu 第 6 頁、錄音站第 7 頁）。教案的學習目標改成六項、附雙向細目表（見 `plan.html` 伍）。（115.11.30 管理者要求拿掉酷英網與因材網，各頁都不再提。）
 
 ## 上課簡報怎麼運作
 - 1920×1080 舞台等比例縮放；一直按「下一步」（點畫面右側、→、空白鍵）。每頁的步驟用 `data-s`，計時頁 `data-timer`（秒）＋`data-go`（第幾步開始倒數），要開 Lunch Box Lab 的頁面 `data-lab`（`spin`／`impostor`／`speed`）。
@@ -35,8 +36,8 @@
 - 動畫只放在開場、遊戲與結尾；學生作業的頁面只有步驟與計時器（Mayer 的一致性原則）。尊重 `prefers-reduced-motion`。
 - 不放任何學生姓名（公開倉庫），只用座號與組別。
 
-## 上課語言（115.11.29 管理者決定）
-後 20 分鐘中師**用中文上課**，英語只用在目標語言（13 個字、`I want some ___.`、`Can you count it?`）與 10 句課堂口令；重點放在 AI 與資訊融入。上課簡報的指令、角色、自評也改成中文在前。教案把這個安排寫成「部分沉浸」，引的是英語文課綱實施要點「教師應儘量以英語進行教學……以營造完全沉浸式或部分沉浸式教學」。**教育部目前推動英語課全英語授課**（定義為「英語課堂輸出輸入最大化」），所以說課簡報第 5 頁與講稿的問答都先把語言安排講清楚；要改回全英語，`script-en.html` 與 73 句音檔都還在。
+## 上課語言
+115.12.13 起，教案、簡報、腳本與畫面都不談教學語言的安排。全英語備用腳本 `script-en.html`（72 句音檔）保留在倉庫裡，但不再從任何頁面連結。
 
 ## 說課簡報怎麼運作
 - 1920×1080 舞台等比例縮放，黑底、白字、一個琥珀色。每頁 `data-steps` 是要按幾下；`data-s="n"` 的元素一開始是暗的、按到第 n 下變亮，`data-f="n"` 是「現在講這一項」的聚焦。所以少按一下內容也還在。

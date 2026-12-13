@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Noto+Sans+TC:wght@700;900&display=swap" media="print" onload="this.media='all'">
 <style>
-/* 互學錄音站：小組一台 iPad。按 ＋ 選食物 → 按麥克風說 I want some ___. → 按停止 → 電腦打星星 → 全組說完按 Publish。
+/* 組間互學錄音站：小組一台 iPad。畫面帶入這一組在 Party Menu 選的三樣食物（沒有就按 ＋ 選）→ 按麥克風說 I want some ___. → 按停止 → 電腦打星星 → 全組說完按 Publish。
    錄音只存在這台 iPad（IndexedDB），不上傳。評分用瀏覽器內建的英語語音辨識；不能辨識時只檢查有沒有說完整，畫面會寫出來。 */
 :root{color-scheme:dark;--night:#17114A;--ink:#FFF7E6;--mut:#CFC8F2;--ol:#24190A;--gold:#FFC531;--pink:#FF8AC0;--mint:#5FE6D2;--red:#FF7A7A;
  --f:"Baloo 2","Noto Sans TC","PingFang TC",system-ui,sans-serif;--z:"Noto Sans TC","PingFang TC",system-ui,sans-serif}
@@ -190,7 +190,30 @@ let team=LS.get('dp.rec.team','');let takes=[];let busy=null;let ACX=null;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function mine(){return takes.filter(t=>t.team===team).sort((a,b)=>a.slot-b.slot);}
 function pubInfo(){return LS.get('dp.rec.pub.'+team,null);}
-async function load(){takes=await DB.all();render();}
+/* 帶入這台 iPad 在 Party Menu 選好的三樣食物（Lunch Box Lab 存在同一個網域的 localStorage）。
+   同一份菜單只帶入一次：學生刪掉重選之後不會又被塞回來；重新做一次 Party Menu 才會再帶入。 */
+const MENU_FRESH=30*60*1000;
+/* 這一組剛在 Party Menu 選好的菜單（Lunch Box Lab 存在同一台 iPad）。只認 30 分鐘內完成的：練習課、課前測試留下的舊菜單不帶入。 */
+function partyMenu(){try{const st=JSON.parse(localStorage.getItem('lunchboxlab.v1')||'null');const p=st&&st.party;
+  if(!p||!Array.isArray(p.foods)||!(Date.now()-(+p.at||0)<MENU_FRESH))return null;
+  const foods=p.foods.filter(id=>BY[id]).slice(0,MAX_TURNS);
+  return foods.length?{group:(p.group==='A'||p.group==='B')?p.group:'',foods,sig:foods.join(',')+'@'+p.at}:null;}catch(e){return null;}}
+/* 新完成的菜單只帶入一次，並換掉這一組原本的卡片（課前試錄、上一次練習留下的）。帶入後學生自己刪掉的卡片不會再跑回來。 */
+async function useMenu(){const m=partyMenu();if(!m||!team||busy)return false;
+  if(m.group&&m.group!==team)return false;
+  if(LS.get('dp.rec.menu.'+team,'')===m.sig)return false;
+  for(const old of mine())await DB.del(old.key);
+  takes=takes.filter(x=>x.team!==team);
+  for(let i=0;i<m.foods.length;i++){const t={key:team+'-'+(i+1),team,slot:i+1,food:m.foods[i],tries:0,first:null,blob:null,stars:0,pts:0};
+    takes.push(t);await DB.put(t).catch(()=>{});}
+  LS.set('dp.rec.menu.'+team,m.sig);try{localStorage.removeItem('dp.rec.pub.'+team);}catch(e){}
+  toast('已帶入你們在 Party Menu 選的 '+m.foods.length+' 樣食物。一人按一個 🎤。');return true;}
+async function load(){takes=await DB.all();
+  if(location.hash!=='#teacher'){const m=partyMenu();
+    /* 這台 iPad 上次記的是別組：剛完成菜單的那一組優先 */
+    if(m&&m.group&&m.group!==team&&LS.get('dp.rec.menu.'+m.group,'')!==m.sig){team=m.group;LS.set('dp.rec.team',team);}
+    await useMenu();}
+  render();}
 
 function render(){
  $('#tA').setAttribute('aria-pressed',String(team==='A'));$('#tB').setAttribute('aria-pressed',String(team==='B'));
@@ -198,8 +221,8 @@ function render(){
  const box=$('#turns');box.innerHTML='';
  if(!team){$('#hint').innerHTML='先按 <b>A 組</b> 或 <b>B 組</b>。';$('#add').disabled=true;$('#bar').hidden=true;return;}
  $('#bar').hidden=false;
- $('#hint').innerHTML='按 <b>＋</b> 選食物 → 按 <b>🎤</b> 說 → 按 <b>■ 停止</b> → 看星星。三個人都說完，按 <b>Publish 發布</b>。';
  const list=mine();
+ $('#hint').innerHTML=list.length?'一人按一個 <b>🎤</b> 說 → 按 <b>■ 停止</b> → 看星星。三個人都說完，按 <b>Publish 發布</b>。':'按 <b>＋</b> 選食物 → 按 <b>🎤</b> 說 → 按 <b>■ 停止</b> → 看星星。三個人都說完，按 <b>Publish 發布</b>。';
  list.forEach(t=>box.append(card(t)));
  $('#add').disabled=list.length>=MAX_TURNS||!!busy;
  $('#add span').textContent=list.length>=MAX_TURNS?'三個人都選好了':'下一位：選一樣食物';
@@ -280,7 +303,7 @@ async function record(t){
 }
 
 /* ---------- 按鈕 ---------- */
-function setTeam(x){if(busy)return;team=x;LS.set('dp.rec.team',x);render();}
+async function setTeam(x){if(busy)return;team=x;LS.set('dp.rec.team',x);await useMenu();render();}
 $('#tA').onclick=()=>setTeam('A');$('#tB').onclick=()=>setTeam('B');
 const pick=$('#pick');
 $('#grid').innerHTML=FOODS.map(f=>'<button data-f="'+f.id+'">'+(PHOTOS[f.ph]?'<img alt="" src="'+PHOTOS[f.ph]+'">':'')+esc(f.say)+'<small>'+esc(f.zh)+'</small></button>').join('');
@@ -307,7 +330,7 @@ function teacher(){
  $('#tvbody').innerHTML=h;$('#tvbody').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>playBlob(rows[+b.dataset.i].blob));
 }
 $('#tvClear').onclick=async e=>{const b=e.currentTarget;if(!b.dataset.armed){b.dataset.armed='1';b.textContent='確定要清除？再按一次';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='清除這台 iPad 的錄音';}},4000);return;}
- delete b.dataset.armed;b.textContent='清除這台 iPad 的錄音';await DB.clear();takes=[];['A','B'].forEach(x=>{try{localStorage.removeItem('dp.rec.pub.'+x);}catch(e){}});$('#tvNote').textContent='已清除。';teacher();};
+ delete b.dataset.armed;b.textContent='清除這台 iPad 的錄音';await DB.clear();takes=[];['A','B'].forEach(x=>{try{localStorage.removeItem('dp.rec.pub.'+x);localStorage.removeItem('dp.rec.menu.'+x);}catch(e){}});$('#tvNote').textContent='已清除。';teacher();};
 function route(){const tv=location.hash==='#teacher';$('#kid').hidden=tv;$('#teacher').hidden=!tv;$('#bar').hidden=tv||!team;if(tv)teacher();else render();}
 addEventListener('hashchange',route);
 DB.open().then(load).then(route);

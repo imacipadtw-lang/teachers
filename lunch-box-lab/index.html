@@ -308,7 +308,7 @@ button.chip.on{background:var(--nori);color:var(--tray);border-color:var(--nori)
 .seat.hit{background:var(--egg);border-color:var(--egg);color:#24190A}
 
 /* words */
-.tablewrap{overflow-x:auto;border:3px solid var(--line);border-radius:var(--r);background:var(--tray)}
+.tablewrap{position:relative;overflow-x:auto;border:3px solid var(--line);border-radius:var(--r);background:var(--tray)}
 table{border-collapse:collapse;width:100%;min-width:760px}
 th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
 th{font-size:13px;color:var(--muted);letter-spacing:.04em}
@@ -386,8 +386,8 @@ details.panel>summary{cursor:pointer;font-weight:800;font-size:18px}
 <header class="bar"><div class="bar-in">
   <a class="brand" href="#home">🍱 Lunch Box Lab</a>
   <nav class="nav" id="nav">
-    <a href="#home">首頁</a><a href="#spin">Spin</a><a href="#catch">Catch</a><a href="#party">Party Menu</a><a href="#pack">Pack</a><a href="#impostor">Impostor</a><a href="#speed">Speed</a>
-    <a href="#build">Build It</a><a href="#check">Check</a><a href="#card">結果卡</a><a href="#teacher">教師工具</a><a href="#evidence">學習證據</a><a href="#words">單字設定</a><a href="#guide">使用說明</a>
+    <a href="#home">首頁</a><a href="#spin">Spin</a><a href="#impostor">Impostor</a><a href="#party">Party Menu</a><a href="#speed">Speed</a>
+    <a href="#catch">Catch</a><a href="#pack">Pack</a><a href="#build">Build It</a><a href="#check">Check</a><a href="#card">結果卡</a><a href="#teacher">教師工具</a><a href="#evidence">學習證據</a><a href="#words">單字設定</a><a href="#guide">使用說明</a>
   </nav>
   <a class="mini" id="mini" href="#teacher" hidden></a>
   <button class="mute" id="mute" aria-label="關閉聲音" title="聲音開關">🔊</button>
@@ -737,7 +737,7 @@ const DEFAULT_WORDS=[
 const DEFAULT_PHASES=[
   /* 教案 v5：Ankita 簡報 20 分 → 中師 20 分＝教師導學 → 學生自學 → 教師導學 → 組內共學 → 組間互學 → 教師導學 */
   {name:'文化導入・Diwali（Ankita）',min:20,note:'Ankita 簡報 1–24 頁：India、Diwali、9 個節慶字、和元宵節比一比'},
-  {name:'教師導學・定標（中師）',min:2,note:'揭示派對任務；大螢幕 Spin 轉 4 個字，全班唸兩次，比 ✔ △ ?'},
+  {name:'教師導學・定標（中師）',min:2,note:'揭示派對任務；大螢幕 Spin 轉 3 個字，全班唸兩次，比 ✔ △ ?'},
   {name:'學生自學',min:4,note:'每人一台 iPad：Wordwall 配對（老師先示範一題）；結束時把錯最多的字全班再唸'},
   {name:'教師導學・點撥（中師）',min:2,note:'一句規則 Can you count it?（apples 加 s、rice 不加）；大螢幕 Impostor 抓 2 句，都懂了再分組'},
   {name:'組內共學',min:4,note:'一組一台 iPad：Party Menu，三人各選一種食物，至少一種印度食物；檢查員問 Can you count it?'},
@@ -749,7 +749,7 @@ const KEY='lunchboxlab.v1';
 const ON_PAGES=/\.github\.io$/.test(location.hostname);
 const APP_URL=ON_PAGES?'https://imacipadtw-lang.github.io/teachers/lunch-box-lab/':'https://claude.ai/artifact/5CrCV1GGNXaZYRqdmocLRZ';
 const PAGES_QR='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" shape-rendering="crispEdges"><rect width="37" height="37" fill="#fff"/><path d="M2 2h7v1h-7zM14 2h3v1h-3zM20 2h1v1h-1zM23 2h1v1h-1zM28 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM13 3h1v1h-1zM18 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM28 3h1v1h-1zM34 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM14 4h1v1h-1zM16 4h3v1h-3zM23 4h2v1h-2zM26 4h1v1h-1zM28 4h1v1h-1zM30 4h3v1h-3zM34 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM10 5h2v1h-2zM16 5h1v1h-1zM18 5h2v1h-2zM22 5h2v1h-2zM25 5h1v1h-1zM28 5h1v1h-1zM30 5h3v1h-3zM34 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM11 6h3v1h-3zM16 6h6v1h-6zM23 6h1v1h-1zM25 6h1v1h-1zM28 6h1v1h-1zM30 6h3v1h-3zM34 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM11 7h2v1h-2zM14 7h2v1h-2zM17 7h1v1h-1zM19 7h1v1h-1zM26 7h1v1h-1zM28 7h1v1h-1zM34 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h7v1h-7zM10 9h1v1h-1zM17 9h2v1h-2zM20 9h1v1h-1zM2 10h1v1h-1zM8 10h1v1h-1zM10 10h1v1h-1zM12 10h2v1h-2zM15 10h1v1h-1zM18 10h2v1h-2zM21 10h1v1h-1zM24 10h5v1h-5zM31 10h3v1h-3zM3 11h1v1h-1zM6 11h1v1h-1zM9 11h1v1h-1zM11 11h2v1h-2zM14 11h4v1h-4zM19 11h3v1h-3zM23 11h3v1h-3zM30 11h3v1h-3zM3 12h1v1h-1zM5 12h7v1h-7zM13 12h1v1h-1zM15 12h3v1h-3zM24 12h1v1h-1zM28 12h1v1h-1zM30 12h1v1h-1zM32 12h1v1h-1zM2 13h3v1h-3zM7 13h1v1h-1zM10 13h1v1h-1zM12 13h1v1h-1zM15 13h1v1h-1zM20 13h1v1h-1zM22 13h1v1h-1zM25 13h2v1h-2zM29 13h6v1h-6zM2 14h2v1h-2zM6 14h1v1h-1zM8 14h2v1h-2zM13 14h1v1h-1zM15 14h1v1h-1zM25 14h2v1h-2zM28 14h2v1h-2zM3 15h2v1h-2zM9 15h2v1h-2zM12 15h4v1h-4zM20 15h3v1h-3zM25 15h1v1h-1zM28 15h2v1h-2zM31 15h1v1h-1zM33 15h2v1h-2zM3 16h2v1h-2zM6 16h3v1h-3zM13 16h1v1h-1zM15 16h5v1h-5zM22 16h2v1h-2zM27 16h2v1h-2zM30 16h2v1h-2zM33 16h1v1h-1zM2 17h3v1h-3zM6 17h1v1h-1zM9 17h3v1h-3zM15 17h1v1h-1zM18 17h1v1h-1zM21 17h1v1h-1zM25 17h1v1h-1zM27 17h1v1h-1zM30 17h3v1h-3zM34 17h1v1h-1zM3 18h1v1h-1zM8 18h1v1h-1zM10 18h1v1h-1zM13 18h1v1h-1zM17 18h1v1h-1zM19 18h3v1h-3zM24 18h4v1h-4zM29 18h3v1h-3zM34 18h1v1h-1zM2 19h1v1h-1zM7 19h1v1h-1zM9 19h1v1h-1zM11 19h4v1h-4zM17 19h2v1h-2zM20 19h3v1h-3zM25 19h1v1h-1zM28 19h1v1h-1zM31 19h2v1h-2zM34 19h1v1h-1zM3 20h1v1h-1zM5 20h1v1h-1zM8 20h2v1h-2zM11 20h1v1h-1zM13 20h9v1h-9zM24 20h2v1h-2zM28 20h2v1h-2zM31 20h2v1h-2zM34 20h1v1h-1zM7 21h1v1h-1zM9 21h3v1h-3zM15 21h1v1h-1zM18 21h1v1h-1zM22 21h1v1h-1zM24 21h1v1h-1zM26 21h2v1h-2zM30 21h4v1h-4zM2 22h1v1h-1zM4 22h2v1h-2zM8 22h3v1h-3zM12 22h2v1h-2zM15 22h1v1h-1zM17 22h1v1h-1zM19 22h1v1h-1zM21 22h1v1h-1zM24 22h1v1h-1zM26 22h2v1h-2zM29 22h3v1h-3zM34 22h1v1h-1zM2 23h1v1h-1zM4 23h1v1h-1zM7 23h1v1h-1zM9 23h1v1h-1zM12 23h1v1h-1zM14 23h2v1h-2zM19 23h3v1h-3zM24 23h4v1h-4zM29 23h4v1h-4zM2 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM14 24h3v1h-3zM19 24h1v1h-1zM23 24h2v1h-2zM28 24h1v1h-1zM32 24h2v1h-2zM2 25h1v1h-1zM4 25h1v1h-1zM6 25h2v1h-2zM9 25h1v1h-1zM12 25h7v1h-7zM20 25h2v1h-2zM25 25h3v1h-3zM31 25h3v1h-3zM2 26h2v1h-2zM5 26h6v1h-6zM12 26h1v1h-1zM15 26h2v1h-2zM21 26h2v1h-2zM25 26h7v1h-7zM33 26h1v1h-1zM10 27h2v1h-2zM13 27h2v1h-2zM16 27h3v1h-3zM20 27h2v1h-2zM23 27h2v1h-2zM26 27h1v1h-1zM30 27h1v1h-1zM32 27h1v1h-1zM34 27h1v1h-1zM2 28h7v1h-7zM11 28h1v1h-1zM13 28h2v1h-2zM17 28h4v1h-4zM22 28h2v1h-2zM25 28h2v1h-2zM28 28h1v1h-1zM30 28h1v1h-1zM32 28h2v1h-2zM2 29h1v1h-1zM8 29h1v1h-1zM11 29h1v1h-1zM13 29h2v1h-2zM16 29h1v1h-1zM18 29h1v1h-1zM20 29h2v1h-2zM24 29h3v1h-3zM30 29h3v1h-3zM2 30h1v1h-1zM4 30h3v1h-3zM8 30h1v1h-1zM11 30h3v1h-3zM15 30h2v1h-2zM19 30h2v1h-2zM26 30h6v1h-6zM33 30h2v1h-2zM2 31h1v1h-1zM4 31h3v1h-3zM8 31h1v1h-1zM11 31h1v1h-1zM16 31h1v1h-1zM20 31h3v1h-3zM25 31h3v1h-3zM29 31h6v1h-6zM2 32h1v1h-1zM4 32h3v1h-3zM8 32h1v1h-1zM12 32h2v1h-2zM16 32h2v1h-2zM21 32h1v1h-1zM23 32h1v1h-1zM27 32h1v1h-1zM29 32h2v1h-2zM32 32h3v1h-3zM2 33h1v1h-1zM8 33h1v1h-1zM12 33h1v1h-1zM14 33h2v1h-2zM17 33h2v1h-2zM22 33h1v1h-1zM25 33h1v1h-1zM29 33h4v1h-4zM2 34h7v1h-7zM10 34h1v1h-1zM12 34h2v1h-2zM15 34h2v1h-2zM19 34h1v1h-1zM21 34h2v1h-2zM24 34h3v1h-3zM28 34h2v1h-2zM33 34h1v1h-1z"/></svg>';
-const fresh=()=>({words:DEFAULT_WORDS.map(w=>({...w})),example:false,boxes:{},post:{},speed:{},stamps:{},mode:'pre',icons:'photo',iconsV:2,scores:{},groups:[0,0],seat:'',mywords:[],self:'',next:'',absent:[],party:null,planV:5,phases:DEFAULT_PHASES.map(p=>({...p}))});
+const fresh=()=>({words:DEFAULT_WORDS.map(w=>({...w})),example:false,boxes:{},post:{},speed:{},stamps:{},mode:'pre',icons:'photo',iconsV:2,scores:{},groups:[0,0],seat:'',mywords:[],self:'',next:'',absent:[],party:null,planV:6,phases:DEFAULT_PHASES.map(p=>({...p}))});
 function load(){
   try{const s=JSON.parse(localStorage.getItem(KEY)||'null');
     if(s&&typeof s==='object'&&!Array.isArray(s)){const f=fresh();const o=Object.assign(f,s);
@@ -760,7 +760,7 @@ function load(){
       if(!Array.isArray(o.groups))o.groups=[0,0];
       if(s.iconsV!==2){o.icons='photo';o.iconsV=2;}
       /* devices that saved the old six-phase timer get the lesson-plan v2 phases once */
-      if(s.planV!==5){o.phases=fresh().phases;delete o.timer;o.planV=5;}
+      if(s.planV!==6){o.phases=fresh().phases;delete o.timer;o.planV=6;}
       return o;}
   }catch(e){}
   return fresh();
@@ -769,6 +769,8 @@ const S=load();
 /* devices that still hold the pre-passport sample list get the passport words once */
 if(S.example){S.words=DEFAULT_WORDS.map(w=>({...w}));S.example=false;S.boxes={};S.post={};save();}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+/* Wordwall assignment link: the one saved in the lesson site's teacher settings on this device, else the default */
+function wwLink(){try{const o=JSON.parse(localStorage.getItem('dp.links')||'{}');if(o&&/^https:\/\/([a-z0-9-]+\.)*wordwall\.net\//i.test(o.w||''))return o.w;}catch(e){}return 'https://wordwall.net/play/125078/397/409?wwmethod=link';}
 /* seat names: typed in by the teacher and kept only in this browser (never in this file, never uploaded) */
 const NAMES_KEY='lunchboxlab.names.v1';
 const cleanName=v=>String(v??'').replace(/[<>&"'`\\\s]/g,'').slice(0,6);
@@ -951,26 +953,28 @@ function home(){
   <section class="hero"><div class="hero-text"><p class="eyebrow">五甲英語・FOOD FOR ANKITA’S DIWALI PARTY</p><h1>Lunch Box Lab</h1>
     <p class="lede">Ankita 的排燈節派對要開始了！幫派對準備食物：聽、選、說。句型 I want some ___.</p></div>
     <div class="hero-art" aria-hidden="true">${['diya','noodles','apple','dumplings','curry','samosa'].map((k,i)=>`<span class="hf hf${i}" style="--i:${i}">${tile(k,'')}</span>`).join('')}</div></section>
-  <h2 class="sec">今天上課：先看任務，再照 1 → 5 走</h2>
+  <h2 class="sec">今天上課：先看任務，再照 1 → 6 走</h2>
   <div class="bento">
     <a class="cell full taskcell" href="../diwali-party/class.html#s2"><span class="who">揭示任務・大螢幕</span><span class="pic">${tile('diya','🎯')}</span><h2>今天的任務</h2><p>打開上課簡報第 2 頁：幫 Ankita 的派對準備吃的。聽得出是哪一種食物、會說 I want some ___.、會問 Can you count it?</p></a>
     <a class="cell main" href="#spin"><span class="who">教師導學・大螢幕</span><h2><span class="no">1</span>Spin</h2><p>轉輪盤抽一個食物，全班唸兩次，比 ✔ △ ?。不熟的字留在 Box 1，這就是今天的目標。</p><span class="pic">${tile('rice','🍱')}</span></a>
-    <a class="cell" href="#catch"><span class="who">學生自學・iPad</span><span class="pic">${tile('fish','🎧')}</span><h2><span class="no">2</span>Catch</h2><p>只聽不看字，點對的食物。做完把沒聽對的字再聽一次、跟著唸。</p></a>
-    <a class="cell" href="#impostor"><span class="who">教師導學・大螢幕</span><span class="pic">${tile('egg','🕵️')}</span><h2><span class="no">3</span>Impostor</h2><p>全班一起抓內鬼：多了 a／an，或 -s 用錯的字。</p></a>
-    <a class="cell" href="#party"><span class="who">組內共學・一組一台</span><span class="pic">${tile('samosa','🎉')}</span><h2><span class="no">4</span>Party Menu</h2><p>三人各選一種食物帶去派對，再唸給另一組聽。</p></a>
-    <a class="cell" href="#speed"><span class="who">教師導學・大螢幕</span><span class="pic">${tile('chicken','⚡')}</span><h2><span class="no">5</span>Speed Round</h2><p>兩組對抗：抽座號＋抽食物，10 秒說一句 I want some ___.</p></a>
+    <a class="cell" href="${wwLink()}" target="_blank" rel="noopener"><span class="who">學生自學・每人一台</span><span class="pic">${tile('noodles','🧩')}</span><h2><span class="no">2</span>Wordwall</h2><p>學生入口按 1、輸入座號，把單字拖到對的圖片上。老師先在大螢幕示範一題。</p></a>
+    <a class="cell" href="#impostor"><span class="who">教師導學・大螢幕</span><span class="pic">${tile('egg','🕵️')}</span><h2><span class="no">3</span>Impostor</h2><p>全班一起抓內鬼：-s 用錯的字（該加沒加，或不該加卻加了）。都懂了才分組。</p></a>
+    <a class="cell" href="#party"><span class="who">組內共學・一組一台</span><span class="pic">${tile('samosa','🎉')}</span><h2><span class="no">4</span>Party Menu</h2><p>學生入口按 2：三人選三種食物帶去派對，其中一種是印度的。</p></a>
+    <a class="cell" href="../diwali-party/record.html" target="_blank" rel="noopener"><span class="who">組間互學・一組一台</span><span class="pic">${tile('dumplings','🎤')}</span><h2><span class="no">5</span>錄音站</h2><p>學生入口按 3：錄下小組的菜單、看星星，播給另一組聽，有錯就重錄。</p></a>
+    <a class="cell full" href="#speed"><span class="who">教師導學・大螢幕</span><span class="pic">${tile('chicken','⚡')}</span><h2><span class="no">6</span>Speed Round</h2><p>兩組對抗：抽座號＋抽食物，10 秒說一句 I want some ___.</p></a>
   </div>
   <h2 class="sec">延伸練習與老師工具</h2>
   <div class="bento">
+    <a class="cell rice" href="#catch"><span class="who">延伸・iPad</span><span class="pic">${tile('fish','🎧')}</span><h2>Catch</h2><p>只聽不看字，點對的食物。</p></a>
     <a class="cell rice" href="#pack"><span class="who">延伸・iPad</span><span class="pic">${tile('box','🍱')}</span><h2>Pack the Box</h2><p>聽整句，把食物裝進便當。</p></a>
     <a class="cell rice" href="#build"><span class="who">延伸・iPad</span><span class="pic">${tile('hamburger','🧱')}</span><h2>Build It</h2><p>點字卡組出正確句子。</p></a>
     <a class="cell rice" href="#check"><span class="who">延伸・iPad</span><span class="pic">${tile('cake','✅')}</span><h2>Check</h2><p>6 題小檢核：數得出來嗎？選對句子。</p></a>
     <a class="cell rice" href="#card"><span class="who">iPad</span><span class="pic">${tile('tangyuan','🪪')}</span><h2>結果卡</h2><p>分數、印章、自評、下一步。</p></a>
-    <a class="cell rice" href="../diwali-party/download/diwali-plan.pdf" target="_blank" rel="noopener"><span class="who">老師・PDF</span><span class="pic">${tile('cream','🖨️')}</span><h2>列印教案</h2><p>打開 12/28 公開授課教案 PDF，可直接列印或下載。</p></a>
-    <a class="cell rice" href="../diwali-party/download/diwali-plan.docx" download="教案_Diwali_Party_五甲.docx"><span class="who">老師・Word</span><span class="pic">${tile('rice','📝')}</span><h2>教案 Word 檔</h2><p>下載 12/28 公開授課教案 Word 檔，可以修改後再列印。</p></a>
+    <a class="cell rice" href="../diwali-party/download/diwali-plan-nantou.pdf" target="_blank" rel="noopener"><span class="who">老師・PDF</span><span class="pic">${tile('cream','🖨️')}</span><h2>列印教案</h2><p>打開 12/28 公開授課教案（南投縣公版）PDF，可直接列印或下載。</p></a>
+    <a class="cell rice" href="../diwali-party/download/diwali-plan-nantou.docx" download="教案_Diwali_Party_五甲_南投縣公版.docx"><span class="who">老師・Word</span><span class="pic">${tile('rice','📝')}</span><h2>教案 Word 檔</h2><p>下載 12/28 公開授課教案（南投縣公版）Word 檔，填上設計者姓名後再列印。</p></a>
     <a class="cell rice" href="#evidence"><span class="who">老師</span><span class="pic">${tile('naan','📈')}</span><h2>學習證據</h2><p>課前課後 ✔△? 與每人開口次數。</p></a>
     <a class="cell rice" href="#words"><span class="who">老師</span><span class="pic">${tile('apple','✏️')}</span><h2>單字設定</h2><p>換字、可數不可數、角色或 emoji。</p></a>
-    <a class="cell rice" href="#guide"><span class="who">老師</span><span class="pic">${tile('curry','📖')}</span><h2>使用說明</h2><p>Ankita 與中師的分工和英文提示句。</p></a>
+    <a class="cell rice" href="#guide"><span class="who">老師</span><span class="pic">${tile('curry','📖')}</span><h2>使用說明</h2><p>Ankita 與中師的分工和提示句。</p></a>
     <a class="cell full rice" href="#teacher"><span class="who">老師</span><span class="pic">${tile('diya','⏱️')}</span><h2>教師工具</h2><p>40 分鐘分段計時（Ankita 20＋中師 20）、兩組計分、抽座號、學生 QR code。</p></a>
   </div>
   <p class="muted">13 個預設單字、兩個句型和所有鼓勵語都有預錄的示範語音；只有自己新加的字會改用裝置語音。分數和設定只存在這台裝置的瀏覽器。中師與 Ankita 的分工在 <a href="#guide">使用說明</a>。</p>
@@ -1241,7 +1245,7 @@ function party(){
     const w=chosen[k];const good=form(w);const bad=w.count?w.en.trim():w.en.trim()+'s';
     const opts=good===bad?[good]:shuffle([good,bad]);missed=false;
     app.innerHTML=`<div class="view">${head('Party Menu 派對菜單','哪一句才對？三個人討論好再點。')}
-    <div class="hud"><span>第 ${k+1}/${chosen.length} 種食物</span><span>輪到第 ${k+1} 位組員點</span></div>
+    <div class="hud"><span>第 ${k+1}/${chosen.length} 種食物</span><span>隊長點；檢查員先問 Can you count it?</span></div>
     <div class="qpic">${pic(w,'q')}</div>
     <div class="row center" style="flex-direction:column;align-items:stretch;max-width:520px;margin:0 auto;width:100%">${opts.map(o=>`<button class="btn big" data-o="${esc(o)}">I want some ${esc(o)}.</button>`).join('')}</div>
     <div class="explain" id="pm-fb" hidden></div></div>`;
@@ -1268,15 +1272,17 @@ function party(){
   };
   const menuView=isNew=>{
     clearView();
-    if(isNew){S.party={group,foods:chosen.map(w=>w.en),first};S.scores.partyFirst=first;S.scores.partyTotal=chosen.length;save();sfx.win();confetti();stamp('party');later(()=>say('Great job!'),300);}
+    if(isNew){S.party={group,foods:chosen.map(w=>w.en),first,at:Date.now()};S.scores.partyFirst=first;S.scores.partyTotal=chosen.length;save();sfx.win();confetti();stamp('party');later(()=>say('Great job!'),300);}
     const title=group?`Group ${group}’s Party Menu`:'Our Party Menu';
     app.innerHTML=`<div class="view">${head('🎉 '+esc(title),'這是我們要帶去 Ankita 排燈節派對的食物。')}
     <div class="panel center">${plate()}
       <div class="menu-list">${chosen.map((w,i)=>`<button class="menu-item" data-say="${esc(sentence(w))}"><span class="pm-no">${i+1}</span>${pic(w,'chip')}<span>${esc(sentence(w))}</span><span style="margin-left:auto">🔊</span></button>`).join('')}</div>
       <p class="muted">第一次就選對：${first}/${chosen.length}</p>
     </div>
-    <section class="panel"><h2>組間互學：唸給另一組聽</h2>
-      <p>把 iPad 舉起來，一人唸一句。聽的那一組回答：</p>
+    <section class="panel"><h2>下一步：錄音站</h2>
+      <p>報告員帶大家把菜單唸一次。等老師說「開始」，再按下面的按鈕（或回學生入口按 3），一人錄一句。</p>
+      <div class="row center"><a class="btn primary big" id="pm-rec" href="../diwali-party/record.html" style="text-decoration:none;display:inline-flex;align-items:center">🎤 去錄音站 →</a></div>
+      <p>聽另一組的錄音時，這樣回答：</p>
       <p class="pm-reply">Yummy! I like your ___.</p>
       <p class="muted">把 ___ 換成你聽到的食物，例如 ${esc(form(chosen[0]))}。</p></section>
     <div class="row center"><button class="btn" id="pm-again">重新選一次</button><a class="btn" href="#home" style="text-decoration:none;display:inline-flex;align-items:center">回首頁</a></div>
@@ -1284,8 +1290,9 @@ function party(){
     $$('[data-say]').forEach(b=>b.onclick=()=>say(b.dataset.say));
     $('#pm-again').onclick=()=>{chosen=[];first=0;pickView();};
   };
-  /* a finished menu survives a reload or a sleeping iPad */
-  const saved=S.party&&Array.isArray(S.party.foods)?S.party.foods.map(en=>ws.find(w=>w.en===en)).filter(Boolean):[];
+  /* a finished menu survives a reload or a sleeping iPad, but only for 30 minutes: one left over from a practice lesson or from testing must not let a group skip the task */
+  const fresh=S.party&&Date.now()-(+S.party.at||0)<30*60*1000;
+  const saved=fresh&&Array.isArray(S.party.foods)?S.party.foods.map(en=>ws.find(w=>w.en===en)).filter(Boolean):[];
   if(saved.length===3){chosen=saved;first=+S.party.first||0;menuView(false);}else pickView();
 }
 
@@ -1344,16 +1351,21 @@ function speed(){
 }
 
 /* ---------- impostor ---------- */
-function makeImpostor(){
-  const w=pick(words());const like=Math.random()<.5;const frame=like?['I','like']:['I','want','some'];
+/* Impostor uses this lesson's sentence and rule only: "I want some ___." with -s missing or added.
+   kind: 'miss' = countable word without -s, 'extra' = uncountable word with -s, otherwise random (one in four has no impostor). */
+function makeImpostor(kind){
+  const frame=['I','want','some'];
+  const all=words();
+  const canMiss=all.filter(w=>w.count&&form(w)!==w.en.trim());const canExtra=all.filter(w=>!w.count);
+  const pool=kind==='miss'&&canMiss.length?canMiss:kind==='extra'&&canExtra.length?canExtra:all;
+  const w=pick(pool);
   const good=[...frame,form(w)];
   const ok={tokens:good,bad:-1,w,good,why:'整句都對，沒有內鬼！'};
-  if(Math.random()<.25)return ok;
+  if(pool===all&&Math.random()<.25)return ok;
   if(w.count){
     if(form(w)===w.en.trim())return ok;
     return {tokens:[...frame,w.en.trim()],bad:frame.length,w,good,why:`內鬼是 ${esc(w.en)}：${rule(w)}`};
   }
-  if(like){const a=art(w.en);return {tokens:['I','like',a,w.en.trim()],bad:2,w,good,why:`內鬼是 ${a}：${rule(w)}`};}
   return {tokens:[...frame,w.en.trim()+'s'],bad:3,w,good,why:`內鬼是 ${esc(w.en)}s：${rule(w)}`};
 }
 function impostor(){
@@ -1362,8 +1374,8 @@ function impostor(){
   const round=()=>{
     clearView();stopVoice();
     if(r>=ROUNDS)return end();
-    r++;item=makeImpostor();if(r===1)say('Find the impostor!');
-    app.innerHTML=`<div class="view">${head('Impostor 抓內鬼','每句最多一個內鬼：多了 a／an，或 -s 用錯。點那個字把它丟出去；整句都對就按「沒有內鬼」。')}
+    r++;item=makeImpostor(r===1?'miss':r===2?'extra':'');if(r===1)say('Find the impostor!');
+    app.innerHTML=`<div class="view">${head('Impostor 抓內鬼','每句最多一個內鬼：-s 用錯的字（該加沒加，或不該加卻加了）。點那個字把它丟出去；整句都對就按「沒有內鬼」。')}
     <div class="hud"><span>第 ${r}/${ROUNDS} 句</span><span>抓對 <b>${pts}</b></span></div>
     <div class="qpic">${pic(item.w,'q')}</div>
     <div class="tokens">${item.tokens.map((t,i)=>`<button class="tok" data-i="${i}">${esc(t)}</button>`).join('')}<span class="dot">.</span></div>
@@ -1762,11 +1774,11 @@ function guide(){
   const P=S.phases;const m=i=>P[i]?`${+P[i].min||0} 分`:'';
   const rows=[
     [0,'Ankita 的簡報（大螢幕）','Ankita：Where is India? What is Diwali? Say it with me.','中師切換簡報、遞實物，觀察學生反應。'],
-    [1,'Spin（大螢幕）','中師：今天的任務——幫 Ankita 的派對準備吃的。看到字，比給我看：會了、有點熟、還是還不熟。','開 Spin 按 ⛶ 全螢幕。轉 4 個字，全班唸兩次，按 ✔ △ ? 分盒子。'],
+    [1,'Spin（大螢幕）','中師：今天的任務——幫 Ankita 的派對準備吃的。看到字，比給我看：會了、有點熟、還是還不熟。','開 Spin 按 ⛶ 全螢幕。轉 3 個字，全班唸兩次，按 ✔ △ ? 分盒子。'],
     [2,'Wordwall（每人一台 iPad，學生入口按 1）','中師：先不要動，看老師做一次。……好，拿起 iPad，按 1 號。','先在大螢幕示範一題。巡視時看 Wordwall 結果頁，結束時把錯最多的字全班再唸。Ankita 到學生旁邊聽發音。'],
     [3,'Impostor（大螢幕）','中師：apples 數得出來，加 s；rice 數不出來，不加。Can you count it? 來抓內鬼。','中文一句規則：數得出來的加 s，數不出來的不加。大螢幕全班一起抓 2 句，確定都懂了再進 Party Menu。'],
     [4,'Party Menu（一組一台 iPad）','中師：一組一台。選三樣食物，其中一樣要是印度的。','選錯時畫面會問 Can you count it?，請學生自己再想，老師先不給答案。'],
-    [5,'錄音站（學生入口按 3）','中師：按加號選食物、按麥克風、說那一句、按停止、看星星；三個人說完按發布。……B 組，說出一樣他們選的食物：Yummy! I like your ___.','每人錄一句，電腦用語音辨識給星星、少了 s 會問 Can you count it?；按「播放全組」給另一組聽，另一組回應、Checker 檢查，有錯就重錄。Ankita 回答 Thank you!'],
+    [5,'錄音站（學生入口按 3）','中師：畫面上已經有你們的菜單。一人按一個麥克風、說那一句、按停止、看星星；三個人說完按發布。……B 組，說出一樣他們選的食物：Yummy! I like your ___.','錄音站會帶入這一組在 Party Menu 選的三樣食物（要換可以按 ＋）。每人錄一句，電腦用語音辨識給星星、少了 s 會問 Can you count it?；按「播放全組」給另一組聽，另一組回應、Checker 檢查，有錯就重錄。Ankita 回答 Thank you!'],
     [6,'Speed Round（大螢幕）','中師：1、3、5 號一隊，2、4、6 號一隊。抽到的人十秒內說：I want some ___.','點上方選單的 Speed → 按「🎲 抽一位」→ 10 秒內說出句子 → 說對按 ✓。每人至少一次。下課前每人對 Ankita 說 I want some ___!']
   ];
   app.innerHTML=`<div class="view">${head('使用說明 Teacher guide','Ankita 主教前 20 分鐘（簡報），中師用四學（教師導學、學生自學、組內共學、組間互學）帶後 20 分鐘。下表是每一段用哪一站、說哪一句，時間跟著「教師工具」裡設定的分鐘數。')}
@@ -1780,10 +1792,10 @@ function guide(){
     <p class="muted">這一節課不是「練習單字」，而是「幫 Ankita 的排燈節派對準備食物」：有真實的目的、要做決定、要和同學合作、最後有成品（菜單）可以說給別人聽。下表說明每一段對應的素養、理論與可看的學習證據。</p>
     <div class="guide" tabindex="0" role="region" aria-label="素養與教學理論對照表"><table><thead><tr><th>活動</th><th>學生做什麼（素養導向任務）</th><th>英語文核心素養</th><th>教學理論依據</th><th>學習證據在哪裡看</th></tr></thead><tbody>
     <tr><td><b>Spin</b> 轉盤＋✔ △ ?</td><td>聽、跟著唸，用手勢說出自己會不會；全班決定今天的目標字（Box 1）。</td><td>英-E-A1</td><td>形成性評量與自我評量（Black &amp; Wiliam, 1998）；全身反應（Asher, 1969）；「還沒會」而不是「不會」的成長式說法（Dweck, 2006）。</td><td>「學習證據」頁：課前、課後每個字從 ? → △ → ✔ 的變化。</td></tr>
-    <tr><td><b>Catch</b> 聽力接接樂</td><td>只聽不看字，點出聽到的食物；還沒會的字會比較常出現。</td><td>英-E-B1、英-E-A1、英-E-B2</td><td>可理解的輸入、先聽後說（Krashen, 1982）；提取練習與間隔重複（Roediger &amp; Karpicke, 2006）。</td><td>Catch 最高分；結果卡「我想再練的字」。</td></tr>
+    <tr><td><b>Catch</b> 聽力接接樂（延伸）</td><td>只聽不看字，點出聽到的食物；還沒會的字會比較常出現。</td><td>英-E-B1、英-E-A1、英-E-B2</td><td>可理解的輸入、先聽後說（Krashen, 1982）；提取練習與間隔重複（Roediger &amp; Karpicke, 2006）。</td><td>Catch 最高分；結果卡「我想再練的字」。</td></tr>
     <tr><td><b>Impostor</b> 抓內鬼</td><td>小組任務前，全班先用兩個例子說出規則，再一起找出錯的那個字；都懂了才分組。</td><td>英-E-B1</td><td>逐步釋放責任：先示範、引導，再放手給小組（Pearson &amp; Gallagher, 1983）；形成性評量：先確認理解再往下（Black &amp; Wiliam, 1998）。</td><td>Impostor 抓對題數；Check 離場 6 題。</td></tr>
     <tr><td><b>Party Menu</b> 派對菜單</td><td>三人一組一台 iPad：每人選一種食物，至少一種來自印度，再一起決定 I want some ___. 的正確說法。</td><td>英-E-B1、英-E-C2、英-E-C3</td><td>任務型教學（Willis, 1996；Ellis, 2003）；鷹架與近側發展區（Vygotsky, 1978；Wood, Bruner &amp; Ross, 1976）：答錯只問 Can you count it?，不直接給答案；合作學習（Johnson &amp; Johnson）、四學中的組內共學。</td><td>「第一次就選對」幾種；完成的菜單畫面；「學習證據」頁的小組表現觀察（? △ ✔）；老師在組別間聽到的對話。</td></tr>
-    <tr><td><b>菜單分享</b>（組間互學）</td><td>兩組互相唸菜單，聽的人回答 Yummy! I like your ___.</td><td>英-E-B1、英-E-C2</td><td>互動與意義協商、同儕回饋；四學中的組間互學。</td><td>Speed Round 的「每位同學的開口次數」；現場錄影或筆記。</td></tr>
+    <tr><td><b>錄音站</b>（組間互學）</td><td>每人錄下菜單裡的一句、看星星；播給另一組聽，聽的人回答 Yummy! I like your ___.，檢查員檢查有沒有少 s，有錯就重錄。</td><td>英-E-B1、英-E-B2、英-E-C2</td><td>互動與意義協商、同儕回饋；即時回饋後修正；四學中的組間互學。</td><td>錄音站「老師看結果」：每人第一次與最後的分數、錄了幾次，可重播。</td></tr>
   <tr><td><b>Speed Round</b> 總結檢核</td><td>兩組對抗：抽到座號的同學 10 秒內說出 I want some ___.；時間到，全班跟著示範句一起唸。下課前每人對 Ankita 說一句。</td><td>英-E-B1、英-E-C2</td><td>輸出假說：開口說，才會發現自己哪裡還不會（Swain, 1985）；提取練習（Roediger &amp; Karpicke, 2006）；次數最少的人先被抽到，說不出來時有全班示範接住，降低焦慮（Krashen, 1982）。</td><td>Speed Round「每位同學的開口次數」與兩組分數；離場句現場聆聽。</td></tr>
     <tr><td><b>全程</b>圖像、聲音、動畫</td><td>示範語音配實物照片；角色與特效只在答對、答錯、過關時短暫出現，不蓋住題目、不用等它播完。</td><td>英-E-A1</td><td>多媒體學習認知理論（Mayer, 2009）：圖＋聲音、少量文字、去掉會分心的東西；雙碼理論（Paivio, 1986）；正向情緒設計（Um et al., 2012）；自我決定理論（Deci &amp; Ryan, 2000）：用印章看見自己的進步，不排名。</td><td>印章卡；教師工具可一鍵關閉動畫特效。</td></tr>
     </tbody></table></div>

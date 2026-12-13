@@ -246,7 +246,7 @@ last = [p for p in doc.paragraphs if p.text.strip().startswith('分數轉換')][
 fill_after = doc.add_paragraph(); last._element.addnext(fill_after._element)
 end_el = fill_after._element
 new_par(end_el, R['note'], 11)
-new_par(end_el, '附錄(二) 形成性評量規準（對應六項學習目標）', 14, True)
+new_par(end_el, '附錄(二) 形成性評量規準（對應六項學習目標）', 14, True).paragraph_format.page_break_before = True  # 從新的一頁開始：接在附錄(一) 的浮動表格後面時，LibreOffice 會把這張表壓到頁尾、後面幾列不見
 new_par(end_el, D['rubricNotes'][0], 12, indent=24)
 new_table(end_el, [['學習目標', '精熟（3 分）', '基礎（2 分）', '待加強（1 分）', '評量方式與證據']] + D['rubric'], [2.0, 3.8, 3.4, 3.2, 3.8])
 for s in D['rubricNotes'][1:]:
@@ -261,10 +261,10 @@ for i, s in enumerate(D['watch'], 1):
 new_par(end_el, '（二）議課題綱', 12, True)
 for i, s in enumerate(D['questions'], 1):
     new_par(end_el, f'{i}. {s}', 12)
-new_par(end_el, '（三）觀課紀錄表指標對照', 12, True)
+new_par(end_el, '（三）觀課紀錄表指標對照', 12, True).paragraph_format.keep_with_next = True
 new_table(end_el, [['指標', '本節課的具體表現']] + D['obs1'], [5.2, 11.0])
-new_par(end_el, '（四）數位學習觀課表對照', 12, True)
-new_table(end_el, [['項目', '本節課的對應']] + D['obs2'], [3.4, 12.8])
+new_par(end_el, '（四）數位學習觀課表對照', 12, True).paragraph_format.keep_with_next = True
+new_table(end_el, [['項目', '本節課的對應']] + D['obs2'], [3.4, 12.8], keep=True)  # 小表格整張同一頁，不要最後一列落單
 end_el.getparent().remove(end_el)
 
 # 頁尾：教案內碼＋第 X 頁，共 Y 頁（原檔沒有頁尾；內碼和 plan.html 的 plan-code 一樣）
