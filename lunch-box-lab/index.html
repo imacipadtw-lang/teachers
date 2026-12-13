@@ -375,6 +375,9 @@ details.panel>summary{cursor:pointer;font-weight:800;font-size:18px}
 .pm-food .lbl{font-family:var(--display);font-weight:800;font-size:clamp(13px,1.9vw,18px);line-height:1.1;color:var(--nori)}
 .pm-food.on{border-color:var(--good);background:var(--good-bg)}
 .pm-food .tag{position:absolute;top:5px;left:5px;font:800 10px/1.5 var(--body);letter-spacing:.06em;background:var(--egg);color:#24190A;border-radius:999px;padding:0 6px}
+.pm-grid.need-india .pm-food.pm-india:not(.on){border-color:var(--egg);animation:pmcall 1s ease-in-out infinite}
+@keyframes pmcall{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.pm-why{text-align:center;font-weight:700;color:var(--warn)}
 .pm-many{display:flex;gap:10px;justify-content:center;align-items:center}
 .pm-many .ico{width:clamp(56px,9vw,84px)}
 .pm-many .emo{font-size:48px}
@@ -2121,18 +2124,20 @@ function party(){
   const pickView=()=>{
     clearView();
     const hasIndia=!needIndia||chosen.some(fromIndia);const full=chosen.length===3;
-    const msg=!full?`再選 ${3-chosen.length} 種。Choose ${3-chosen.length} more.`:!hasIndia?'還少一種印度食物。Add one food from India!':'選好了！Ready!';
+    const msg=!full?`再選 ${3-chosen.length} 種。Choose ${3-chosen.length} more.`:!hasIndia?'還少一種印度食物。點掉一種，換成有 INDIA 標籤的。Add one food from India!':'選好了！Ready!';
+    const why=!full?'先選滿 3 種，才能按下一步。':!hasIndia?`還少一種印度食物（${ws.filter(fromIndia).map(w=>esc(w.en)).join('、')}），所以還不能按。`:'';
     app.innerHTML=`<div class="view">${head('Party Menu 派對菜單','Ankita 的排燈節派對要開始了。三個人一組，一人選一種食物帶去派對，至少一種要是印度食物。')}
     <div class="row"><b>我們是</b><div class="seg" role="group" aria-label="我們是哪一組">${['A','B'].map(g=>`<button data-g="${g}" aria-pressed="${group===g}">${g} 組</button>`).join('')}</div><span class="muted">點食物會唸出來；再點一次可以取消。</span></div>
     ${plate()}
     <p class="feedback ${full&&hasIndia?'good':''}" id="pm-msg" aria-live="polite">${msg}</p>
-    <div class="pm-grid">${ws.map((w,i)=>`<button class="pm-food ${chosen.includes(w)?'on':''}" data-i="${i}" aria-pressed="${chosen.includes(w)}">${fromIndia(w)?'<span class="tag">INDIA</span>':''}${pic(w,'opt')}<span class="lbl">${esc(w.en)}</span></button>`).join('')}</div>
-    <div class="row center"><button class="btn primary big" id="pm-next" ${full&&hasIndia?'':'disabled'}>下一步：說說看 →</button></div>
+    <div class="pm-grid${full&&!hasIndia?' need-india':''}">${ws.map((w,i)=>`<button class="pm-food ${chosen.includes(w)?'on':''}${fromIndia(w)?' pm-india':''}" data-i="${i}" aria-pressed="${chosen.includes(w)}">${fromIndia(w)?'<span class="tag">INDIA</span>':''}${pic(w,'opt')}<span class="lbl">${esc(w.en)}</span></button>`).join('')}</div>
+    <div class="row center"><button class="btn primary big" id="pm-next" ${full&&hasIndia?'':'disabled'} aria-describedby="pm-why">下一步：說說看 →</button></div>
+    <p class="pm-why" id="pm-why"${why?'':' hidden'}>${why}</p>
     </div>`;
     $$('.seg [data-g]').forEach(b=>b.onclick=()=>{group=b.dataset.g;pickView();});
     $$('.pm-food').forEach(b=>b.onclick=()=>{const w=ws[+b.dataset.i];
       if(chosen.includes(w)){chosen=chosen.filter(x=>x!==w);pickView();return;}
-      if(chosen.length>=3){sfx.bad();$('#pm-msg').textContent='已經 3 種了。先點掉一種，再換別的。';return;}
+      if(chosen.length>=3){sfx.bad();$('#pm-msg').textContent=hasIndia?'已經 3 種了。先點掉一種，再換別的。':'已經 3 種了，可是還少一種印度食物。先點掉一種，再選有 INDIA 標籤的。';return;}
       chosen=[...chosen,w];stopVoice();say(w.en);pickView();});
     $('#pm-next').onclick=()=>{k=0;first=0;formView();};
   };
