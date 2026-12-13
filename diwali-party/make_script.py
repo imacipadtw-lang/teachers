@@ -34,13 +34,12 @@ STEPS = [
     ("chk", "Spin 畫面按「🆕 新的一節課」兩下清掉舊紀錄；有人請假，到 Lunch Box Lab「教師工具」點掉座號。"),
     ("chk", "上課那台電腦的 Lunch Box Lab「教師工具 → 抽座號」六個座號下面都有名字（沒有就打開「座號的名字」填上；名字只存在那台電腦）。"),
     ("chk", "和 Ankita 對好：她講到 20:00，交棒句 <i>What food should we bring to the party?</i>；後 20 分鐘她當派對主人、發音示範、裁判。"),
-    ("tip", "這一節我用中文上課。英語只出現在今天要學的東西上：13 個食物、<i>I want some ___.</i>、<i>Can you count it?</i>，加上「口令」分頁那 10 句孩子本來就聽得懂的話。"),
    ]),
- dict(id="core", label="口令", kicker="整節課", title="只有這 10 句用英語", core=True,
-   note="其他指令都用中文說。這 10 句孩子平常就在聽，配上固定的動作，不用翻譯。按 ▶ 可以聽發音。", rows=[]),
+ dict(id="core", label="口令", kicker="整節課", title="10 句固定口令", core=True,
+   note="這 10 句孩子平常就在聽，配上固定的動作，不用翻譯。按 ▶ 可以聽發音。", rows=[]),
  dict(id="words", label="單字", kicker="13 個食物", title="今天的字和句子", words=True,
    note="每個字有兩個按鈕：單字、整句。上課時孩子在 iPad 上聽到的是同一個聲音。", rows=[]),
- dict(id="s0", label="0:00 外師", kicker="0:00–20:00", title="Ankita 主教，我協助", note="她的簡報第 1–24 頁。這 20 分鐘是全英語，我不翻譯。",
+ dict(id="s0", label="0:00 外師", kicker="0:00–20:00", title="Ankita 主教，我協助", note="她的簡報第 1–24 頁，我在旁協助。",
    rows=[
     ("do", "站在學生側後方：幫忙換頁、遞實物。孩子聽不懂時，我用動作、指圖片幫他，不出聲翻譯。"),
     ("do", "順便記下兩位最需要幫忙的孩子，22:00 學生自學時先走到他們旁邊。"),
@@ -199,10 +198,9 @@ STEPS = [
     ("two", "Wordwall|學生自學。每個孩子做完，我在結果頁馬上看到誰、哪個字錯，當場決定再教哪個字。"),
     ("two", "錄音站|組間互學。這是我自己做的網頁：孩子錄一句，電腦馬上用語音辨識聽，給星星，少了 s 會問 Can you count it?。錄好播給另一組聽，另一組給意見，有錯就重錄；「老師看結果」看得到每個人第一次和最後的分數。"),
     ("two", "四學怎麼排|這 20 分鐘是科技輔助自主學習，四學都有。教師導學出現三次：一開始定目標（Spin）、學生自學之後教規則（Can you count it?）、最後總結（Speed Round 和回頭看）。中間是學生自學（Wordwall）、組內共學（Party Menu）、組間互學（錄音站）。規則放在小組之前，是因為這個班要一步一步帶：先全班弄懂，再放手給小組。"),
-    ("h", "常被問的三個問題"),
+    ("h", "常被問的問題"),
     ("two", "科技的角色？|發音、計時、抽籤、記錄，這些交給科技。這樣我才有空做老師才能做的事：看著結果決定下一步教什麼，還有走到那個不敢開口的孩子旁邊。"),
     ("two", "會不會太多軟體？|學生的畫面只有 1、2、3 三個按鈕，每個工具只做一件事，而且我都先示範一次。"),
-    ("two", "為什麼用中文上課？|這個班學得慢、iPad 才用幾個月。指令用中文，孩子不用猜老師要他做什麼，力氣可以留給今天要學的那一句英語。英語的輸入，前 20 分鐘有外師全英語，後 20 分鐘每個活動也都有。"),
    ]),
  dict(id="ank", label="Ankita", kicker="For Ankita", title="Your lines after 20:00", note="You lead until 20:00. After that you are the party host. Short, slow sentences.", en=True,
    rows=[
@@ -474,14 +472,13 @@ i{font-style:normal;color:var(--gold)}
   <a class="lk" href="class.html">上課簡報</a>
   <a class="lk" href="plan.html">教案</a>
   <a class="lk" href="./">入口頁</a>
-  <a class="lk" href="script-en.html" style="opacity:.7">全英語版</a>
  </div>
  <div class="rail" role="tablist" aria-label="腳本分頁">
 {{TABS}}
  </div>
 {{PANELS}}
  <div class="bar">
-  <span><span class="hid"><kbd>←</kbd> <kbd>→</kbd> 換分頁・<kbd>空白</kbd> 聽這一段的英語・</span>中文上課，英語只留在要學的字和句子。聲音是合成語音（不是真人錄音）</span>
+  <span><span class="hid"><kbd>←</kbd> <kbd>→</kbd> 換分頁・<kbd>空白</kbd> 聽這一段的英語・</span>聲音是合成語音（不是真人錄音）</span>
   <span>v{{VER}}</span>
  </div>
 </div>

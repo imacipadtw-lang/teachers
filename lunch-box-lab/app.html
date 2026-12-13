@@ -1451,7 +1451,7 @@ function guide(){
     [5,'錄音站（學生入口按 3）','中師：按加號選食物、按麥克風、說那一句、按停止、看星星；三個人說完按發布。……B 組，說出一樣他們選的食物：Yummy! I like your ___.','每人錄一句，電腦用語音辨識給星星、少了 s 會問 Can you count it?；按「播放全組」給另一組聽，另一組回應、Checker 檢查，有錯就重錄。Ankita 回答 Thank you!'],
     [6,'Speed Round（大螢幕）','中師：1、3、5 號一隊，2、4、6 號一隊。抽到的人十秒內說：I want some ___.','點上方選單的 Speed → 按「🎲 抽一位」→ 10 秒內說出句子 → 說對按 ✓。每人至少一次。下課前每人對 Ankita 說 I want some ___!']
   ];
-  app.innerHTML=`<div class="view">${head('使用說明 Teacher guide','Ankita 全英語主教前 20 分鐘（簡報），中師用四學（教師導學、學生自學、組內共學、組間互學）帶後 20 分鐘（中文引導，英語留給要學的句子）。下表是每一段用哪一站、說哪一句，時間跟著「教師工具」裡設定的分鐘數。')}
+  app.innerHTML=`<div class="view">${head('使用說明 Teacher guide','Ankita 主教前 20 分鐘（簡報），中師用四學（教師導學、學生自學、組內共學、組間互學）帶後 20 分鐘。下表是每一段用哪一站、說哪一句，時間跟著「教師工具」裡設定的分鐘數。')}
   <div class="guide" tabindex="0" role="region" aria-label="教學流程表"><table><thead><tr><th>時段 Phase</th><th>用哪一站 Station</th><th>提示句</th><th>操作與分工</th></tr></thead><tbody>
   ${rows.map(([i,st,en,zh])=>`<tr><td><b>${esc(P[i]?P[i].name:'')}</b><br><span class="min">${m(i)}</span></td><td>${esc(st)}</td><td class="en">${esc(en)}</td><td>${esc(zh)}</td></tr>`).join('')}
   </tbody></table></div>
