@@ -633,14 +633,26 @@ C.dumplings=o=>`${defs('g'+o,'#fffdf6','#f6ead2','#d6bf92')}${shadow}
 <path d="M58 250 C 96 188 304 188 342 250" stroke="#c9a96a" stroke-width="7" fill="none" stroke-linecap="round"/>
 ${[[84,214,74,186],[116,196,104,164],[152,186,142,146],[190,182,182,136],[228,184,228,138],[264,192,268,150],[298,206,304,168],[324,224,334,192]].map(([x1,y1,x2,y2])=>`<path d="M ${x1} ${y1} Q ${(x1+x2)/2+4} ${(y1+y2)/2} ${x2} ${y2}" stroke="#c9a96a" stroke-width="5" fill="none" stroke-linecap="round" opacity=".85"/>`).join('')}
 ${gloss(120,268,34,20,-12,.5)}${gloss(250,236,60,14,4,.3)}</g>${face(200,276,.86)}`;
-C.chicken=o=>`${defs('g'+o,'#f9cf8a','#e0943a','#9c5414')}${defs('b'+o,'#ffffff','#f3ede2','#cbbfab')}${shadow}<g filter="url(#ds)">
-<path d="M286 116 L 338 54" stroke="url(#b${o})" stroke-width="30" stroke-linecap="round"/><circle cx="334" cy="36" r="23" fill="url(#b${o})"/><circle cx="360" cy="62" r="23" fill="url(#b${o})"/><path d="M318 30 q 8 -12 22 -10" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".9"/>
-<path d="M306 98 C 322 122 330 170 318 220 C 306 280 250 336 180 338 C 110 340 62 290 64 230 C 66 176 110 140 164 134 C 214 128 262 124 286 100 C 292 94 302 92 306 98 Z" fill="url(#g${o})"/>
-${[[319,151,11],[321,178,10],[317,204,12],[313,229,9],[303,255,9],[286,278,13],[268,299,9],[248,313,11],[225,324,13],[200,333,9],[174,334,13],[148,332,10],[123,323,9],[102,309,9],[84,288,12],[73,264,12],[67,239,9],[70,213,10],[79,188,9],[96,168,13],[117,153,12],[142,141,9],[168,138,13],[193,134,9],[218,130,10],[243,125,13]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#g${o})"/>`).join('')}
-<path d="M272 122 q 14 6 22 -10" stroke="#a85c18" stroke-width="5" fill="none" stroke-linecap="round" opacity=".5"/>
-${[[118,206,10,5,-30],[258,186,11,5,24],[150,300,9,4,12],[270,270,10,5,-42],[200,168,9,4,0],[100,262,8,4,60],[226,312,8,4,-10],[300,216,7,4,80]].map(([x,y,rx,ry,t])=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#ffe6b3" opacity=".8" transform="rotate(${t} ${x} ${y})"/>`).join('')}
-${[[232,296,5],[136,238,4],[288,236,5],[170,196,4],[250,232,4],[118,296,4],[212,206,3],[92,222,3]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#8a4410" opacity=".5"/>`).join('')}
-${gloss(132,192,44,26,-38,.5)}</g>${face(188,252,.92)}`;
+const CHK=(()=>{ // fried drumstick, drawn along a horizontal axis then turned 38 degrees
+  let sd=7;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
+  const h=x=>{if(x<-50)return 90*Math.sqrt(Math.max(0,1-((x+50)/108)**2));const t=Math.min(1,(x+50)/140),sm=3*t*t-2*t*t*t;return 22+68*(1-sm*.98);};
+  const top=[],bot=[];for(let x=-158;x<=90;x+=5){top.push([x,-h(x)]);bot.push([x,h(x)]);}
+  const ring=top.concat([[94,-24],[94,24]],bot.reverse());
+  const out=ring.map(([x,y],k)=>{const n=Math.hypot(x+40,y)||1,b=0;return [x+(x+40)/n*b,y+y/n*b];});
+  let d='M'+out.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join(' L')+'Z';
+  const crumbs=[];const lumps=[];for(let k=0;k<12;k++){const x=-145+rnd()*180,hy=h(x)*.65,y=(rnd()*2-1)*hy;lumps.push([x,y,8+rnd()*7]);}
+  const edge=out.filter((p,k)=>p[0]<72&&k%3===0).map(([x,y])=>{const n=Math.hypot(x+40,y)||1,r=9+rnd()*10;return [x+(x+40)/n*(r*.35),y+y/n*(r*.35),r];});
+  for(let k=0;k<14;k++){const x=-150+rnd()*210,hy=h(x)*.8,y=(rnd()*2-1)*hy;crumbs.push([x,y,4+rnd()*7,rnd()*180]);}
+  return {d,crumbs,lumps,edge};})();
+C.chicken=o=>`${defs('g'+o,'#ffd27e','#df8a30','#934814')}${defs('b'+o,'#ffffff','#f4eee4','#cdbfa8')}${shadow}<g filter="url(#ds)"><g transform="translate(212 196) rotate(-40)">
+<rect x="70" y="-15" width="112" height="30" rx="15" fill="url(#b${o})"/><circle cx="188" cy="-19" r="23" fill="url(#b${o})"/><circle cx="188" cy="19" r="23" fill="url(#b${o})"/>
+<path d="M80 -8 L172 -8" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8"/><circle cx="182" cy="-26" r="7" fill="#fff" opacity=".9"/>
+${CHK.edge.map(([x,y,r])=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r+2.5).toFixed(1)}" fill="#9a4f14"/>`).join('')}<path d="${CHK.d}" fill="#9a4f14" stroke="#9a4f14" stroke-width="5" stroke-linejoin="round"/>
+${CHK.edge.map(([x,y,r])=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="url(#g${o})"/>`).join('')}<path d="${CHK.d}" fill="url(#g${o})"/>
+${CHK.lumps.map(([x,y,r])=>`<circle cx="${(x+2).toFixed(1)}" cy="${(y+3).toFixed(1)}" r="${r.toFixed(1)}" fill="#b4621e" opacity=".25"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r*.86).toFixed(1)}" fill="#f0a64c" opacity=".55"/><circle cx="${(x-r*.3).toFixed(1)}" cy="${(y-r*.35).toFixed(1)}" r="${(r*.32).toFixed(1)}" fill="#ffe1a0" opacity=".6"/>`).join('')}
+${CHK.crumbs.map(([x,y,r,t],k)=>k%3?`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${r.toFixed(1)}" ry="${(r*.55).toFixed(1)}" fill="#ffe3a6" opacity=".75" transform="rotate(${t.toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`:`<path d="M${(x-r).toFixed(1)} ${y.toFixed(1)} q ${r.toFixed(1)} ${(-r*.8).toFixed(1)} ${(2*r).toFixed(1)} 0" stroke="#9a4f14" stroke-width="3" fill="none" stroke-linecap="round" opacity=".55"/>`).join('')}
+<path d="M60 -26 Q 80 -24 92 -22" stroke="#a2561a" stroke-width="4" fill="none" opacity=".5" stroke-linecap="round"/>
+</g>${gloss(128,236,46,24,-38,.5)}</g>${face(168,256,.9)}`;
 C.fish=o=>`${defs('g'+o,'#9fe9ff','#3cc3ea','#1673a6')}${shadow}<g filter="url(#ds)"><path d="M300 200 L 370 130 L 360 200 L 370 270 Z" fill="#2aa4d4"/><ellipse cx="190" cy="200" rx="150" ry="95" fill="url(#g${o})"/>
 <path d="M150 110 q 40 -50 90 0" fill="#2aa4d4" opacity=".8"/>${[0,1,2,3].map(i=>`<path d="M ${230+i*18} ${150+i*10} q 25 50 0 100" stroke="#1673a6" stroke-width="5" fill="none" opacity=".5"/>`).join('')}
 ${gloss(120,150,50,40,-15)}</g>${face(150,205,.95,{eye:1.05})}`;
