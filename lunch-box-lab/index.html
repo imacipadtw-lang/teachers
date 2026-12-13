@@ -1240,8 +1240,8 @@ button.tl-seg{cursor:pointer}
       geo = { cx: w / 2, cy: h * 0.47, R, Ri: R * 0.8 };
       scene.style.setProperty('--R', R.toFixed(1) + 'px'); scene.style.setProperty('--cx', geo.cx.toFixed(1) + 'px'); scene.style.setProperty('--cy', geo.cy.toFixed(1) + 'px');
       /* the backdrop (horizon, floor pattern, glow) is hung on the table, wherever the layout puts it */
-      const rr = root.getBoundingClientRect(), sr = scene.getBoundingClientRect();
-      root.style.setProperty('--tx', (sr.left - rr.left + geo.cx).toFixed(1) + 'px'); root.style.setProperty('--ty', (sr.top - rr.top + geo.cy).toFixed(1) + 'px'); root.style.setProperty('--tr', R.toFixed(1) + 'px');
+      const rr = root.getBoundingClientRect(), sr = scene.getBoundingClientRect(), k = (root.offsetWidth && rr.width / root.offsetWidth) || 1;   /* k: the page may be drawn scaled (fit.js) */
+      root.style.setProperty('--tx', ((sr.left - rr.left) / k + geo.cx).toFixed(1) + 'px'); root.style.setProperty('--ty', ((sr.top - rr.top) / k + geo.cy).toFixed(1) + 'px'); root.style.setProperty('--tr', R.toFixed(1) + 'px');
       layout();
     }
     function layout() {
@@ -1548,6 +1548,627 @@ button.tl-seg{cursor:pointer}
   window.LBLHome = Home;
 })();
 </script>
+<style>/* one screen: fit every game inside the window */
+/* ===== one screen =====
+   body.fit is set by fit.js on landscape screens for the home page and every game.  The view arranges itself inside a box
+   of --fw × --fh; fit.js scales it down if it is still too tall.  Everything here is scoped to body.fit, so portrait
+   phones and the document pages keep the normal scrolling layout. */
+body.embedded .bar{display:none}
+body.embedded main{padding-top:10px}
+body.fit{overflow:hidden}
+body.fit.fit-over{overflow:auto}
+body.fit main{max-width:none;margin:0;padding:0;overflow:hidden}
+body.fit.fit-over main{overflow:visible;height:auto!important}
+body.fit .view{margin:0;padding:10px 0 8px;gap:10px;min-height:var(--fh,0);transform-origin:0 0;overflow:visible;box-sizing:border-box}
+
+/* the heading: one line, the explanation beside it */
+body.fit .vhead{flex-direction:row;flex-wrap:nowrap;align-items:center;gap:4px 16px;min-width:0;flex:none}
+body.fit .vhead h1{font-size:28px;white-space:nowrap;flex:none}
+body.fit .vhead p{font-size:14px;line-height:1.4;max-width:none;flex:1 1 0;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+body.fit .vhead .mission{flex:0 1 auto;font-size:14px;white-space:nowrap;text-align:right}
+body.fit .vhead p+.mission{display:none}
+body.fit .hud{font-size:16px;gap:4px 18px}
+body.fit .hud b{font-size:21px}
+body.fit .feedback{font-size:20px;min-height:0}
+body.fit .panel{padding:14px 16px;gap:8px}
+body.fit .explain{padding:10px 14px;gap:6px}
+
+/* ---------- Spin: the table and its button on the left, the word, the two sentences and the self-rating on the right, the three boxes along the bottom ---------- */
+body.fit .spinv{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto auto auto auto;column-gap:26px;row-gap:8px;align-items:center}
+body.fit .spinv>.vhead{grid-column:1;grid-row:1}
+body.fit .spinv>.vhead p{display:none}
+body.fit .spinv>.sp-modes{grid-column:2;grid-row:1;justify-content:flex-end;flex-wrap:nowrap;font-size:13.5px}
+body.fit .spinv .seg button{min-height:38px;padding:4px 14px}
+body.fit .spinv>.note{grid-column:1/-1;grid-row:2}
+body.fit .spinwrap{display:contents}
+body.fit .wheelbox{grid-column:1;grid-row:3/6;--wsz:min(calc(var(--fh) - 240px),calc(var(--fw)*.4),640px);margin:14px 0 0;align-self:center}
+body.fit .wheelbox.tt{width:min(calc(var(--fw)*.5),780px);height:calc(var(--fh) - 262px);min-height:0;margin:0}
+body.fit .spinv .stage{grid-column:2;grid-row:3/5;align-self:stretch;justify-content:center;padding:8px 16px;border-width:5px;gap:0}
+body.fit .spinv .stage-pic .ico{width:clamp(84px,calc(var(--fh)*.24),240px)}
+body.fit .spinv .stage-pic{font-size:clamp(64px,calc(var(--fh)*.16),170px)}
+body.fit .spinv .stage-word{font-size:clamp(38px,calc(var(--fh)*.105),96px)}
+body.fit .spinv .stage-zh{font-size:clamp(16px,calc(var(--fh)*.034),26px);min-height:1.5em}
+body.fit .spinv>.sp-ctl{grid-column:1;grid-row:6}
+body.fit .spinv>#sp-models{grid-column:2;grid-row:5}
+body.fit .spinv>#sp-mark{grid-column:2;grid-row:6}
+body.fit .spinv .btn{min-height:44px;padding:6px 14px}
+body.fit .spinv .btn.big{font-size:21px;padding:6px 30px}
+body.fit .spinv .btn.model{font-size:18px}
+body.fit .spinv>#sp-boxes{grid-column:1/-1;grid-row:7;gap:8px}
+body.fit .spinv .box{flex-direction:row;align-items:center;gap:10px;padding:5px 12px;border-width:2px;min-height:44px}
+body.fit .spinv .box h3{font-size:15px;white-space:nowrap;gap:8px;flex:none}
+body.fit .spinv .chips{flex:1;gap:4px;min-width:0}
+body.fit .spinv .chip{font-size:13.5px;padding:0 8px;line-height:1.7}
+body.fit .spinv .chip .ico-chip{width:20px;height:20px;vertical-align:-5px}
+body.fit .spinv>.sp-foot{grid-column:1/-1;grid-row:8;font-size:13px;flex-wrap:nowrap;gap:6px}
+body.fit .spinv>.kbdhint{grid-column:1/-1;grid-row:8;justify-self:end;font-size:13px;flex-wrap:nowrap;gap:6px}
+body.fit .spinv>.sp-foot .btn,body.fit .spinv>.kbdhint .btn{min-height:34px;padding:2px 10px;font-size:13px;border-width:1.5px}
+@media (max-width:1060px){body.fit .spinv>.kbdhint .muted{display:none}}
+
+/* ---------- Speed Round: the stage on the left, the two teams and the six seats on the right ---------- */
+body.fit .speedv{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;column-gap:18px;row-gap:8px;align-items:stretch}
+body.fit .speedv>.vhead{grid-column:1/-1;grid-row:1}
+body.fit .speedv>.vhead p{display:none}
+body.fit .speedv>.speedstage{grid-column:1;grid-row:2/4;justify-content:center;padding:8px 16px;border-width:5px;gap:2px}
+body.fit .speedv .seatbadge{font-size:clamp(24px,calc(var(--fh)*.066),50px);padding:0 24px}
+body.fit .speedv .stage-pic .ico{width:clamp(84px,calc(var(--fh) - 390px),300px)}
+body.fit .speedv .stage-pic{font-size:clamp(64px,calc(var(--fh)*.2),170px)}
+body.fit .speedv .frame{font-size:clamp(30px,min(calc(var(--fh)*.115),calc(var(--fw)*.044)),88px)}
+body.fit .speedv .ringwrap{width:clamp(62px,calc(var(--fh)*.14),118px)}
+body.fit .speedv .ringwrap span{font-size:clamp(22px,calc(var(--fh)*.05),40px)}
+body.fit .speedv>.sr-ctl{grid-column:1;grid-row:4;flex-wrap:nowrap;gap:8px}
+body.fit .speedv .btn{min-height:46px;padding:6px 12px;white-space:nowrap}
+body.fit .speedv .btn.big{font-size:20px;padding:6px 22px}
+body.fit .speedv>#sr-teams{grid-column:2;grid-row:2;display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px!important;align-items:stretch}
+body.fit .speedv>#sr-teams span{background:var(--tray);border:3px solid var(--line);border-radius:14px;padding:6px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.3;text-align:center}
+body.fit .speedv>#sr-teams b{font-size:clamp(34px,calc(var(--fh)*.085),60px);line-height:1}
+body.fit .speedv>.sr-panel{grid-column:2;grid-row:3/5;padding:10px 12px;gap:8px;justify-content:flex-start}
+body.fit .speedv>.sr-panel h2{font-size:16px}
+body.fit .speedv>.sr-panel>.muted{font-size:12.5px;line-height:1.45}
+body.fit .speedv .sr-board{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;flex:1;align-content:stretch}
+body.fit .speedv .sr-seat{padding:4px 6px;justify-content:center}
+body.fit .speedv .sr-seat .muted{font-size:13px;line-height:1.3}
+body.fit .speedv .sr-seat b{font-size:clamp(18px,calc(var(--fh)*.04),26px);line-height:1.2}
+
+/* ---------- Party Menu ---------- */
+/* choosing: the plate and the next step on the left, the foods on the right */
+body.fit .pm-pick{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto;column-gap:22px;row-gap:8px;align-items:center}
+body.fit .pm-pick>.vhead{grid-column:1/-1;grid-row:1}
+body.fit .pm-pick>.pm-team{grid-column:1;grid-row:2;font-size:14px;gap:6px 10px}
+body.fit .pm-pick .seg button{min-height:40px;padding:4px 16px}
+body.fit .pm-pick>.lunchbox{grid-column:1;grid-row:3;width:min(100%,calc((var(--fh) - 330px)*2.7),560px);margin-top:12px}
+body.fit .pm-pick>#pm-msg{grid-column:1;grid-row:4;font-size:19px;line-height:1.35}
+body.fit .pm-pick>.pm-nextrow{grid-column:1;grid-row:6}
+body.fit .pm-pick>#pm-why{grid-column:1;grid-row:7;font-size:14px;line-height:1.4;min-height:2.8em}
+body.fit .pm-pick>.pm-grid{grid-column:2;grid-row:2/8;--t:min(calc((var(--fh) - 92px)/3),calc((var(--fw)*8/13 - 46px)/5));grid-template-columns:repeat(5,var(--t));justify-content:center;align-content:center;gap:8px}
+body.fit .pm-pick .pm-food{border-width:3px;border-radius:16px;padding:4px}
+body.fit .pm-pick .pm-food .lbl{font-size:clamp(13px,calc(var(--t)*.13),20px)}
+/* which sentence: the food on the left, the two sentences and the feedback on the right */
+body.fit .pm-form{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);grid-template-rows:auto auto auto minmax(0,1fr);column-gap:22px;row-gap:8px;align-items:center}
+body.fit .pm-form>.vhead,body.fit .pm-form>.hud{grid-column:1/-1}
+body.fit .pm-form>.qpic{grid-column:1;grid-row:3/5}
+body.fit .pm-form>.qpic .ico{width:min(100%,calc(var(--fh) - 150px),360px)}
+body.fit .pm-form>.pm-opts{grid-column:2;grid-row:3;max-width:none!important;margin:0!important}
+body.fit .pm-form>.explain{grid-column:2;grid-row:4;align-self:start}
+body.fit .pm-form .btn.big{font-size:clamp(22px,calc(var(--fh)*.05),34px);padding:8px 20px}
+body.fit .pm-form .explain .say{font-size:clamp(24px,calc(var(--fh)*.052),38px);line-height:1.2}
+body.fit .pm-form .pm-many .ico{width:clamp(44px,calc(var(--fh)*.1),80px)}
+/* the finished menu: ours on the left, the recording station on the right */
+body.fit .pm-menu{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;column-gap:16px;row-gap:8px;align-items:stretch}
+body.fit .pm-menu>.vhead{grid-column:1/-1}
+body.fit .pm-menu>.pm-ours{grid-column:1;grid-row:2;justify-content:center}
+body.fit .pm-menu>.pm-ours .lunchbox{width:min(100%,calc((var(--fh) - 330px)*2.5),460px)}
+body.fit .pm-menu>.pm-nextstep{grid-column:2;grid-row:2;justify-content:center}
+body.fit .pm-menu>.pm-nextstep h2{font-size:22px}
+body.fit .pm-menu>.pm-foot{grid-column:1/-1;grid-row:3}
+body.fit .pm-menu .menu-item{padding:5px 12px;font-size:clamp(18px,calc(var(--fh)*.036),24px);border-width:2px}
+body.fit .pm-menu .menu-item .ico{width:38px;height:38px}
+body.fit .pm-menu .pm-reply{font-size:clamp(22px,calc(var(--fh)*.045),32px)}
+body.fit .pm-menu .btn{min-height:44px}
+
+/* ---------- Impostor, Build It, Check: the question on the left; the explanation opens on the right ---------- */
+body.fit .impv,body.fit .buildv,body.fit .checkv{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:auto;row-gap:10px;align-content:center;justify-items:stretch}
+body.fit .impv>.vhead,body.fit .buildv>.vhead,body.fit .checkv>.vhead,body.fit .impv>.hud,body.fit .buildv>.hud,body.fit .checkv>.hud{grid-column:1/-1}
+body.fit .impv:has(>.explain:not([hidden])),body.fit .buildv:has(>.explain:not([hidden])),body.fit .checkv:has(>.explain:not([hidden])){grid-template-columns:minmax(0,3fr) minmax(0,2fr);column-gap:20px}
+body.fit .impv>*,body.fit .buildv>*,body.fit .checkv>*{grid-column:1}
+body.fit .impv>.explain,body.fit .buildv>.explain,body.fit .checkv>.explain{grid-column:2;grid-row:3/9;align-self:center}
+body.fit .impv .qpic .ico,body.fit .buildv .qpic .ico,body.fit .checkv .qpic .ico{width:clamp(84px,calc(var(--fh) - 400px),260px)}
+body.fit .impv .qpic,body.fit .buildv .qpic,body.fit .checkv .qpic{font-size:clamp(64px,calc(var(--fh)*.18),150px)}
+body.fit .impv .tok,body.fit .buildv .tok{font-size:clamp(28px,calc(var(--fh)*.066),52px)}
+body.fit .explain .say{font-size:clamp(24px,calc(var(--fh)*.05),40px);line-height:1.2}
+body.fit .buildv .slot{min-height:68px}
+body.fit .checkv .k-opts{max-width:560px!important}
+body.fit .checkv .btn.big{font-size:clamp(20px,calc(var(--fh)*.042),28px)}
+
+/* ---------- Catch ---------- */
+body.fit .catchv .opts{--t:min(calc(var(--fh) - 240px),calc((var(--fw) - 36px)/4));grid-template-columns:repeat(4,var(--t));justify-content:center}
+
+/* ---------- the mascot: on a one-screen page it only comes up to react, so it never sits on top of a button ---------- */
+body.fit .mx{width:clamp(84px,9vw,124px);transform:translateY(118%);transition:transform .3s cubic-bezier(.2,.9,.3,1.25)}
+body.fit .mx.p-cheer,body.fit .mx.p-oops,body.fit .mx.p-win,body.fit .mx.p-wave,body.fit .mx:has(.mx-bubble.on){transform:none}
+
+/* ---------- home ----------
+   The timetable and everything under it are drawers (.hsheet).  On a scrolling page they are simply the rest of the page;
+   on a one-screen page the stage fills the window, the 40-minute strip sits under it, and a drawer opens over the stage. */
+.hsheet{display:contents}
+.hs-head,.home-tabs{display:none}
+body.fit[data-view="home"] .view{position:relative;gap:8px}
+body.fit .fest{flex:1 1 0;min-height:0;grid-template-rows:minmax(0,1fr) auto;padding:clamp(10px,1.3vw,20px);gap:8px;border-radius:24px}
+body.fit .fest-scene{min-height:0}
+body.fit .fest-copy{padding-top:clamp(28px,calc(var(--fh)*.09),76px);gap:clamp(4px,calc(var(--fh)*.016),12px);justify-content:center}
+body.fit .fest h1{font-size:clamp(34px,min(5.1vw,calc(var(--fh)*.105)),72px)}
+body.fit .fest-lede{font-size:clamp(16px,min(2.15vw,calc(var(--fh)*.042)),27px);line-height:1.4}
+body.fit .fest-btn{font-size:clamp(15px,calc(var(--fh)*.03),19px);padding:clamp(6px,calc(var(--fh)*.016),11px) 20px}
+body.fit .lampb{width:clamp(32px,min(4.3vw,calc(var(--fh)*.078)),56px);padding-bottom:20px}
+body.fit .lampb b{font-size:13.5px}
+body.fit .fest-card{padding:9px 16px 9px 22px;gap:4px 20px;border-radius:18px}
+body.fit .fc-no{width:46px;height:46px;font-size:27px}
+body.fit .fc-v{font-size:13.5px;line-height:1.42}
+body.fit .fc-go{padding:10px 16px;font-size:17px}
+body.fit .plan{flex:none;flex-direction:row;align-items:center;gap:12px}
+body.fit .plan-head{display:none}
+body.fit .plan>.tl{flex:1;min-width:0;gap:2px}
+body.fit .plan>.tl .tl-legend{display:none}
+body.fit .plan>.tl .tl-strip{height:36px}
+body.fit .plan>.tl .tl-ticks{height:16px;font-size:12px}
+body.fit .home-tabs{display:flex;flex:none;gap:6px;align-self:flex-start}
+body.fit .home-tabs .btn{min-height:36px;padding:2px 12px;font-size:14px;white-space:nowrap}
+body.fit .home-tabs .btn[aria-expanded="true"]{background:var(--nori);color:var(--tray);border-color:var(--nori)}
+body.fit .hsheet{display:none}
+body.fit .view[data-sheet="road"] .hsheet[data-sheet="road"],body.fit .view[data-sheet="more"] .hsheet[data-sheet="more"]{display:flex;flex-direction:column;gap:8px;position:absolute;left:0;right:0;top:8px;bottom:0;z-index:30;
+  background:var(--rice);border:3px solid var(--nori);border-radius:22px;padding:10px 16px 12px;overflow:auto;box-shadow:0 18px 50px rgba(0,0,0,.4)}
+body.fit .hs-head{display:flex;align-items:center;gap:8px 16px;flex:none;min-width:0}
+body.fit .hs-head h2{font-size:21px;white-space:nowrap}
+body.fit .hs-head .tl-legend{flex:1;min-width:0;margin:0;font-size:12.5px;gap:2px 12px}
+body.fit .hs-x{margin-left:auto;min-height:38px;padding:2px 14px;font-size:14px;white-space:nowrap;flex:none}
+/* the timetable drawer: nine rows share the height */
+body.fit .hsheet .bento.road{flex:1 1 0;min-height:0;border-radius:16px}
+body.fit .hsheet .road .cell,body.fit .hsheet .road .prerow{flex:1 1 0;min-height:0;padding:2px 16px 2px 20px;gap:0 18px;grid-template-columns:118px minmax(0,220px) minmax(0,1fr) 44px}
+body.fit .hsheet .road .r-time{font-size:15.5px}
+body.fit .hsheet .road .r-time small{font-size:12px;line-height:1.3}
+body.fit .hsheet .road h2{font-size:20px}
+body.fit .hsheet .road .prerow h2,body.fit .hsheet .road .cell.plain h2{font-size:18px}
+body.fit .hsheet .road .r-what{gap:0}
+body.fit .hsheet .road .r-meta{font-size:12px}
+body.fit .hsheet .road .r-what p{font-size:13.5px;line-height:1.35}
+body.fit .hsheet .road .pic img,body.fit .hsheet .road .pic svg{width:clamp(26px,calc(var(--fh)*.066),46px);height:clamp(26px,calc(var(--fh)*.066),46px)}
+/* the other drawer */
+body.fit .hsheet .sec{font-size:17px!important}
+body.fit .hsheet .bento.rack{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+body.fit .hsheet .rack .cell{padding:6px 10px;gap:8px}
+body.fit .hsheet .rack .pic img,body.fit .hsheet .rack .pic svg{width:36px;height:36px}
+body.fit .hsheet .rack .cell .pic{width:36px}
+body.fit .hsheet .rack h2{font-size:16px}
+body.fit .hsheet .rack p{font-size:12.5px;line-height:1.35}
+body.fit .hsheet .offline{gap:6px}
+body.fit .hsheet .offline .plan-head{display:flex;flex-direction:row;align-items:baseline;gap:12px}
+body.fit .hsheet .offline .btn{min-height:40px;padding:4px 14px}
+body.fit .hsheet .muted,body.fit .hsheet .sec-sub{font-size:13px;line-height:1.5}
+
+/* ---------- Pack the Box (the playing screen has its own stage, pack3d.css; this is for the plain fallback) ---------- */
+body.fit .packwrap{align-items:center}
+body.fit .packwrap .lunchbox{width:min(100%,calc((var(--fh) - 250px)*1.45),520px)}
+body.fit .packwrap .shelf{--t:min(calc((var(--fh) - 150px)/2),calc(var(--fw)/4 - 20px));grid-template-columns:repeat(2,var(--t));justify-content:center}
+body.fit .packwrap .shelf .opt{aspect-ratio:1}
+</style>
+<script>/* One screen.
+   On a landscape screen the home page and every game are laid out inside the window: nothing is cut off at the bottom,
+   so nobody has to scroll or zoom while teaching.  The view is given a box of --fw × --fh (layout px) to arrange itself in
+   (fit.css); if it still does not fit, the whole view is scaled down just enough, the way browser zoom would do it.
+   Pages that are documents (result card, teacher tools, evidence, word list, guide) keep scrolling; the teacher tools
+   use tabs instead (app.html).  Portrait phones keep the normal scrolling page. */
+(function () {
+  'use strict';
+  var DOCS = { card: 1, teacher: 1, evidence: 1, words: 1, guide: 1 };
+  var MIN = 0.5, MAXW = 1500;
+  var app = document.getElementById('app'), body = document.body, root = document.documentElement;
+  if (!app) return;
+  var raf = 0, idle = 0, last = { s: 1 };
+
+  /* inside the lesson slides (diwali-party/class.html, talk.html) the slides have their own bar: ours would only take room.
+     Any other frame (a preview, somebody else's page) keeps the menu; a parent on another site cannot be read and is left alone. */
+  try { if (window.self !== window.top && /\/diwali-party\//.test(window.parent.location.pathname)) body.classList.add('embedded'); } catch (e) {}
+
+  function viewName() { return body.dataset.view || (location.hash || '#home').slice(1) || 'home'; }
+  function wanted() {
+    if (DOCS[viewName()]) return false;
+    var w = window.innerWidth, h = window.innerHeight;
+    return w >= 700 && w >= h * 1.08 && h >= 360;
+  }
+  function clear(v) {
+    v.style.removeProperty('--fw'); v.style.removeProperty('--fh');
+    v.style.width = ''; v.style.transform = ''; v.style.marginLeft = '';
+    app.style.height = ''; delete app.dataset.scale;
+    body.classList.remove('fit', 'fit-over');
+  }
+  function fit() {
+    raf = 0;
+    var v = app.querySelector('.view'); if (!v) return;
+    if (!wanted()) { if (body.classList.contains('fit')) clear(v); last.s = 1; return; }
+    body.classList.add('fit'); body.classList.remove('fit-over');
+    var padB = parseFloat(getComputedStyle(root).paddingBottom) || 0;
+    var H = Math.max(220, window.innerHeight - app.getBoundingClientRect().top - padB);
+    var mw = app.clientWidth, W = Math.min(mw, MAXW);
+    app.style.height = H + 'px';
+    function at(s) {
+      v.style.setProperty('--fw', (W / s) + 'px'); v.style.setProperty('--fh', (H / s) + 'px'); v.style.width = (W / s) + 'px';
+      return v.offsetHeight <= H / s + 1.5 && v.scrollWidth <= v.clientWidth + 1.5;
+    }
+    var s = 1;
+    if (!at(1)) {
+      if (!at(MIN)) { s = MIN; body.classList.add('fit-over'); }        /* far too much for one screen: let it scroll rather than hide it */
+      else { var lo = MIN, hi = 1; for (var i = 0; i < 7; i++) { var m = (lo + hi) / 2; if (at(m)) lo = m; else hi = m; } s = lo; at(s); }
+    }
+    v.style.transform = s < 1 ? 'scale(' + s + ')' : '';
+    v.style.marginLeft = Math.max(0, (mw - W) / 2) + 'px';
+    last.s = s; app.dataset.scale = s.toFixed(3);
+  }
+  function now() { if (raf) cancelAnimationFrame(raf); raf = 0; fit(); }
+  function soon() { if (!raf) raf = requestAnimationFrame(fit); }
+  /* a view that was scaled down may have room again once its content shrinks: look again when things settle */
+  function later() { clearTimeout(idle); idle = setTimeout(soon, 260); }
+
+  var mo = new MutationObserver(function (list) {
+    for (var i = 0; i < list.length; i++) if (list[i].target === app) { now(); return; }   /* a new screen was drawn */
+    var v = app.querySelector('.view'); if (!v || !body.classList.contains('fit')) return;
+    if (v.offsetHeight > parseFloat(v.style.getPropertyValue('--fh') || 0) + 1.5) soon(); else if (last.s < 1) later();
+  });
+  mo.observe(app, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'open'] });
+  addEventListener('resize', soon);
+  addEventListener('orientationchange', function () { setTimeout(soon, 200); });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', soon);
+  addEventListener('load', soon);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(soon, function () {});
+
+  window.LBLFit = { now: now, soon: soon, scale: function () { return last.s; } };
+})();
+</script>
+<style>/* Pack the Box: the turntable and the 3D lunch box */
+/* Pack the Box: a festival kitchen at dusk.  On the left a turntable of foods that really turns (drag it, flick it);
+   on the right a lunch box built in real 3D (drag it round, all 360 degrees).  Drawn in code: no picture files.
+   pack3d.js sets --R --cx --cy (turntable) and --bw (lunch box width) from the size of the stage. */
+.pk3v{gap:12px}
+.pk-main{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+/* after the last food the turntable leaves; the lunch box stays, with the sentences to say beside it */
+.pk-main.with-side .pk-zone{display:none}
+.pk-main.with-side .lb3{height:100%}
+.pk-stage{position:relative;isolation:isolate;overflow:hidden;border-radius:26px;background:#1D0A2A;color:#FFF3DC;min-width:0;
+  height:clamp(520px,150vw,640px);touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.pk-bg{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.pk-sky{position:absolute;left:0;right:0;top:0;height:62%;background:linear-gradient(180deg,#160A2E 0%,#34124F 46%,#7A2163 82%,#C7495E 100%)}
+.pk-sun{position:absolute;left:50%;top:62%;width:120%;aspect-ratio:2.2;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(255,190,110,.6),rgba(255,130,90,.22) 55%,rgba(255,130,90,0))}
+.pk-floor{position:absolute;left:0;right:0;top:62%;bottom:0;background:linear-gradient(180deg,#4A1746 0%,#2A0F33 38%,#1A0822 100%)}
+.pk-floor::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,rgba(255,210,122,0),rgba(255,210,122,.8) 30%,rgba(255,210,122,.8) 70%,rgba(255,210,122,0))}
+.pk-arch{position:absolute;bottom:38%;width:17%;aspect-ratio:.62;border-radius:50% 50% 0 0/38% 38% 0 0;background:#241038;opacity:.9}
+.pk-arch::after{content:"";position:absolute;left:28%;right:28%;top:26%;aspect-ratio:.7;border-radius:50% 50% 0 0/40% 40% 0 0;background:#FFC866;opacity:.55;box-shadow:0 0 18px 4px rgba(255,190,90,.35)}
+.pk-arch.a0{left:3%}.pk-arch.a1{left:23%;width:12%;opacity:.75}.pk-arch.a2{right:25%;width:13%;opacity:.75}.pk-arch.a3{right:4%}
+.pk-lights{position:absolute;left:0;right:0;top:0;height:16%;min-height:44px}
+.pk-lights svg{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible}
+.pk-bulb{position:absolute;width:11px;height:14px;margin:-1px 0 0 -5.5px;border-radius:50%/42% 42% 58% 58%;background:var(--c);box-shadow:0 0 10px 3px var(--c);animation:pk-tw 2.6s ease-in-out infinite}
+.pk-bulb:nth-of-type(3n){animation-delay:-.9s}.pk-bulb:nth-of-type(3n+1){animation-delay:-1.7s}
+@keyframes pk-tw{0%,100%{opacity:1}50%{opacity:.45}}
+.pk-motes i{position:absolute;bottom:-12px;width:6px;height:6px;border-radius:50%;background:#FFE2A0;opacity:.55;animation:pk-rise linear infinite}
+@keyframes pk-rise{from{transform:translate3d(0,0,0)}to{transform:translate3d(18px,-560px,0)}}
+
+/* ---- the turntable ---- */
+.pk-zone{position:absolute;left:0;top:0;right:0;height:50%;--R:140px;--cx:50%;--cy:50%;--sz:90px;cursor:grab;touch-action:pan-y}
+.pk-zone.grab{cursor:grabbing}
+.pk-spot{position:absolute;left:var(--cx);top:var(--cy);width:calc(var(--R)*3.1);height:calc(var(--R)*1.5);transform:translate(-50%,-34%);border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(255,196,110,.42),rgba(255,150,80,.16) 58%,rgba(255,150,80,0))}
+.pk-ped{position:absolute;left:calc(var(--cx) - var(--R)*.42);top:calc(var(--cy) + var(--R)*.3);width:calc(var(--R)*.84);height:calc(var(--R)*.46);pointer-events:none;
+  border-radius:0 0 50% 50%/0 0 100% 100%;background:linear-gradient(90deg,#7A4A0C,#E9B24A 45%,#FFE39A 55%,#8A560F)}
+.pk-rim{position:absolute;left:calc(var(--cx) - var(--R));top:calc(var(--cy) - var(--R)*.42 + var(--R)*.1);width:calc(var(--R)*2);height:calc(var(--R)*.84);border-radius:50%;pointer-events:none;
+  background:linear-gradient(90deg,#6B420A,#D79A2B 30%,#FFE9A8 52%,#C98A1E 72%,#6B420A);box-shadow:0 calc(var(--R)*.12) calc(var(--R)*.16) rgba(10,2,14,.55)}
+.pk-top{position:absolute;left:calc(var(--cx) - var(--R));top:calc(var(--cy) - var(--R));width:calc(var(--R)*2);height:calc(var(--R)*2);will-change:transform;transform:scaleY(.42);pointer-events:none}
+.pk-top svg{display:block;width:100%;height:100%}
+.pk-zone .shelf{position:absolute;inset:0;display:block}
+.pk-zone .shelf .opt{all:unset;box-sizing:border-box;position:absolute;left:0;top:0;width:var(--sz);height:var(--sz);margin:calc(var(--sz)*-.9) 0 0 calc(var(--sz)*-.5);transform-origin:50% 90%;will-change:transform;cursor:pointer;
+  display:block;-webkit-tap-highlight-color:transparent;touch-action:pan-y}
+.pk-zone .shelf .opt:disabled{cursor:default}
+.pk-zone .shelf .opt:focus-visible{outline:3px solid #FFF6E4;outline-offset:4px;border-radius:18px}
+.pk-plate{position:absolute;left:6%;right:6%;bottom:2%;height:24%;border-radius:50%;background:radial-gradient(ellipse at 50% 30%,#FFF4CC 0%,#EDB84E 55%,#8A560F 100%);box-shadow:0 4px 0 #6B420A,0 10px 10px rgba(15,3,20,.45);transition:box-shadow .2s,background .2s}
+.pk-in{position:absolute;inset:0;transform:rotate(var(--lean,0deg));transform-origin:50% 92%}
+.pk-zone .shelf .opt .ico{position:absolute;left:8%;right:8%;top:0;width:auto;aspect-ratio:1;animation:pk-bob 2.8s ease-in-out infinite;animation-delay:calc(var(--i,0)*-.7s)}
+.pk-zone .shelf .opt .emo{position:absolute;left:0;right:0;top:6%;text-align:center;font-size:calc(var(--sz)*.62);line-height:1.1;animation:pk-bob 2.8s ease-in-out infinite;animation-delay:calc(var(--i,0)*-.7s)}
+@keyframes pk-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5%)}}
+.pk-zone .shelf .opt .lbl{position:absolute;left:50%;bottom:-16%;transform:translateX(-50%);background:#FFF6E4;color:#2A1230;border-radius:999px;padding:1px 10px;font:800 15px/1.5 var(--display);white-space:nowrap}
+.pk-zone .shelf .opt.right .pk-plate{background:radial-gradient(ellipse at 50% 30%,#EFFFF4 0%,#58C98A 55%,#1F6B43 100%);box-shadow:0 4px 0 #17502F,0 0 0 5px rgba(140,240,180,.9),0 0 26px 8px rgba(120,240,170,.55)}
+.pk-zone .shelf .opt.wrong .pk-plate{background:radial-gradient(ellipse at 50% 30%,#FFF0EC 0%,#F08A7A 55%,#8E2A1C 100%);box-shadow:0 4px 0 #6E1C12,0 0 0 4px rgba(255,170,150,.9)}
+.pk-zone .shelf .opt.gone .pk-in{visibility:hidden}
+.pk-zone .shelf .opt.nod .pk-in{animation:pk-no .42s ease-in-out}
+@keyframes pk-no{0%,100%{transform:rotate(0)}20%{transform:rotate(-13deg)}50%{transform:rotate(11deg)}80%{transform:rotate(-6deg)}}
+.pk-zone .shelf .opt.hop .pk-in{animation:pk-hop .5s cubic-bezier(.3,1.5,.5,1)}
+@keyframes pk-hop{0%{transform:translateY(0) scale(1)}30%{transform:translateY(8%) scale(1.08,.9)}60%{transform:translateY(-26%) scale(.95,1.08)}100%{transform:translateY(0) scale(1)}}
+.pk-zone .shelf .opt.in .pk-in{animation:pk-in .5s cubic-bezier(.2,1.5,.4,1) backwards;animation-delay:calc(var(--i,0)*.09s)}
+@keyframes pk-in{from{transform:translateY(-70%) scale(.2)}to{transform:translateY(0) scale(1)}}
+.pk-zone .shelf .opt.out .pk-in{animation:pk-out .22s ease-in forwards}
+@keyframes pk-out{to{transform:translateY(20%) scale(0)}}
+
+/* ---- the lunch box, in real 3D ---- */
+.lb3{position:absolute;left:0;right:0;bottom:17%;height:35%;--bw:240px;--wh:calc(var(--bw)*.09);--t:calc(var(--bw)*.032);--ss:calc(var(--bw)*.29);--pitch:52deg;--yaw:0deg;cursor:grab;touch-action:pan-y}
+.lb3.grab{cursor:grabbing}
+.lb3-glow{position:absolute;left:50%;top:56%;width:calc(var(--bw)*1.7);height:calc(var(--bw)*.8);transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(255,150,190,.4),rgba(255,120,160,.14) 60%,rgba(255,120,160,0))}
+.lb3-shadow{position:absolute;left:50%;top:60%;width:calc(var(--bw)*1.25);height:calc(var(--bw)*.5);transform:translate(-50%,-30%);border-radius:50%;background:radial-gradient(closest-side,rgba(8,2,12,.6),rgba(8,2,12,0));pointer-events:none}
+.lb3-cam{position:absolute;left:50%;top:56%;width:0;height:0;perspective:calc(var(--bw)*3.4)}
+.lb3-hop{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}
+.lb3-body{position:absolute;left:calc(var(--bw)*-.5);top:calc(var(--bw)*-.3334);width:var(--bw);height:calc(var(--bw)*.6667);transform-style:preserve-3d;transform:rotateX(var(--pitch)) rotateZ(var(--yaw))}
+.lb3-floor{position:absolute;inset:0;background:#FFF6E4;border-radius:calc(var(--bw)*.03)}
+.lb3 .lb-in{position:absolute;inset:0;background:none;border-radius:0;padding:calc(var(--bw)*.022);gap:calc(var(--bw)*.022);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr)}
+.lb3 .pslot{aspect-ratio:auto;border-radius:calc(var(--bw)*.03);border-width:2px}
+.lb3 .pslot .n{font-size:calc(var(--bw)*.05);right:8%;bottom:4%}
+.lb3 .pslot.filled{border-style:solid;box-shadow:inset 0 0 0 calc(var(--bw)*.012) rgba(255,255,255,.7)}
+.lb3 .pslot.next{animation:pk-next 1.1s ease-in-out infinite}
+@keyframes pk-next{0%,100%{box-shadow:inset 0 0 0 0 rgba(255,194,51,0)}50%{box-shadow:inset 0 0 0 calc(var(--bw)*.02) rgba(255,194,51,.95)}}
+.lb3-wall{position:absolute;background:linear-gradient(180deg,#FF7BB0,#E8358F)}
+.lb3-wall.n,.lb3-wall.s{left:calc(var(--t)*-1);width:calc(100% + var(--t)*2);height:var(--wh);transform-origin:50% 0;transform:rotateX(90deg)}
+.lb3-wall.n{top:calc(var(--t)*-1);background:linear-gradient(180deg,#D92C82,#B3186C)}
+.lb3-wall.s{top:calc(100% + var(--t))}
+.lb3-wall.w,.lb3-wall.e{top:calc(var(--t)*-1);height:calc(100% + var(--t)*2);width:var(--wh);transform-origin:0 50%;transform:rotateY(-90deg);background:linear-gradient(90deg,#F2559C,#C2227A)}
+.lb3-wall.w{left:calc(var(--t)*-1)}
+.lb3-wall.e{left:calc(100% + var(--t))}
+.lb3-rim{position:absolute;inset:calc(var(--t)*-1.6);border:calc(var(--t)*1.5) solid #FFC233;border-radius:calc(var(--bw)*.06);transform:translateZ(var(--wh));box-shadow:0 0 0 1.5px #A85A12}
+.lb3-seat{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;transform:translate3d(var(--x),var(--y),1px) rotateZ(calc(var(--yaw) * -1)) rotateX(-90deg)}
+.lb3-sprite{position:absolute;left:calc(var(--ss)*-.5);bottom:0;width:var(--ss);height:var(--ss);transform-origin:50% 100%}
+.lb3-sprite .ico{width:100%;aspect-ratio:1}
+.lb3-sprite .emo{display:block;text-align:center;font-size:calc(var(--ss)*.72);line-height:1.2}
+.lb3-sprite.land{animation:lb3-land .55s cubic-bezier(.3,1.4,.5,1)}
+@keyframes lb3-land{0%{transform:translateY(-60%) scale(.9,1.1)}45%{transform:translateY(0) scale(1.22,.68)}70%{transform:scale(.92,1.1)}100%{transform:scale(1)}}
+.lb3-sprite.cheer{animation:lb3-cheer .6s cubic-bezier(.3,1.5,.5,1) calc(var(--k,0)*.09s) 3}
+@keyframes lb3-cheer{0%,100%{transform:translateY(0)}45%{transform:translateY(-34%) scale(.94,1.08)}}
+.lb3-lid{position:absolute;inset:calc(var(--t)*-1.6);transform-style:preserve-3d;transform:translateZ(calc(var(--wh) + var(--ss)*.92));transition:transform .75s cubic-bezier(.3,1.25,.5,1);pointer-events:none}
+.lb3-lid.away{visibility:hidden;transform:translateZ(calc(var(--bw)*1.5));transition:none}
+.lb3-lid i{position:absolute;display:block;background:rgba(255,214,235,.34);border:2px solid rgba(255,246,228,.75)}
+.lb3-lid .lt{inset:0;border-radius:calc(var(--bw)*.06);background:linear-gradient(135deg,rgba(255,255,255,.5),rgba(255,190,220,.26) 40%,rgba(255,255,255,.16))}
+.lb3-lid .ls,.lb3-lid .ln{left:0;right:0;height:calc(var(--ss)*.92);transform-origin:50% 0;transform:rotateX(-90deg)}
+.lb3-lid .ln{top:0}.lb3-lid .ls{top:100%}
+.lb3-lid .lw,.lb3-lid .le{top:0;bottom:0;width:calc(var(--ss)*.92);transform-origin:0 50%;transform:rotateY(90deg)}
+.lb3-lid .lw{left:0}.lb3-lid .le{left:100%}
+.lb3-lid .lk{left:42%;right:42%;top:44%;bottom:44%;border-radius:999px;background:#FFC233;border:2px solid #A85A12;transform:translateZ(3px)}
+
+/* ---- words on the stage ---- */
+.pk-stage .hud{position:absolute;left:14px;top:12px;z-index:6;gap:6px 10px;font-size:15px;pointer-events:none}
+.pk-stage .hud>span{background:rgba(29,10,42,.86);color:#FFF3DC;border:1.5px solid rgba(255,217,160,.55);border-radius:999px;padding:2px 14px}
+.pk-stage .hud b{font-size:19px;color:#FFC233!important}
+.pk-tip{position:absolute;right:14px;top:12px;z-index:6;margin:0;background:rgba(29,10,42,.86);color:#FFE9C4;border:1.5px solid rgba(255,217,160,.45);border-radius:999px;padding:2px 14px;font-size:13.5px;font-weight:700;pointer-events:none}
+.pk-ask{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:6;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;width:max-content;max-width:calc(100% - 20px);
+  background:#FFF6E4;color:#2A1230;border-radius:999px;padding:6px 10px 6px 18px;box-shadow:0 10px 26px rgba(10,2,14,.5)}
+.pk-ask .listen{min-height:0;font-size:clamp(18px,2.6vw,26px);gap:8px;color:#2A1230}
+.pk-ask .listen .ear{font-size:26px}
+.pk-ask .btn{min-height:42px;padding:4px 14px;border-radius:999px}
+.pk-ask .btn:not(.primary){background:#fff;color:#2A1230;border-color:#D9C6A3}
+.pk-ask .btn.big{padding:6px 26px;font-size:21px}
+.pk-note{font-size:13.5px;font-weight:700;line-height:1.4;max-width:30em;text-align:left}
+.pk-fx{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden}
+.pk-fx i{position:absolute;display:block}
+.pk-star{font:800 26px/1 var(--display);color:#FFC233;text-shadow:0 2px 0 #7A4A0C}
+.pk-p{width:9px;height:9px;border-radius:50%}
+.pk-plus{position:absolute;font:800 30px/1 var(--display);color:#FFE39A;text-shadow:0 3px 0 #7A1F52,0 0 14px rgba(255,200,100,.8);white-space:nowrap}
+
+/* ---- the panel beside the stage: before the game and after it ---- */
+.pk-side{display:flex;flex-direction:column;gap:10px;justify-content:center;min-width:0}
+.pk-side .menu-list{max-width:none}
+.pk-side h2{font-size:22px}
+.pk-stage.still *,.pk-stage.still *::before,.pk-stage.still *::after{animation:none!important;transition:none!important}
+
+@media (max-width:699px){.pk-tip{display:none}.pk-main.with-side .lb3{bottom:0;height:100%}}
+/* a wide screen: turntable on the left, lunch box on the right; the panel stands beside the stage */
+@media (min-width:700px){
+  .pk-ask{left:31%;max-width:56%}
+  .pk-stage{height:clamp(360px,56vw,560px)}
+  .pk-zone{right:auto;width:58%;height:100%}
+  .lb3{left:auto;width:44%;height:100%;bottom:0}
+  .pk-main.with-side{grid-template-columns:minmax(0,1fr) minmax(300px,1.05fr);align-items:stretch}
+  .pk-main.with-side .pk-zone{display:none}
+  .pk-main.with-side .lb3{width:100%}
+}
+/* one screen (fit.js): the page does not scroll, so every drag on the turntable or the box is ours (the box can then be tilted as well as turned) */
+body.fit .pk-zone,body.fit .lb3,body.fit .pk-zone .shelf .opt{touch-action:none}
+/* one screen (fit.js): the stage takes the height that is left */
+body.fit .pk3v{gap:8px}
+body.fit .pk-main{flex:1 1 0;min-height:0}
+body.fit .pk-stage{height:calc(var(--fh) - 72px)}
+body.fit .pk-side{gap:8px}
+body.fit .pk-side .menu-item{padding:5px 12px;font-size:clamp(17px,calc(var(--fh)*.036),23px);border-width:2px}
+body.fit .pk-side .menu-item .ico{width:36px;height:36px}
+body.fit .pk-side .btn{min-height:44px}
+@media (prefers-reduced-motion:reduce){.pk-stage *,.pk-stage *::before,.pk-stage *::after{animation:none!important;transition:none!important}}
+</style>
+<script>/* Pack the Box: the stage.
+   LBLPack.stage(el, o) draws a festival kitchen with
+     - a turntable of foods that really turns: drag it or flick it (it keeps turning, then comes to rest on a place);
+       every food on it is a real button, so a tap, the keyboard and a screen reader all work;
+     - a lunch box built with CSS 3D (floor, four walls, rim, a clear lid): drag it to look at it from any side.
+   The game itself (which food is right, the stars, the voice) stays in app.html; this file only draws and moves things.
+   o: { n: slots in the box, motion(): may things move, tick(): a place went past, later(fn, ms): a timer the page clears }
+   No picture files and no library: SVG and CSS made here. */
+(function () {
+  'use strict';
+  const RAD = Math.PI / 180, TILT = 0.42;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  /* the top of the turntable: a brass tray with a lotus painted on it */
+  const TOP = (() => {
+    let s = '<svg viewBox="-100 -100 200 200" focusable="false" aria-hidden="true"><defs>' +
+      '<radialGradient id="pk-brass" cx="34%" cy="28%" r="85%"><stop offset="0" stop-color="#FFF3C4"/><stop offset=".5" stop-color="#F1B63A"/><stop offset="1" stop-color="#9A5D0C"/></radialGradient>' +
+      '<radialGradient id="pk-plum" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#7A2A78"/><stop offset=".7" stop-color="#4A1558"/><stop offset="1" stop-color="#2C0C3A"/></radialGradient></defs>' +
+      '<circle r="100" fill="url(#pk-brass)"/><circle r="91" fill="url(#pk-plum)"/><circle r="84" fill="none" stroke="#FFD98A" stroke-width="1.4" stroke-dasharray="1 5.6" stroke-linecap="round"/>';
+    const outer = ['#19B5A5', '#F0457F', '#FFB627', '#8B7BFF'];
+    for (let i = 0; i < 8; i++) s += `<g transform="rotate(${45 * i})"><path d="M0 30 C22 44 22 66 0 80 C-22 66 -22 44 0 30Z" fill="${outer[i % 4]}"/><path d="M0 40 C11 49 11 60 0 70 C-11 60 -11 49 0 40Z" fill="#fff" opacity=".2"/><circle cy="55" r="3.2" fill="#FFF3DC"/></g>`;
+    for (let i = 0; i < 8; i++) s += `<path transform="rotate(${45 * i + 22.5})" d="M0 10 C9 17 9 28 0 36 C-9 28 -9 17 0 10Z" fill="${i % 2 ? '#FFE39A' : '#FF8A3D'}"/>`;
+    for (let i = 0; i < 4; i++) s += `<circle transform="rotate(${90 * i + 22.5})" cy="-86" r="3.4" fill="#FFF3DC"/>`;   /* four studs: you can see it turn */
+    return s + '<circle r="9" fill="url(#pk-brass)" stroke="#8A560F" stroke-width="1.2"/></svg>';
+  })();
+  const lights = () => {
+    const n = 17; let d = 'M-2 4', s = '';
+    for (let i = 0; i <= n; i++) { const x = (i / n) * 100, y = 5 + 7 * Math.sin((i / n) * Math.PI * 3) * (i % 2 ? 1 : .4) + (i % 2 ? 6 : 0); d += ` L${x.toFixed(1)} ${y.toFixed(1)}`;
+      if (i > 0 && i < n) s += `<i class="pk-bulb" style="left:${x.toFixed(1)}%;top:${(y / 24 * 100).toFixed(1)}%;--c:${['#FFC233', '#FF8FB5', '#9FF0E2', '#FFE9C4'][i % 4]}"></i>`; }
+    return `<svg viewBox="0 0 100 24" preserveAspectRatio="none" focusable="false" aria-hidden="true"><path d="${d}" fill="none" stroke="#FFD98A" stroke-width="1.5" opacity=".7" vector-effect="non-scaling-stroke"/></svg>${s}`;
+  };
+
+  function stage(el, o) {
+    o = o || {};
+    const N = o.n || 6, motion = () => (o.motion ? !!o.motion() : true), later = o.later || ((f, ms) => setTimeout(f, ms));
+    el.classList.add('pk-stage'); el.classList.toggle('still', !motion());
+    let motes = ''; for (let i = 0; i < 9; i++) motes += `<i style="left:${6 + i * 11}%;animation-duration:${9 + (i * 7) % 8}s;animation-delay:${-(i * 3.1) % 11}s"></i>`;
+    let slots = '', seats = '';
+    for (let k = 0; k < N; k++) { slots += `<div class="pslot"><span class="n">${k + 1}</span></div>`;
+      seats += `<div class="lb3-seat" data-k="${k}" style="--x:calc(var(--bw)*${((k % 3 + .5) / 3).toFixed(4)});--y:calc(var(--bw)*${(((k / 3 | 0) + .58) / 3).toFixed(4)})"><div class="lb3-sprite" style="--k:${k}"></div></div>`; }
+    el.innerHTML = `<div class="pk-bg" aria-hidden="true"><div class="pk-sky"></div><div class="pk-sun"></div><i class="pk-arch a0"></i><i class="pk-arch a1"></i><i class="pk-arch a2"></i><i class="pk-arch a3"></i><div class="pk-floor"></div><div class="pk-lights">${lights()}</div><div class="pk-motes">${motes}</div></div>
+<div class="pk-zone" id="pk-zone"><div class="pk-spot" aria-hidden="true"></div><div class="pk-ped" aria-hidden="true"></div><div class="pk-rim" aria-hidden="true"></div><div class="pk-top" aria-hidden="true">${TOP}</div><div class="shelf" id="pk-shelf"></div></div>
+<div class="lb3" id="pk-box" role="img" aria-label="便當盒，還是空的。可以拖著轉一圈看。"><div class="lb3-glow"></div><div class="lb3-shadow"></div>
+  <div class="lb3-cam"><div class="lb3-hop"><div class="lb3-body"><div class="lb3-floor"><div class="lb-in" id="pk-slots">${slots}</div></div>
+    <i class="lb3-wall n"></i><i class="lb3-wall w"></i><i class="lb3-wall e"></i><i class="lb3-wall s"></i><i class="lb3-rim"></i>${seats}
+    <div class="lb3-lid away"><i class="lt"></i><i class="ln"></i><i class="lw"></i><i class="le"></i><i class="ls"></i><i class="lk"></i></div></div></div></div></div>
+<div class="pk-fx" aria-hidden="true"></div>` + (o.extra || '');
+    const zone = el.querySelector('.pk-zone'), top = el.querySelector('.pk-top'), shelf = el.querySelector('.shelf'), fx = el.querySelector('.pk-fx');
+    const box = el.querySelector('.lb3'), hop = el.querySelector('.lb3-hop'), lid = el.querySelector('.lb3-lid');
+    const pslots = [...el.querySelectorAll('.pslot')], sprites = [...el.querySelectorAll('.lb3-sprite')];
+
+    /* ================= the turntable ================= */
+    let btns = [], n = 0, step = 90, geo = { cx: 0, cy: 0, R: 0, Ri: 0 }, ang = 0, vel = 0, front = -1, mode = 'rest', anim = null, raf = 0, lastT = 0, lastStep = 0, lean = 0, hopT = 0;
+    function measure() {
+      const w = zone.clientWidth, h = zone.clientHeight; if (!w || !h) return;
+      const R = Math.max(60, Math.min(w * 0.4, h * 0.46));
+      geo = { cx: w / 2, cy: h * 0.56, R, Ri: R * 0.74 };
+      zone.style.setProperty('--R', R.toFixed(1) + 'px'); zone.style.setProperty('--cx', geo.cx.toFixed(1) + 'px'); zone.style.setProperty('--cy', geo.cy.toFixed(1) + 'px');
+      zone.style.setProperty('--sz', (R * 0.66).toFixed(1) + 'px');
+      const bw = box.clientWidth, bh = box.clientHeight; if (bw && bh) box.style.setProperty('--bw', Math.max(110, Math.min(bw * 0.56, bh * 0.6)).toFixed(1) + 'px');
+      layout();
+    }
+    function layout() {
+      const { cx, cy, Ri } = geo; if (!Ri) return;
+      top.style.transform = `scaleY(${TILT}) rotate(${(-ang).toFixed(2)}deg)`;
+      let best = -1, bz = -2;
+      for (let i = 0; i < n; i++) {
+        const th = (i * step + ang) * RAD, z = Math.cos(th), s = 0.66 + 0.34 * ((z + 1) / 2);
+        btns[i].style.transform = `translate3d(${(cx + Ri * Math.sin(th)).toFixed(1)}px,${(cy + Ri * TILT * z).toFixed(1)}px,0) scale(${s.toFixed(3)})`;
+        btns[i].style.zIndex = String(100 + Math.round(z * 60));
+        if (z > bz) { bz = z; best = i; }
+      }
+      if (best !== front) { if (btns[front]) btns[front].classList.remove('front'); front = best; if (btns[front]) btns[front].classList.add('front'); }
+    }
+    const nearest = () => Math.round(ang / step) * step;
+    function frame(now) {
+      raf = 0; if (!el.isConnected) return;
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000)); lastT = now; const before = ang;
+      if (mode === 'anim' && anim) {
+        const pr = anim.ms ? Math.min(1, (now - anim.t0) / anim.ms) : 1; ang = anim.from + (anim.to - anim.from) * (1 - Math.pow(1 - pr, 3));
+        if (pr >= 1) { const cb = anim.done; anim = null; mode = 'rest'; vel = 0; ang = Math.round(ang * 100) / 100; if (cb) cb(); }
+      } else if (mode === 'coast') {
+        ang += vel * dt; vel *= Math.exp(-dt * 1.9);
+        if (Math.abs(vel) < 55) mode = 'settle';
+      } else if (mode === 'attract') {
+        ang += 16 * dt;                                   /* before the game: the foods ride round slowly */
+      } else if (mode === 'settle') {
+        const to = nearest(), d = to - ang; ang += d * Math.min(1, dt * 11); vel = 0;
+        if (Math.abs(d) < 0.12) { ang = to; mode = 'rest'; }
+      }
+      const st = Math.round(ang / step); if (st !== lastStep) { lastStep = st; if (o.tick && mode !== 'rest' && mode !== 'attract') o.tick(); }
+      const want = mode === 'rest' ? 0 : clamp(-(ang - before) / dt / 30, -16, 16); lean += (want - lean) * 0.25; if (Math.abs(lean) < 0.05) lean = 0;
+      shelf.style.setProperty('--lean', lean.toFixed(2) + 'deg');
+      if (ang !== before || mode !== 'rest') layout();
+      if (mode === 'rest' && motion() && (hopT += dt) > 2.8) { hopT = 0; const live = btns.filter(b => !b.disabled && !b.classList.contains('gone')); const b = live[(Math.random() * live.length) | 0];
+        if (b) { b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop'); } }
+      boxFrame(dt);
+      if (mode !== 'rest' || lean || boxBusy()) raf = requestAnimationFrame(frame);
+    }
+    function kick() { if (!raf) { lastT = performance.now(); raf = requestAnimationFrame(frame); } }
+    function turnBy(deg, ms, done) { if (!motion()) { ang += deg; ang = nearest(); layout(); if (done) done(); return; } anim = { from: ang, to: ang + deg, t0: performance.now(), ms, done }; mode = 'anim'; kick(); }
+    function toFront(i, ms, done) { let d = ((-i * step - ang) % 360 + 540) % 360 - 180; turnBy(d, ms == null ? 420 : ms, done); }
+    /* by hand.  The finger may start on a food: only a real drag turns the table, a tap is still a tap */
+    let pid = null, px = 0, pt = 0, moved = 0, dragging = false, dragged = 0;
+    zone.addEventListener('pointerdown', e => { if (e.button != null && e.button > 0) return; pid = e.pointerId; px = e.clientX; pt = performance.now(); moved = 0; dragging = false; });
+    zone.addEventListener('pointermove', e => {
+      if (pid == null || e.pointerId !== pid || mode === 'anim') return;
+      const dx = e.clientX - px, now = performance.now(), dt = Math.max(1, now - pt) / 1000; moved += Math.abs(dx);
+      if (!dragging) { if (moved < 9 || !motion()) return; dragging = true; mode = 'drag'; zone.classList.add('grab'); try { zone.setPointerCapture(pid); } catch (err) {} }
+      px = e.clientX; pt = now; const k = (zone.offsetWidth && zone.getBoundingClientRect().width / zone.offsetWidth) || 1;
+      const dA = dx / k / (geo.Ri || 150) / RAD; ang += dA; vel = vel * 0.55 + (dA / dt) * 0.45; kick();
+    });
+    const up = e => { if (pid == null || (e.pointerId != null && e.pointerId !== pid)) return; try { zone.releasePointerCapture(pid); } catch (err) {} pid = null; zone.classList.remove('grab');
+      if (!dragging) return; dragging = false; dragged = performance.now(); mode = Math.abs(vel) > 120 ? 'coast' : 'settle'; vel = clamp(vel, -1500, 1500); if (o.onSpin) o.onSpin(); kick(); };
+    zone.addEventListener('pointerup', up); zone.addEventListener('pointercancel', up);
+    const wasDrag = () => dragging || performance.now() - dragged < 280;
+
+    /* put foods on the table.  items: [{ html, label, text }]; onPick(i, button) */
+    function setFoods(items, onPick, done) {
+      {
+        n = items.length; step = 360 / Math.max(1, n); front = -1;
+        shelf.innerHTML = items.map((it, i) => `<button type="button" class="opt in" data-i="${i}" aria-label="${esc(it.label)}" style="--i:${i}" disabled><span class="pk-plate"></span><span class="pk-in">${it.html}</span>${it.text ? `<span class="lbl">${esc(it.text)}</span>` : ''}</button>`).join('');
+        btns = [...shelf.querySelectorAll('.opt')];
+        btns.forEach((b, i) => { b.addEventListener('click', () => { if (wasDrag()) return; onPick(i, b); });
+          b.addEventListener('focus', () => { if (mode === 'rest' && b.matches(':focus-visible')) toFront(i, 300); }); });
+        ang = nearest(); layout();
+        if (n && motion()) turnBy(360, 950, done); else { mode = 'rest'; if (done) done(); }
+        later(() => btns.forEach(b => b.classList.remove('in')), 1000);
+      }
+    }
+    function attract(on) { if (on && motion()) { mode = 'attract'; kick(); } else if (mode === 'attract') { mode = 'settle'; kick(); } }
+
+    /* ================= the lunch box ================= */
+    let yaw = -16, yv = 0, pitch = 52, PITCH = 52, bmode = 'idle', banim = null, bt = 0, bpid = null, bx = 0, by = 0, btm = 0;
+    const paintBox = () => { box.style.setProperty('--yaw', yaw.toFixed(2) + 'deg'); box.style.setProperty('--pitch', pitch.toFixed(2) + 'deg'); };
+    const boxBusy = () => motion() && el.isConnected;      /* it breathes: a slow sway shows it is solid */
+    function boxFrame(dt) {
+      if (!motion()) return;
+      bt += dt;
+      if (bmode === 'anim' && banim) { const pr = Math.min(1, (performance.now() - banim.t0) / banim.ms); yaw = banim.from + (banim.to - banim.from) * (1 - Math.pow(1 - pr, 3)); if (pr >= 1) { const cb = banim.done; banim = null; bmode = 'idle'; yv = 0; if (cb) cb(); } }
+      else if (bmode === 'coast') { yaw += yv * dt; yv *= Math.exp(-dt * 1.6); if (Math.abs(yv) < 8) { bmode = 'idle'; yv = 0; } }
+      else if (bmode === 'idle') { yaw += Math.cos(bt * 0.7) * 5 * dt; pitch += (PITCH - pitch) * Math.min(1, dt * 3); }
+      paintBox();
+    }
+    box.addEventListener('pointerdown', e => { if (e.button != null && e.button > 0) return; bpid = e.pointerId; bx = e.clientX; by = e.clientY; btm = performance.now(); if (!motion()) return; bmode = 'drag'; yv = 0; box.classList.add('grab'); try { box.setPointerCapture(bpid); } catch (err) {} kick(); });
+    box.addEventListener('pointermove', e => { if (bpid == null || e.pointerId !== bpid || bmode !== 'drag') return; const now = performance.now(), dt = Math.max(1, now - btm) / 1000, dx = e.clientX - bx, dy = e.clientY - by; bx = e.clientX; by = e.clientY; btm = now;
+      const dY = -dx * 0.55; yaw += dY; yv = yv * 0.5 + (dY / dt) * 0.5; pitch = clamp(pitch - dy * 0.18, 34, 68); paintBox(); });
+    const bup = e => { if (bpid == null || (e.pointerId != null && e.pointerId !== bpid)) return; try { box.releasePointerCapture(bpid); } catch (err) {} bpid = null; box.classList.remove('grab'); if (bmode === 'drag') { yv = clamp(yv, -900, 900); bmode = Math.abs(yv) > 30 ? 'coast' : 'idle'; kick(); } };
+    box.addEventListener('pointerup', bup); box.addEventListener('pointercancel', bup);
+    function boxSpin(deg, ms, done) { if (!motion()) { if (done) done(); return; } banim = { from: yaw, to: yaw + deg, t0: performance.now(), ms, done }; bmode = 'anim'; kick(); }
+    function thud() { if (!motion() || !hop.animate) return; hop.animate([{ transform: 'translateY(0) scale(1)' }, { transform: 'translateY(7%) scale(1.05,.93)', offset: .3 }, { transform: 'translateY(-4%) scale(.98,1.03)', offset: .62 }, { transform: 'translateY(0) scale(1)' }], { duration: 420, easing: 'ease-out' }); }
+    const names = [];
+    function say() { box.setAttribute('aria-label', names.filter(Boolean).length ? `便當盒，已經裝了 ${names.filter(Boolean).length} 格：${names.filter(Boolean).join('、')}。可以拖著轉一圈看。` : '便當盒，還是空的。可以拖著轉一圈看。'); }
+    /* a food lands in place k (html: its picture, name: what a screen reader says) */
+    function put(k, html, name, quiet) {
+      if (!sprites[k]) return; names[k] = name || ''; say();
+      sprites[k].innerHTML = html; pslots[k].classList.add('filled'); pslots[k].classList.remove('next');
+      if (!quiet) { sprites[k].classList.remove('land'); void sprites[k].offsetWidth; sprites[k].classList.add('land'); thud(); sparks(pslots[k], 12); }
+    }
+    function mark(k) { pslots.forEach((p, i) => p.classList.toggle('next', i === k)); }
+    function clearBox() { sprites.forEach(s => { s.innerHTML = ''; s.classList.remove('land', 'cheer'); }); pslots.forEach(p => p.classList.remove('filled', 'next')); names.length = 0; say(); lid.classList.add('away'); }
+    /* the end: the lid comes down, the box turns twice, everybody in it cheers */
+    function finish() {
+      if (!motion()) { lid.classList.remove('away'); return; }
+      later(() => { lid.classList.remove('away'); }, 250);
+      later(() => { thud(); boxSpin(720, 2600); sprites.forEach(s => { s.classList.remove('cheer', 'land'); void s.offsetWidth; s.classList.add('cheer'); }); sparks(box, 26); }, 950);
+    }
+
+    /* ================= small effects ================= */
+    function at(node) { const r = node.getBoundingClientRect(), s = el.getBoundingClientRect(), k = (el.offsetWidth && s.width / el.offsetWidth) || 1; return { x: (r.left + r.width / 2 - s.left) / k, y: (r.top + r.height / 2 - s.top) / k }; }
+    function sparks(node, count) {
+      if (!motion() || !fx.animate) return; const p0 = at(node), cols = ['#FFE39A', '#FFB13B', '#FF8FB5', '#9FF0E2', '#FFF3DC'];
+      for (let i = 0; i < count; i++) { const p = document.createElement('i'); p.className = 'pk-p'; p.style.left = p0.x + 'px'; p.style.top = p0.y + 'px'; p.style.background = cols[i % cols.length]; fx.appendChild(p);
+        const a = (Math.PI * 2 * i) / count + Math.random() * 0.6, d = 36 + Math.random() * 70;
+        const an = p.animate([{ transform: 'translate(-50%,-50%) scale(.3)' }, { transform: `translate(calc(-50% + ${(Math.cos(a) * d).toFixed(1)}px),calc(-50% + ${(Math.sin(a) * d - 26).toFixed(1)}px)) scale(1)`, offset: .55 }, { transform: `translate(calc(-50% + ${(Math.cos(a) * d * 1.15).toFixed(1)}px),calc(-50% + ${(Math.sin(a) * d + 34).toFixed(1)}px)) scale(0)` }], { duration: 760 + Math.random() * 300, easing: 'cubic-bezier(.2,.7,.3,1)' });
+        an.onfinish = () => p.remove(); setTimeout(() => p.remove(), 1600); }
+    }
+    /* "+3 ★" rises from where the food landed */
+    function plus(node, text) {
+      if (!motion() || !fx.animate) return; const p0 = at(node), p = document.createElement('i'); p.className = 'pk-plus'; p.textContent = text; p.style.left = p0.x + 'px'; p.style.top = p0.y + 'px'; fx.appendChild(p);
+      const an = p.animate([{ transform: 'translate(-50%,-50%) scale(.4)' }, { transform: 'translate(-50%,-130%) scale(1.15)', offset: .3 }, { transform: 'translate(-50%,-190%) scale(1)', offset: .8 }, { transform: 'translate(-50%,-230%) scale(0)' }], { duration: 1100, easing: 'ease-out' });
+      an.onfinish = () => p.remove(); setTimeout(() => p.remove(), 1500);
+    }
+
+    if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (el.isConnected) measure(); else ro.disconnect(); }); ro.observe(el); ro.observe(zone); ro.observe(box); }
+    else { const onR = () => { if (el.isConnected) measure(); else removeEventListener('resize', onR); }; addEventListener('resize', onR); }
+    measure(); paintBox(); kick();
+    return { setFoods, attract, toFront, turnBy, buttons: () => btns, put, mark, clearBox, finish, boxSpin, sparks, plus, slot: k => pslots[k], sprite: k => sprites[k], zone, box,
+      still: () => !motion(), refresh: () => { el.classList.toggle('still', !motion()); measure(); kick(); } };
+  }
+
+  window.LBLPack = { stage };
+})();
+</script>
 <script>
 (function(){
 'use strict';
@@ -1829,13 +2450,16 @@ function home(){
   <section class="plan" aria-labelledby="plan-h">
     <div class="plan-head"><h2 class="sec" id="plan-h">這一節課的 40 分鐘</h2><p class="sec-sub">前 20 分鐘 Ankita 介紹排燈節，後 20 分鐘照 1 到 6 走。顏色代表這一段由誰主導。</p></div>
     ${H?H.timeline(st,LESSON_X):''}
+    <div class="hsheet" data-sheet="road" id="hs-road"><div class="hs-head"><h2>這一節課的時間表</h2><ul class="tl-legend">${H?Object.keys(H.FOUR).map(k=>`<li><span class="four four-${k}">${H.FOUR[k].name}</span>${H.FOUR[k].gloss}</li>`).join(''):''}</ul><button type="button" class="btn hs-x">✕ 回到舞臺</button></div>
     <div class="bento road">
       <div class="prerow"><span class="r-time">${LESSON_X.pre.time}<small>共 ${LESSON_X.pre.dur}</small></span><h2>文化導入</h2><div class="r-what"><p>Ankita 介紹印度的排燈節，和我們的元宵節比一比。</p></div><span class="pic">${tile('diya','🪔')}</span></div>
       <a class="cell plain" data-t0="1200" data-t1="1245" href="${LESSON_X.mission.href}"><span class="r-time">${LESSON_X.mission.time}<small>共 ${LESSON_X.mission.dur}</small></span><h2>今天的任務</h2><div class="r-what"><span class="r-meta"><span class="four four-lead">教師導學</span>導入定標，教室大螢幕</span><p>打開上課簡報第 2 頁：幫 Ankita 的派對準備吃的，看聽、說、想三張目標卡。</p></div><span class="pic">${tile('curry','🎯')}</span></a>
       ${st.map(s=>`<a class="cell" data-four="${s.four}" data-st="${s.k}" data-t0="${s.t0}" data-t1="${s.t0+s.sec}" href="${esc(s.href)}"${ext(s)}><span class="r-time">${s.time}<small>共 ${s.dur}</small></span><h2><span class="no">${s.no}</span>${esc(s.name)}</h2><div class="r-what"><span class="r-meta"><span class="four four-${s.four}">${H?H.FOUR[s.four].name:''}</span>${s.sub?esc(s.sub)+'，':''}${esc(s.where)}</span><p>${esc(s.brief)}</p></div><span class="pic">${tile(s.ch,s.emoji)}</span></a>`).join('')}
       <a class="cell plain" data-t0="2310" data-t1="2400" href="${LESSON_X.exit.href}"><span class="r-time">${LESSON_X.exit.time}<small>共 ${LESSON_X.exit.dur}</small></span><h2>回顧與離場句</h2><div class="r-what"><span class="r-meta"><span class="four four-lead">教師導學</span>總結延伸，教室大螢幕</span><p>對照三張目標卡回顧，再自評一次；每人走到 Ankita 面前說一句 I want some ___!</p></div><span class="pic">${tile('tangyuan','👋')}</span></a>
-    </div>
+    </div></div>
+    <div class="home-tabs" id="home-tabs"><button type="button" class="btn" data-sheet="road" aria-expanded="false" aria-controls="hs-road">時間表</button><button type="button" class="btn" data-sheet="more" aria-expanded="false" aria-controls="hs-more">延伸練習・工具・離線版</button></div>
   </section>
+  <div class="hsheet" data-sheet="more" id="hs-more"><div class="hs-head"><h2>延伸練習、老師的工具、離線版</h2><button type="button" class="btn hs-x">✕ 回到舞臺</button></div>
   <h2 class="sec">延伸練習</h2>
   <div class="bento rack">
     <a class="cell" href="#catch"><span class="pic">${tile('fish','🎧')}</span><div class="s-t"><h2>Catch</h2><p>只聽不看字，點對的食物。</p></div></a>
@@ -1863,9 +2487,17 @@ function home(){
     <p class="muted" id="off-msg" aria-live="polite">${IS_FILE?'這個檔案可以放在桌面或隨身碟，點兩下就開。':'安裝後，桌面會多一個 Lunch Box Lab 捷徑，沒有網路也打得開。離線檔是一個檔案，放到桌面或隨身碟，點兩下就開；想用 Chrome 開，在檔案上按右鍵 →「開啟檔案」→ Chrome。'}</p>
     <p class="muted">沒有網路時，Spin、Impostor、Party Menu、Speed Round 和延伸練習都能用；Wordwall 一定要有網路。${IS_FILE?'上課簡報、錄音站和教案會連到網站，要有網路。':`上課簡報、學生入口和錄音站也要離線用：到<a href="${DP}#offline">觀課入口的「離線版」</a>按「存好離線版」，一次全部存好。`}書籤要自己加：把上面那顆 Lunch Box Lab 拖到書籤列，或按 Ctrl＋D（Mac 按 ⌘＋D）後選「書籤列」。</p>
   </section>
-  <p class="muted">Lunch Box Lab 是授課教師依本班學習需求設計的互動教具。13 個預設單字、兩個句型和所有鼓勵語都有預錄的示範語音；只有自己新加的字會改用裝置語音。分數和設定只存在這台裝置的瀏覽器。</p>
+  <p class="muted hs-note">Lunch Box Lab 是授課教師依本班學習需求設計的互動教具。13 個預設單字、兩個句型和所有鼓勵語都有預錄的示範語音；只有自己新加的字會改用裝置語音。分數和設定只存在這台裝置的瀏覽器。</p></div>
   </div>`;
   /* a station that opens in another tab cannot tell us it was reached, so its lamp is lit as the link is used */
+  /* on a one-screen home the timetable and the lower sections are drawers over the stage (fit.css); on a scrolling page they are simply the rest of the page */
+  const hv=$('#app .view');let sheetFrom=null;
+  const sheet=k=>{const was=hv.dataset.sheet||'';if(k)hv.dataset.sheet=k;else delete hv.dataset.sheet;
+    $$('#home-tabs [data-sheet]').forEach(b=>b.setAttribute('aria-expanded',String(b.dataset.sheet===k)));
+    if(k){const x=$(`.hsheet[data-sheet="${k}"] .hs-x`);if(x&&x.offsetParent)x.focus();}else if(was&&sheetFrom&&sheetFrom.isConnected)sheetFrom.focus();};
+  $$('#home-tabs [data-sheet]').forEach(b=>b.onclick=()=>{sheetFrom=b;sheet(hv.dataset.sheet===b.dataset.sheet?'':b.dataset.sheet);});
+  $$('.hs-x').forEach(b=>b.onclick=()=>sheet(''));
+  hv.addEventListener('keydown',e=>{if(e.key==='Escape'&&hv.dataset.sheet){e.stopPropagation();sheet('');}});
   const usedLink=k=>{if(lightLamp(k,true)&&H&&H.refresh)later(()=>{if($('#fest'))H.refresh([k],false);},500);};
   $('#app .view').addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-st]');const s=a&&stationOf(a.dataset.st);if(s&&s.ext)usedLink(s.k);});
   const ins=$('#off-install');
@@ -1895,21 +2527,21 @@ function spin(){
   app.innerHTML=`<div class="view spinv">
   ${head('Spin 轉一轉','大螢幕用。任務：Bring food to Ankita’s Diwali party! 轉到的字全班唸兩次，學生比手勢 ✔ △ ?，老師點對應的按鈕。Box 1 的字就是今天的目標。')}
   ${exampleNote()}
-  <div class="row"><div class="seg" role="group" aria-label="這一輪是">
+  <div class="row sp-modes"><div class="seg" role="group" aria-label="這一輪是">
     <button id="sp-pre" aria-pressed="${S.mode!=='post'}">課前定標</button><button id="sp-post" aria-pressed="${S.mode==='post'}">課後再測</button></div>
     <span class="muted">課後再轉一輪，<a href="#evidence">學習證據</a> 會比較前後變化。</span></div>
   <div class="spinwrap">
     <div class="wheelbox" id="sp-table"></div>
     <div class="stage"><div class="stage-pic" id="sp-pic">${pic(null,'stage')}</div><div class="stage-word" id="sp-word">Ready?</div><div class="stage-zh" id="sp-zh">&nbsp;</div></div>
   </div>
-  <div class="row center"><button class="btn primary big" id="sp-go">轉！</button><button class="btn" id="sp-say" disabled>🔊 再聽一次</button><button class="btn" id="sp-slow" disabled aria-label="慢速再聽一次">🐢 慢速</button></div>
+  <div class="row center sp-ctl"><button class="btn primary big" id="sp-go">轉！</button><button class="btn" id="sp-say" disabled>🔊 再聽一次</button><button class="btn" id="sp-slow" disabled aria-label="慢速再聽一次">🐢 慢速</button></div>
   <div class="row center" id="sp-models" hidden></div>
   <div class="row center" id="sp-mark" hidden>
     <button class="btn good" data-b="3">✔ 會了 <kbd>3</kbd></button><button class="btn warn" data-b="2">△ 有點熟 <kbd>2</kbd></button><button class="btn bad" data-b="1">? 不熟 <kbd>1</kbd></button>
   </div>
   <div class="row center kbdhint"><span class="muted">投影時可用鍵盤：空白鍵轉，1／2／3 分盒子。</span><button class="btn ghost" id="sp-full">⛶ 全螢幕</button></div>
   <div class="boxes" id="sp-boxes"></div>
-  <div class="row"><span class="muted" id="sp-left"></span><button class="btn ghost" id="sp-reset">清空這一輪的盒子</button><button class="btn ghost" id="sp-new">🆕 新的一節課</button></div>
+  <div class="row sp-foot"><span class="muted" id="sp-left"></span><button class="btn ghost" id="sp-reset">清空這一輪的盒子</button><button class="btn ghost" id="sp-new">🆕 新的一節課</button></div>
   </div>`;
   let cur=null;
   const B=()=>S.mode==='post'?S.post:S.boxes;
@@ -1993,7 +2625,7 @@ function catchView(){
     const showLabels=others.length<3;/* not enough different pictures: show the words so the round is still answerable */
     if(showLabels)shuffle(ws).forEach(w=>{const e=w.en.trim().toLowerCase();if(others.length<3&&!ens.has(e)){ens.add(e);others.push(w);}});
     opts=shuffle([target,...others]);
-    app.innerHTML=`<div class="view">${head('Catch 聽力接接樂','')}
+    app.innerHTML=`<div class="view catchv">${head('Catch 聽力接接樂','')}
     <div class="hud"><span>第 ${r}/${ROUNDS} 題</span><span>分數 <b>${score}</b></span><span>${combo>=3?'🔥 連擊 ×2':'連擊 '+combo}</span></div>
     <div class="timebar"><i id="c-bar"></i></div>
     <div class="row center"><button class="btn" id="c-again">🔊 再聽一次</button>${slowBtn('c-slow')}</div>
@@ -2034,18 +2666,27 @@ function catchView(){
 
 /* ---------- pack the box ---------- */
 function pack(){
+  /* The stage (a turntable of foods that turns and a lunch box in 3D) is drawn by pack3d.js; the game is here.
+     One stage for the whole game: start, six rounds, the finished box.  Ids and classes the tests use are kept
+     (#pk-start, .shelf .opt, #pk-slots .pslot, .hud, #pk-again, #pk-slow, .menu-item, #pk-re). */
   const ws0=words();
   if(ws0.length<4){app.innerHTML=`<div class="view">${head('Pack the Box 裝便當','')}<p class="note">至少要有 4 個單字才能玩。請到 <a href="#words">單字設定</a> 加字。</p></div>`;return;}
   const ROUNDS=Math.min(6,ws0.length);let r=0,stars=0,target=null,opts=[],locked=false,tries=0,order=[];const packed=[];
   const sentence=w=>`I want some ${form(w)}.`;
-  const slots=()=>Array.from({length:ROUNDS},(_,i)=>`<div class="pslot ${packed[i]?'filled':''}">${packed[i]?pic(packed[i],'slot'):`<span class="n">${i+1}</span>`}</div>`).join('');
+  const animOn=()=>{try{const A=window.ANIME;return !(A&&A.isOn&&!A.isOn());}catch(e){return true;}};
+  const TITLE='Pack the Box 裝便當',TIP='拖一下：轉盤會轉，便當盒可以轉一圈看。';
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  app.innerHTML=`<div class="view pk3v">${head(TITLE,`聽一句 I want some ___.，點對的食物，它就會跳進便當盒。裝滿 ${ROUNDS} 格，便當就完成了。`)}
+    <div class="pk-main" id="pk-main"><div id="pk-stage"></div><div class="pk-side panel" id="pk-side" hidden></div></div></div>`;
+  const ST=window.LBLPack.stage($('#pk-stage'),{n:ROUNDS,motion:()=>!reduce&&animOn(),tick:()=>sfx.tick(),later,
+    extra:`<div class="hud" id="pk-hud"></div><p class="pk-tip" id="pk-tip">${TIP}</p><div class="pk-ask" id="pk-ask"></div>`});
+  const hud=()=>{$('#pk-hud').innerHTML=r?`<span>第 ${r}/${ROUNDS} 格</span><span>星星 <b class="stars">★ ${stars}</b> / ${ROUNDS*3}</span>`:`<span>要裝滿 ${ROUNDS} 格</span>`;};
+  const demo=()=>ST.setFoods(shuffle(ws0).slice(0,4).map((w,i)=>({html:pic(w,'opt'),label:`食物 ${i+1}`})),()=>{});
+  const go=e=>{e.currentTarget.disabled=true;order=weightedOrder(ws0,ROUNDS);say("Let's go!");ST.attract(false);later(next,1000);};
   const start=()=>{
-    app.innerHTML=`<div class="view">${head('Pack the Box 裝便當',`聽一句 I want some ___.，點對的食物，它就會跳進便當盒。裝滿 ${ROUNDS} 格，便當就完成了。`)}
-    <div class="panel center"><div class="lunchbox"><div class="lb-in">${slots()}</div></div>
-    <p>先把 iPad 音量打開。第一次點對有 3 顆星，第二次 2 顆，第三次 1 顆。</p>
-    <div class="row center"><button class="btn primary big" id="pk-start">開始裝便當</button></div>
-    <p class="muted">這台 iPad 最高：${S.scores.packBest!=null?S.scores.packBest+' ★':'—'}</p></div></div>`;
-    $('#pk-start').onclick=e=>{e.currentTarget.disabled=true;order=weightedOrder(ws0,ROUNDS);say("Let's go!");later(next,1000);};
+    hud();demo();ST.attract(true);
+    $('#pk-ask').innerHTML=`<button class="btn primary big" id="pk-start">開始裝便當</button><span class="pk-note">先把音量打開。第一次點對 3 顆星，第二次 2 顆，第三次 1 顆。這台最高：${S.scores.packBest!=null?S.scores.packBest+' ★':'—'}</span>`;
+    $('#pk-start').onclick=go;
   };
   const next=()=>{
     if(r>=ROUNDS)return end();
@@ -2055,54 +2696,53 @@ function pack(){
     const showLabels=others.length<3;
     if(showLabels)shuffle(ws0).forEach(w=>{const e=w.en.trim().toLowerCase();if(others.length<3&&!ens.has(e)){ens.add(e);others.push(w);}});
     opts=shuffle([target,...others]);
-    app.innerHTML=`<div class="view">${head('Pack the Box 裝便當','')}
-    <div class="hud"><span>第 ${r}/${ROUNDS} 格</span><span>星星 <b class="stars" style="color:var(--egg)">★ ${stars}</b> / ${ROUNDS*3}</span></div>
-    <div class="packwrap">
-      <div><div class="lunchbox"><div class="lb-in" id="pk-slots">${slots()}</div></div>
-        <p class="listen" id="pk-listen"><span class="ear">👂</span><span id="pk-text">Listen…</span></p>
-        <div class="row center"><button class="btn" id="pk-again">🔊 再聽一次</button>${slowBtn('pk-slow')}</div></div>
-      <div class="shelf">${opts.map((w,i)=>`<button class="opt" data-i="${i}" aria-label="選項 ${i+1}" disabled>${pic(w,'opt')}${showLabels?`<span class="lbl">${esc(w.en)}</span>`:''}</button>`).join('')}</div>
-    </div></div>`;
+    hud();ST.mark(r-1);
+    $('#pk-ask').innerHTML=`<p class="listen" id="pk-listen"><span class="ear">👂</span><span id="pk-text">Listen…</span></p><button class="btn" id="pk-again">🔊 再聽一次</button>${slowBtn('pk-slow')}`;
+    ST.setFoods(opts.map((w,i)=>({html:pic(w,'opt'),label:`選項 ${i+1}`,text:showLabels?w.en:''})),(i,b)=>choose(i,b));
     const sent=sentence(target);
     $('#pk-again').onclick=()=>say(sent);$('#pk-slow').onclick=()=>say(sent,{slow:true});
-    $$('.shelf .opt').forEach(b=>b.onclick=()=>choose(+b.dataset.i,b));
-    later(()=>{say(sent);$$('.shelf .opt').forEach(b=>b.disabled=false);},350);
+    later(()=>{say(sent);ST.buttons().forEach(b=>b.disabled=false);},350);
   };
+  const again=(btn,cls)=>{btn.classList.remove(cls);void btn.offsetWidth;btn.classList.add(cls);};
   const choose=(i,btn)=>{
-    if(locked)return;
+    if(locked||!opts[i])return;
     if(opts[i]!==target){
-      tries++;sfx.bad();btn.classList.remove('shake');void btn.offsetWidth;btn.classList.add('shake');setFace(btn,opts[i],'flat');
+      tries++;sfx.bad();btn.classList.add('wrong');again(btn,'nod');setFace(btn,opts[i],'flat');
       later(()=>say('Try again!'),250);
-      if(tries>=2){const ti=opts.indexOf(target);const tb=$$('.shelf .opt')[ti];tb.classList.add('right','pop');}
+      if(tries>=2){const ti=opts.indexOf(target);const tb=ST.buttons()[ti];if(tb){tb.classList.add('right');again(tb,'hop');ST.toFront(ti,500);}}   /* the hint: the right food comes round to the front */
       return;
     }
-    locked=true;const got=tries===0?3:tries===1?2:1;stars+=got;
-    $$('.shelf .opt').forEach(b=>b.disabled=true);btn.classList.add('right');setFace(btn,target,'open');sfx.good();
+    locked=true;const got=tries===0?3:tries===1?2:1;stars+=got;const k=r-1;
+    ST.buttons().forEach(b=>b.disabled=true);btn.classList.add('right');setFace(btn,target,'open');sfx.good();
     $('#pk-text').textContent=sentence(target);$('#pk-listen').querySelector('.ear').textContent='✅';
-    const slot=$$('#pk-slots .pslot')[r-1];
-    fly(btn,slot,()=>{packed[r-1]=target;slot.classList.add('filled');slot.innerHTML=pic(target,'slot');slot.classList.add('pop');});
-    later(praise,350);later(next,1700);
+    fly(btn,k,()=>{packed[k]=target;if(!ST.slot(k)||!ST.slot(k).isConnected)return;ST.put(k,pic(target,'slot'),target.en);ST.plus(ST.slot(k),'+'+got+' ★');hud();});
+    later(praise,350);later(()=>ST.buttons().forEach(b=>{if(b!==btn)b.classList.add('out');}),1150);later(next,1700);
   };
-  const fly=(from,to,done)=>{
-    const ic=from.querySelector('.ico,.emo');
-    if(reduce||!ic){done();return;}
+  /* the food leaves its plate and flies in an arc, turning once, into its place in the box */
+  const fly=(btn,k,done)=>{
+    const ic=btn.querySelector('.ico,.emo'),to=ST.sprite(k);
+    if(ST.still()||!ic||!to||!ic.animate){btn.classList.add('gone');done();return;}
     try{const a=ic.getBoundingClientRect(),b=to.getBoundingClientRect();const g=ic.cloneNode(true);g.className=(ic.classList.contains('ico')?'ico':'emo')+' flyghost';g.style.fontSize=getComputedStyle(ic).fontSize;
-      g.style.left=a.left+'px';g.style.top=a.top+'px';g.style.width=a.width+'px';g.style.height=a.height+'px';document.body.appendChild(g);
-      const dx=(b.left+b.width/2)-(a.left+a.width/2),dy=(b.top+b.height/2)-(a.top+a.height/2);const sc=(b.width*.74)/a.width;
-      const an=g.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${dx*.5}px,${dy*.5-80}px) scale(${(1+sc)/2})`,offset:.5},{transform:`translate(${dx}px,${dy}px) scale(${sc})`}],{duration:700,easing:'cubic-bezier(.2,.8,.2,1)'});
-      an.onfinish=()=>{g.remove();done();};}catch(e){done();}
+      g.style.left=a.left+'px';g.style.top=a.top+'px';g.style.width=a.width+'px';g.style.height=a.height+'px';document.body.appendChild(g);btn.classList.add('gone');
+      const dx=(b.left+b.width/2)-(a.left+a.width/2),dy=(b.top+b.height/2)-(a.top+a.height/2);const sc=clamp((b.width||a.width)/a.width,.55,1.6);const lift=Math.max(90,Math.abs(dx)*.28);
+      const an=g.animate([{transform:'translate(0,0) scale(1,1) rotate(0deg)'},{transform:'translate(0,6%) scale(1.12,.86) rotate(0deg)',offset:.12},
+        {transform:`translate(${dx*.5}px,${dy*.5-lift}px) scale(${(1+sc)/2*1.12}) rotate(200deg)`,offset:.58},{transform:`translate(${dx}px,${dy}px) scale(${sc}) rotate(360deg)`}],{duration:780,easing:'cubic-bezier(.3,.7,.3,1)'});
+      let fin=false;const end=()=>{if(fin)return;fin=true;g.remove();done();};an.onfinish=end;later(end,1000);}catch(e){btn.classList.add('gone');done();}
   };
   const end=()=>{
     S.scores.packLast=stars;S.scores.packBest=Math.max(S.scores.packBest||0,stars);save();sfx.win();confetti();say('Great job!');stamp('pack');
-    app.innerHTML=`<div class="view">${head('便當完成！Your lunch box is ready!','')}
-    <div class="panel center"><div class="lunchbox pop"><div class="lb-in">${slots()}</div></div>
-      <div class="hud" style="justify-content:center"><span>星星 <b>${stars}</b> / ${ROUNDS*3}</span><span>最高 <b>${S.scores.packBest}</b></span></div>
-      <p>現在換你說。點一句，跟著念：</p>
+    $('#app .vhead h1').textContent='便當完成！Your lunch box is ready!';const d=$('#app .vhead p:not(.mission)');if(d)d.hidden=true;
+    $('#pk-hud').innerHTML=`<span>星星 <b>${stars}</b> / ${ROUNDS*3}</span><span>最高 <b>${S.scores.packBest}</b></span>`;
+    $('#pk-ask').hidden=true;ST.setFoods([],()=>{});ST.mark(-1);$('#pk-tip').textContent='拖一下，便當盒可以轉一圈看。';
+    const side=$('#pk-side');side.innerHTML=`<h2>現在換你說。點一句，跟著念：</h2>
       <div class="menu-list">${packed.map(w=>`<button class="menu-item" data-say="${esc(sentence(w))}">${pic(w,'chip')}<span>${esc(sentence(w))}</span><span style="margin-left:auto">🔊</span></button>`).join('')}</div>
-      <div class="row center"><button class="btn primary" id="pk-re">再裝一次</button><a class="btn" href="#build" style="text-decoration:none;display:inline-flex;align-items:center">下一站 Build It →</a></div>
-    </div></div>`;
-    $$('[data-say]').forEach(b=>b.onclick=()=>say(b.dataset.say));
-    $('#pk-re').onclick=e=>{e.currentTarget.disabled=true;r=0;stars=0;packed.length=0;order=weightedOrder(ws0,ROUNDS);say("Let's go!");later(next,1000);};
+      <div class="row center"><button class="btn primary" id="pk-re">再裝一次</button><a class="btn" href="#build" style="text-decoration:none;display:inline-flex;align-items:center">下一站 Build It →</a></div>`;
+    $('#pk-main').classList.add('with-side');side.hidden=false;ST.refresh();ST.finish();
+    $$('#pk-side [data-say]').forEach(b=>b.onclick=()=>say(b.dataset.say));
+    $('#pk-re').onclick=e=>{e.currentTarget.disabled=true;r=0;stars=0;packed.length=0;ST.clearBox();
+      $('#pk-main').classList.remove('with-side');side.hidden=true;side.innerHTML='';$('#pk-ask').hidden=false;$('#pk-ask').innerHTML='';
+      $('#app .vhead h1').textContent=TITLE;if(d)d.hidden=false;hud();ST.refresh();$('#pk-tip').textContent=TIP;
+      order=weightedOrder(ws0,ROUNDS);say("Let's go!");later(next,1000);};
   };
   start();
 }
@@ -2126,12 +2766,12 @@ function party(){
     const hasIndia=!needIndia||chosen.some(fromIndia);const full=chosen.length===3;
     const msg=!full?`再選 ${3-chosen.length} 種。Choose ${3-chosen.length} more.`:!hasIndia?'還少一種印度食物。點掉一種，換成有 INDIA 標籤的。Add one food from India!':'選好了！Ready!';
     const why=!full?'先選滿 3 種，才能按下一步。':!hasIndia?`還少一種印度食物（${ws.filter(fromIndia).map(w=>esc(w.en)).join('、')}），所以還不能按。`:'';
-    app.innerHTML=`<div class="view">${head('Party Menu 派對菜單','Ankita 的排燈節派對要開始了。三個人一組，一人選一種食物帶去派對，至少一種要是印度食物。')}
-    <div class="row"><b>我們是</b><div class="seg" role="group" aria-label="我們是哪一組">${['A','B'].map(g=>`<button data-g="${g}" aria-pressed="${group===g}">${g} 組</button>`).join('')}</div><span class="muted">點食物會唸出來；再點一次可以取消。</span></div>
+    app.innerHTML=`<div class="view pm-pick">${head('Party Menu 派對菜單','Ankita 的排燈節派對要開始了。三個人一組，一人選一種食物帶去派對，至少一種要是印度食物。')}
+    <div class="row pm-team"><b>我們是</b><div class="seg" role="group" aria-label="我們是哪一組">${['A','B'].map(g=>`<button data-g="${g}" aria-pressed="${group===g}">${g} 組</button>`).join('')}</div><span class="muted">點食物會唸出來；再點一次可以取消。</span></div>
     ${plate()}
     <p class="feedback ${full&&hasIndia?'good':''}" id="pm-msg" aria-live="polite">${msg}</p>
     <div class="pm-grid${full&&!hasIndia?' need-india':''}">${ws.map((w,i)=>`<button class="pm-food ${chosen.includes(w)?'on':''}${fromIndia(w)?' pm-india':''}" data-i="${i}" aria-pressed="${chosen.includes(w)}">${fromIndia(w)?'<span class="tag">INDIA</span>':''}${pic(w,'opt')}<span class="lbl">${esc(w.en)}</span></button>`).join('')}</div>
-    <div class="row center"><button class="btn primary big" id="pm-next" ${full&&hasIndia?'':'disabled'} aria-describedby="pm-why">下一步：說說看 →</button></div>
+    <div class="row center pm-nextrow"><button class="btn primary big" id="pm-next" ${full&&hasIndia?'':'disabled'} aria-describedby="pm-why">下一步：說說看 →</button></div>
     <p class="pm-why" id="pm-why"${why?'':' hidden'}>${why}</p>
     </div>`;
     $$('.seg [data-g]').forEach(b=>b.onclick=()=>{group=b.dataset.g;pickView();});
@@ -2146,10 +2786,10 @@ function party(){
     if(k>=chosen.length)return menuView(true);
     const w=chosen[k];const good=form(w);const bad=w.count?w.en.trim():w.en.trim()+'s';
     const opts=good===bad?[good]:shuffle([good,bad]);missed=false;
-    app.innerHTML=`<div class="view">${head('Party Menu 派對菜單','哪一句才對？三個人討論好再點。')}
+    app.innerHTML=`<div class="view pm-form">${head('Party Menu 派對菜單','哪一句才對？三個人討論好再點。')}
     <div class="hud"><span>第 ${k+1}/${chosen.length} 種食物</span><span>隊長點；檢查員先問 Can you count it?</span></div>
     <div class="qpic">${pic(w,'q')}</div>
-    <div class="row center" style="flex-direction:column;align-items:stretch;max-width:520px;margin:0 auto;width:100%">${opts.map(o=>`<button class="btn big" data-o="${esc(o)}">I want some ${esc(o)}.</button>`).join('')}</div>
+    <div class="row center pm-opts" style="flex-direction:column;align-items:stretch;max-width:520px;margin:0 auto;width:100%">${opts.map(o=>`<button class="btn big" data-o="${esc(o)}">I want some ${esc(o)}.</button>`).join('')}</div>
     <div class="explain" id="pm-fb" hidden></div></div>`;
     later(()=>say(w.en),300);
     $$('[data-o]').forEach(b=>b.onclick=()=>{
@@ -2176,18 +2816,18 @@ function party(){
     clearView();
     if(isNew){S.party={group,foods:chosen.map(w=>w.en),first,at:Date.now()};S.scores.partyFirst=first;S.scores.partyTotal=chosen.length;save();sfx.win();confetti();stamp('party');later(()=>say('Great job!'),300);}
     const title=group?`Group ${group}’s Party Menu`:'Our Party Menu';
-    app.innerHTML=`<div class="view">${head('🎉 '+esc(title),'這是我們要帶去 Ankita 排燈節派對的食物。')}
-    <div class="panel center">${plate()}
+    app.innerHTML=`<div class="view pm-menu">${head('🎉 '+esc(title),'這是我們要帶去 Ankita 排燈節派對的食物。')}
+    <div class="panel center pm-ours">${plate()}
       <div class="menu-list">${chosen.map((w,i)=>`<button class="menu-item" data-say="${esc(sentence(w))}"><span class="pm-no">${i+1}</span>${pic(w,'chip')}<span>${esc(sentence(w))}</span><span style="margin-left:auto">🔊</span></button>`).join('')}</div>
       <p class="muted">第一次就選對：${first}/${chosen.length}</p>
     </div>
-    <section class="panel"><h2>下一步：錄音站</h2>
+    <section class="panel pm-nextstep"><h2>下一步：錄音站</h2>
       <p>報告員帶大家把菜單唸一次。等老師說「開始」，再按下面的按鈕（或回學生入口按 3），一人錄一句。</p>
       <div class="row center"><a class="btn primary big" id="pm-rec" href="${DP}record.html" style="text-decoration:none;display:inline-flex;align-items:center">🎤 去錄音站 →</a></div>
       <p>聽另一組的錄音時，這樣回答：</p>
       <p class="pm-reply">Yummy! I like your ___.</p>
       <p class="muted">把 ___ 換成你聽到的食物，例如 ${esc(form(chosen[0]))}。</p></section>
-    <div class="row center"><button class="btn" id="pm-again">重新選一次</button><a class="btn" href="#home" style="text-decoration:none;display:inline-flex;align-items:center">回首頁</a></div>
+    <div class="row center pm-foot"><button class="btn" id="pm-again">重新選一次</button><a class="btn" href="#home" style="text-decoration:none;display:inline-flex;align-items:center">回首頁</a></div>
     </div>`;
     $$('[data-say]').forEach(b=>b.onclick=()=>say(b.dataset.say));
     $('#pm-again').onclick=()=>{chosen=[];first=0;pickView();};
@@ -2213,8 +2853,8 @@ function speed(){
      <div class="frame" id="sr-frame" aria-live="polite">Ready?</div>
      <div class="ringwrap"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="rbg" cx="50" cy="50" r="44"/><circle class="rfg" id="sr-ring" cx="50" cy="50" r="44"/></svg><span id="sr-sec">${LIMIT}</span></div>
    </div>
-   <div class="row center"><button class="btn primary big" id="sr-draw">🎲 抽一位 <kbd>空白</kbd></button><button class="btn good" id="sr-ok" disabled>✓ 說對了 +1 <kbd>1</kbd></button><button class="btn bad" id="sr-no" disabled>✗ 再練 <kbd>2</kbd></button><button class="btn" id="sr-say" disabled>🔊 示範句</button></div>
-   <section class="panel"><h2>每位同學的開口次數</h2><div class="sr-board" id="sr-board"></div><p class="muted">輪到次數最少的同學會先被抽到，每人都有機會開口。缺席的座號請在「教師工具」點掉。</p></section>
+   <div class="row center sr-ctl"><button class="btn primary big" id="sr-draw">🎲 抽一位 <kbd>空白</kbd></button><button class="btn good" id="sr-ok" disabled>✓ 說對了 +1 <kbd>1</kbd></button><button class="btn bad" id="sr-no" disabled>✗ 再練 <kbd>2</kbd></button><button class="btn" id="sr-say" disabled>🔊 示範句</button></div>
+   <section class="panel sr-panel"><h2>每位同學的開口次數</h2><div class="sr-board" id="sr-board"></div><p class="muted">輪到次數最少的同學會先被抽到，每人都有機會開口。缺席的座號請在「教師工具」點掉。</p></section>
   </div>`;
   const board=()=>{const tm=$('#sr-teams');if(tm)tm.innerHTML=`<span>A 組（1、3、5 號） <b>${S.groups[0]||0}</b></span><span>B 組（2、4、6 號） <b>${S.groups[1]||0}</b></span>`;$('#sr-board').innerHTML=[1,2,3,4,5,6].map(n=>{const x=S.speed[n]||{ok:0,t:0};const off=S.absent.includes(n);
     return `<div class="sr-seat ${off?'off':''} ${cur&&cur.seat===n&&!cur.done?'now':''}"><span class="muted">${esc(seatTag(n))}・${grp(n)} 組${off?'（缺席）':''}</span><b>✓ ${x.ok} / ${x.t}</b></div>`;}).join('');};
@@ -2277,11 +2917,11 @@ function impostor(){
     clearView();stopVoice();
     if(r>=ROUNDS)return end();
     r++;item=makeImpostor(r===1?'miss':r===2?'extra':'');if(r===1)say('Find the impostor!');
-    app.innerHTML=`<div class="view">${head('Impostor 抓內鬼','每句最多一個內鬼：-s 用錯的字（該加沒加，或不該加卻加了）。點那個字把它丟出去；整句都對就按「沒有內鬼」。')}
+    app.innerHTML=`<div class="view impv">${head('Impostor 抓內鬼','每句最多一個內鬼：-s 用錯的字（該加沒加，或不該加卻加了）。點那個字把它丟出去；整句都對就按「沒有內鬼」。')}
     <div class="hud"><span>第 ${r}/${ROUNDS} 句</span><span>抓對 <b>${pts}</b></span></div>
     <div class="qpic">${pic(item.w,'q')}</div>
     <div class="tokens">${item.tokens.map((t,i)=>`<button class="tok" data-i="${i}">${esc(t)}</button>`).join('')}<span class="dot">.</span></div>
-    <div class="row center"><button class="btn good" id="i-none">✅ 沒有內鬼</button></div>
+    <div class="row center i-ctl"><button class="btn good" id="i-none">✅ 沒有內鬼</button></div>
     <div class="explain" id="i-fb" hidden></div></div>`;
     $$('.tok').forEach(b=>b.onclick=()=>pickIt(+b.dataset.i));
     $('#i-none').onclick=()=>pickIt(-1);
@@ -2321,12 +2961,12 @@ function build(){
   const round=()=>{clearView();stopVoice();if(r>=ROUNDS)return end();r++;item=makeBuild();picked=[];done=false;if(r===1)say('Build the sentence!');render();};
   const render=()=>{
     const left=item.tiles.filter(x=>!picked.includes(x.id));
-    app.innerHTML=`<div class="view">${head('Build It 組句子','看圖和中文，點字卡排出英文句子。有些字卡是陷阱，不一定全部用到。')}
+    app.innerHTML=`<div class="view buildv">${head('Build It 組句子','看圖和中文，點字卡排出英文句子。有些字卡是陷阱，不一定全部用到。')}
     <div class="hud"><span>第 ${r}/${ROUNDS} 句</span><span>答對 <b>${ok}</b></span></div>
     <div class="qpic">${pic(item.w,'q')}</div><p class="prompt">${esc(item.zh)}</p>
     <div class="slot" id="b-slot">${picked.length?picked.map(id=>`<button class="tok" data-out="${id}">${esc(item.tiles[id].t)}</button>`).join('')+'<span class="dot">.</span>':'<span class="hint">點下面的字卡放到這裡</span>'}</div>
     <div class="tray">${left.map(x=>`<button class="tok" data-in="${x.id}">${esc(x.t)}</button>`).join('')}</div>
-    <div class="row center"><button class="btn ghost" id="b-clear">清除</button><button class="btn primary" id="b-check" ${picked.length?'':'disabled'}>檢查</button></div>
+    <div class="row center b-ctl"><button class="btn ghost" id="b-clear">清除</button><button class="btn primary" id="b-check" ${picked.length?'':'disabled'}>檢查</button></div>
     <div class="explain" id="b-fb" hidden></div></div>`;
     if(done)return;
     $$('[data-in]').forEach(b=>b.onclick=()=>{picked.push(+b.dataset.in);sfx.tick();render();});
@@ -2372,10 +3012,10 @@ function check(){
     const it=items[k];const n=k+1;
     const body=it.type==='sort'
       ?`<div class="qpic">${pic(it.w,'q')}</div><p class="prompt">${esc(it.w.en)}　Can you count it? 數得出來嗎？</p>
-        <div class="row center"><button class="btn big" data-a="1">數得出來（用複數）</button><button class="btn big" data-a="0">數不出來</button></div>`
+        <div class="row center k-opts"><button class="btn big" data-a="1">數得出來（用複數）</button><button class="btn big" data-a="0">數不出來</button></div>`
       :`<div class="qpic">${pic(it.w,'q')}</div><p class="prompt">我喜歡${esc(it.w.zh)}。選對的英文句子：</p>
-        <div class="row center" style="flex-direction:column;align-items:stretch;max-width:520px;margin:0 auto;width:100%">${it.opts.map((o,i)=>`<button class="btn big" data-o="${i}">${esc(o)}</button>`).join('')}</div>`;
-    app.innerHTML=`<div class="view">${head('Check 離場檢核','6 題，做完會產生你的結果卡。')}
+        <div class="row center k-opts" style="flex-direction:column;align-items:stretch;max-width:520px;margin:0 auto;width:100%">${it.opts.map((o,i)=>`<button class="btn big" data-o="${i}">${esc(o)}</button>`).join('')}</div>`;
+    app.innerHTML=`<div class="view checkv">${head('Check 離場檢核','6 題，做完會產生你的結果卡。')}
       <div class="hud"><span>第 ${n}/${items.length} 題</span></div>${body}<div class="explain" id="k-fb" hidden></div></div>`;
     if(it.type==='sort')say('Can you count it?');
     const done=(right,btn,goodBtn)=>{
@@ -2739,7 +3379,7 @@ const VIEWS={home,spin,catch:catchView,party,pack,speed,impostor,build,check,car
 function route(){
   clearView();stopVoice();viewKeys=null;
   let name=(location.hash||'#home').slice(1);if(!Object.prototype.hasOwnProperty.call(VIEWS,name))name='home';
-  curView=name;if(!['spin','teacher','speed'].includes(name))keepAwake(false);
+  curView=name;document.body.dataset.view=name;if(!['spin','teacher','speed'].includes(name))keepAwake(false);
   $$('#nav a').forEach(a=>{const on=a.getAttribute('href')==='#'+name;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   app.classList.toggle('is-home',name==='home');document.body.classList.toggle('at-home',name==='home');
   if(stationOf(name))lightLamp(name,false,true);

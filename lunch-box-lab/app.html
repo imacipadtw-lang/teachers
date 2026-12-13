@@ -399,6 +399,8 @@ details.panel>summary{cursor:pointer;font-weight:800;font-size:18px}
 <!--CLIPS-->
 <!--ANIME-->
 <!--HOME-->
+<!--FIT-->
+<!--PACK3D-->
 <script>
 (function(){
 'use strict';
@@ -680,13 +682,16 @@ function home(){
   <section class="plan" aria-labelledby="plan-h">
     <div class="plan-head"><h2 class="sec" id="plan-h">這一節課的 40 分鐘</h2><p class="sec-sub">前 20 分鐘 Ankita 介紹排燈節，後 20 分鐘照 1 到 6 走。顏色代表這一段由誰主導。</p></div>
     ${H?H.timeline(st,LESSON_X):''}
+    <div class="hsheet" data-sheet="road" id="hs-road"><div class="hs-head"><h2>這一節課的時間表</h2><ul class="tl-legend">${H?Object.keys(H.FOUR).map(k=>`<li><span class="four four-${k}">${H.FOUR[k].name}</span>${H.FOUR[k].gloss}</li>`).join(''):''}</ul><button type="button" class="btn hs-x">✕ 回到舞臺</button></div>
     <div class="bento road">
       <div class="prerow"><span class="r-time">${LESSON_X.pre.time}<small>共 ${LESSON_X.pre.dur}</small></span><h2>文化導入</h2><div class="r-what"><p>Ankita 介紹印度的排燈節，和我們的元宵節比一比。</p></div><span class="pic">${tile('diya','🪔')}</span></div>
       <a class="cell plain" data-t0="1200" data-t1="1245" href="${LESSON_X.mission.href}"><span class="r-time">${LESSON_X.mission.time}<small>共 ${LESSON_X.mission.dur}</small></span><h2>今天的任務</h2><div class="r-what"><span class="r-meta"><span class="four four-lead">教師導學</span>導入定標，教室大螢幕</span><p>打開上課簡報第 2 頁：幫 Ankita 的派對準備吃的，看聽、說、想三張目標卡。</p></div><span class="pic">${tile('curry','🎯')}</span></a>
       ${st.map(s=>`<a class="cell" data-four="${s.four}" data-st="${s.k}" data-t0="${s.t0}" data-t1="${s.t0+s.sec}" href="${esc(s.href)}"${ext(s)}><span class="r-time">${s.time}<small>共 ${s.dur}</small></span><h2><span class="no">${s.no}</span>${esc(s.name)}</h2><div class="r-what"><span class="r-meta"><span class="four four-${s.four}">${H?H.FOUR[s.four].name:''}</span>${s.sub?esc(s.sub)+'，':''}${esc(s.where)}</span><p>${esc(s.brief)}</p></div><span class="pic">${tile(s.ch,s.emoji)}</span></a>`).join('')}
       <a class="cell plain" data-t0="2310" data-t1="2400" href="${LESSON_X.exit.href}"><span class="r-time">${LESSON_X.exit.time}<small>共 ${LESSON_X.exit.dur}</small></span><h2>回顧與離場句</h2><div class="r-what"><span class="r-meta"><span class="four four-lead">教師導學</span>總結延伸，教室大螢幕</span><p>對照三張目標卡回顧，再自評一次；每人走到 Ankita 面前說一句 I want some ___!</p></div><span class="pic">${tile('tangyuan','👋')}</span></a>
-    </div>
+    </div></div>
+    <div class="home-tabs" id="home-tabs"><button type="button" class="btn" data-sheet="road" aria-expanded="false" aria-controls="hs-road">時間表</button><button type="button" class="btn" data-sheet="more" aria-expanded="false" aria-controls="hs-more">延伸練習・工具・離線版</button></div>
   </section>
+  <div class="hsheet" data-sheet="more" id="hs-more"><div class="hs-head"><h2>延伸練習、老師的工具、離線版</h2><button type="button" class="btn hs-x">✕ 回到舞臺</button></div>
   <h2 class="sec">延伸練習</h2>
   <div class="bento rack">
     <a class="cell" href="#catch"><span class="pic">${tile('fish','🎧')}</span><div class="s-t"><h2>Catch</h2><p>只聽不看字，點對的食物。</p></div></a>
@@ -714,9 +719,17 @@ function home(){
     <p class="muted" id="off-msg" aria-live="polite">${IS_FILE?'這個檔案可以放在桌面或隨身碟，點兩下就開。':'安裝後，桌面會多一個 Lunch Box Lab 捷徑，沒有網路也打得開。離線檔是一個檔案，放到桌面或隨身碟，點兩下就開；想用 Chrome 開，在檔案上按右鍵 →「開啟檔案」→ Chrome。'}</p>
     <p class="muted">沒有網路時，Spin、Impostor、Party Menu、Speed Round 和延伸練習都能用；Wordwall 一定要有網路。${IS_FILE?'上課簡報、錄音站和教案會連到網站，要有網路。':`上課簡報、學生入口和錄音站也要離線用：到<a href="${DP}#offline">觀課入口的「離線版」</a>按「存好離線版」，一次全部存好。`}書籤要自己加：把上面那顆 Lunch Box Lab 拖到書籤列，或按 Ctrl＋D（Mac 按 ⌘＋D）後選「書籤列」。</p>
   </section>
-  <p class="muted">Lunch Box Lab 是授課教師依本班學習需求設計的互動教具。13 個預設單字、兩個句型和所有鼓勵語都有預錄的示範語音；只有自己新加的字會改用裝置語音。分數和設定只存在這台裝置的瀏覽器。</p>
+  <p class="muted hs-note">Lunch Box Lab 是授課教師依本班學習需求設計的互動教具。13 個預設單字、兩個句型和所有鼓勵語都有預錄的示範語音；只有自己新加的字會改用裝置語音。分數和設定只存在這台裝置的瀏覽器。</p></div>
   </div>`;
   /* a station that opens in another tab cannot tell us it was reached, so its lamp is lit as the link is used */
+  /* on a one-screen home the timetable and the lower sections are drawers over the stage (fit.css); on a scrolling page they are simply the rest of the page */
+  const hv=$('#app .view');let sheetFrom=null;
+  const sheet=k=>{const was=hv.dataset.sheet||'';if(k)hv.dataset.sheet=k;else delete hv.dataset.sheet;
+    $$('#home-tabs [data-sheet]').forEach(b=>b.setAttribute('aria-expanded',String(b.dataset.sheet===k)));
+    if(k){const x=$(`.hsheet[data-sheet="${k}"] .hs-x`);if(x&&x.offsetParent)x.focus();}else if(was&&sheetFrom&&sheetFrom.isConnected)sheetFrom.focus();};
+  $$('#home-tabs [data-sheet]').forEach(b=>b.onclick=()=>{sheetFrom=b;sheet(hv.dataset.sheet===b.dataset.sheet?'':b.dataset.sheet);});
+  $$('.hs-x').forEach(b=>b.onclick=()=>sheet(''));
+  hv.addEventListener('keydown',e=>{if(e.key==='Escape'&&hv.dataset.sheet){e.stopPropagation();sheet('');}});
   const usedLink=k=>{if(lightLamp(k,true)&&H&&H.refresh)later(()=>{if($('#fest'))H.refresh([k],false);},500);};
   $('#app .view').addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-st]');const s=a&&stationOf(a.dataset.st);if(s&&s.ext)usedLink(s.k);});
   const ins=$('#off-install');
@@ -746,21 +759,21 @@ function spin(){
   app.innerHTML=`<div class="view spinv">
   ${head('Spin 轉一轉','大螢幕用。任務：Bring food to Ankita’s Diwali party! 轉到的字全班唸兩次，學生比手勢 ✔ △ ?，老師點對應的按鈕。Box 1 的字就是今天的目標。')}
   ${exampleNote()}
-  <div class="row"><div class="seg" role="group" aria-label="這一輪是">
+  <div class="row sp-modes"><div class="seg" role="group" aria-label="這一輪是">
     <button id="sp-pre" aria-pressed="${S.mode!=='post'}">課前定標</button><button id="sp-post" aria-pressed="${S.mode==='post'}">課後再測</button></div>
     <span class="muted">課後再轉一輪，<a href="#evidence">學習證據</a> 會比較前後變化。</span></div>
   <div class="spinwrap">
     <div class="wheelbox" id="sp-table"></div>
     <div class="stage"><div class="stage-pic" id="sp-pic">${pic(null,'stage')}</div><div class="stage-word" id="sp-word">Ready?</div><div class="stage-zh" id="sp-zh">&nbsp;</div></div>
   </div>
-  <div class="row center"><button class="btn primary big" id="sp-go">轉！</button><button class="btn" id="sp-say" disabled>🔊 再聽一次</button><button class="btn" id="sp-slow" disabled aria-label="慢速再聽一次">🐢 慢速</button></div>
+  <div class="row center sp-ctl"><button class="btn primary big" id="sp-go">轉！</button><button class="btn" id="sp-say" disabled>🔊 再聽一次</button><button class="btn" id="sp-slow" disabled aria-label="慢速再聽一次">🐢 慢速</button></div>
   <div class="row center" id="sp-models" hidden></div>
   <div class="row center" id="sp-mark" hidden>
     <button class="btn good" data-b="3">✔ 會了 <kbd>3</kbd></button><button class="btn warn" data-b="2">△ 有點熟 <kbd>2</kbd></button><button class="btn bad" data-b="1">? 不熟 <kbd>1</kbd></button>
   </div>
   <div class="row center kbdhint"><span class="muted">投影時可用鍵盤：空白鍵轉，1／2／3 分盒子。</span><button class="btn ghost" id="sp-full">⛶ 全螢幕</button></div>
   <div class="boxes" id="sp-boxes"></div>
-  <div class="row"><span class="muted" id="sp-left"></span><button class="btn ghost" id="sp-reset">清空這一輪的盒子</button><button class="btn ghost" id="sp-new">🆕 新的一節課</button></div>
+  <div class="row sp-foot"><span class="muted" id="sp-left"></span><button class="btn ghost" id="sp-reset">清空這一輪的盒子</button><button class="btn ghost" id="sp-new">🆕 新的一節課</button></div>
   </div>`;
   let cur=null;
   const B=()=>S.mode==='post'?S.post:S.boxes;
@@ -844,7 +857,7 @@ function catchView(){
     const showLabels=others.length<3;/* not enough different pictures: show the words so the round is still answerable */
     if(showLabels)shuffle(ws).forEach(w=>{const e=w.en.trim().toLowerCase();if(others.length<3&&!ens.has(e)){ens.add(e);others.push(w);}});
     opts=shuffle([target,...others]);
-    app.innerHTML=`<div class="view">${head('Catch 聽力接接樂','')}
+    app.innerHTML=`<div class="view catchv">${head('Catch 聽力接接樂','')}
     <div class="hud"><span>第 ${r}/${ROUNDS} 題</span><span>分數 <b>${score}</b></span><span>${combo>=3?'🔥 連擊 ×2':'連擊 '+combo}</span></div>
     <div class="timebar"><i id="c-bar"></i></div>
     <div class="row center"><button class="btn" id="c-again">🔊 再聽一次</button>${slowBtn('c-slow')}</div>
@@ -885,18 +898,27 @@ function catchView(){
 
 /* ---------- pack the box ---------- */
 function pack(){
+  /* The stage (a turntable of foods that turns and a lunch box in 3D) is drawn by pack3d.js; the game is here.
+     One stage for the whole game: start, six rounds, the finished box.  Ids and classes the tests use are kept
+     (#pk-start, .shelf .opt, #pk-slots .pslot, .hud, #pk-again, #pk-slow, .menu-item, #pk-re). */
   const ws0=words();
   if(ws0.length<4){app.innerHTML=`<div class="view">${head('Pack the Box 裝便當','')}<p class="note">至少要有 4 個單字才能玩。請到 <a href="#words">單字設定</a> 加字。</p></div>`;return;}
   const ROUNDS=Math.min(6,ws0.length);let r=0,stars=0,target=null,opts=[],locked=false,tries=0,order=[];const packed=[];
   const sentence=w=>`I want some ${form(w)}.`;
-  const slots=()=>Array.from({length:ROUNDS},(_,i)=>`<div class="pslot ${packed[i]?'filled':''}">${packed[i]?pic(packed[i],'slot'):`<span class="n">${i+1}</span>`}</div>`).join('');
+  const animOn=()=>{try{const A=window.ANIME;return !(A&&A.isOn&&!A.isOn());}catch(e){return true;}};
+  const TITLE='Pack the Box 裝便當',TIP='拖一下：轉盤會轉，便當盒可以轉一圈看。';
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  app.innerHTML=`<div class="view pk3v">${head(TITLE,`聽一句 I want some ___.，點對的食物，它就會跳進便當盒。裝滿 ${ROUNDS} 格，便當就完成了。`)}
+    <div class="pk-main" id="pk-main"><div id="pk-stage"></div><div class="pk-side panel" id="pk-side" hidden></div></div></div>`;
+  const ST=window.LBLPack.stage($('#pk-stage'),{n:ROUNDS,motion:()=>!reduce&&animOn(),tick:()=>sfx.tick(),later,
+    extra:`<div class="hud" id="pk-hud"></div><p class="pk-tip" id="pk-tip">${TIP}</p><div class="pk-ask" id="pk-ask"></div>`});
+  const hud=()=>{$('#pk-hud').innerHTML=r?`<span>第 ${r}/${ROUNDS} 格</span><span>星星 <b class="stars">★ ${stars}</b> / ${ROUNDS*3}</span>`:`<span>要裝滿 ${ROUNDS} 格</span>`;};
+  const demo=()=>ST.setFoods(shuffle(ws0).slice(0,4).map((w,i)=>({html:pic(w,'opt'),label:`食物 ${i+1}`})),()=>{});
+  const go=e=>{e.currentTarget.disabled=true;order=weightedOrder(ws0,ROUNDS);say("Let's go!");ST.attract(false);later(next,1000);};
   const start=()=>{
-    app.innerHTML=`<div class="view">${head('Pack the Box 裝便當',`聽一句 I want some ___.，點對的食物，它就會跳進便當盒。裝滿 ${ROUNDS} 格，便當就完成了。`)}
-    <div class="panel center"><div class="lunchbox"><div class="lb-in">${slots()}</div></div>
-    <p>先把 iPad 音量打開。第一次點對有 3 顆星，第二次 2 顆，第三次 1 顆。</p>
-    <div class="row center"><button class="btn primary big" id="pk-start">開始裝便當</button></div>
-    <p class="muted">這台 iPad 最高：${S.scores.packBest!=null?S.scores.packBest+' ★':'—'}</p></div></div>`;
-    $('#pk-start').onclick=e=>{e.currentTarget.disabled=true;order=weightedOrder(ws0,ROUNDS);say("Let's go!");later(next,1000);};
+    hud();demo();ST.attract(true);
+    $('#pk-ask').innerHTML=`<button class="btn primary big" id="pk-start">開始裝便當</button><span class="pk-note">先把音量打開。第一次點對 3 顆星，第二次 2 顆，第三次 1 顆。這台最高：${S.scores.packBest!=null?S.scores.packBest+' ★':'—'}</span>`;
+    $('#pk-start').onclick=go;
   };
   const next=()=>{
     if(r>=ROUNDS)return end();
@@ -906,54 +928,53 @@ function pack(){
     const showLabels=others.length<3;
     if(showLabels)shuffle(ws0).forEach(w=>{const e=w.en.trim().toLowerCase();if(others.length<3&&!ens.has(e)){ens.add(e);others.push(w);}});
     opts=shuffle([target,...others]);
-    app.innerHTML=`<div class="view">${head('Pack the Box 裝便當','')}
-    <div class="hud"><span>第 ${r}/${ROUNDS} 格</span><span>星星 <b class="stars" style="color:var(--egg)">★ ${stars}</b> / ${ROUNDS*3}</span></div>
-    <div class="packwrap">
-      <div><div class="lunchbox"><div class="lb-in" id="pk-slots">${slots()}</div></div>
-        <p class="listen" id="pk-listen"><span class="ear">👂</span><span id="pk-text">Listen…</span></p>
-        <div class="row center"><button class="btn" id="pk-again">🔊 再聽一次</button>${slowBtn('pk-slow')}</div></div>
-      <div class="shelf">${opts.map((w,i)=>`<button class="opt" data-i="${i}" aria-label="選項 ${i+1}" disabled>${pic(w,'opt')}${showLabels?`<span class="lbl">${esc(w.en)}</span>`:''}</button>`).join('')}</div>
-    </div></div>`;
+    hud();ST.mark(r-1);
+    $('#pk-ask').innerHTML=`<p class="listen" id="pk-listen"><span class="ear">👂</span><span id="pk-text">Listen…</span></p><button class="btn" id="pk-again">🔊 再聽一次</button>${slowBtn('pk-slow')}`;
+    ST.setFoods(opts.map((w,i)=>({html:pic(w,'opt'),label:`選項 ${i+1}`,text:showLabels?w.en:''})),(i,b)=>choose(i,b));
     const sent=sentence(target);
     $('#pk-again').onclick=()=>say(sent);$('#pk-slow').onclick=()=>say(sent,{slow:true});
-    $$('.shelf .opt').forEach(b=>b.onclick=()=>choose(+b.dataset.i,b));
-    later(()=>{say(sent);$$('.shelf .opt').forEach(b=>b.disabled=false);},350);
+    later(()=>{say(sent);ST.buttons().forEach(b=>b.disabled=false);},350);
   };
+  const again=(btn,cls)=>{btn.classList.remove(cls);void btn.offsetWidth;btn.classList.add(cls);};
   const choose=(i,btn)=>{
-    if(locked)return;
+    if(locked||!opts[i])return;
     if(opts[i]!==target){
-      tries++;sfx.bad();btn.classList.remove('shake');void btn.offsetWidth;btn.classList.add('shake');setFace(btn,opts[i],'flat');
+      tries++;sfx.bad();btn.classList.add('wrong');again(btn,'nod');setFace(btn,opts[i],'flat');
       later(()=>say('Try again!'),250);
-      if(tries>=2){const ti=opts.indexOf(target);const tb=$$('.shelf .opt')[ti];tb.classList.add('right','pop');}
+      if(tries>=2){const ti=opts.indexOf(target);const tb=ST.buttons()[ti];if(tb){tb.classList.add('right');again(tb,'hop');ST.toFront(ti,500);}}   /* the hint: the right food comes round to the front */
       return;
     }
-    locked=true;const got=tries===0?3:tries===1?2:1;stars+=got;
-    $$('.shelf .opt').forEach(b=>b.disabled=true);btn.classList.add('right');setFace(btn,target,'open');sfx.good();
+    locked=true;const got=tries===0?3:tries===1?2:1;stars+=got;const k=r-1;
+    ST.buttons().forEach(b=>b.disabled=true);btn.classList.add('right');setFace(btn,target,'open');sfx.good();
     $('#pk-text').textContent=sentence(target);$('#pk-listen').querySelector('.ear').textContent='✅';
-    const slot=$$('#pk-slots .pslot')[r-1];
-    fly(btn,slot,()=>{packed[r-1]=target;slot.classList.add('filled');slot.innerHTML=pic(target,'slot');slot.classList.add('pop');});
-    later(praise,350);later(next,1700);
+    fly(btn,k,()=>{packed[k]=target;if(!ST.slot(k)||!ST.slot(k).isConnected)return;ST.put(k,pic(target,'slot'),target.en);ST.plus(ST.slot(k),'+'+got+' ★');hud();});
+    later(praise,350);later(()=>ST.buttons().forEach(b=>{if(b!==btn)b.classList.add('out');}),1150);later(next,1700);
   };
-  const fly=(from,to,done)=>{
-    const ic=from.querySelector('.ico,.emo');
-    if(reduce||!ic){done();return;}
+  /* the food leaves its plate and flies in an arc, turning once, into its place in the box */
+  const fly=(btn,k,done)=>{
+    const ic=btn.querySelector('.ico,.emo'),to=ST.sprite(k);
+    if(ST.still()||!ic||!to||!ic.animate){btn.classList.add('gone');done();return;}
     try{const a=ic.getBoundingClientRect(),b=to.getBoundingClientRect();const g=ic.cloneNode(true);g.className=(ic.classList.contains('ico')?'ico':'emo')+' flyghost';g.style.fontSize=getComputedStyle(ic).fontSize;
-      g.style.left=a.left+'px';g.style.top=a.top+'px';g.style.width=a.width+'px';g.style.height=a.height+'px';document.body.appendChild(g);
-      const dx=(b.left+b.width/2)-(a.left+a.width/2),dy=(b.top+b.height/2)-(a.top+a.height/2);const sc=(b.width*.74)/a.width;
-      const an=g.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${dx*.5}px,${dy*.5-80}px) scale(${(1+sc)/2})`,offset:.5},{transform:`translate(${dx}px,${dy}px) scale(${sc})`}],{duration:700,easing:'cubic-bezier(.2,.8,.2,1)'});
-      an.onfinish=()=>{g.remove();done();};}catch(e){done();}
+      g.style.left=a.left+'px';g.style.top=a.top+'px';g.style.width=a.width+'px';g.style.height=a.height+'px';document.body.appendChild(g);btn.classList.add('gone');
+      const dx=(b.left+b.width/2)-(a.left+a.width/2),dy=(b.top+b.height/2)-(a.top+a.height/2);const sc=clamp((b.width||a.width)/a.width,.55,1.6);const lift=Math.max(90,Math.abs(dx)*.28);
+      const an=g.animate([{transform:'translate(0,0) scale(1,1) rotate(0deg)'},{transform:'translate(0,6%) scale(1.12,.86) rotate(0deg)',offset:.12},
+        {transform:`translate(${dx*.5}px,${dy*.5-lift}px) scale(${(1+sc)/2*1.12}) rotate(200deg)`,offset:.58},{transform:`translate(${dx}px,${dy}px) scale(${sc}) rotate(360deg)`}],{duration:780,easing:'cubic-bezier(.3,.7,.3,1)'});
+      let fin=false;const end=()=>{if(fin)return;fin=true;g.remove();done();};an.onfinish=end;later(end,1000);}catch(e){btn.classList.add('gone');done();}
   };
   const end=()=>{
     S.scores.packLast=stars;S.scores.packBest=Math.max(S.scores.packBest||0,stars);save();sfx.win();confetti();say('Great job!');stamp('pack');
-    app.innerHTML=`<div class="view">${head('便當完成！Your lunch box is ready!','')}
-    <div class="panel center"><div class="lunchbox pop"><div class="lb-in">${slots()}</div></div>
-      <div class="hud" style="justify-content:center"><span>星星 <b>${stars}</b> / ${ROUNDS*3}</span><span>最高 <b>${S.scores.packBest}</b></span></div>
-      <p>現在換你說。點一句，跟著念：</p>
+    $('#app .vhead h1').textContent='便當完成！Your lunch box is ready!';const d=$('#app .vhead p:not(.mission)');if(d)d.hidden=true;
+    $('#pk-hud').innerHTML=`<span>星星 <b>${stars}</b> / ${ROUNDS*3}</span><span>最高 <b>${S.scores.packBest}</b></span>`;
+    $('#pk-ask').hidden=true;ST.setFoods([],()=>{});ST.mark(-1);$('#pk-tip').textContent='拖一下，便當盒可以轉一圈看。';
+    const side=$('#pk-side');side.innerHTML=`<h2>現在換你說。點一句，跟著念：</h2>
       <div class="menu-list">${packed.map(w=>`<button class="menu-item" data-say="${esc(sentence(w))}">${pic(w,'chip')}<span>${esc(sentence(w))}</span><span style="margin-left:auto">🔊</span></button>`).join('')}</div>
-      <div class="row center"><button class="btn primary" id="pk-re">再裝一次</button><a class="btn" href="#build" style="text-decoration:none;display:inline-flex;align-items:center">下一站 Build It →</a></div>
-    </div></div>`;
-    $$('[data-say]').forEach(b=>b.onclick=()=>say(b.dataset.say));
-    $('#pk-re').onclick=e=>{e.currentTarget.disabled=true;r=0;stars=0;packed.length=0;order=weightedOrder(ws0,ROUNDS);say("Let's go!");later(next,1000);};
+      <div class="row center"><button class="btn primary" id="pk-re">再裝一次</button><a class="btn" href="#build" style="text-decoration:none;display:inline-flex;align-items:center">下一站 Build It →</a></div>`;
+    $('#pk-main').classList.add('with-side');side.hidden=false;ST.refresh();ST.finish();
+    $$('#pk-side [data-say]').forEach(b=>b.onclick=()=>say(b.dataset.say));
+    $('#pk-re').onclick=e=>{e.currentTarget.disabled=true;r=0;stars=0;packed.length=0;ST.clearBox();
+      $('#pk-main').classList.remove('with-side');side.hidden=true;side.innerHTML='';$('#pk-ask').hidden=false;$('#pk-ask').innerHTML='';
+      $('#app .vhead h1').textContent=TITLE;if(d)d.hidden=false;hud();ST.refresh();$('#pk-tip').textContent=TIP;
+      order=weightedOrder(ws0,ROUNDS);say("Let's go!");later(next,1000);};
   };
   start();
 }
@@ -977,12 +998,12 @@ function party(){
     const hasIndia=!needIndia||chosen.some(fromIndia);const full=chosen.length===3;
     const msg=!full?`再選 ${3-chosen.length} 種。Choose ${3-chosen.length} more.`:!hasIndia?'還少一種印度食物。點掉一種，換成有 INDIA 標籤的。Add one food from India!':'選好了！Ready!';
     const why=!full?'先選滿 3 種，才能按下一步。':!hasIndia?`還少一種印度食物（${ws.filter(fromIndia).map(w=>esc(w.en)).join('、')}），所以還不能按。`:'';
-    app.innerHTML=`<div class="view">${head('Party Menu 派對菜單','Ankita 的排燈節派對要開始了。三個人一組，一人選一種食物帶去派對，至少一種要是印度食物。')}
-    <div class="row"><b>我們是</b><div class="seg" role="group" aria-label="我們是哪一組">${['A','B'].map(g=>`<button data-g="${g}" aria-pressed="${group===g}">${g} 組</button>`).join('')}</div><span class="muted">點食物會唸出來；再點一次可以取消。</span></div>
+    app.innerHTML=`<div class="view pm-pick">${head('Party Menu 派對菜單','Ankita 的排燈節派對要開始了。三個人一組，一人選一種食物帶去派對，至少一種要是印度食物。')}
+    <div class="row pm-team"><b>我們是</b><div class="seg" role="group" aria-label="我們是哪一組">${['A','B'].map(g=>`<button data-g="${g}" aria-pressed="${group===g}">${g} 組</button>`).join('')}</div><span class="muted">點食物會唸出來；再點一次可以取消。</span></div>
     ${plate()}
     <p class="feedback ${full&&hasIndia?'good':''}" id="pm-msg" aria-live="polite">${msg}</p>
     <div class="pm-grid${full&&!hasIndia?' need-india':''}">${ws.map((w,i)=>`<button class="pm-food ${chosen.includes(w)?'on':''}${fromIndia(w)?' pm-india':''}" data-i="${i}" aria-pressed="${chosen.includes(w)}">${fromIndia(w)?'<span class="tag">INDIA</span>':''}${pic(w,'opt')}<span class="lbl">${esc(w.en)}</span></button>`).join('')}</div>
-    <div class="row center"><button class="btn primary big" id="pm-next" ${full&&hasIndia?'':'disabled'} aria-describedby="pm-why">下一步：說說看 →</button></div>
+    <div class="row center pm-nextrow"><button class="btn primary big" id="pm-next" ${full&&hasIndia?'':'disabled'} aria-describedby="pm-why">下一步：說說看 →</button></div>
     <p class="pm-why" id="pm-why"${why?'':' hidden'}>${why}</p>
     </div>`;
     $$('.seg [data-g]').forEach(b=>b.onclick=()=>{group=b.dataset.g;pickView();});
@@ -997,10 +1018,10 @@ function party(){
     if(k>=chosen.length)return menuView(true);
     const w=chosen[k];const good=form(w);const bad=w.count?w.en.trim():w.en.trim()+'s';
     const opts=good===bad?[good]:shuffle([good,bad]);missed=false;
-    app.innerHTML=`<div class="view">${head('Party Menu 派對菜單','哪一句才對？三個人討論好再點。')}
+    app.innerHTML=`<div class="view pm-form">${head('Party Menu 派對菜單','哪一句才對？三個人討論好再點。')}
     <div class="hud"><span>第 ${k+1}/${chosen.length} 種食物</span><span>隊長點；檢查員先問 Can you count it?</span></div>
     <div class="qpic">${pic(w,'q')}</div>
-    <div class="row center" style="flex-direction:column;align-items:stretch;max-width:520px;margin:0 auto;width:100%">${opts.map(o=>`<button class="btn big" data-o="${esc(o)}">I want some ${esc(o)}.</button>`).join('')}</div>
+    <div class="row center pm-opts" style="flex-direction:column;align-items:stretch;max-width:520px;margin:0 auto;width:100%">${opts.map(o=>`<button class="btn big" data-o="${esc(o)}">I want some ${esc(o)}.</button>`).join('')}</div>
     <div class="explain" id="pm-fb" hidden></div></div>`;
     later(()=>say(w.en),300);
     $$('[data-o]').forEach(b=>b.onclick=()=>{
@@ -1027,18 +1048,18 @@ function party(){
     clearView();
     if(isNew){S.party={group,foods:chosen.map(w=>w.en),first,at:Date.now()};S.scores.partyFirst=first;S.scores.partyTotal=chosen.length;save();sfx.win();confetti();stamp('party');later(()=>say('Great job!'),300);}
     const title=group?`Group ${group}’s Party Menu`:'Our Party Menu';
-    app.innerHTML=`<div class="view">${head('🎉 '+esc(title),'這是我們要帶去 Ankita 排燈節派對的食物。')}
-    <div class="panel center">${plate()}
+    app.innerHTML=`<div class="view pm-menu">${head('🎉 '+esc(title),'這是我們要帶去 Ankita 排燈節派對的食物。')}
+    <div class="panel center pm-ours">${plate()}
       <div class="menu-list">${chosen.map((w,i)=>`<button class="menu-item" data-say="${esc(sentence(w))}"><span class="pm-no">${i+1}</span>${pic(w,'chip')}<span>${esc(sentence(w))}</span><span style="margin-left:auto">🔊</span></button>`).join('')}</div>
       <p class="muted">第一次就選對：${first}/${chosen.length}</p>
     </div>
-    <section class="panel"><h2>下一步：錄音站</h2>
+    <section class="panel pm-nextstep"><h2>下一步：錄音站</h2>
       <p>報告員帶大家把菜單唸一次。等老師說「開始」，再按下面的按鈕（或回學生入口按 3），一人錄一句。</p>
       <div class="row center"><a class="btn primary big" id="pm-rec" href="${DP}record.html" style="text-decoration:none;display:inline-flex;align-items:center">🎤 去錄音站 →</a></div>
       <p>聽另一組的錄音時，這樣回答：</p>
       <p class="pm-reply">Yummy! I like your ___.</p>
       <p class="muted">把 ___ 換成你聽到的食物，例如 ${esc(form(chosen[0]))}。</p></section>
-    <div class="row center"><button class="btn" id="pm-again">重新選一次</button><a class="btn" href="#home" style="text-decoration:none;display:inline-flex;align-items:center">回首頁</a></div>
+    <div class="row center pm-foot"><button class="btn" id="pm-again">重新選一次</button><a class="btn" href="#home" style="text-decoration:none;display:inline-flex;align-items:center">回首頁</a></div>
     </div>`;
     $$('[data-say]').forEach(b=>b.onclick=()=>say(b.dataset.say));
     $('#pm-again').onclick=()=>{chosen=[];first=0;pickView();};
@@ -1064,8 +1085,8 @@ function speed(){
      <div class="frame" id="sr-frame" aria-live="polite">Ready?</div>
      <div class="ringwrap"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="rbg" cx="50" cy="50" r="44"/><circle class="rfg" id="sr-ring" cx="50" cy="50" r="44"/></svg><span id="sr-sec">${LIMIT}</span></div>
    </div>
-   <div class="row center"><button class="btn primary big" id="sr-draw">🎲 抽一位 <kbd>空白</kbd></button><button class="btn good" id="sr-ok" disabled>✓ 說對了 +1 <kbd>1</kbd></button><button class="btn bad" id="sr-no" disabled>✗ 再練 <kbd>2</kbd></button><button class="btn" id="sr-say" disabled>🔊 示範句</button></div>
-   <section class="panel"><h2>每位同學的開口次數</h2><div class="sr-board" id="sr-board"></div><p class="muted">輪到次數最少的同學會先被抽到，每人都有機會開口。缺席的座號請在「教師工具」點掉。</p></section>
+   <div class="row center sr-ctl"><button class="btn primary big" id="sr-draw">🎲 抽一位 <kbd>空白</kbd></button><button class="btn good" id="sr-ok" disabled>✓ 說對了 +1 <kbd>1</kbd></button><button class="btn bad" id="sr-no" disabled>✗ 再練 <kbd>2</kbd></button><button class="btn" id="sr-say" disabled>🔊 示範句</button></div>
+   <section class="panel sr-panel"><h2>每位同學的開口次數</h2><div class="sr-board" id="sr-board"></div><p class="muted">輪到次數最少的同學會先被抽到，每人都有機會開口。缺席的座號請在「教師工具」點掉。</p></section>
   </div>`;
   const board=()=>{const tm=$('#sr-teams');if(tm)tm.innerHTML=`<span>A 組（1、3、5 號） <b>${S.groups[0]||0}</b></span><span>B 組（2、4、6 號） <b>${S.groups[1]||0}</b></span>`;$('#sr-board').innerHTML=[1,2,3,4,5,6].map(n=>{const x=S.speed[n]||{ok:0,t:0};const off=S.absent.includes(n);
     return `<div class="sr-seat ${off?'off':''} ${cur&&cur.seat===n&&!cur.done?'now':''}"><span class="muted">${esc(seatTag(n))}・${grp(n)} 組${off?'（缺席）':''}</span><b>✓ ${x.ok} / ${x.t}</b></div>`;}).join('');};
@@ -1128,11 +1149,11 @@ function impostor(){
     clearView();stopVoice();
     if(r>=ROUNDS)return end();
     r++;item=makeImpostor(r===1?'miss':r===2?'extra':'');if(r===1)say('Find the impostor!');
-    app.innerHTML=`<div class="view">${head('Impostor 抓內鬼','每句最多一個內鬼：-s 用錯的字（該加沒加，或不該加卻加了）。點那個字把它丟出去；整句都對就按「沒有內鬼」。')}
+    app.innerHTML=`<div class="view impv">${head('Impostor 抓內鬼','每句最多一個內鬼：-s 用錯的字（該加沒加，或不該加卻加了）。點那個字把它丟出去；整句都對就按「沒有內鬼」。')}
     <div class="hud"><span>第 ${r}/${ROUNDS} 句</span><span>抓對 <b>${pts}</b></span></div>
     <div class="qpic">${pic(item.w,'q')}</div>
     <div class="tokens">${item.tokens.map((t,i)=>`<button class="tok" data-i="${i}">${esc(t)}</button>`).join('')}<span class="dot">.</span></div>
-    <div class="row center"><button class="btn good" id="i-none">✅ 沒有內鬼</button></div>
+    <div class="row center i-ctl"><button class="btn good" id="i-none">✅ 沒有內鬼</button></div>
     <div class="explain" id="i-fb" hidden></div></div>`;
     $$('.tok').forEach(b=>b.onclick=()=>pickIt(+b.dataset.i));
     $('#i-none').onclick=()=>pickIt(-1);
@@ -1172,12 +1193,12 @@ function build(){
   const round=()=>{clearView();stopVoice();if(r>=ROUNDS)return end();r++;item=makeBuild();picked=[];done=false;if(r===1)say('Build the sentence!');render();};
   const render=()=>{
     const left=item.tiles.filter(x=>!picked.includes(x.id));
-    app.innerHTML=`<div class="view">${head('Build It 組句子','看圖和中文，點字卡排出英文句子。有些字卡是陷阱，不一定全部用到。')}
+    app.innerHTML=`<div class="view buildv">${head('Build It 組句子','看圖和中文，點字卡排出英文句子。有些字卡是陷阱，不一定全部用到。')}
     <div class="hud"><span>第 ${r}/${ROUNDS} 句</span><span>答對 <b>${ok}</b></span></div>
     <div class="qpic">${pic(item.w,'q')}</div><p class="prompt">${esc(item.zh)}</p>
     <div class="slot" id="b-slot">${picked.length?picked.map(id=>`<button class="tok" data-out="${id}">${esc(item.tiles[id].t)}</button>`).join('')+'<span class="dot">.</span>':'<span class="hint">點下面的字卡放到這裡</span>'}</div>
     <div class="tray">${left.map(x=>`<button class="tok" data-in="${x.id}">${esc(x.t)}</button>`).join('')}</div>
-    <div class="row center"><button class="btn ghost" id="b-clear">清除</button><button class="btn primary" id="b-check" ${picked.length?'':'disabled'}>檢查</button></div>
+    <div class="row center b-ctl"><button class="btn ghost" id="b-clear">清除</button><button class="btn primary" id="b-check" ${picked.length?'':'disabled'}>檢查</button></div>
     <div class="explain" id="b-fb" hidden></div></div>`;
     if(done)return;
     $$('[data-in]').forEach(b=>b.onclick=()=>{picked.push(+b.dataset.in);sfx.tick();render();});
@@ -1223,10 +1244,10 @@ function check(){
     const it=items[k];const n=k+1;
     const body=it.type==='sort'
       ?`<div class="qpic">${pic(it.w,'q')}</div><p class="prompt">${esc(it.w.en)}　Can you count it? 數得出來嗎？</p>
-        <div class="row center"><button class="btn big" data-a="1">數得出來（用複數）</button><button class="btn big" data-a="0">數不出來</button></div>`
+        <div class="row center k-opts"><button class="btn big" data-a="1">數得出來（用複數）</button><button class="btn big" data-a="0">數不出來</button></div>`
       :`<div class="qpic">${pic(it.w,'q')}</div><p class="prompt">我喜歡${esc(it.w.zh)}。選對的英文句子：</p>
-        <div class="row center" style="flex-direction:column;align-items:stretch;max-width:520px;margin:0 auto;width:100%">${it.opts.map((o,i)=>`<button class="btn big" data-o="${i}">${esc(o)}</button>`).join('')}</div>`;
-    app.innerHTML=`<div class="view">${head('Check 離場檢核','6 題，做完會產生你的結果卡。')}
+        <div class="row center k-opts" style="flex-direction:column;align-items:stretch;max-width:520px;margin:0 auto;width:100%">${it.opts.map((o,i)=>`<button class="btn big" data-o="${i}">${esc(o)}</button>`).join('')}</div>`;
+    app.innerHTML=`<div class="view checkv">${head('Check 離場檢核','6 題，做完會產生你的結果卡。')}
       <div class="hud"><span>第 ${n}/${items.length} 題</span></div>${body}<div class="explain" id="k-fb" hidden></div></div>`;
     if(it.type==='sort')say('Can you count it?');
     const done=(right,btn,goodBtn)=>{
@@ -1590,7 +1611,7 @@ const VIEWS={home,spin,catch:catchView,party,pack,speed,impostor,build,check,car
 function route(){
   clearView();stopVoice();viewKeys=null;
   let name=(location.hash||'#home').slice(1);if(!Object.prototype.hasOwnProperty.call(VIEWS,name))name='home';
-  curView=name;if(!['spin','teacher','speed'].includes(name))keepAwake(false);
+  curView=name;document.body.dataset.view=name;if(!['spin','teacher','speed'].includes(name))keepAwake(false);
   $$('#nav a').forEach(a=>{const on=a.getAttribute('href')==='#'+name;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   app.classList.toggle('is-home',name==='home');document.body.classList.toggle('at-home',name==='home');
   if(stationOf(name))lightLamp(name,false,true);

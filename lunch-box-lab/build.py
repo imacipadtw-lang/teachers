@@ -21,6 +21,13 @@ if '<!--HOME-->' in out:    # home page: the party-table stage, the 40-minute st
     js = open(os.path.join(here, 'home.js'), encoding='utf-8').read()
     assert '</script' not in js and '</style' not in css
     out = out.replace('<!--HOME-->', '<style>/* home */\n' + css + '</style>\n<script>' + js + '</script>')
+for mark, stem, what in (('<!--FIT-->', 'fit', 'one screen: fit every game inside the window'), ('<!--PACK3D-->', 'pack3d', 'Pack the Box: the turntable and the 3D lunch box')):
+    assert out.count(mark) == 1 and os.path.exists(os.path.join(here, stem + '.css')), mark
+    if True:
+        css = open(os.path.join(here, stem + '.css'), encoding='utf-8').read()
+        js = open(os.path.join(here, stem + '.js'), encoding='utf-8').read()
+        assert '</script' not in js and '</style' not in css
+        out = out.replace(mark, '<style>/* ' + what + ' */\n' + css + '</style>\n<script>' + js + '</script>')
 assert out.count('<!--QR-->') == 1
 out = out.replace('<!--QR-->', qr)
 dest = os.environ.get('LBL_OUT') or os.path.join(os.path.dirname(here), 'lunch-box-lab.html')

@@ -184,8 +184,8 @@
       geo = { cx: w / 2, cy: h * 0.47, R, Ri: R * 0.8 };
       scene.style.setProperty('--R', R.toFixed(1) + 'px'); scene.style.setProperty('--cx', geo.cx.toFixed(1) + 'px'); scene.style.setProperty('--cy', geo.cy.toFixed(1) + 'px');
       /* the backdrop (horizon, floor pattern, glow) is hung on the table, wherever the layout puts it */
-      const rr = root.getBoundingClientRect(), sr = scene.getBoundingClientRect();
-      root.style.setProperty('--tx', (sr.left - rr.left + geo.cx).toFixed(1) + 'px'); root.style.setProperty('--ty', (sr.top - rr.top + geo.cy).toFixed(1) + 'px'); root.style.setProperty('--tr', R.toFixed(1) + 'px');
+      const rr = root.getBoundingClientRect(), sr = scene.getBoundingClientRect(), k = (root.offsetWidth && rr.width / root.offsetWidth) || 1;   /* k: the page may be drawn scaled (fit.js) */
+      root.style.setProperty('--tx', ((sr.left - rr.left) / k + geo.cx).toFixed(1) + 'px'); root.style.setProperty('--ty', ((sr.top - rr.top) / k + geo.cy).toFixed(1) + 'px'); root.style.setProperty('--tr', R.toFixed(1) + 'px');
       layout();
     }
     function layout() {

@@ -60,6 +60,8 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
     });
     check(man && man.name === 'Lunch Box Lab' && man.display === 'standalone' && man.icons.length >= 2 && man.icons.every(s => s === '200 image/png'), 'web: manifest and icons load ' + JSON.stringify(man));
     // with no install prompt on offer the button explains what to do
+    /* on a one-screen home the offline section is in a drawer: open it first */
+    if (await p.isVisible('#home-tabs [data-sheet="more"]')) { await p.click('#home-tabs [data-sheet="more"]'); await p.waitForTimeout(150); }
     await p.click('#off-install'); await p.waitForTimeout(200);
     check(/Chrome/.test(await p.textContent('#off-msg')), 'web: without an install prompt the button says how to install from Chrome');
     // with one, it is used once

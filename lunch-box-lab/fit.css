@@ -1,0 +1,201 @@
+/* ===== one screen =====
+   body.fit is set by fit.js on landscape screens for the home page and every game.  The view arranges itself inside a box
+   of --fw × --fh; fit.js scales it down if it is still too tall.  Everything here is scoped to body.fit, so portrait
+   phones and the document pages keep the normal scrolling layout. */
+body.embedded .bar{display:none}
+body.embedded main{padding-top:10px}
+body.fit{overflow:hidden}
+body.fit.fit-over{overflow:auto}
+body.fit main{max-width:none;margin:0;padding:0;overflow:hidden}
+body.fit.fit-over main{overflow:visible;height:auto!important}
+body.fit .view{margin:0;padding:10px 0 8px;gap:10px;min-height:var(--fh,0);transform-origin:0 0;overflow:visible;box-sizing:border-box}
+
+/* the heading: one line, the explanation beside it */
+body.fit .vhead{flex-direction:row;flex-wrap:nowrap;align-items:center;gap:4px 16px;min-width:0;flex:none}
+body.fit .vhead h1{font-size:28px;white-space:nowrap;flex:none}
+body.fit .vhead p{font-size:14px;line-height:1.4;max-width:none;flex:1 1 0;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+body.fit .vhead .mission{flex:0 1 auto;font-size:14px;white-space:nowrap;text-align:right}
+body.fit .vhead p+.mission{display:none}
+body.fit .hud{font-size:16px;gap:4px 18px}
+body.fit .hud b{font-size:21px}
+body.fit .feedback{font-size:20px;min-height:0}
+body.fit .panel{padding:14px 16px;gap:8px}
+body.fit .explain{padding:10px 14px;gap:6px}
+
+/* ---------- Spin: the table and its button on the left, the word, the two sentences and the self-rating on the right, the three boxes along the bottom ---------- */
+body.fit .spinv{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto auto auto auto;column-gap:26px;row-gap:8px;align-items:center}
+body.fit .spinv>.vhead{grid-column:1;grid-row:1}
+body.fit .spinv>.vhead p{display:none}
+body.fit .spinv>.sp-modes{grid-column:2;grid-row:1;justify-content:flex-end;flex-wrap:nowrap;font-size:13.5px}
+body.fit .spinv .seg button{min-height:38px;padding:4px 14px}
+body.fit .spinv>.note{grid-column:1/-1;grid-row:2}
+body.fit .spinwrap{display:contents}
+body.fit .wheelbox{grid-column:1;grid-row:3/6;--wsz:min(calc(var(--fh) - 240px),calc(var(--fw)*.4),640px);margin:14px 0 0;align-self:center}
+body.fit .wheelbox.tt{width:min(calc(var(--fw)*.5),780px);height:calc(var(--fh) - 262px);min-height:0;margin:0}
+body.fit .spinv .stage{grid-column:2;grid-row:3/5;align-self:stretch;justify-content:center;padding:8px 16px;border-width:5px;gap:0}
+body.fit .spinv .stage-pic .ico{width:clamp(84px,calc(var(--fh)*.24),240px)}
+body.fit .spinv .stage-pic{font-size:clamp(64px,calc(var(--fh)*.16),170px)}
+body.fit .spinv .stage-word{font-size:clamp(38px,calc(var(--fh)*.105),96px)}
+body.fit .spinv .stage-zh{font-size:clamp(16px,calc(var(--fh)*.034),26px);min-height:1.5em}
+body.fit .spinv>.sp-ctl{grid-column:1;grid-row:6}
+body.fit .spinv>#sp-models{grid-column:2;grid-row:5}
+body.fit .spinv>#sp-mark{grid-column:2;grid-row:6}
+body.fit .spinv .btn{min-height:44px;padding:6px 14px}
+body.fit .spinv .btn.big{font-size:21px;padding:6px 30px}
+body.fit .spinv .btn.model{font-size:18px}
+body.fit .spinv>#sp-boxes{grid-column:1/-1;grid-row:7;gap:8px}
+body.fit .spinv .box{flex-direction:row;align-items:center;gap:10px;padding:5px 12px;border-width:2px;min-height:44px}
+body.fit .spinv .box h3{font-size:15px;white-space:nowrap;gap:8px;flex:none}
+body.fit .spinv .chips{flex:1;gap:4px;min-width:0}
+body.fit .spinv .chip{font-size:13.5px;padding:0 8px;line-height:1.7}
+body.fit .spinv .chip .ico-chip{width:20px;height:20px;vertical-align:-5px}
+body.fit .spinv>.sp-foot{grid-column:1/-1;grid-row:8;font-size:13px;flex-wrap:nowrap;gap:6px}
+body.fit .spinv>.kbdhint{grid-column:1/-1;grid-row:8;justify-self:end;font-size:13px;flex-wrap:nowrap;gap:6px}
+body.fit .spinv>.sp-foot .btn,body.fit .spinv>.kbdhint .btn{min-height:34px;padding:2px 10px;font-size:13px;border-width:1.5px}
+@media (max-width:1060px){body.fit .spinv>.kbdhint .muted{display:none}}
+
+/* ---------- Speed Round: the stage on the left, the two teams and the six seats on the right ---------- */
+body.fit .speedv{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;column-gap:18px;row-gap:8px;align-items:stretch}
+body.fit .speedv>.vhead{grid-column:1/-1;grid-row:1}
+body.fit .speedv>.vhead p{display:none}
+body.fit .speedv>.speedstage{grid-column:1;grid-row:2/4;justify-content:center;padding:8px 16px;border-width:5px;gap:2px}
+body.fit .speedv .seatbadge{font-size:clamp(24px,calc(var(--fh)*.066),50px);padding:0 24px}
+body.fit .speedv .stage-pic .ico{width:clamp(84px,calc(var(--fh) - 390px),300px)}
+body.fit .speedv .stage-pic{font-size:clamp(64px,calc(var(--fh)*.2),170px)}
+body.fit .speedv .frame{font-size:clamp(30px,min(calc(var(--fh)*.115),calc(var(--fw)*.044)),88px)}
+body.fit .speedv .ringwrap{width:clamp(62px,calc(var(--fh)*.14),118px)}
+body.fit .speedv .ringwrap span{font-size:clamp(22px,calc(var(--fh)*.05),40px)}
+body.fit .speedv>.sr-ctl{grid-column:1;grid-row:4;flex-wrap:nowrap;gap:8px}
+body.fit .speedv .btn{min-height:46px;padding:6px 12px;white-space:nowrap}
+body.fit .speedv .btn.big{font-size:20px;padding:6px 22px}
+body.fit .speedv>#sr-teams{grid-column:2;grid-row:2;display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px!important;align-items:stretch}
+body.fit .speedv>#sr-teams span{background:var(--tray);border:3px solid var(--line);border-radius:14px;padding:6px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.3;text-align:center}
+body.fit .speedv>#sr-teams b{font-size:clamp(34px,calc(var(--fh)*.085),60px);line-height:1}
+body.fit .speedv>.sr-panel{grid-column:2;grid-row:3/5;padding:10px 12px;gap:8px;justify-content:flex-start}
+body.fit .speedv>.sr-panel h2{font-size:16px}
+body.fit .speedv>.sr-panel>.muted{font-size:12.5px;line-height:1.45}
+body.fit .speedv .sr-board{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;flex:1;align-content:stretch}
+body.fit .speedv .sr-seat{padding:4px 6px;justify-content:center}
+body.fit .speedv .sr-seat .muted{font-size:13px;line-height:1.3}
+body.fit .speedv .sr-seat b{font-size:clamp(18px,calc(var(--fh)*.04),26px);line-height:1.2}
+
+/* ---------- Party Menu ---------- */
+/* choosing: the plate and the next step on the left, the foods on the right */
+body.fit .pm-pick{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto;column-gap:22px;row-gap:8px;align-items:center}
+body.fit .pm-pick>.vhead{grid-column:1/-1;grid-row:1}
+body.fit .pm-pick>.pm-team{grid-column:1;grid-row:2;font-size:14px;gap:6px 10px}
+body.fit .pm-pick .seg button{min-height:40px;padding:4px 16px}
+body.fit .pm-pick>.lunchbox{grid-column:1;grid-row:3;width:min(100%,calc((var(--fh) - 330px)*2.7),560px);margin-top:12px}
+body.fit .pm-pick>#pm-msg{grid-column:1;grid-row:4;font-size:19px;line-height:1.35}
+body.fit .pm-pick>.pm-nextrow{grid-column:1;grid-row:6}
+body.fit .pm-pick>#pm-why{grid-column:1;grid-row:7;font-size:14px;line-height:1.4;min-height:2.8em}
+body.fit .pm-pick>.pm-grid{grid-column:2;grid-row:2/8;--t:min(calc((var(--fh) - 92px)/3),calc((var(--fw)*8/13 - 46px)/5));grid-template-columns:repeat(5,var(--t));justify-content:center;align-content:center;gap:8px}
+body.fit .pm-pick .pm-food{border-width:3px;border-radius:16px;padding:4px}
+body.fit .pm-pick .pm-food .lbl{font-size:clamp(13px,calc(var(--t)*.13),20px)}
+/* which sentence: the food on the left, the two sentences and the feedback on the right */
+body.fit .pm-form{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);grid-template-rows:auto auto auto minmax(0,1fr);column-gap:22px;row-gap:8px;align-items:center}
+body.fit .pm-form>.vhead,body.fit .pm-form>.hud{grid-column:1/-1}
+body.fit .pm-form>.qpic{grid-column:1;grid-row:3/5}
+body.fit .pm-form>.qpic .ico{width:min(100%,calc(var(--fh) - 150px),360px)}
+body.fit .pm-form>.pm-opts{grid-column:2;grid-row:3;max-width:none!important;margin:0!important}
+body.fit .pm-form>.explain{grid-column:2;grid-row:4;align-self:start}
+body.fit .pm-form .btn.big{font-size:clamp(22px,calc(var(--fh)*.05),34px);padding:8px 20px}
+body.fit .pm-form .explain .say{font-size:clamp(24px,calc(var(--fh)*.052),38px);line-height:1.2}
+body.fit .pm-form .pm-many .ico{width:clamp(44px,calc(var(--fh)*.1),80px)}
+/* the finished menu: ours on the left, the recording station on the right */
+body.fit .pm-menu{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;column-gap:16px;row-gap:8px;align-items:stretch}
+body.fit .pm-menu>.vhead{grid-column:1/-1}
+body.fit .pm-menu>.pm-ours{grid-column:1;grid-row:2;justify-content:center}
+body.fit .pm-menu>.pm-ours .lunchbox{width:min(100%,calc((var(--fh) - 330px)*2.5),460px)}
+body.fit .pm-menu>.pm-nextstep{grid-column:2;grid-row:2;justify-content:center}
+body.fit .pm-menu>.pm-nextstep h2{font-size:22px}
+body.fit .pm-menu>.pm-foot{grid-column:1/-1;grid-row:3}
+body.fit .pm-menu .menu-item{padding:5px 12px;font-size:clamp(18px,calc(var(--fh)*.036),24px);border-width:2px}
+body.fit .pm-menu .menu-item .ico{width:38px;height:38px}
+body.fit .pm-menu .pm-reply{font-size:clamp(22px,calc(var(--fh)*.045),32px)}
+body.fit .pm-menu .btn{min-height:44px}
+
+/* ---------- Impostor, Build It, Check: the question on the left; the explanation opens on the right ---------- */
+body.fit .impv,body.fit .buildv,body.fit .checkv{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:auto;row-gap:10px;align-content:center;justify-items:stretch}
+body.fit .impv>.vhead,body.fit .buildv>.vhead,body.fit .checkv>.vhead,body.fit .impv>.hud,body.fit .buildv>.hud,body.fit .checkv>.hud{grid-column:1/-1}
+body.fit .impv:has(>.explain:not([hidden])),body.fit .buildv:has(>.explain:not([hidden])),body.fit .checkv:has(>.explain:not([hidden])){grid-template-columns:minmax(0,3fr) minmax(0,2fr);column-gap:20px}
+body.fit .impv>*,body.fit .buildv>*,body.fit .checkv>*{grid-column:1}
+body.fit .impv>.explain,body.fit .buildv>.explain,body.fit .checkv>.explain{grid-column:2;grid-row:3/9;align-self:center}
+body.fit .impv .qpic .ico,body.fit .buildv .qpic .ico,body.fit .checkv .qpic .ico{width:clamp(84px,calc(var(--fh) - 400px),260px)}
+body.fit .impv .qpic,body.fit .buildv .qpic,body.fit .checkv .qpic{font-size:clamp(64px,calc(var(--fh)*.18),150px)}
+body.fit .impv .tok,body.fit .buildv .tok{font-size:clamp(28px,calc(var(--fh)*.066),52px)}
+body.fit .explain .say{font-size:clamp(24px,calc(var(--fh)*.05),40px);line-height:1.2}
+body.fit .buildv .slot{min-height:68px}
+body.fit .checkv .k-opts{max-width:560px!important}
+body.fit .checkv .btn.big{font-size:clamp(20px,calc(var(--fh)*.042),28px)}
+
+/* ---------- Catch ---------- */
+body.fit .catchv .opts{--t:min(calc(var(--fh) - 240px),calc((var(--fw) - 36px)/4));grid-template-columns:repeat(4,var(--t));justify-content:center}
+
+/* ---------- the mascot: on a one-screen page it only comes up to react, so it never sits on top of a button ---------- */
+body.fit .mx{width:clamp(84px,9vw,124px);transform:translateY(118%);transition:transform .3s cubic-bezier(.2,.9,.3,1.25)}
+body.fit .mx.p-cheer,body.fit .mx.p-oops,body.fit .mx.p-win,body.fit .mx.p-wave,body.fit .mx:has(.mx-bubble.on){transform:none}
+
+/* ---------- home ----------
+   The timetable and everything under it are drawers (.hsheet).  On a scrolling page they are simply the rest of the page;
+   on a one-screen page the stage fills the window, the 40-minute strip sits under it, and a drawer opens over the stage. */
+.hsheet{display:contents}
+.hs-head,.home-tabs{display:none}
+body.fit[data-view="home"] .view{position:relative;gap:8px}
+body.fit .fest{flex:1 1 0;min-height:0;grid-template-rows:minmax(0,1fr) auto;padding:clamp(10px,1.3vw,20px);gap:8px;border-radius:24px}
+body.fit .fest-scene{min-height:0}
+body.fit .fest-copy{padding-top:clamp(28px,calc(var(--fh)*.09),76px);gap:clamp(4px,calc(var(--fh)*.016),12px);justify-content:center}
+body.fit .fest h1{font-size:clamp(34px,min(5.1vw,calc(var(--fh)*.105)),72px)}
+body.fit .fest-lede{font-size:clamp(16px,min(2.15vw,calc(var(--fh)*.042)),27px);line-height:1.4}
+body.fit .fest-btn{font-size:clamp(15px,calc(var(--fh)*.03),19px);padding:clamp(6px,calc(var(--fh)*.016),11px) 20px}
+body.fit .lampb{width:clamp(32px,min(4.3vw,calc(var(--fh)*.078)),56px);padding-bottom:20px}
+body.fit .lampb b{font-size:13.5px}
+body.fit .fest-card{padding:9px 16px 9px 22px;gap:4px 20px;border-radius:18px}
+body.fit .fc-no{width:46px;height:46px;font-size:27px}
+body.fit .fc-v{font-size:13.5px;line-height:1.42}
+body.fit .fc-go{padding:10px 16px;font-size:17px}
+body.fit .plan{flex:none;flex-direction:row;align-items:center;gap:12px}
+body.fit .plan-head{display:none}
+body.fit .plan>.tl{flex:1;min-width:0;gap:2px}
+body.fit .plan>.tl .tl-legend{display:none}
+body.fit .plan>.tl .tl-strip{height:36px}
+body.fit .plan>.tl .tl-ticks{height:16px;font-size:12px}
+body.fit .home-tabs{display:flex;flex:none;gap:6px;align-self:flex-start}
+body.fit .home-tabs .btn{min-height:36px;padding:2px 12px;font-size:14px;white-space:nowrap}
+body.fit .home-tabs .btn[aria-expanded="true"]{background:var(--nori);color:var(--tray);border-color:var(--nori)}
+body.fit .hsheet{display:none}
+body.fit .view[data-sheet="road"] .hsheet[data-sheet="road"],body.fit .view[data-sheet="more"] .hsheet[data-sheet="more"]{display:flex;flex-direction:column;gap:8px;position:absolute;left:0;right:0;top:8px;bottom:0;z-index:30;
+  background:var(--rice);border:3px solid var(--nori);border-radius:22px;padding:10px 16px 12px;overflow:auto;box-shadow:0 18px 50px rgba(0,0,0,.4)}
+body.fit .hs-head{display:flex;align-items:center;gap:8px 16px;flex:none;min-width:0}
+body.fit .hs-head h2{font-size:21px;white-space:nowrap}
+body.fit .hs-head .tl-legend{flex:1;min-width:0;margin:0;font-size:12.5px;gap:2px 12px}
+body.fit .hs-x{margin-left:auto;min-height:38px;padding:2px 14px;font-size:14px;white-space:nowrap;flex:none}
+/* the timetable drawer: nine rows share the height */
+body.fit .hsheet .bento.road{flex:1 1 0;min-height:0;border-radius:16px}
+body.fit .hsheet .road .cell,body.fit .hsheet .road .prerow{flex:1 1 0;min-height:0;padding:2px 16px 2px 20px;gap:0 18px;grid-template-columns:118px minmax(0,220px) minmax(0,1fr) 44px}
+body.fit .hsheet .road .r-time{font-size:15.5px}
+body.fit .hsheet .road .r-time small{font-size:12px;line-height:1.3}
+body.fit .hsheet .road h2{font-size:20px}
+body.fit .hsheet .road .prerow h2,body.fit .hsheet .road .cell.plain h2{font-size:18px}
+body.fit .hsheet .road .r-what{gap:0}
+body.fit .hsheet .road .r-meta{font-size:12px}
+body.fit .hsheet .road .r-what p{font-size:13.5px;line-height:1.35}
+body.fit .hsheet .road .pic img,body.fit .hsheet .road .pic svg{width:clamp(26px,calc(var(--fh)*.066),46px);height:clamp(26px,calc(var(--fh)*.066),46px)}
+/* the other drawer */
+body.fit .hsheet .sec{font-size:17px!important}
+body.fit .hsheet .bento.rack{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+body.fit .hsheet .rack .cell{padding:6px 10px;gap:8px}
+body.fit .hsheet .rack .pic img,body.fit .hsheet .rack .pic svg{width:36px;height:36px}
+body.fit .hsheet .rack .cell .pic{width:36px}
+body.fit .hsheet .rack h2{font-size:16px}
+body.fit .hsheet .rack p{font-size:12.5px;line-height:1.35}
+body.fit .hsheet .offline{gap:6px}
+body.fit .hsheet .offline .plan-head{display:flex;flex-direction:row;align-items:baseline;gap:12px}
+body.fit .hsheet .offline .btn{min-height:40px;padding:4px 14px}
+body.fit .hsheet .muted,body.fit .hsheet .sec-sub{font-size:13px;line-height:1.5}
+
+/* ---------- Pack the Box (the playing screen has its own stage, pack3d.css; this is for the plain fallback) ---------- */
+body.fit .packwrap{align-items:center}
+body.fit .packwrap .lunchbox{width:min(100%,calc((var(--fh) - 250px)*1.45),520px)}
+body.fit .packwrap .shelf{--t:min(calc((var(--fh) - 150px)/2),calc(var(--fw)/4 - 20px));grid-template-columns:repeat(2,var(--t));justify-content:center}
+body.fit .packwrap .shelf .opt{aspect-ratio:1}

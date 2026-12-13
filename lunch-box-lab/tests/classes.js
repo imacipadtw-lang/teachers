@@ -20,10 +20,10 @@ const { chromium } = require('playwright');
   await p.goto(f + '#build'); await p.waitForTimeout(250);
   const s = await p.$eval('#b-slot', e => { const c = getComputedStyle(e); const r = e.getBoundingClientRect(); return { d: c.display, w: Math.round(r.width), h: Math.round(r.height), ar: c.aspectRatio }; });
   check(s.d === 'flex' && s.w > 500 && s.ar === 'auto', 'Build It slot style ' + JSON.stringify(s));
-  // 4) Pack slots square
+  // 4) Pack: the six places in the 3D lunch box are all drawn, and equal in size (seen at an angle, so no longer square on screen)
   await p.goto(f + '#pack'); await p.click('#pk-start'); await p.waitForTimeout(1900);
-  const ps = await p.$$eval('#pk-slots .pslot', els => els.map(e => Math.round(e.getBoundingClientRect().width / e.getBoundingClientRect().height * 10) / 10));
-  check(ps.length === 6 && ps.every(r => r === 1), 'Pack slots not square ' + JSON.stringify(ps));
+  const ps = await p.$$eval('#pk-slots .pslot', els => els.map(e => e.offsetWidth + 'x' + e.offsetHeight));
+  check(ps.length === 6 && new Set(ps).size === 1 && !ps[0].startsWith('0x') && !ps[0].endsWith('x0'), 'Pack places ' + JSON.stringify(ps));
   // 6) picture wrappers must be transparent (a leaked .ph row style once painted a grey square behind every photo)
   await p.goto(f + '#catch'); await p.click('#c-start'); await p.waitForTimeout(1500);
   const bg = await p.$$eval('.opt .ico', els => els.map(e => getComputedStyle(e).backgroundColor + '|' + getComputedStyle(e).display));

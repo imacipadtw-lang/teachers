@@ -25,6 +25,18 @@ a.go span{display:block;margin-top:6px;font:900 clamp(18px,2.6vw,24px)/1.3 "Noto
 a.go.off{background:#C9C3DD;box-shadow:0 10px 0 #6A6383;border-color:#6A6383}
 .back{margin:26px 0 0;padding:16px 20px;border-radius:22px;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.25);color:var(--mut);font-size:19px}
 .back b{color:#fff}
+/* an iPad lying down, or a laptop: the three buttons and the note must all show without scrolling */
+@media (orientation:landscape) and (max-height:780px){
+  main{padding-block:max(12px,env(safe-area-inset-top,0px)) 12px}
+  h1{font-size:clamp(24px,5.4vh,40px)}
+  .tip{margin-bottom:1.6vh;font-size:clamp(15px,3vh,20px)}
+  a.go{min-height:0;height:clamp(84px,17.5vh,132px);margin-bottom:max(13px,2.7vh);padding:6px 22px;border-radius:26px;box-shadow:0 7px 0 var(--ol)}
+  a.go i{width:clamp(58px,12vh,90px);height:clamp(58px,12vh,90px);font-size:clamp(36px,8vh,60px)}
+  a.go b{font-size:clamp(28px,6.2vh,46px)}
+  a.go span{margin-top:2px;font-size:clamp(15px,3vh,21px)}
+  a.go.off{box-shadow:0 7px 0 #6A6383}
+  .back{margin-top:.6vh;padding:1.3vh 16px;font-size:clamp(14px,2.7vh,18px)}
+}
 </style></head><body><main>
 <h1>Ankita's Diwali Party 🪔</h1>
 <p class="tip">老師說<b>幾號</b>，就按<b>幾號</b>。一次只按一個。</p>
