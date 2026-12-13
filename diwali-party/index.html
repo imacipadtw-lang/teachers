@@ -170,8 +170,12 @@ a{color:var(--gold)}
    .then(function(ok){row('off-b','Lunch Box Lab：'+(ok?'已存好':'還沒存好'+(fill?'，請確認網路後再按一次':'，請按「存好離線版」')),ok?'ok':'no');return ok;});}
  /* 字型：算出這幾頁用到的字需要哪些字型檔，存進兩個資料夾共用的 lesson-fonts-v1（兩支 sw.js 都從這裡拿） */
  var FPAGES=['index.html','class.html','kids.html','record.html','talk.html','script.html','plan.html','../lunch-box-lab/index.html'];
- function fontJobs(){return Promise.all(FPAGES.map(function(pg){return fetch(pg).then(function(r){return r.ok?r.text():'';}).catch(function(){return '';});})).then(function(htmls){var jobs=[];
-   htmls.forEach(function(html){var css=(html.match(/https:\/\/fonts\.googleapis\.com\/css2\?[^"'\s>]+/g)||[]).map(function(u){return u.replace(/&amp;/g,'&');});if(!css.length)return;
+ /* 一頁的內容：先問網站；網站沒回應就拿這台裝置存好的那一份（Lunch Box Lab 那一頁不歸這裡的 sw.js 管，所以自己找） */
+ function pageText(pg){var u=new URL(pg,location.href).href;
+  return fetch(pg).then(function(r){if(!r.ok)throw 0;return r.text();}).catch(function(){return caches.match(u).then(function(hit){return hit?hit.text():null;});}).catch(function(){return null;});}
+ function fontJobs(){return Promise.all(FPAGES.map(pageText)).then(function(htmls){var jobs=[];
+   jobs.failed=htmls.some(function(h){return h==null;});   /* 有一頁讀不到，就不能說字型都存好了 */
+   htmls.forEach(function(html){if(html==null)return;var css=(html.match(/https:\/\/fonts\.googleapis\.com\/css2\?[^"'\s>]+/g)||[]).map(function(u){return u.replace(/&amp;/g,'&');});if(!css.length)return;
     var seen={},cps=[],txt=html.replace(/data:[a-z\/+.-]+;base64,[A-Za-z0-9+\/=]+/g,'');
     for(var i=0;i<txt.length;i++){var cp=txt.codePointAt(i);if(!seen[cp]){seen[cp]=1;cps.push(cp);}}
     css.forEach(function(u){jobs.push({css:u,cps:cps});});});
@@ -185,7 +189,7 @@ a{color:var(--gold)}
   return caches.open('lesson-fonts-v1').then(function(c){
     function cssText(u){return c.match(u).then(function(hit){if(hit)return hit.text();if(!fill)return null;
       return fetch(u,{mode:'cors',credentials:'omit'}).then(function(r){if(!r.ok)throw 0;var keep=r.clone();return r.text().then(function(t){return c.put(u,keep).then(function(){return t;});});});});}
-    return fontJobs().then(function(jobs){var urls={},unknown=!jobs.length;
+    return fontJobs().then(function(jobs){var urls={},unknown=!jobs.length||jobs.failed;
      return jobs.reduce(function(pr,j){return pr.then(function(){return cssText(j.css).then(function(t){if(t==null){unknown=true;return;}faceUrls(t,j.cps).forEach(function(u){urls[u]=1;});},function(){unknown=true;});});},Promise.resolve()).then(function(){
       var list=Object.keys(urls),have=0,miss=0;
       return list.reduce(function(pr,u){return pr.then(function(){return c.match(u).then(function(hit){if(hit){have++;return;}if(!fill){miss++;return;}
