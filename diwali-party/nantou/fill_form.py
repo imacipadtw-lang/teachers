@@ -141,6 +141,10 @@ for i, s in enumerate(D['principles'], 1):
 new_par(anchor, '（二）課程架構', 12, True)
 new_par(anchor, D['archLead'], 12, indent=24)
 new_table(anchor, [['時間', '學習階段', '學習活動', '教學資源']] + D['arch'], [2.6, 2.8, 7.2, 3.6])
+if D.get('terms'):  # 四學與教師導學用語說明（115.12.13 管理者：不熟四學的來賓要看得懂每個詞在哪裡、為什麼這樣用）
+    new_par(anchor, D['termsLead'], 12, indent=24).paragraph_format.keep_with_next = True
+    new_table(anchor, [['用語', '意思', '在本節課的位置', '為什麼這樣安排']] + D['terms'], [2.3, 5.2, 3.7, 5.0], size=10)
+    new_par(anchor, D['termsNote'], 10.5)
 new_par(anchor, '（三）課程目標', 12, True)
 for s in D['goalsLong']:
     new_par(anchor, s, 12)
@@ -296,6 +300,12 @@ for sec in doc.sections:
             rf = OxmlElement('w:rFonts'); rpr.insert(0, rf)
         for a in ('w:ascii', 'w:hAnsi', 'w:eastAsia', 'w:cs'):
             rf.set(qn(a), FONT)
+
+# 原檔的紅字（標題的「課程架構+課程目標」、表頭「主題」、附錄(一) 的分數級距）一律改成黑色（115.12.13 管理者：「都改成黑色好了」）；文字不動
+for part in [doc.element] + [x._element for sec in doc.sections for x in (sec.header, sec.footer)]:
+    for c in part.iter(qn('w:color')):
+        if (c.get(qn('w:val')) or '').upper() == 'FF0000':
+            c.getparent().remove(c)
 
 for z in doc.settings.element.findall(qn('w:zoom')):
     if z.get(qn('w:percent')) is None:

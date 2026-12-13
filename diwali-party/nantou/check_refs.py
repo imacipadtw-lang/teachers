@@ -9,7 +9,8 @@
   3. 內文出現的每一個「（作者，年份）」都找得到對應的文獻。
 加 --fetch 時另外上網核對：
   4. 有 DOI 的，向 Crossref（DOI 的登記機構）查作者、年份、卷期、頁碼。
-  5. 教育部《中小學數位教學指引 3.0 版》：到教育部網站下載，確認教案引用的句子在第 26、33 頁。
+  5. 教育部《中小學數位教學指引 3.0 版》：到教育部網站下載，確認教案引用的句子在第 25、26、33 頁。
+「（甲，年份，引自 乙，年份）」是二手引用：只要求乙在文獻清單裡（APA 第七版），甲不必列。
 
 REFS 的來源（115.12.13 核對）：
   何世敏（2024）　出版社頁面（香港三聯：智能教育出版社，2024 年 4 月，ISBN 9789628904617）與博客來書目；國教署 CIRN 平臺有收錄。
@@ -19,12 +20,23 @@ REFS 的來源（115.12.13 核對）：
                   頁 33：「學生透過自我調節學習（Self-regulated learning）的訂定目標、選擇策略、執行策略、監控調節的歷程…」
   教育部資訊及科技教育司（無日期）　研習簡報第 44 頁：四學各對應自我調節、共同調節、社群共享調節、他者調節；
                   教師導學列四項（導入定標、提問回饋、點撥釐清、總結延伸），簡報註明出自何世敏（2014），沒有列完整書目。
+                  頁 25：「教師常須根據學生特質與教學需求，將學生進行異質性或同質性分組」。
+                  頁 26 的四學圖：學生自學、組內共學、教師導學(隨時) 三格的字是圖片（看圖抄讀，教案只轉述）；組間互學那一格抽得出文字。
   英文各篇　　　　Crossref 的登記資料；Zimmerman（2002）的三個階段另對過兩份二手摘要（沒有取得全文）。
+  115.12.13 加的四篇（分組、合作學習、同儕互評；管理者：「參考全世界比較有公信力的期刊跟研究…研究效果是好的，才根據那樣方式來做」）：
+    Lou et al.（1996）　只讀到摘要：小組學習優於不分組（+0.17）、整體而言同質分組略優於異質（+0.12）。教案直接引用的只有前一句；
+                  「3-4 人優於 5-7 人」「能力較弱的學生在異質小組學得較多」是 Gillies（2016，頁 42）對這篇的整理，教案寫「引自 Gillies, 2016」。
+    Gillies（2016）　讀了全文（開放取用）：頁 42 整理 Lou 等人；頁 40-41、51 列合作學習五項要素，出處是 Johnson & F. Johnson（2009）→ 教案寫「引自」。
+                  Crossref 的作者欄第一位誤登成機構名（University of Queensland），所以下面 family 是 [None, 'Gillies']。
+    Kyndt et al.（2013）　只讀到摘要：合作學習對學習成就與態度有正向效果。效果量 0.54 是二手整理（TUM Clearinghouse）的數字，教案不寫數字。
+    Double et al.（2020）　出版社頁面（開放取用）：同儕互評對學業表現 g = 0.31；各學習階段的差異不顯著。教案只寫方向，不寫數字。
+    英國 EEF 的教學工具箱（3-5 人一組）沒有列入：它自己把這一項的證據強度評為低。
 """
-import html, json, re, subprocess, sys, tempfile, urllib.parse, urllib.request
+import html, json, re, subprocess, sys, tempfile, urllib.error, urllib.parse, urllib.request
 
 GUIDE_PAGE = 'https://pads.moe.edu.tw/news_detail.php?id=956'
-GUIDE_QUOTES = {26: ['課堂「四學模式」來培養自主學習能力', '此四學模式並無固定進行順序，也不須全部採用，教師可依據教學需求採用', '（定標）', '（擇策）', '（監評）', '（調節）'],
+GUIDE_QUOTES = {25: ['教師常須根據學生特質與教學需求，將學生進行異質性或同質性分組'],
+                26: ['其他組根據互評表重點，進行詢問溝通及概念釋疑', '課堂「四學模式」來培養自主學習能力', '此四學模式並無固定進行順序，也不須全部採用，教師可依據教學需求採用', '（定標）', '（擇策）', '（監評）', '（調節）'],
                 33: ['學生透過自我調節學習（Self-regulatedlearning）的訂定目標、選擇策略、執行策略、監控調節的歷程']}
 
 # key = 內文引用時的（作者, 年份）；where='nantou' 表示只有南投縣公版用到
@@ -39,10 +51,18 @@ REFS = [
  dict(key=('Anderson & Krathwohl', '2001'), text="Anderson, L. W., & Krathwohl, D. R. (Eds.). (2001). A taxonomy for learning, teaching, and assessing: A revision of Bloom's taxonomy of educational objectives. Longman."),
  dict(key=('Black & Wiliam', '1998'), doi='10.1080/0969595980050102', cr=dict(family=['Black', 'Wiliam'], volume='5', issue='1', page='7-74', year=1998),
       text='Black, P., & Wiliam, D. (1998). Assessment and classroom learning. Assessment in Education: Principles, Policy & Practice, 5(1), 7-74. https://doi.org/10.1080/0969595980050102'),
+ dict(key=('Double et al.', '2020'), doi='10.1007/s10648-019-09510-3', cr=dict(family=['Double', 'McGrane', 'Hopfenbeck'], volume='32', issue='2', page='481-509', year=2020),
+      text='Double, K. S., McGrane, J. A., & Hopfenbeck, T. N. (2020). The impact of peer assessment on academic performance: A meta-analysis of control group studies. Educational Psychology Review, 32(2), 481-509. https://doi.org/10.1007/s10648-019-09510-3'),
+ dict(key=('Gillies', '2016'), doi='10.14221/ajte.2016v41n3.3', cr=dict(family=[None, 'Gillies'], volume='41', issue='3', page='39-54', year=2016),
+      text='Gillies, R. M. (2016). Cooperative learning: Review of research and practice. Australian Journal of Teacher Education, 41(3), 39-54. https://doi.org/10.14221/ajte.2016v41n3.3'),
  dict(key=('Hadwin et al.', '2018'), doi='10.4324/9781315697048-6', cr=dict(family=['Hadwin', 'Järvelä', 'Miller'], page='83-106', year=2017),  # 線上 2017 年 9 月，版權頁 2018
       text='Hadwin, A., Järvelä, S., & Miller, M. (2018). Self-regulation, co-regulation, and shared regulation in collaborative learning environments. In D. H. Schunk & J. A. Greene (Eds.), Handbook of self-regulation of learning and performance (2nd ed., pp. 83-106). Routledge. https://doi.org/10.4324/9781315697048-6'),
  dict(key=('Järvelä & Hadwin', '2013'), doi='10.1080/00461520.2012.748006', cr=dict(family=['Järvelä', 'Hadwin'], volume='48', issue='1', page='25-39', year=2013),
       text='Järvelä, S., & Hadwin, A. F. (2013). New frontiers: Regulating learning in CSCL. Educational Psychologist, 48(1), 25-39. https://doi.org/10.1080/00461520.2012.748006'),
+ dict(key=('Kyndt et al.', '2013'), doi='10.1016/j.edurev.2013.02.002', cr=dict(family=['Kyndt', 'Raes', 'Lismont', 'Timmers', 'Cascallar', 'Dochy'], volume='10', page='133-149', year=2013),
+      text='Kyndt, E., Raes, E., Lismont, B., Timmers, F., Cascallar, E., & Dochy, F. (2013). A meta-analysis of the effects of face-to-face cooperative learning. Do recent studies falsify or verify earlier findings? Educational Research Review, 10, 133-149. https://doi.org/10.1016/j.edurev.2013.02.002'),
+ dict(key=('Lou et al.', '1996'), doi='10.3102/00346543066004423', cr=dict(family=['Lou', 'Abrami', 'Spence', 'Poulsen', 'Chambers', "d’Apollonia"], volume='66', issue='4', page='423-458', year=1996),
+      text="Lou, Y., Abrami, P. C., Spence, J. C., Poulsen, C., Chambers, B., & d'Apollonia, S. (1996). Within-class grouping: A meta-analysis. Review of Educational Research, 66(4), 423-458. https://doi.org/10.3102/00346543066004423"),
  dict(key=('Pearson & Gallagher', '1983'), doi='10.1016/0361-476X(83)90019-X', cr=dict(family=['Pearson', 'Gallagher'], volume='8', issue='3', page='317-344', year=1983),
       text='Pearson, P. D., & Gallagher, M. C. (1983). The instruction of reading comprehension. Contemporary Educational Psychology, 8(3), 317-344. https://doi.org/10.1016/0361-476X(83)90019-X'),
  dict(key=('Willis', '1996'), text='Willis, J. (1996). A framework for task-based learning. Longman.'),
@@ -90,6 +110,7 @@ def citations(body):
             if au: out.append((au, re.match(r'^\s*((?:19|20)\d{2}|無日期)', inner).group(1), before[-len(au):] + m.group(0)))
             continue
         for item in re.split(r'[；;]', inner):
+            if '引自' in item: item = item.split('引自', 1)[1]   # 二手引用：文獻清單只列實際讀到的那一筆
             mm = re.match(r'^\s*(.+?)[，,]\s*((?:19|20)\d{2}|無日期)\b', item.strip())
             if mm: out.append((mm.group(1).strip(), mm.group(2), '（' + item.strip() + '）'))
     return out
@@ -118,7 +139,12 @@ def check_file(path):
 
 def get(url, binary=False):
     req = urllib.request.Request(url, headers={'User-Agent': 'check_refs/1.0 (lesson-plan reference check)'})
-    data = urllib.request.urlopen(req, timeout=90).read()
+    for wait in (0, 15, 30, 60):   # Crossref 連續查詢會回 429，等一下再試
+        try:
+            import time; time.sleep(wait)
+            data = urllib.request.urlopen(req, timeout=90).read(); break
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or wait == 60: raise
     return data if binary else data.decode('utf-8', 'ignore')
 
 
