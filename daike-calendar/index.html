@@ -862,7 +862,9 @@ body:not(.has-view) .ev-other button{display:none}   /* 管理者看某位老師
 #planBody .swcap .pendchk input{width:18px;height:18px;min-height:0;padding:0;margin:0;accent-color:var(--rose);box-shadow:none;flex:0 0 18px}
 .swside.pend{border-style:dashed}
 #planBody .swside.pend input:disabled,#planBody .swside.pend select:disabled{background:var(--surface-2);color:var(--ink-3);border-style:dashed;cursor:not-allowed}
-.swside .pendnote{grid-column:2;margin:0;font-size:12px;color:var(--ink-2);line-height:1.5}
+.swside .pendnote{grid-column:2;margin:0;padding:8px 10px;font-size:13px;color:var(--ink);line-height:1.55;background:var(--amber-soft);border:1px solid var(--amber);border-radius:10px}
+.swside .pendnote b{display:block;color:var(--amber);font-size:14px}   /* 115.12.13：勾「待輸入」時明顯提醒 */
+.d .cell-ev .cpend{flex:0 0 auto;font-size:10px;font-weight:800;line-height:1.2;color:var(--amber);border:1px solid currentColor;border-radius:4px;padding:0 3px;margin-left:2px}
 .swf .unfree{margin-top:3px;background:none;border:0;padding:0;font:inherit;font-size:12px;font-weight:700;color:var(--sky-deep);text-decoration:underline;cursor:pointer;min-height:24px}
 /* 「修改」調課：同樣分成調課前、調課後兩塊 */
 .fx-side{border:1px solid var(--line-2);border-radius:12px;background:var(--sky-mist);padding:2px 12px 12px;margin-top:12px}
@@ -3046,7 +3048,7 @@ function tickClock(){
 }
 tickClock(); setInterval(tickClock, 20000);
 /* 版本號：看到這個日期＝最新版本（粉色、深色兩種模式都一樣） */
-const APP_VERSION = "專業版 2026.12.11b";
+const APP_VERSION = "專業版 2026.12.13";
 { const v = document.getElementById("appVer"); if(v) v.textContent = APP_VERSION; document.querySelectorAll(".appfoot .ver").forEach(x => x.textContent = "代課・調課查詢 " + APP_VERSION); }
 function setTheme(t){
   const dark = t === "dark";
@@ -4658,7 +4660,7 @@ function evRow(e){
 /* 月曆格子用：每一節分開寫，寫出班級、科目、誰代誰、誰領多少錢 */
 function cellEntries(evs){
   const order = e => e.type==="absent" ? -1 : e.type==="tutor"||e.type==="tutorLeave" ? 0 : (+e.period || (+e.fromPeriod) || 9);
-  return evs.filter(e=>describe(e)).sort((a,b)=>order(a)-order(b)).map(e=>{ const c = cellEntry(e); if(e.self && e.type!=="swap") c.w += "（自理）"; return Object.assign(c, {fl: shortFlag(e)}); });
+  return evs.filter(e=>describe(e)).sort((a,b)=>order(a)-order(b)).map(e=>{ const c = cellEntry(e); if(e.self && e.type!=="swap") c.w += "（自理）"; return Object.assign(c, {fl: shortFlag(e), pend: e.type==="swap" && !!e.pend && !e.toDate}); });
 }
 function cellEntry(e){
   {
@@ -4774,8 +4776,8 @@ function renderYear(){
       const offTxt = off ? off.name + (off.scope && off.scope!=="全天" ? "（" + off.scope + "）" : "") : "", supTxt = supportText(key), cofTxt = [classOffText(key), paidNoteText(key), supTxt].filter(Boolean).join("；");
       const canAdd = state.role==="admin";                 // 管理者：格子右上角「＋」直接補登（10/30；11/16 週六、週日也可以：假日研習、補休）
       // 一格一行一筆（整個月放得進一個畫面；完整內容點格子看右邊明細）：「2 甲老師代乙老師」「調5 丙老師上國語」「導 丁老師代戊老師」
-      const short = x => { const per = (x.p.match(/第(\d)節/)||[])[1] || "", kind = /^調課/.test(x.p) ? "調" : /^請假/.test(x.p) ? "假" : /導師/.test(x.p) ? "導" : ""; return `<span class="cp">${esc(kind + per || "·")}</span><span class="cw">${esc(x.w.replace(/\s+/g, ""))}</span>`; };
-      const MAXL = 99, all = ents.map(x => ({h: short(x), fl: x.fl, o: false})).concat(oth.map(x => ({h: short(x), o: true})));
+      const short = x => { const per = (x.p.match(/第(\d)節/)||[])[1] || "", kind = /^調課/.test(x.p) ? "調" : /^請假/.test(x.p) ? "假" : /導師/.test(x.p) ? "導" : ""; return `<span class="cp">${esc(kind + per || "·")}</span><span class="cw">${esc(x.w.replace(/\s+/g, ""))}</span>${x.pend ? `<span class="cpend">待定</span>` : ""}`; };   // 115.12.13：調整後還沒定
+      const MAXL = 99, all = ents.map(x => ({h: short(x), fl: x.fl, o: false, pend: x.pend})).concat(oth.map(x => ({h: short(x), o: true})));
       const evHtml = all.slice(0, MAXL).map(x => `<div class="cell-ev${x.o ? " other" : ""}${x.fl ? " flag" : ""}" title="${esc(x.fl || "")}">${x.h}</div>`).join("")
         + `<div class="cell-ev more" data-total="${all.length}"${all.length > MAXL ? "" : " hidden"}>${all.length > MAXL ? `＋還有 ${all.length - MAXL} 筆` : ""}</div>`;
       cells += `<div class="d${has?" has":""}${canAdd&&!has?" canadd":""}${off?" off":""}${flagged?" flag":""}${key===today?" today":""}${dow===0||dow===6?" we":""}${key===state.selected?" sel":""}" data-date="${key}"${off||cofTxt?` title="${esc([offTxt, cofTxt].filter(Boolean).join("；"))}"`:""}>${has?`<button type="button" class="dhit" aria-label="${m+1}月${d}日，${ents.length} 則紀錄${flagged?"，有需要確認的紀錄":""}，按了看明細"></button>`:""}<span class="n">${d}</span>${canAdd?`<span class="addp" role="button" tabindex="0" data-plan="${key}" title="補登這天的調代課" aria-label="補登 ${m+1}月${d}日的調代課">＋</span>`:""}${off?`<span class="offl">${esc(offTxt)}</span>`:""}${flagged?`<span class="mk">⚠</span>`:""}${evHtml}</div>`;
@@ -5954,7 +5956,7 @@ function renderPlan(){
               <div class="f-sub"><label for="sw${i}toSubject">科目</label>${subj("toSubject", r.toSubject, "調整後科目", dis)}</div>
               <div class="f-who"><label for="sw${i}tt">教師<small>（調(代)課教師）</small></label><select id="sw${i}tt" aria-label="${n} 調課後教師（調(代)課教師）" data-k="r.${i}.partner">${teacherOpts(r.partner)}</select></div>
             </div>
-            ${r.pend ? `<p class="pendnote">調整後的日期、節次還沒定：先存檔，定了再按這筆的「修改」補上（資料檢查會提醒）。教師可以先選，也可以之後再補。</p>` : ""}</div>
+            ${r.pend ? `<p class="pendnote" role="note"><b>⚠ 調整後節次待定</b>還不知道要調到哪一天、哪一節。可以直接存檔；年曆和清單會標「待定」，資料檢查也會一直提醒，定了再按這筆的「修改」補上。對調老師可以先選，也可以之後再補。</p>` : ""}</div>
         </div><div class="auto-hint" data-hint="${i}" hidden></div><div data-chk="swap.${i}"></div></div>`;
     });
     html += `<button type="button" class="addrow" id="addRow">＋ 再加一列</button>`;
@@ -6755,6 +6757,7 @@ function shortFlag(e){
   if(/重複/.test(f)) return "⚠ 重複登錄";
   if(/自己請假/.test(f)) return "⚠ 代課老師請假";
   if(/放假/.test(f)) return "⚠ 假日，請確認";
+  if(/待輸入/.test(f)) return "⚠ 調整後節次待定";   // 115.12.13：調課勾「待輸入」，還不知道調到哪一節
   return "⚠ 日期請確認";
 }
 const offOn = (date, p) => CF.offOf({off: state.off || {}}, date, p);
