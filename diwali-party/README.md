@@ -68,6 +68,7 @@
 | 錄音站的發音回饋引擎（約 49 MB） | `../pron/pron.js` 自己存；按鈕會叫它下載 | `pron-v1` |
 
 - `sw.js` 是 **`make_offline.py` 產生的，不要手改**。版本是清單上每個檔案內容的雜湊，所以**改了這個資料夾的任何網頁、語音、圖片都要重跑** `python3 make_offline.py`（`build.py`、`make_script.py` 會自動跑；手改 `index.html`、`kids.html`、`plan.html` 要自己跑）。`python3 make_offline.py --check` 會說有沒有過期，`tests/offline.js` 也會檢查。
+- 新版的 `sw.js` 要把清單上每一個檔都存好才會接手；存到一半斷線就算安裝失敗，裝置上原本完整的那一份照舊可用，下次再接著存（115.12.13 實測發現：原本存到一半斷線，新版會帶著缺檔的那一份接手、把完整的舊版刪掉）。
 - 有網路時一律拿網站上的（和沒有 `sw.js` 時一樣）；網站 5–8 秒沒回應或斷線，才用存好的那一份。聲音、影片要一段一段拿（Range），離線時從存好的整個檔切出來。
 - 只在 github.io 和 localhost 登記。登記的那一小段在 `index.html`、`kids.html`、`class.src.html`、`talk.src.html`、`record.src.html`、`make_script.py`（`plan.html` 沒有放，但一樣存得到）。
 - 「安裝到這台電腦」用 `manifest.webmanifest` 與 `icon-192/512.png`（自己畫的燈）。書籤列只能請老師自己拖或按 Ctrl＋D，網頁不能代勞。

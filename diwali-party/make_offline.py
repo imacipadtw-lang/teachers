@@ -54,7 +54,12 @@ async function fill(c) {
   }
   return { have, total: FILES.length, miss };
 }
-self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(fill).then(() => self.skipWaiting())); });
+/* A new version takes over only when every file is saved. If the network drops half way, the install fails, the
+   version already on the device stays in charge with its complete copy, and the browser tries again next time
+   (what was fetched so far is kept, so the next try only fetches the rest). */
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(C).then(fill).then(r => { if (r.miss.length) throw new Error('offline copy incomplete: ' + r.miss.length + ' of ' + r.total + ' missing'); return self.skipWaiting(); }));
+});
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('dp-offline-') && k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });

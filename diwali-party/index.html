@@ -155,8 +155,13 @@ a{color:var(--gold)}
  function row(id,txt,state){var li=document.getElementById(id);if(!li){li=document.createElement('li');li.id=id;list.appendChild(li);}li.className=state||'';li.textContent=txt;}
  var h=location.hostname,can=('serviceWorker' in navigator)&&('caches' in window)&&/^https?:$/.test(location.protocol)&&(/\.github\.io$/.test(h)||h==='localhost'||h==='127.0.0.1');
  if(can){try{navigator.serviceWorker.register('sw.js').catch(function(){});navigator.serviceWorker.register('../lunch-box-lab/sw.js').catch(function(){});}catch(e){can=false;}}
- function ask(fill){return navigator.serviceWorker.ready.then(function(reg){return new Promise(function(res,rej){
-   var ch=new MessageChannel(),t=setTimeout(function(){rej(new Error('timeout'));},fill?180000:10000);
+ /* 先等最新版的 sw.js 裝好、接手，再問它（新版裝到一半時不要問到舊版） */
+ function swReady(){return navigator.serviceWorker.register('sw.js').then(function(reg){
+   return (reg.update?reg.update().catch(function(){}):Promise.resolve()).then(function(){var w=reg.installing||reg.waiting;if(!w)return reg;
+    return new Promise(function(res){var done=function(){res(reg);};w.addEventListener('statechange',function(){if(w.state==='activated'||w.state==='redundant')done();});setTimeout(done,120000);});});})
+  .then(function(reg){if(!reg.active)throw new Error('not installed');return reg;});}
+ function ask(fill){return swReady().then(function(reg){return new Promise(function(res,rej){
+   var ch=new MessageChannel(),t=setTimeout(function(){rej(new Error('timeout'));},fill?180000:15000);
    ch.port1.onmessage=function(e){clearTimeout(t);res(e.data);};
    reg.active.postMessage({type:'dp-offline',fill:!!fill},[ch.port2]);});});}
  function pages(fill){row('off-a','上課的網頁和聲音：'+(fill?'存檔中…':'檢查中…'),'busy');

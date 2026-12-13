@@ -14,8 +14,11 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
   const chk = spawnSync('python3', [path.join(REPO, 'diwali-party/make_offline.py'), '--check'], { encoding: 'utf8' });
   ok(chk.status === 0, 'sw.js matches the pages as they are now: ' + (chk.stdout || '').trim());
 
+  let broken = false;   // when on: sw.js is a new version, and one of its files cannot be fetched
   const srv = http.createServer((q, r) => {
     let u = decodeURIComponent(q.url.split('?')[0]); if (u.endsWith('/')) u += 'index.html';
+    if (broken && u === '/diwali-party/voice/c19.mp3') { r.writeHead(500); r.end('down'); return; }
+    if (broken && u === '/diwali-party/sw.js') { r.writeHead(200, { 'content-type': 'text/javascript', 'cache-control': 'no-store' }); r.end(fs.readFileSync(path.join(REPO, u), 'utf8').replace(/const V = '[0-9a-f]+'/, "const V = 'feedfacefeed'")); return; }
     const f = path.join(REPO, u);
     if (!f.startsWith(REPO) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end('no'); return; }
     r.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream', 'content-length': fs.statSync(f).size, 'cache-control': 'no-store' }); fs.createReadStream(f).pipe(r);
@@ -51,6 +54,16 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
   ok(await p.evaluate(() => window.__p) === 1 && /安裝好了/.test(await p.textContent('#off-i')), 'install: the prompt is shown once and the result is reported');
   const man = await p.evaluate(async () => { const m = await (await fetch('manifest.webmanifest')).json(); const out = []; for (const i of m.icons) out.push((await fetch(i.src)).status); return [m.name, m.display, m.start_url, out.join(',')]; });
   ok(man[1] === 'standalone' && man[3] === '200,200,200', 'manifest and icons load ' + JSON.stringify(man));
+
+  // a new version whose download breaks half way must not replace the complete copy this device already has
+  const state = () => p.evaluate(() => navigator.serviceWorker.ready.then(reg => new Promise(res => { const ch = new MessageChannel(); ch.port1.onmessage = e => res(e.data); reg.active.postMessage({ type: 'dp-offline' }, [ch.port2]); })));
+  const before = await state();
+  broken = true;
+  await p.evaluate(() => navigator.serviceWorker.ready.then(reg => reg.update()).catch(() => {})); await p.waitForTimeout(6000);
+  const after = await state(), names = await p.evaluate(() => caches.keys());
+  ok(before.have === before.total && after.v === before.v && after.have === after.total && names.includes('dp-offline-' + before.v),
+    'a new version that cannot finish downloading does not take over: still ' + after.v + ' with ' + after.have + '/' + after.total);
+  broken = false;
 
   // 2. the network goes away
   await c.setOffline(true);
