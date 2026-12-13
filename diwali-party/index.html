@@ -4,6 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noai,noimageai">
 <title>Diwali Party 觀課入口</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#17114A"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Noto+Sans+TC:wght@500;700;900&display=swap" media="print" onload="this.media='all'">
 <style>
@@ -53,6 +54,15 @@ a{color:var(--gold)}
 #snd{left:50%;transform:translateX(-50%);background:var(--gold);color:var(--ol);box-shadow:0 6px 0 var(--ol)}
 #skip{right:max(20px,env(safe-area-inset-right,0px));background:rgba(255,255,255,.85);color:var(--ol)}
 .replay{display:inline-flex;align-items:center;gap:8px;margin:0 0 22px;height:46px;border-radius:999px;border:3px solid var(--ol);background:#fff;color:var(--ol);padding:0 22px;font:900 16px/1 var(--f);cursor:pointer;box-shadow:0 5px 0 var(--ol)}
+.offrow{display:flex;flex-wrap:wrap;gap:12px}
+.setup button.ghost{background:#fff}
+.offlist{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:6px;font-weight:700}
+.offlist li{padding-left:1.6em;position:relative}
+.offlist li::before{position:absolute;left:0;top:0;width:1.3em;text-align:center}
+.offlist li.ok{color:var(--teal)}.offlist li.ok::before{content:"✓"}
+.offlist li.no{color:var(--gold)}.offlist li.no::before{content:"!"}
+.offlist li.busy{color:var(--mut)}.offlist li.busy::before{content:"…"}
+.setup p.offnote{margin:14px 0 0;font-size:15px}
 </style></head><body><div id="intro" role="dialog" aria-label="歡迎影片"><video id="iv" src="welcome.mp4" poster="welcome.jpg" playsinline muted autoplay preload="auto"></video><button class="ib" id="snd" type="button">▶ 點一下：全螢幕＋開聲音</button><button class="ib" id="skip" type="button">略過 ✕</button></div><main class="wrap">
 <p class="eyebrow">五年甲班英語・數位學習公開觀課</p>
 <h1>Food for Ankita's <em>Diwali Party</em></h1>
@@ -83,8 +93,16 @@ a{color:var(--gold)}
  <button id="save">儲存</button> <span id="msg" role="status"></span>
 </div>
 
+<h2 id="offline">離線版（怕當天網路不通）</h2>
+<div class="setup">
+ <p>有網路的時候，在教室的電腦和每一台 iPad 各按一次「存好離線版」。之後沒有網路，上課簡報、學生入口、錄音站和 Lunch Box Lab 都打得開。只有 Wordwall 一定要有網路。</p>
+ <div class="offrow"><button id="off-save" type="button">存好離線版</button><button id="off-install" type="button" class="ghost">安裝到這台電腦</button></div>
+ <ul class="offlist" id="off-list" aria-live="polite"></ul>
+ <p class="offnote">「安裝到這台電腦」會在桌面放一個捷徑，建議用 Chrome。書籤要自己加：把 <a id="off-mark" href="./">Diwali Party 上課</a> 拖到瀏覽器上方的書籤列，或按 <kbd>Ctrl</kbd>＋<kbd>D</kbd>。iPad 按「分享」→「加入主畫面」。iPad 太久沒開這個網站，存好的資料可能被系統清掉，上課前一天再按一次最保險。</p>
+</div>
+
 <h2>學生 iPad 掃這裡</h2>
-<div class="qr"><div id="qrbox" aria-label="學生入口的 QR code"></div><div><p style="margin:0 0 6px">用 iPad 相機掃描，打開「學生入口」：</p><p class="url" id="kidurl" style="margin:0"></p><p style="margin:10px 0 0;color:var(--mut);font-size:15px">改了 Wordwall 連結要重新掃一次。</p></div></div>
+<div class="qr"><div id="qrbox" role="img" aria-label="學生入口的 QR code"></div><div><p style="margin:0 0 6px">用 iPad 相機掃描，打開「學生入口」：</p><p class="url" id="kidurl" style="margin:0"></p><p style="margin:10px 0 0;color:var(--mut);font-size:15px">改了 Wordwall 連結要重新掃一次。</p></div></div>
 
 <footer>這四個網頁用同一套時間與句子；要改流程時請一起改。著作權所有 © 2026 imacipadtw-lang。</footer>
 </main>
@@ -100,7 +118,7 @@ a{color:var(--gold)}
  function draw(){var u=new URL('kids.html',location.href).href,h=[];
   if(L.wordwall)h.push('w='+encodeURIComponent(L.wordwall));
   if(h.length)u+='#'+h.join('&');document.getElementById('kidurl').textContent=u;
-  var b=document.getElementById('qrbox');b.innerHTML='';try{new QRCode(b,{text:u,width:184,height:184,correctLevel:QRCode.CorrectLevel.L});}catch(e){b.textContent='QR code 產生失敗，請用上面的網址';}}
+  var b=document.getElementById('qrbox');b.innerHTML='';try{new QRCode(b,{text:u,width:184,height:184,correctLevel:QRCode.CorrectLevel.L});var im=b.querySelector('img');if(im)im.alt='';}catch(e){b.textContent='QR code 產生失敗，請用上面的網址';}}
  document.getElementById('save').onclick=function(){var a=w.value.trim();
   if(!ok(a,'wordwall\\.net')){msg.textContent='Wordwall 連結要以 https://wordwall.net/ 開頭';return;}
   L={wordwall:a||WW};try{localStorage.setItem(K,JSON.stringify(L));msg.textContent='已儲存';}catch(e){msg.textContent='這台電腦不能儲存，請關掉無痕模式';}draw();};
@@ -124,7 +142,79 @@ a{color:var(--gold)}
  document.getElementById('skip').onclick=function(e){e.stopPropagation();close();};
  document.getElementById('replay').onclick=open;
  v.addEventListener('ended',function(){setTimeout(close,600);});
+ v.addEventListener('error',function(){close();});
  document.addEventListener('keydown',function(e){if(o.classList.contains('out'))return;if(e.key==='Escape')close();else if(e.key==='Enter'||e.key===' '||e.key==='f'||e.key==='F'){e.preventDefault();full();}});
+})();
+</script>
+<script>
+/* 離線版：sw.js（make_offline.py 產生）存上課的網頁和聲音；Lunch Box Lab 有自己的 ../lunch-box-lab/sw.js；
+   錄音站的發音引擎由 ../pron/pron.js 自己存（pron-v1）。這裡只負責登記、補齊、把結果寫給老師看。 */
+(function(){
+ var list=document.getElementById('off-list'),save=document.getElementById('off-save'),ins=document.getElementById('off-install');
+ document.getElementById('off-mark').href=new URL('./',location.href).href;
+ function row(id,txt,state){var li=document.getElementById(id);if(!li){li=document.createElement('li');li.id=id;list.appendChild(li);}li.className=state||'';li.textContent=txt;}
+ var h=location.hostname,can=('serviceWorker' in navigator)&&('caches' in window)&&/^https?:$/.test(location.protocol)&&(/\.github\.io$/.test(h)||h==='localhost'||h==='127.0.0.1');
+ if(can){try{navigator.serviceWorker.register('sw.js').catch(function(){});navigator.serviceWorker.register('../lunch-box-lab/sw.js').catch(function(){});}catch(e){can=false;}}
+ function ask(fill){return navigator.serviceWorker.ready.then(function(reg){return new Promise(function(res,rej){
+   var ch=new MessageChannel(),t=setTimeout(function(){rej(new Error('timeout'));},fill?180000:10000);
+   ch.port1.onmessage=function(e){clearTimeout(t);res(e.data);};
+   reg.active.postMessage({type:'dp-offline',fill:!!fill},[ch.port2]);});});}
+ function pages(fill){row('off-a','上課的網頁和聲音：'+(fill?'存檔中…':'檢查中…'),'busy');
+  return ask(fill).then(function(d){var ok=d.have===d.total;
+    row('off-a','上課的網頁和聲音：'+(ok?'已存好（'+d.total+' 個檔案）':'還差 '+(d.total-d.have)+' 個檔案'+(fill?'，請確認網路後再按一次':'，請按「存好離線版」')),ok?'ok':'no');return ok;})
+   .catch(function(){row('off-a','上課的網頁和聲音：這次沒有存好，請確認網路後再按一次','no');return false;});}
+ function lab(fill){var u=new URL('../lunch-box-lab/index.html',location.href).href;
+  return caches.open('lbl-shell-v1').then(function(c){return c.match(u).then(function(hit){if(hit||!fill)return !!hit;
+     return fetch(u,{cache:'reload'}).then(function(r){if(!r.ok)throw 0;return c.put(u,r).then(function(){return true;});});});})
+   .catch(function(){return false;})
+   .then(function(ok){row('off-b','Lunch Box Lab：'+(ok?'已存好':'還沒存好'+(fill?'，請確認網路後再按一次':'，請按「存好離線版」')),ok?'ok':'no');return ok;});}
+ /* 字型：算出這幾頁用到的字需要哪些字型檔，存進兩個資料夾共用的 lesson-fonts-v1（兩支 sw.js 都從這裡拿） */
+ var FPAGES=['index.html','class.html','kids.html','record.html','talk.html','script.html','plan.html','../lunch-box-lab/index.html'];
+ function fontJobs(){return Promise.all(FPAGES.map(function(pg){return fetch(pg).then(function(r){return r.ok?r.text():'';}).catch(function(){return '';});})).then(function(htmls){var jobs=[];
+   htmls.forEach(function(html){var css=(html.match(/https:\/\/fonts\.googleapis\.com\/css2\?[^"'\s>]+/g)||[]).map(function(u){return u.replace(/&amp;/g,'&');});if(!css.length)return;
+    var seen={},cps=[],txt=html.replace(/data:[a-z\/+.-]+;base64,[A-Za-z0-9+\/=]+/g,'');
+    for(var i=0;i<txt.length;i++){var cp=txt.codePointAt(i);if(!seen[cp]){seen[cp]=1;cps.push(cp);}}
+    css.forEach(function(u){jobs.push({css:u,cps:cps});});});
+   return jobs;});}
+ function faceUrls(css,cps){var out=[];css.split('@font-face').slice(1).forEach(function(f){var src=/url\((https:[^)]+)\)/.exec(f),ur=/unicode-range:\s*([^;]+);/.exec(f);if(!src)return;
+   var hit=!ur;if(ur)ur[1].split(',').some(function(part){var m=/U\+([0-9A-Fa-f?]+)(?:-([0-9A-Fa-f]+))?/.exec(part);if(!m)return false;
+     var lo=parseInt(m[1].replace(/\?/g,'0'),16),hi=m[1].indexOf('?')>=0?parseInt(m[1].replace(/\?/g,'F'),16):(m[2]?parseInt(m[2],16):lo);
+     for(var i=0;i<cps.length;i++)if(cps[i]>=lo&&cps[i]<=hi){hit=true;return true;}return false;});
+   if(hit)out.push(src[1]);});return out;}
+ function fonts(fill){var name='字型：';row('off-f',name+(fill?'存檔中…':'檢查中…'),'busy');
+  return caches.open('lesson-fonts-v1').then(function(c){
+    function cssText(u){return c.match(u).then(function(hit){if(hit)return hit.text();if(!fill)return null;
+      return fetch(u,{mode:'cors',credentials:'omit'}).then(function(r){if(!r.ok)throw 0;var keep=r.clone();return r.text().then(function(t){return c.put(u,keep).then(function(){return t;});});});});}
+    return fontJobs().then(function(jobs){var urls={},unknown=!jobs.length;
+     return jobs.reduce(function(pr,j){return pr.then(function(){return cssText(j.css).then(function(t){if(t==null){unknown=true;return;}faceUrls(t,j.cps).forEach(function(u){urls[u]=1;});},function(){unknown=true;});});},Promise.resolve()).then(function(){
+      var list=Object.keys(urls),have=0,miss=0;
+      return list.reduce(function(pr,u){return pr.then(function(){return c.match(u).then(function(hit){if(hit){have++;return;}if(!fill){miss++;return;}
+         return fetch(u,{mode:'cors',credentials:'omit'}).then(function(r){if(!r.ok)throw 0;return c.put(u,r);}).then(function(){have++;row('off-f',name+'存檔中 '+have+'／'+list.length,'busy');},function(){miss++;});});});},Promise.resolve()).then(function(){
+       var ok=!unknown&&miss===0&&list.length>0;
+       row('off-f',name+(ok?'已存好（'+list.length+' 個檔案）':(fill?'這次沒有存好，請確認網路後再按一次。沒有存好也能上課，畫面會改用這台裝置內建的字型':'還沒存好，請按「存好離線版」')),ok?'ok':'no');return ok;});});});})
+   .catch(function(){row('off-f',name+'這次沒有存好，請確認網路後再按一次','no');return false;});}
+ var pronP=null;
+ function loadPron(){if(window.Pron)return Promise.resolve(window.Pron);if(pronP)return pronP;
+  pronP=new Promise(function(res,rej){var s=document.createElement('script');s.src='../pron/pron.js';s.onload=function(){window.Pron?res(window.Pron):rej(new Error('no engine'));};s.onerror=function(){pronP=null;rej(new Error('script'));};document.head.appendChild(s);});return pronP;}
+ function engine(fill){var name='錄音站的發音回饋：';
+  return caches.open('pron-v1').then(function(c){return c.keys();}).then(function(ks){
+    var n=ks.filter(function(k){return /\.(wasm|onnx)(\?|$)/.test(k.url);}).length;
+    if(n>=2){row('off-c',name+'已存好','ok');return true;}
+    if(!fill){row('off-c',name+'還沒下載（約 49 MB），請按「存好離線版」','no');return false;}
+    row('off-c',name+'下載中 0%','busy');
+    return loadPron().then(function(P){P.onChange(function(S){if(S.status==='loading')row('off-c',name+'下載中 '+Math.round((S.progress||0)*100)+'%','busy');});return P.ready();})
+     .then(function(){row('off-c',name+'已存好','ok');return true;});})
+   .catch(function(){row('off-c',name+'這次沒有下載成功，請確認網路後再按一次','no');return false;});}
+ function run(fill){save.disabled=true;
+  return pages(fill).then(function(a){return lab(fill).then(function(b){return fonts(fill).then(function(f){return engine(fill).then(function(c){save.disabled=false;var all=a&&b&&c&&f;
+    if(fill)row('off-z',all?'這台裝置準備好了，沒有網路也能上課（Wordwall 除外）。':'還有沒存好的項目，請看上面。',all?'ok':'no');return all;});});});})
+   .catch(function(){save.disabled=false;return false;});}
+ if(!can){save.disabled=true;row('off-a','這個瀏覽器或這種開法不能存離線版。請用 Chrome 或 Safari 打開網站的網址。','no');}
+ else{save.onclick=function(){run(true);};run(false);}
+ var ev=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;});
+ ins.onclick=function(){
+  if(ev){var x=ev;ev=null;try{x.prompt();x.userChoice.then(function(r){row('off-i',r&&r.outcome==='accepted'?'安裝好了：桌面上有「Diwali Party 上課」的捷徑。':'這次沒有安裝，要安裝時再按一次。',r&&r.outcome==='accepted'?'ok':'');});}catch(e){row('off-i','安裝視窗沒有跳出來。請用 Chrome 開這一頁，按網址列右邊的安裝圖示。','no');}}
+  else row('off-i','這個瀏覽器沒有跳出安裝視窗。請用 Chrome 開這一頁，按網址列右邊的安裝圖示；找不到的話，按右上角「⋮」，在「投放、儲存及分享」裡找有「安裝」兩個字的那一項。已經安裝過的話，桌面上就有捷徑了。','no');};
 })();
 </script>
 </body></html>

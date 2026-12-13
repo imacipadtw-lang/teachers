@@ -627,7 +627,7 @@ C.tangyuan=o=>`${defs('g'+o,'#ffffff','#f7f3ee','#cfc5bb')}${shadow}<g filter="u
 C.diya=o=>`${defs('g'+o,'#f2b27a','#c8702f','#7a3d12')}${shadow}<g filter="url(#ds)"><path d="M60 240 C 60 320 120 350 200 350 C 280 350 340 320 340 240 Z" fill="url(#g${o})"/><ellipse cx="200" cy="240" rx="140" ry="36" fill="#f7d9a8"/><ellipse cx="200" cy="236" rx="120" ry="24" fill="#f5c46b"/>
 <ellipse cx="200" cy="160" rx="70" ry="70" fill="#ffd23f" opacity=".35" filter="url(#soft)"/><path d="M200 60 C 170 120 160 150 170 190 C 180 220 220 220 230 190 C 240 150 230 120 200 60 Z" fill="#ff9a2e"/><path d="M200 110 C 185 140 182 160 188 185 C 192 200 208 200 212 185 C 218 160 215 140 200 110 Z" fill="#ffe36b"/>
 ${gloss(120,290,30,35,-20,.45)}</g>${face(200,295,.75)}`;
-C.box=o=>`${defs('g'+o,'#ff7bb0','#ff4fa3','#b3186c')}<g filter="url(#ds)"><rect x="40" y="120" width="320" height="230" rx="34" fill="url(#g${o})"/><rect x="60" y="150" width="280" height="180" rx="22" fill="#fff6e9"/><rect x="60" y="150" width="140" height="90" rx="16" fill="#ffe4ee"/><rect x="200" y="150" width="140" height="90" rx="16" fill="#e4fbff"/><rect x="60" y="240" width="280" height="90" rx="16" fill="#fff5d6"/>${gloss(110,170,40,25,-10,.5)}</g>`;
+C.box=o=>`${defs('g'+o,'#ff7bb0','#ff4fa3','#b3186c')}<g filter="url(#ds)"><rect x="40" y="120" width="320" height="230" rx="34" fill="url(#g${o})"/><rect x="60" y="150" width="280" height="180" rx="22" fill="#fff6e9"/><rect x="60" y="150" width="140" height="90" rx="16" fill="#ffe4ee"/><rect x="200" y="150" width="140" height="90" rx="16" fill="#e4fbff"/><rect x="60" y="240" width="280" height="90" rx="16" fill="#fff5d6"/>${gloss(110,170,40,25,-10,.5)}</g>${face(200,292,.62)}`;
 window.CHAR=(type,opt={})=>{const o=++uid;const w=opt.size||400;curFace=opt.face||{};return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="${w}" height="${w}" style="overflow:visible;display:block"><defs>${common}</defs>${C[type](o)}</svg>`};
 window.CHARS=Object.keys(C);
 })();
@@ -793,4 +793,7 @@ if(reduce)frame(0);else requestAnimationFrame(frame);
 window.__deck={go,next,prev,get cur(){return cur;},get step(){return step;},get lab(){return labOpen;}};
 })();
 </script>
+<script>/* 離線版：這台裝置存一份，沒有網路時也打得開（sw.js 由 make_offline.py 產生；Lunch Box Lab 的那一份在它自己的資料夾） */
+(function(){try{var h=location.hostname;if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol)||!(/\.github\.io$/.test(h)||h==='localhost'||h==='127.0.0.1'))return;
+navigator.serviceWorker.register('sw.js').catch(function(){});navigator.serviceWorker.register('../lunch-box-lab/sw.js').catch(function(){});}catch(e){}})();</script>
 </body></html>

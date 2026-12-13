@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noai,noimageai"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noai,noimageai"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#B23A28"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Lunch Box Lab</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -469,7 +469,7 @@ C.tangyuan=o=>`${defs('g'+o,'#ffffff','#f7f3ee','#cfc5bb')}${shadow}<g filter="u
 C.diya=o=>`${defs('g'+o,'#f2b27a','#c8702f','#7a3d12')}${shadow}<g filter="url(#ds)"><path d="M60 240 C 60 320 120 350 200 350 C 280 350 340 320 340 240 Z" fill="url(#g${o})"/><ellipse cx="200" cy="240" rx="140" ry="36" fill="#f7d9a8"/><ellipse cx="200" cy="236" rx="120" ry="24" fill="#f5c46b"/>
 <ellipse cx="200" cy="160" rx="70" ry="70" fill="#ffd23f" opacity=".35" filter="url(#soft)"/><path d="M200 60 C 170 120 160 150 170 190 C 180 220 220 220 230 190 C 240 150 230 120 200 60 Z" fill="#ff9a2e"/><path d="M200 110 C 185 140 182 160 188 185 C 192 200 208 200 212 185 C 218 160 215 140 200 110 Z" fill="#ffe36b"/>
 ${gloss(120,290,30,35,-20,.45)}</g>${face(200,295,.75)}`;
-C.box=o=>`${defs('g'+o,'#ff7bb0','#ff4fa3','#b3186c')}<g filter="url(#ds)"><rect x="40" y="120" width="320" height="230" rx="34" fill="url(#g${o})"/><rect x="60" y="150" width="280" height="180" rx="22" fill="#fff6e9"/><rect x="60" y="150" width="140" height="90" rx="16" fill="#ffe4ee"/><rect x="200" y="150" width="140" height="90" rx="16" fill="#e4fbff"/><rect x="60" y="240" width="280" height="90" rx="16" fill="#fff5d6"/>${gloss(110,170,40,25,-10,.5)}</g>`;
+C.box=o=>`${defs('g'+o,'#ff7bb0','#ff4fa3','#b3186c')}<g filter="url(#ds)"><rect x="40" y="120" width="320" height="230" rx="34" fill="url(#g${o})"/><rect x="60" y="150" width="280" height="180" rx="22" fill="#fff6e9"/><rect x="60" y="150" width="140" height="90" rx="16" fill="#ffe4ee"/><rect x="200" y="150" width="140" height="90" rx="16" fill="#e4fbff"/><rect x="60" y="240" width="280" height="90" rx="16" fill="#fff5d6"/>${gloss(110,170,40,25,-10,.5)}</g>${face(200,292,.62)}`;
 window.CHAR=(type,opt={})=>{const o=++uid;const w=opt.size||400;curFace=opt.face||{};return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="${w}" height="${w}" style="overflow:visible;display:block"><defs>${common}</defs>${C[type](o)}</svg>`};
 window.CHARS=Object.keys(C);
 })();
@@ -1003,6 +1003,53 @@ button.tl-seg{cursor:pointer}
 .rack h2{font-size:18px}
 .rack p{font-size:13px;line-height:1.45}
 @media (max-width:520px){.bento.rack{grid-template-columns:repeat(2,minmax(0,1fr))}.rack .cell{flex-direction:column;align-items:flex-start;gap:4px}}
+
+/* ================= the turning table on a station page (Spin) ================= */
+.tt{position:relative;overflow:hidden;isolation:isolate;border-radius:28px;background:#200923;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:grab;
+  --R:180px;--cx:50%;--cy:50%;--sz:70px;--hz:calc(var(--cy) - var(--R)*.3)}
+.tt:active{cursor:grabbing}
+.tt-bg{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.tt-sky{position:absolute;left:0;right:0;top:0;height:var(--hz);background:radial-gradient(90% 120% at 50% 100%,rgba(255,150,84,.75),rgba(226,74,112,.34) 46%,rgba(110,26,87,0) 74%),linear-gradient(180deg,#190A2B 0%,#30104A 42%,#621A5C 78%,#9A2F60 100%)}
+.tt-bg .ft-skyline{left:-2%;bottom:calc(100% - var(--hz) - 1px);width:104%;height:clamp(50px,calc(var(--R)*.6),130px);transform:none}
+.tt-floor{position:absolute;left:0;right:0;top:var(--hz);bottom:0;background:linear-gradient(180deg,rgba(255,170,90,.22),rgba(255,170,90,0) 70px),linear-gradient(180deg,#3F1140 0%,#2A0B2E 46%,#1D0820 100%);border-top:2px solid rgba(255,210,122,.6)}
+.tt-bg .ft-garland{height:clamp(38px,12%,84px);transform:none}
+.tt-bg .gb-glass{fill:#FFE39A}.tt-bg .gb-glow{opacity:.9}
+.tt-bg .gl-bulb.b1 .gb-glass,.tt-bg .gl-bulb.b4 .gb-glass{fill:#FFA9C6}.tt-bg .gl-bulb.b2 .gb-glass,.tt-bg .gl-bulb.b5 .gb-glass{fill:#9FF0E2}
+.tt-spot{position:absolute;left:var(--cx);top:var(--cy);width:calc(var(--R)*3);height:calc(var(--R)*1.7);transform:translate(-50%,-42%);pointer-events:none;border-radius:50%;background:radial-gradient(closest-side,rgba(255,204,110,.6),rgba(255,150,60,.2) 55%,rgba(255,150,60,0))}
+.tt-base{position:absolute;left:calc(var(--cx) - var(--R)*1.3);top:calc(var(--cy) - var(--R)*.5);width:calc(var(--R)*2.6);height:calc(var(--R)*1.35);pointer-events:none}
+.tt-top{position:absolute;left:calc(var(--cx) - var(--R));top:calc(var(--cy) - var(--R));width:calc(var(--R)*2);height:calc(var(--R)*2);will-change:transform;transform:scaleY(.44)}
+.tt-items{position:absolute;inset:0;--lean:0deg}
+.ti{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;will-change:transform}
+.ti-in{position:absolute;left:calc(var(--sz)/-2);top:calc(var(--sz)*-.9);width:var(--sz);height:var(--sz);transform:rotate(var(--lean));transform-origin:50% 92%}
+.ti-pool{position:absolute;left:-30%;right:-30%;bottom:-14%;height:50%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,224,140,.9),rgba(255,170,70,.3) 55%,rgba(255,160,60,0));opacity:0;transition:opacity .3s}
+.ti.front .ti-pool{opacity:1}
+.ti-plate{position:absolute;left:4%;right:4%;bottom:0;height:24%;border-radius:50%;background:radial-gradient(ellipse at 50% 30%,#FFF0BE 0%,#E9B24A 52%,#8A560F 100%);box-shadow:0 4px 0 #6B420A,0 9px 10px rgba(20,4,15,.4)}
+.ti-ch{position:absolute;inset:0;display:block;transform-origin:50% 90%;animation:ft-bob 3.2s ease-in-out infinite;animation-delay:calc(var(--i)*-.41s)}
+.ti-ch .ico,.ti-ch .emo{display:grid;place-items:center;width:100%;height:100%;aspect-ratio:1}
+.ti-ch .emo{font-size:calc(var(--sz)*.62);line-height:1}
+.ti-ch svg,.ti-ch img{width:100%;height:100%}
+.tt.spinning .ti-ch{animation:none}
+.ti.win .ti-ch{animation:ft-hop .7s cubic-bezier(.3,1.5,.5,1) 3,ft-bob 3.2s ease-in-out 2.1s infinite}
+.tt-mark{position:absolute;left:var(--cx);top:calc(var(--cy) + var(--R)*.83*.44 - var(--sz)*1.2);width:0;height:0;margin-left:calc(var(--sz)*-.17);border-left:calc(var(--sz)*.17) solid transparent;border-right:calc(var(--sz)*.17) solid transparent;border-top:calc(var(--sz)*.24) solid #FFC233;filter:drop-shadow(0 3px 0 #7A1F52);z-index:400;pointer-events:none;animation:tt-mark 1.1s ease-in-out infinite}
+@keyframes tt-mark{0%,100%{transform:translateY(0)}50%{transform:translateY(-18%)}}
+.tt-fx{position:absolute;inset:0;pointer-events:none;z-index:410}
+.tt.still *,.tt.still *::before{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.tt *,.tt *::before{animation:none!important;transition:none!important}}
+/* Spin: the table takes the place of the flat wheel; GO sits in the middle of the table */
+.wheelbox.tt{width:min(56vw,640px);height:min(58vh,500px);min-height:300px;margin:8px auto}
+@media (max-width:820px){.wheelbox.tt{width:min(100%,640px);height:clamp(300px,84vw,440px)}}
+.tt .hub{left:var(--cx);top:calc(var(--cy) + var(--R)*.69);width:calc(var(--R)*.6);height:calc(var(--R)*.24);border-radius:999px;border:4px solid #2A1230;background:linear-gradient(180deg,#FFE9A8,#FFC233 55%,#E2A53A);color:#2A1230;
+  font:800 clamp(16px,calc(var(--R)*.13),32px)/1 var(--display);letter-spacing:.06em;z-index:420;box-shadow:0 calc(var(--R)*.035) 0 #7A1F52,0 calc(var(--R)*.07) 12px rgba(20,4,15,.5)}
+.tt .hub:active{transform:translate(-50%,-42%);box-shadow:0 2px 0 #7A1F52}
+.tt .hub:disabled{filter:saturate(.6)}
+.spinv .stage{background:#FFF6E4;border-color:#2A1230;color:#2A1230}
+.spinv .stage-word{color:#2A1230}.spinv .stage-zh{color:#5A3A58}
+
+/* offline */
+.offline{display:flex;flex-direction:column;gap:12px}
+.off-row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.off-row a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.off-drag{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:14px}
 </style>
 <script>/* Lunch Box Lab home — "the party table": the lesson drawn as a table of lights  (2026-12-13)
    ---------------------------------------------------------------------------------------------
@@ -1411,6 +1458,89 @@ button.tl-seg{cursor:pointer}
     if (on) ph.style.left = (elapsed <= 1200 ? PRE * elapsed / 1200 : PRE + (100 - PRE) * (elapsed - 1200) / 1200).toFixed(2) + '%';
     document.querySelectorAll('.road [data-t0]').forEach(r => r.classList.toggle('now', on && elapsed >= +r.getAttribute('data-t0') && elapsed < +r.getAttribute('data-t1')));
   };
+  /* ---------- the same table on a station page (Spin): any number of things stand on it, and it really turns ----------
+     el: the box to draw in.  o.items: one piece of HTML per thing (a food character).  o.tick(): a step went past the front.
+     o.onFlick(): the table was flicked by hand.  Returns { spinTo(i, done), busy() }.  The thing in front is the chosen one. */
+  const PLAIN_TOP = (() => {
+    let s = `<svg class="ft-top" viewBox="-100 -100 200 200" focusable="false"><circle r="100" fill="url(#ft-brass)"/><circle r="94" fill="url(#ft-top)"/>`;
+    for (let i = 0; i < 24; i++) { const a = i * 15 * RAD; s += `<circle cx="${(86 * Math.sin(a)).toFixed(1)}" cy="${(86 * Math.cos(a)).toFixed(1)}" r="5.6" fill="${i % 2 ? '#FFC233' : '#FF8A3D'}"/>`; }
+    s += `<circle r="77" fill="none" stroke="#FFD98A" stroke-width="1.6"/>`;
+    const cols = ['#FFB627', '#19B5A5', '#F0457F', '#8B7BFF'];
+    for (let i = 0; i < 12; i++) s += `<g transform="rotate(${30 * i})"><path d="M0 26 C17 38 17 58 0 74 C-17 58 -17 38 0 26Z" fill="${cols[i % 4]}"/><path d="M0 36 C9 44 9 54 0 62 C-9 54 -9 44 0 36Z" fill="#fff" opacity=".18"/><circle cy="49" r="3.4" fill="#FFF3DC"/></g>`;
+    for (let i = 0; i < 12; i++) s += `<path transform="rotate(${30 * i + 15})" d="M0 6 C6 11 6 18 0 24 C-6 18 -6 11 0 6Z" fill="${i % 2 ? '#FFE39A' : '#FFC233'}"/>`;
+    return s + `</svg>`;
+  })();
+  Home.table = function (el, o) {
+    const n = o.items.length, STEPN = 360 / Math.max(1, n);
+    const motion = () => !o.reduce && (o.animOn ? o.animOn() : true);
+    el.classList.add('tt'); el.classList.toggle('still', !motion());
+    el.innerHTML = DEFS + `<div class="tt-bg" aria-hidden="true"><div class="tt-sky"></div>${SKYLINE}<div class="tt-floor"></div>${GARLAND}</div>
+<div class="tt-spot" aria-hidden="true"></div><div class="tt-base" aria-hidden="true">${TABLE_BASE}</div><div class="tt-top" aria-hidden="true" id="${o.topId || 'tt-top'}">${PLAIN_TOP}</div>
+<div class="tt-items" aria-hidden="true">${o.items.map((h, i) => `<div class="ti" data-i="${i}" style="--i:${i}"><div class="ti-in"><span class="ti-pool"></span><span class="ti-plate"></span><span class="ti-ch">${h}</span></div></div>`).join('')}</div>
+<div class="tt-mark" aria-hidden="true"></div><div class="tt-fx" aria-hidden="true"></div>` + (o.extra || '');
+    const top = el.querySelector('.tt-top'), box = el.querySelector('.tt-items'), items = [...el.querySelectorAll('.ti')], fx = el.querySelector('.tt-fx');
+    let geo = { cx: 0, cy: 0, Ri: 0 }, ang = 0, front = -1, busy = false, raf = 0;
+    function measure() {
+      const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return;
+      const R = Math.max(50, Math.min(w * 0.46, h * 0.56));
+      geo = { cx: w / 2, cy: h * 0.5, Ri: R * 0.83, R };
+      el.style.setProperty('--R', R.toFixed(1) + 'px'); el.style.setProperty('--cx', geo.cx.toFixed(1) + 'px'); el.style.setProperty('--cy', geo.cy.toFixed(1) + 'px');
+      el.style.setProperty('--sz', (R * clamp(4.6 / Math.max(1, n), 0.38, 0.6)).toFixed(1) + 'px');
+      layout();
+    }
+    function layout() {
+      const { cx, cy, Ri } = geo; if (!Ri) return;
+      top.style.transform = `scaleY(${TILT}) rotate(${ang.toFixed(2)}deg)`;
+      let best = 0, bz = -2;
+      for (let i = 0; i < n; i++) {
+        const th = (i * STEPN - ang) * RAD, z = Math.cos(th), s = 0.5 + 0.5 * ((z + 1) / 2);
+        items[i].style.transform = `translate3d(${(cx + Ri * Math.sin(th)).toFixed(1)}px,${(cy + Ri * TILT * z).toFixed(1)}px,0) scale(${s.toFixed(3)})`;
+        items[i].style.zIndex = String(100 + Math.round(z * 60));
+        if (z > bz) { bz = z; best = i; }
+      }
+      if (best !== front) { if (front >= 0) items[front].classList.remove('front'); front = best; if (items[front]) items[front].classList.add('front'); }
+    }
+    function sparks(x, y, k) {
+      if (!motion() || !fx.animate) return;
+      const cols = ['#FFE39A', '#FFB13B', '#FF8FB5', '#9FF0E2', '#FFF3DC'];
+      for (let i = 0; i < k; i++) { const p = document.createElement('i'); p.className = 'fx-p'; p.style.left = x + 'px'; p.style.top = y + 'px'; p.style.background = cols[i % cols.length]; fx.appendChild(p);
+        const a = (Math.PI * 2 * i) / k + Math.random() * 0.5, d = 40 + Math.random() * 60;
+        const an = p.animate([{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 1 }, { transform: `translate(calc(-50% + ${(Math.cos(a) * d).toFixed(1)}px),calc(-50% + ${(Math.sin(a) * d - 20).toFixed(1)}px)) scale(1)`, opacity: 1, offset: 0.6 }, { transform: `translate(calc(-50% + ${(Math.cos(a) * d * 1.2).toFixed(1)}px),calc(-50% + ${(Math.sin(a) * d * 1.2 + 14).toFixed(1)}px)) scale(.2)`, opacity: 0 }], { duration: 700 + Math.random() * 400, easing: 'cubic-bezier(.2,.7,.3,1)' });
+        an.onfinish = () => p.remove(); setTimeout(() => p.remove(), 1500); }
+    }
+    function spinTo(idx, done) {
+      if (!n) { done && done(); return; }
+      items.forEach(x => x.classList.remove('win'));
+      const start = ang, delta = (((idx * STEPN - start) % 360) + 360) % 360, total = start + 360 * 3 + delta;
+      const dur = motion() ? 4200 : 0, t0 = performance.now(); let last = Math.round(start / STEPN), prev = start;
+      busy = true; el.classList.add('spinning');
+      const frame = now => {
+        if (!el.isConnected) { busy = false; return; }
+        const pr = dur ? Math.min(1, (now - t0) / dur) : 1; ang = start + (total - start) * (1 - Math.pow(1 - pr, 3));
+        box.style.setProperty('--lean', clamp(-(ang - prev) * 1.6, -14, 14).toFixed(2) + 'deg'); prev = ang;
+        const st = Math.round(ang / STEPN); if (st !== last) { last = st; o.tick && o.tick(); }
+        layout();
+        if (pr < 1) raf = requestAnimationFrame(frame);
+        else { ang = total; layout(); busy = false; el.classList.remove('spinning'); box.style.setProperty('--lean', '0deg');
+          const w = items[((idx % n) + n) % n]; if (w) { w.classList.add('win'); sparks(geo.cx, geo.cy + geo.Ri * TILT - geo.R * 0.2, 16); }
+          done && done(); }
+      };
+      raf = requestAnimationFrame(frame);
+    }
+    /* by hand: the table follows the finger; let go slowly and it settles on the nearest place, flick it and the station takes over */
+    let pid = null, lx = 0, lt = 0, vel = 0, drag = false, moved = 0, settle = 0;
+    const settleTo = to => { cancelAnimationFrame(settle); const step = () => { if (!el.isConnected || busy || drag) return; const d = to - ang; if (Math.abs(d) < 0.1) { ang = to; layout(); return; } ang += d * 0.2; layout(); settle = requestAnimationFrame(step); }; settle = requestAnimationFrame(step); };
+    el.addEventListener('pointerdown', e => { if (busy || (e.button != null && e.button > 0) || (e.target.closest && e.target.closest('button'))) return; pid = e.pointerId; lx = e.clientX; lt = performance.now(); vel = 0; moved = 0; drag = true; cancelAnimationFrame(settle); try { el.setPointerCapture(pid); } catch (err) {} });
+    el.addEventListener('pointermove', e => { if (!drag || e.pointerId !== pid || busy) return; const dx = e.clientX - lx, now = performance.now(), dt = Math.max(1, now - lt) / 1000; lx = e.clientX; lt = now; moved += Math.abs(dx);
+      const dA = -dx / (geo.Ri || 200) / RAD; if (motion()) { ang += dA; vel = vel * 0.6 + (dA / dt) * 0.4; layout(); } });
+    const end = e => { if (!drag || (e.pointerId != null && e.pointerId !== pid)) return; drag = false; try { el.releasePointerCapture(pid); } catch (err) {}
+      if (busy) return; if (moved > 24 && Math.abs(vel) > 260 && o.onFlick) { o.onFlick(); if (!busy) settleTo(Math.round(ang / STEPN) * STEPN); } else settleTo(Math.round(ang / STEPN) * STEPN); };
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+    if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (el.isConnected) measure(); else ro.disconnect(); }); ro.observe(el); }
+    measure();
+    return { spinTo, busy: () => busy, front: () => front, angle: () => ang };
+  };
+
   Home.FOUR = FOUR;
   window.LBLHome = Home;
 })();
@@ -1450,8 +1580,11 @@ const KEY='lunchboxlab.v1';
 /* on GitHub Pages the student link and QR point at this site; elsewhere at the Claude preview */
 const ON_PAGES=/\.github\.io$/.test(location.hostname);
 const APP_URL=ON_PAGES?'https://imacipadtw-lang.github.io/teachers/lunch-box-lab/':'https://claude.ai/artifact/5CrCV1GGNXaZYRqdmocLRZ';
+/* the lesson's other pages sit next to this one on the site; a saved offline copy or a preview has no neighbours, so it points at the site */
+const LOCAL_HOST=/^(localhost|127\.0\.0\.1)$/.test(location.hostname),IS_FILE=location.protocol==='file:';
+const DP=(ON_PAGES||LOCAL_HOST)?'../diwali-party/':'https://imacipadtw-lang.github.io/teachers/diwali-party/';
 const PAGES_QR='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" shape-rendering="crispEdges"><rect width="37" height="37" fill="#fff"/><path d="M2 2h7v1h-7zM14 2h3v1h-3zM20 2h1v1h-1zM23 2h1v1h-1zM28 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM13 3h1v1h-1zM18 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM28 3h1v1h-1zM34 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM14 4h1v1h-1zM16 4h3v1h-3zM23 4h2v1h-2zM26 4h1v1h-1zM28 4h1v1h-1zM30 4h3v1h-3zM34 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM10 5h2v1h-2zM16 5h1v1h-1zM18 5h2v1h-2zM22 5h2v1h-2zM25 5h1v1h-1zM28 5h1v1h-1zM30 5h3v1h-3zM34 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM11 6h3v1h-3zM16 6h6v1h-6zM23 6h1v1h-1zM25 6h1v1h-1zM28 6h1v1h-1zM30 6h3v1h-3zM34 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM11 7h2v1h-2zM14 7h2v1h-2zM17 7h1v1h-1zM19 7h1v1h-1zM26 7h1v1h-1zM28 7h1v1h-1zM34 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h7v1h-7zM10 9h1v1h-1zM17 9h2v1h-2zM20 9h1v1h-1zM2 10h1v1h-1zM8 10h1v1h-1zM10 10h1v1h-1zM12 10h2v1h-2zM15 10h1v1h-1zM18 10h2v1h-2zM21 10h1v1h-1zM24 10h5v1h-5zM31 10h3v1h-3zM3 11h1v1h-1zM6 11h1v1h-1zM9 11h1v1h-1zM11 11h2v1h-2zM14 11h4v1h-4zM19 11h3v1h-3zM23 11h3v1h-3zM30 11h3v1h-3zM3 12h1v1h-1zM5 12h7v1h-7zM13 12h1v1h-1zM15 12h3v1h-3zM24 12h1v1h-1zM28 12h1v1h-1zM30 12h1v1h-1zM32 12h1v1h-1zM2 13h3v1h-3zM7 13h1v1h-1zM10 13h1v1h-1zM12 13h1v1h-1zM15 13h1v1h-1zM20 13h1v1h-1zM22 13h1v1h-1zM25 13h2v1h-2zM29 13h6v1h-6zM2 14h2v1h-2zM6 14h1v1h-1zM8 14h2v1h-2zM13 14h1v1h-1zM15 14h1v1h-1zM25 14h2v1h-2zM28 14h2v1h-2zM3 15h2v1h-2zM9 15h2v1h-2zM12 15h4v1h-4zM20 15h3v1h-3zM25 15h1v1h-1zM28 15h2v1h-2zM31 15h1v1h-1zM33 15h2v1h-2zM3 16h2v1h-2zM6 16h3v1h-3zM13 16h1v1h-1zM15 16h5v1h-5zM22 16h2v1h-2zM27 16h2v1h-2zM30 16h2v1h-2zM33 16h1v1h-1zM2 17h3v1h-3zM6 17h1v1h-1zM9 17h3v1h-3zM15 17h1v1h-1zM18 17h1v1h-1zM21 17h1v1h-1zM25 17h1v1h-1zM27 17h1v1h-1zM30 17h3v1h-3zM34 17h1v1h-1zM3 18h1v1h-1zM8 18h1v1h-1zM10 18h1v1h-1zM13 18h1v1h-1zM17 18h1v1h-1zM19 18h3v1h-3zM24 18h4v1h-4zM29 18h3v1h-3zM34 18h1v1h-1zM2 19h1v1h-1zM7 19h1v1h-1zM9 19h1v1h-1zM11 19h4v1h-4zM17 19h2v1h-2zM20 19h3v1h-3zM25 19h1v1h-1zM28 19h1v1h-1zM31 19h2v1h-2zM34 19h1v1h-1zM3 20h1v1h-1zM5 20h1v1h-1zM8 20h2v1h-2zM11 20h1v1h-1zM13 20h9v1h-9zM24 20h2v1h-2zM28 20h2v1h-2zM31 20h2v1h-2zM34 20h1v1h-1zM7 21h1v1h-1zM9 21h3v1h-3zM15 21h1v1h-1zM18 21h1v1h-1zM22 21h1v1h-1zM24 21h1v1h-1zM26 21h2v1h-2zM30 21h4v1h-4zM2 22h1v1h-1zM4 22h2v1h-2zM8 22h3v1h-3zM12 22h2v1h-2zM15 22h1v1h-1zM17 22h1v1h-1zM19 22h1v1h-1zM21 22h1v1h-1zM24 22h1v1h-1zM26 22h2v1h-2zM29 22h3v1h-3zM34 22h1v1h-1zM2 23h1v1h-1zM4 23h1v1h-1zM7 23h1v1h-1zM9 23h1v1h-1zM12 23h1v1h-1zM14 23h2v1h-2zM19 23h3v1h-3zM24 23h4v1h-4zM29 23h4v1h-4zM2 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM14 24h3v1h-3zM19 24h1v1h-1zM23 24h2v1h-2zM28 24h1v1h-1zM32 24h2v1h-2zM2 25h1v1h-1zM4 25h1v1h-1zM6 25h2v1h-2zM9 25h1v1h-1zM12 25h7v1h-7zM20 25h2v1h-2zM25 25h3v1h-3zM31 25h3v1h-3zM2 26h2v1h-2zM5 26h6v1h-6zM12 26h1v1h-1zM15 26h2v1h-2zM21 26h2v1h-2zM25 26h7v1h-7zM33 26h1v1h-1zM10 27h2v1h-2zM13 27h2v1h-2zM16 27h3v1h-3zM20 27h2v1h-2zM23 27h2v1h-2zM26 27h1v1h-1zM30 27h1v1h-1zM32 27h1v1h-1zM34 27h1v1h-1zM2 28h7v1h-7zM11 28h1v1h-1zM13 28h2v1h-2zM17 28h4v1h-4zM22 28h2v1h-2zM25 28h2v1h-2zM28 28h1v1h-1zM30 28h1v1h-1zM32 28h2v1h-2zM2 29h1v1h-1zM8 29h1v1h-1zM11 29h1v1h-1zM13 29h2v1h-2zM16 29h1v1h-1zM18 29h1v1h-1zM20 29h2v1h-2zM24 29h3v1h-3zM30 29h3v1h-3zM2 30h1v1h-1zM4 30h3v1h-3zM8 30h1v1h-1zM11 30h3v1h-3zM15 30h2v1h-2zM19 30h2v1h-2zM26 30h6v1h-6zM33 30h2v1h-2zM2 31h1v1h-1zM4 31h3v1h-3zM8 31h1v1h-1zM11 31h1v1h-1zM16 31h1v1h-1zM20 31h3v1h-3zM25 31h3v1h-3zM29 31h6v1h-6zM2 32h1v1h-1zM4 32h3v1h-3zM8 32h1v1h-1zM12 32h2v1h-2zM16 32h2v1h-2zM21 32h1v1h-1zM23 32h1v1h-1zM27 32h1v1h-1zM29 32h2v1h-2zM32 32h3v1h-3zM2 33h1v1h-1zM8 33h1v1h-1zM12 33h1v1h-1zM14 33h2v1h-2zM17 33h2v1h-2zM22 33h1v1h-1zM25 33h1v1h-1zM29 33h4v1h-4zM2 34h7v1h-7zM10 34h1v1h-1zM12 34h2v1h-2zM15 34h2v1h-2zM19 34h1v1h-1zM21 34h2v1h-2zM24 34h3v1h-3zM28 34h2v1h-2zM33 34h1v1h-1z"/></svg>';
-const fresh=()=>({words:DEFAULT_WORDS.map(w=>({...w})),example:false,boxes:{},post:{},speed:{},stamps:{},mode:'pre',icons:'photo',iconsV:2,scores:{},groups:[0,0],seat:'',mywords:[],self:'',next:'',absent:[],party:null,planV:6,phases:DEFAULT_PHASES.map(p=>({...p}))});
+const fresh=()=>({words:DEFAULT_WORDS.map(w=>({...w})),example:false,boxes:{},post:{},speed:{},stamps:{},mode:'pre',icons:'clay',iconsV:3,scores:{},groups:[0,0],seat:'',mywords:[],self:'',next:'',absent:[],party:null,planV:6,phases:DEFAULT_PHASES.map(p=>({...p}))});
 function load(){
   try{const s=JSON.parse(localStorage.getItem(KEY)||'null');
     if(s&&typeof s==='object'&&!Array.isArray(s)){const f=fresh();const o=Object.assign(f,s);
@@ -1460,7 +1593,8 @@ function load(){
       ['boxes','post','scores','speed','stamps','rubric'].forEach(k=>{if(!o[k]||typeof o[k]!=='object'||Array.isArray(o[k]))o[k]={};});
       ['mywords','absent'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[];});
       if(!Array.isArray(o.groups))o.groups=[0,0];
-      if(s.iconsV!==2){o.icons='photo';o.iconsV=2;}
+      /* 115.12.13: every station shows the app's own drawn characters; devices that still hold the photo setting switch once */
+      if(s.iconsV!==3){o.icons='clay';o.iconsV=3;}
       /* devices that saved the old six-phase timer get the lesson-plan v2 phases once */
       if(s.planV!==6){o.phases=fresh().phases;delete o.timer;o.planV=6;}
       return o;}
@@ -1528,12 +1662,12 @@ const photoKey=w=>{if(!w)return 'box';const k=(w.en||'').trim().toLowerCase();re
 const charKey=w=>{if(!w)return 'box';const k=(w.en||'').trim().toLowerCase();const c=CHARKEY[k]||k;return (window.CHARS||[]).includes(c)?c:null;};
 function pic(w,kind,face){
   const pk=photoKey(w);
-  if((S.icons||'photo')==='photo'&&PHOTOS[pk]&&!noWebp)return `<span class="ico ico-${kind} pimg"><img src="${PHOTOS[pk]}" alt="" draggable="false"></span>`;
+  if(S.icons==='photo'&&PHOTOS[pk]&&!noWebp)return `<span class="ico ico-${kind} pimg"><img src="${PHOTOS[pk]}" alt="" draggable="false"></span>`;
   const k=S.icons!=='emoji'&&window.CHAR?charKey(w):null;
   if(k)return `<span class="ico ico-${kind}">${window.CHAR(k,{size:400,face})}</span>`;
   return `<span class="emo ico-${kind}">${esc(w?w.pic:'🍱')}</span>`;
 }
-const tile=(k,emoji)=>{if(S.icons==='emoji'&&emoji)return emoji;if(S.icons!=='clay'&&PHOTOS[k]&&!noWebp)return `<img class="tileimg" src="${PHOTOS[k]}" alt="" draggable="false">`;
+const tile=(k,emoji)=>{if(S.icons==='emoji'&&emoji)return emoji;if(S.icons==='photo'&&PHOTOS[k]&&!noWebp)return `<img class="tileimg" src="${PHOTOS[k]}" alt="" draggable="false">`;
   return window.CHAR&&(window.CHARS||[]).includes(k)?window.CHAR(k,{size:400}):emoji;};
 function setFace(container,w,mouth){try{const el=container.querySelector('.ico,.emo');if(!el)return;
   if(el.classList.contains('pimg')){/* photos have no face: react with a little motion instead */el.classList.remove('pop','shake');void el.offsetWidth;el.classList.add(mouth==='flat'?'shake':'pop');return;}
@@ -1661,14 +1795,14 @@ const STATIONS=[
   {k:'party',no:4,name:'Party Menu',ch:'samosa',emoji:'🎉',four:'team',sub:'',time:'28:00-32:00',dur:'4 分鐘',sec:240,t0:1680,where:'一組一台平板，三人一組',
    brief:'三人合作選出派對菜單，其中一樣是印度食物。',does:'三人選三樣食物帶去派對，其中一樣是印度食物。隊長操作，檢查員問 Can you count it?，報告員帶大家讀菜單。',proof:'第一次就答對的題數、完成的菜單。',href:'#party'},
   {k:'record',no:5,name:'錄音站',ch:'dumplings',emoji:'🎤',four:'cross',sub:'',time:'32:00-35:00',dur:'3 分鐘',sec:180,t0:1920,where:'一組一台平板，兩組互聽',
-   brief:'每人錄一句，兩組互相聽、互相回應。',does:'每人錄一句 I want some ___.，看系統給的星星，再播給另一組的聆聽夥伴聽。夥伴回應，或請你修正重錄。',proof:'每人第一次和最後一次的得分、錄音次數、夥伴的回應。',href:'../diwali-party/record.html',ext:true},
+   brief:'每人錄一句，兩組互相聽、互相回應。',does:'每人錄一句 I want some ___.，看系統給的星星，再播給另一組的聆聽夥伴聽。夥伴回應，或請你修正重錄。',proof:'每人第一次和最後一次的得分、錄音次數、夥伴的回應。',href:DP+'record.html',ext:true},
   {k:'speed',no:6,name:'Speed Round',ch:'chicken',emoji:'⚡',four:'lead',sub:'總結延伸',time:'35:00-38:30',dur:'3 分 30 秒',sec:210,t0:2100,where:'教室大螢幕，兩組對抗',
    brief:'抽到的人 10 秒內說出 I want some ___.',does:'抽座號、抽食物，被抽到的人 10 秒內說出 I want some ___.，說對得一分，每人至少開口一次。',proof:'每人開口的次數與表現。',href:'#speed'}
 ];
 const LESSON_X={
   pre:{time:'0:00-20:00',dur:'20 分鐘',name:'Ankita 介紹排燈節'},
-  mission:{time:'20:00-20:45',dur:'45 秒',sec:45,name:'揭示任務與目標',href:'../diwali-party/class.html#s2'},
-  exit:{time:'38:30-40:00',dur:'1 分 30 秒',sec:90,name:'回顧、自評與離場句',href:'../diwali-party/class.html#s9'}
+  mission:{time:'20:00-20:45',dur:'45 秒',sec:45,name:'揭示任務與目標',href:DP+'class.html#s2'},
+  exit:{time:'38:30-40:00',dur:'1 分 30 秒',sec:90,name:'回顧、自評與離場句',href:DP+'class.html#s9'}
 };
 /* lamps: a station the class has been to today.  Kept with the lesson record; a new day or 「新的一節課」 starts dark again */
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
@@ -1711,16 +1845,30 @@ function home(){
   <div class="bento rack">
     <a class="cell" href="#teacher"><span class="pic">${tile('diya','⏱️')}</span><div class="s-t"><h2>教師工具</h2><p>分段計時、兩組計分、抽座號。</p></div></a>
     <a class="cell" href="#evidence"><span class="pic">${tile('naan','📈')}</span><div class="s-t"><h2>學習證據</h2><p>課前課後自評與開口次數。</p></div></a>
-    <a class="cell" href="../diwali-party/download/diwali-plan-nantou.pdf" target="_blank" rel="noopener"><span class="pic">${tile('cream','🖨️')}</span><div class="s-t"><h2>列印教案</h2><p>公開授課教案 PDF（南投縣公版）。</p></div></a>
-    <a class="cell" href="../diwali-party/download/diwali-plan-nantou.docx" download="教案_Diwali_Party_五甲_南投縣公版.docx"><span class="pic">${tile('rice','📝')}</span><div class="s-t"><h2>教案 Word 檔</h2><p>下載後可填上設計者姓名。</p></div></a>
+    <a class="cell" href="${DP}download/diwali-plan-nantou.pdf" target="_blank" rel="noopener"><span class="pic">${tile('cream','🖨️')}</span><div class="s-t"><h2>列印教案</h2><p>公開授課教案 PDF（南投縣公版）。</p></div></a>
+    <a class="cell" href="${DP}download/diwali-plan-nantou.docx" download="教案_Diwali_Party_五甲_南投縣公版.docx"><span class="pic">${tile('rice','📝')}</span><div class="s-t"><h2>教案 Word 檔</h2><p>下載後可填上設計者姓名。</p></div></a>
     <a class="cell" href="#words"><span class="pic">${tile('egg','✏️')}</span><div class="s-t"><h2>單字設定</h2><p>換字、可數不可數、圖示。</p></div></a>
     <a class="cell" href="#guide"><span class="pic">${tile('samosa','📖')}</span><div class="s-t"><h2>使用說明</h2><p>Ankita 與中師的分工和提示句。</p></div></a>
   </div>
+  <section class="offline" aria-labelledby="off-h">
+    <div class="plan-head"><h2 class="sec" id="off-h">離線版</h2><p class="sec-sub">${IS_FILE?'你現在開的就是離線檔，沒有網路也能用。':'怕當天網路不通，先在教室的電腦做一次。建議用 Chrome。'}</p></div>
+    <div class="off-row">
+      ${IS_FILE?'':`<button class="btn primary" id="off-install">安裝到這台電腦</button>
+      <a class="btn" id="off-file" href="./index.html" download="Lunch-Box-Lab-offline.html">下載離線檔</a>`}
+      <span class="off-drag">拖到書籤列：<a class="btn ghost" id="off-mark" href="${IS_FILE?esc(location.href.split('#')[0]):APP_URL}">Lunch Box Lab</a></span>
+    </div>
+    <p class="muted" id="off-msg" aria-live="polite">${IS_FILE?'這個檔案可以放在桌面或隨身碟，點兩下就開。':'安裝後，桌面會多一個 Lunch Box Lab 捷徑，沒有網路也打得開。離線檔是一個檔案，放到桌面或隨身碟，點兩下就開；想用 Chrome 開，在檔案上按右鍵 →「開啟檔案」→ Chrome。'}</p>
+    <p class="muted">沒有網路時，Spin、Impostor、Party Menu、Speed Round 和延伸練習都能用；Wordwall 一定要有網路。${IS_FILE?'上課簡報、錄音站和教案會連到網站，要有網路。':`上課簡報、學生入口和錄音站也要離線用：到<a href="${DP}#offline">觀課入口的「離線版」</a>按「存好離線版」，一次全部存好。`}書籤要自己加：把上面那顆 Lunch Box Lab 拖到書籤列，或按 Ctrl＋D（Mac 按 ⌘＋D）後選「書籤列」。</p>
+  </section>
   <p class="muted">Lunch Box Lab 是授課教師依本班學習需求設計的互動教具。13 個預設單字、兩個句型和所有鼓勵語都有預錄的示範語音；只有自己新加的字會改用裝置語音。分數和設定只存在這台裝置的瀏覽器。</p>
   </div>`;
   /* a station that opens in another tab cannot tell us it was reached, so its lamp is lit as the link is used */
   const usedLink=k=>{if(lightLamp(k,true)&&H&&H.refresh)later(()=>{if($('#fest'))H.refresh([k],false);},500);};
   $('#app .view').addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-st]');const s=a&&stationOf(a.dataset.st);if(s&&s.ext)usedLink(s.k);});
+  const ins=$('#off-install');
+  if(ins)ins.onclick=async()=>{const m=$('#off-msg'),ev=window.__lblInstall;
+    if(ev){window.__lblInstall=null;try{ev.prompt();const r=await ev.userChoice;m.textContent=r&&r.outcome==='accepted'?'安裝好了。桌面上的 Lunch Box Lab 捷徑，沒有網路也打得開。':'這次沒有安裝。要安裝時再按一次。';}catch(e){m.textContent='安裝視窗沒有跳出來。請用 Chrome 開這個網頁，按網址列右邊的安裝圖示。';}}
+    else m.textContent='這個瀏覽器沒有跳出安裝視窗。請用 Chrome 開這個網頁，按網址列右邊的安裝圖示；找不到的話，按右上角「⋮」，在「投放、儲存及分享」裡找有「安裝」兩個字的那一項。已經安裝過的話，桌面上就有捷徑了。';};
   if(!H)return;
   const fest=$('#fest'),L=lamps(),fresh=L.fresh.slice();
   if(fresh.length){L.fresh=[];save();}
@@ -1748,7 +1896,7 @@ function spin(){
     <button id="sp-pre" aria-pressed="${S.mode!=='post'}">課前定標</button><button id="sp-post" aria-pressed="${S.mode==='post'}">課後再測</button></div>
     <span class="muted">課後再轉一輪，<a href="#evidence">學習證據</a> 會比較前後變化。</span></div>
   <div class="spinwrap">
-    <div class="wheelbox"><div class="pointer"></div><div class="wheel" id="sp-wheel" aria-hidden="true"></div><button class="hub" id="sp-hub" aria-label="轉">GO</button></div>
+    <div class="wheelbox" id="sp-table"></div>
     <div class="stage"><div class="stage-pic" id="sp-pic">${pic(null,'stage')}</div><div class="stage-word" id="sp-word">Ready?</div><div class="stage-zh" id="sp-zh">&nbsp;</div></div>
   </div>
   <div class="row center"><button class="btn primary big" id="sp-go">轉！</button><button class="btn" id="sp-say" disabled>🔊 再聽一次</button><button class="btn" id="sp-slow" disabled aria-label="慢速再聽一次">🐢 慢速</button></div>
@@ -1770,33 +1918,26 @@ function spin(){
     $('#sp-left').textContent=left?`還有 ${left} 個字沒轉到`:'全部轉過了，再轉會從所有字裡抽';
   };
   const show=w=>{$('#sp-pic').innerHTML=pic(w,'stage',{mouth:'open'});$('#sp-pic').classList.remove('pop');void $('#sp-pic').offsetWidth;$('#sp-pic').classList.add('pop');$('#sp-word').textContent=w.en;$('#sp-zh').textContent=w.zh;};
-  let wheelRot=0;
-  const buildWheel=()=>{const ws=words();const el=$('#sp-wheel');if(!ws.length){el.innerHTML='';return;}const n=ws.length,seg=360/n;
-    const cols=['#FFD9D0','#FFEBB8','#D9F2E3','#D6E8FF','#F3DDFF','#FFF1D6','#E3F4FF'];
-    let P=6;for(const q of [6,5,7,4]){if(n%q!==1){P=q;break;}}
-    el.style.background=`conic-gradient(from ${-seg/2}deg, ${ws.map((w,i)=>`${cols[i%P]} ${i*seg}deg ${(i+1)*seg}deg`).join(',')})`;
-    el.innerHTML=ws.map((w,i)=>`<div class="wseg" style="transform:rotate(${i*seg-90}deg) translate(var(--wr)) rotate(90deg)">${pic(w,'wheel')}</div>`).join('');
-    el.style.transform=`rotate(${wheelRot}deg)`;};
-  /* turn the wheel so that word #idx stops under the pointer; ticks once per segment crossed */
-  const spinWheel=(idx,n,done)=>{const el=$('#sp-wheel');if(!el||!n){done();return;}
-    const seg=360/n;const want=((360-idx*seg)%360+360)%360;const start=wheelRot;const startMod=((start%360)+360)%360;
-    let delta=want-startMod;if(delta<0)delta+=360;const total=start+360*4+delta;
-    const dur=reduce?0:4200;const t0=performance.now();let lastSeg=-1;const ease=t=>1-Math.pow(1-t,3);
-    const frame=now=>{if(!el.isConnected)return;const pr=dur?Math.min(1,(now-t0)/dur):1;const rot=start+(total-start)*ease(pr);el.style.transform=`rotate(${rot}deg)`;
-      const sIdx=Math.floor((((360-rot%360)%360)+360)%360/seg);if(sIdx!==lastSeg){lastSeg=sIdx;sfx.tick();}
-      if(pr<1)requestAnimationFrame(frame);else{wheelRot=total;done();}};
-    requestAnimationFrame(frame);};
+  /* the party table: every word is a character on it; the one that stops in front is the word of this turn */
+  let table=null;
+  const goSpin=()=>{if(!$('#sp-go').disabled)$('#sp-go').click();};
+  const buildWheel=()=>{const ws=words(),el=$('#sp-table'),H=window.LBLHome;if(!el||!H||!H.table){table=null;return;}
+    table=H.table(el,{items:ws.map(w=>pic(w,'tt')),reduce,animOn:()=>{try{const A=window.ANIME;return !(A&&A.isOn&&!A.isOn());}catch(e){return true;}},tick:()=>sfx.tick(),onFlick:goSpin,topId:'sp-wheel',
+      extra:'<button class="hub" id="sp-hub" aria-label="GO，轉一轉">GO</button>'});
+    const hub=$('#sp-hub');if(hub)hub.onclick=goSpin;};
+  /* turn the table so that word #idx stops in front; ticks once per place that goes past */
+  const spinWheel=(idx,n,done)=>{if(!table||!n){done();return;}table.spinTo(idx,done);};
   draw();buildWheel();
   $('#sp-go').onclick=()=>{
     const ws=words();if(!ws.length)return;
     /* post round: re-test the words that were rated before the lesson first, so each word gets a before/after pair */
     const unrated=ws.filter(w=>!B()[w.en]);const pri=S.mode==='post'?unrated.filter(w=>S.boxes[w.en]):[];
     const pool=pri.length?pri:unrated;const target=pick(pool.length?pool:ws);
-    $('#sp-go').disabled=true;$('#sp-hub').disabled=true;$('#sp-mark').hidden=true;$('#sp-zh').innerHTML='&nbsp;';
+    $('#sp-go').disabled=true;if($('#sp-hub'))$('#sp-hub').disabled=true;$('#sp-mark').hidden=true;$('#sp-zh').innerHTML='&nbsp;';
     $('#sp-models').hidden=true;$('#sp-word').textContent='…';
     spinWheel(ws.indexOf(target),ws.length,()=>{
       if(curView!=='spin')return;
-      cur=target;show(target);$('#sp-go').disabled=false;$('#sp-hub').disabled=false;$('#sp-say').disabled=false;$('#sp-slow').disabled=false;$('#sp-mark').hidden=false;
+      cur=target;show(target);$('#sp-go').disabled=false;if($('#sp-hub'))$('#sp-hub').disabled=false;$('#sp-say').disabled=false;$('#sp-slow').disabled=false;$('#sp-mark').hidden=false;
       const f=form(target);const m=$('#sp-models');m.hidden=false;
       m.innerHTML=[`I like ${f}.`,`I want some ${f}.`].map(t=>`<button class="btn model" data-say="${esc(t)}">🔊 ${esc(t)}</button>`).join('');
       $$('#sp-models [data-say]').forEach(b=>b.onclick=()=>say(b.dataset.say));
@@ -1804,7 +1945,6 @@ function spin(){
       try{$('#sp-mark').scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});}catch(e){}
     });
   };
-  $('#sp-hub').onclick=()=>{if(!$('#sp-go').disabled)$('#sp-go').click();};
   $('#sp-say').onclick=()=>cur&&say(cur.en);
   $('#sp-slow').onclick=()=>cur&&say(cur.en,{slow:true});
   const mark=b=>{if(!cur||$('#sp-mark').hidden)return;B()[cur.en]=b;save();draw();$('#sp-mark').hidden=true;};
@@ -2038,7 +2178,7 @@ function party(){
     </div>
     <section class="panel"><h2>下一步：錄音站</h2>
       <p>報告員帶大家把菜單唸一次。等老師說「開始」，再按下面的按鈕（或回學生入口按 3），一人錄一句。</p>
-      <div class="row center"><a class="btn primary big" id="pm-rec" href="../diwali-party/record.html" style="text-decoration:none;display:inline-flex;align-items:center">🎤 去錄音站 →</a></div>
+      <div class="row center"><a class="btn primary big" id="pm-rec" href="${DP}record.html" style="text-decoration:none;display:inline-flex;align-items:center">🎤 去錄音站 →</a></div>
       <p>聽另一組的錄音時，這樣回答：</p>
       <p class="pm-reply">Yummy! I like your ___.</p>
       <p class="muted">把 ___ 換成你聽到的食物，例如 ${esc(form(chosen[0]))}。</p></section>
@@ -2402,7 +2542,7 @@ function wordsView(){
     <td><button class="btn ghost" data-del="${i}" aria-label="刪除第 ${i+1} 個字">刪除</button></td></tr>`;
   app.innerHTML=`<div class="view">${head('單字設定','換成英語護照的字。勾選「可數」的字，句子會自動用複數（apple→apples、cherry→cherries、sandwich→sandwiches）；不規則的複數請自己填。改完立刻生效，存在這台裝置。')}
   ${exampleNote()}
-  <div class="row"><span class="muted">遊戲裡的圖：</span><div class="seg" role="group" aria-label="圖示樣式"><button id="ic-photo" aria-pressed="${(S.icons||'photo')==='photo'}">實物照片</button><button id="ic-clay" aria-pressed="${S.icons==='clay'}">黏土角色</button><button id="ic-emoji" aria-pressed="${S.icons==='emoji'}">Emoji</button></div><span class="muted">13 個護照字都有實物照片；自己新加的字會用下表的 emoji。</span></div>
+  <div class="row"><span class="muted">遊戲裡的圖：</span><div class="seg" role="group" aria-label="圖示樣式"><button id="ic-clay" aria-pressed="${(S.icons||'clay')==='clay'}">黏土角色</button><button id="ic-photo" aria-pressed="${S.icons==='photo'}">實物照片</button><button id="ic-emoji" aria-pressed="${S.icons==='emoji'}">Emoji</button></div><span class="muted">13 個護照字都有實物照片；自己新加的字會用下表的 emoji。</span></div>
   <div class="tablewrap"><table><thead><tr><th>圖</th><th>英文（單數）</th><th>中文</th><th>可數</th><th>複數</th><th>句子預覽</th><th><span class="sronly">操作</span></th></tr></thead>
   <tbody id="w-body">${S.words.map(row).join('')}</tbody></table></div>
   <div class="row"><button class="btn primary" id="w-add">＋ 新增一個字</button><button class="btn ghost" id="w-reset">恢復護照單字</button><span class="muted" id="w-count"></span></div>
@@ -2617,6 +2757,9 @@ function setMuted(v){muted=v;try{sessionStorage.setItem('lbl.mute',v?'1':'0');}c
 muteBtn.onclick=()=>setMuted(!muted);
 delete S.mute;
 paintMute();
+/* offline: keep a copy of this page on the device (GitHub Pages or a local server only), and hold Chrome's install offer for the 離線版 button */
+try{if('serviceWorker' in navigator&&(ON_PAGES||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__lblInstall=e;});
 addEventListener('hashchange',route);
 if(T.running){syncTimer();if(T.running)startTicking();}
 route();

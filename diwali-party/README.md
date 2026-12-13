@@ -57,8 +57,25 @@
 - **一定要用 `eleven_multilingual_v2`**：只有它吃 `<break time="1.5s" />`，固定 1.5 秒的靜音才能準確切檔（`eleven_v4` 會把整批連著唸完）。
 - 額度是管理者付費的（每字元 1 點），錄之前先 `account_get_usage`；生成失敗不要重打同一個呼叫（會再扣一次）。115.11.22 這 73 句共 2,748＋3,211 點。
 
+## 離線版（115.12.13）
+怕上課當天網路不通。入口頁 `index.html#offline` 有一顆「存好離線版」，在教室的電腦和每一台 iPad、有網路時各按一次：
+
+| 存什麼 | 誰存的 | 存在哪裡 |
+|---|---|---|
+| 入口頁、上課簡報、學生入口、錄音站、說課簡報、腳本、教案頁、所有語音、`../pron/` 的三支小程式 | `sw.js`（裝好時自動存，按鈕會補齊並回報幾個檔） | `dp-offline-<版本>` |
+| Lunch Box Lab | `../lunch-box-lab/sw.js`（這裡的每一頁都會順便登記它） | `lbl-shell-v1` |
+| 字型 | 入口頁算出這幾頁用到的字需要哪些字型檔，存起來；兩支 `sw.js` 都從這裡拿 | `lesson-fonts-v1` |
+| 錄音站的發音回饋引擎（約 49 MB） | `../pron/pron.js` 自己存；按鈕會叫它下載 | `pron-v1` |
+
+- `sw.js` 是 **`make_offline.py` 產生的，不要手改**。版本是清單上每個檔案內容的雜湊，所以**改了這個資料夾的任何網頁、語音、圖片都要重跑** `python3 make_offline.py`（`build.py`、`make_script.py` 會自動跑；手改 `index.html`、`kids.html`、`plan.html` 要自己跑）。`python3 make_offline.py --check` 會說有沒有過期，`tests/offline.js` 也會檢查。
+- 有網路時一律拿網站上的（和沒有 `sw.js` 時一樣）；網站 5–8 秒沒回應或斷線，才用存好的那一份。聲音、影片要一段一段拿（Range），離線時從存好的整個檔切出來。
+- 只在 github.io 和 localhost 登記。登記的那一小段在 `index.html`、`kids.html`、`class.src.html`、`talk.src.html`、`record.src.html`、`make_script.py`（`plan.html` 沒有放，但一樣存得到）。
+- 「安裝到這台電腦」用 `manifest.webmanifest` 與 `icon-192/512.png`（自己畫的燈）。書籤列只能請老師自己拖或按 Ctrl＋D，網頁不能代勞。
+- 做不到的：Wordwall 一定要有網路。iPad 的 Safari 太久沒開這個網站會清掉存好的資料，所以入口頁寫「上課前一天再按一次」。**沒有在教室的電腦和真的 iPad 上試過。**
+- 要停用：把 `sw.js` 換成只取消登記自己的版本（寫在 `sw.js` 開頭的註解裡），並把 `make_offline.py` 從 `build.py`、`make_script.py` 拿掉。
+
 ## 測試
-在倉庫根目錄 `python3 -m http.server 8791 &`，再執行 `node diwali-party/tests/talk.js`（說課簡報：只按下一步走完 15 頁、文字不出界、教具真的在簡報裡轉、示範不寫進紀錄、QR、講稿同步；`SHOTS=資料夾` 會存每一頁的圖）、`node diwali-party/tests/script.js`（上課腳本：句子與音檔對得上、各尺寸整頁看得完、播放順序）與 `node diwali-party/tests/steps.js`（要 Playwright）：核對每一頁的步數、計時、要開哪一站，並只用「下一步」鍵從第 1 頁走到最後（一般與減少動態兩種模式），按鍵總數要等於 `script.html` 寫的 36 下。**簡報增減步驟時，`tests/steps.js` 的 `EXPECT` 和 `script.html` 的「按鍵」說明要一起改。**
+`node diwali-party/tests/offline.js`（離線版：自己開一個小伺服器，按「存好離線版」後關掉網路，逐頁打開、發音引擎、聲音、字型；也檢查 `sw.js` 有沒有過期）。其他測試：在倉庫根目錄 `python3 -m http.server 8791 &`，再執行 `node diwali-party/tests/talk.js`（說課簡報：只按下一步走完 15 頁、文字不出界、教具真的在簡報裡轉、示範不寫進紀錄、QR、講稿同步；`SHOTS=資料夾` 會存每一頁的圖）、`node diwali-party/tests/script.js`（上課腳本：句子與音檔對得上、各尺寸整頁看得完、播放順序）與 `node diwali-party/tests/steps.js`（要 Playwright）：核對每一頁的步數、計時、要開哪一站，並只用「下一步」鍵從第 1 頁走到最後（一般與減少動態兩種模式），按鍵總數要等於 `script.html` 寫的 36 下。**簡報增減步驟時，`tests/steps.js` 的 `EXPECT` 和 `script.html` 的「按鍵」說明要一起改。**
 
 115.11.18 測過：10 頁在 1180×820、1366×768、1280×720、1920×1080 逐頁檢查無破版與錯誤；三個站在 iframe 內開啟並可操作；Lunch Box Lab 載不進來時 7 秒後出現說明與「再試一次／另開分頁」，恢復後可重試；計時器開始與重設；重新整理後回到原頁；`index.html`、`script.html`、`plan.html` 在 390 寬不左右捲動。**沒有在真的教室大螢幕與 iPad Safari 上測過。**
 

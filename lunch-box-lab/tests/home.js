@@ -49,7 +49,7 @@ const { chromium } = require('playwright');
   check(await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('lunchboxlab.v1')); return s.lamps && Object.keys(s.lamps.on).length; }) === 6, 'lamps are kept with the lesson record');
   await p.click('#fest-reset'); await p.waitForTimeout(300); check(await lit(p) === '', 'all lamps can be put out');
   await p.click('.tl-seg[data-i="5"]'); await p.waitForTimeout(1600); check(await front(p) === 'speed', 'a strip segment turns the table');
-  await p.click('#fest-prev'); await p.waitForTimeout(1300); check(await front(p) === 'record' && await p.$eval('#fest-go', a => a.getAttribute('href')) === '../diwali-party/record.html', 'the card follows the table');
+  await p.click('#fest-prev'); await p.waitForTimeout(1300); check(await front(p) === 'record' && /^(\.\.\/|https:\/\/imacipadtw-lang\.github\.io\/teachers\/)diwali-party\/record\.html$/.test(await p.$eval('#fest-go', a => a.getAttribute('href'))), 'the card follows the table');
   // a new lesson starts dark again (Spin itself stays lit: the class is on it)
   await p.click('.lampb[data-k=party]'); await p.goto(f + '#spin'); await p.click('#sp-new'); await p.click('#sp-new'); await p.waitForTimeout(300);
   await p.goto(f + '#home'); await p.waitForTimeout(1500); check(await lit(p) === 'spin', '新的一節課 clears the lamps: ' + await lit(p));

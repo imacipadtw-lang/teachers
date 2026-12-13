@@ -302,6 +302,9 @@ def build():
     out = out.replace("{{VER}}", VERSION)
     open(os.path.join(HERE, "script.html"), "w", encoding="utf-8").write(out)
     print("script.html  tabs=%d  %d bytes" % (len(STEPS), len(out)))
+    # the offline copy lists this page by its contents: refresh it
+    import subprocess, sys
+    subprocess.run([sys.executable, os.path.join(HERE, "make_offline.py")], check=True)
 
 
 TPL = r"""<!doctype html>
@@ -603,6 +606,9 @@ i{font-style:normal;color:var(--gold)}
  fromHash();
 })();
 </script>
+<script>/* 離線版：這台裝置存一份，沒有網路時也打得開（sw.js 由 make_offline.py 產生；Lunch Box Lab 的那一份在它自己的資料夾） */
+(function(){try{var h=location.hostname;if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol)||!(/\.github\.io$/.test(h)||h==='localhost'||h==='127.0.0.1'))return;
+navigator.serviceWorker.register('sw.js').catch(function(){});navigator.serviceWorker.register('../lunch-box-lab/sw.js').catch(function(){});}catch(e){}})();</script>
 </body></html>
 """
 

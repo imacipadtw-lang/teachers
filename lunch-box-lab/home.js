@@ -405,6 +405,89 @@
     if (on) ph.style.left = (elapsed <= 1200 ? PRE * elapsed / 1200 : PRE + (100 - PRE) * (elapsed - 1200) / 1200).toFixed(2) + '%';
     document.querySelectorAll('.road [data-t0]').forEach(r => r.classList.toggle('now', on && elapsed >= +r.getAttribute('data-t0') && elapsed < +r.getAttribute('data-t1')));
   };
+  /* ---------- the same table on a station page (Spin): any number of things stand on it, and it really turns ----------
+     el: the box to draw in.  o.items: one piece of HTML per thing (a food character).  o.tick(): a step went past the front.
+     o.onFlick(): the table was flicked by hand.  Returns { spinTo(i, done), busy() }.  The thing in front is the chosen one. */
+  const PLAIN_TOP = (() => {
+    let s = `<svg class="ft-top" viewBox="-100 -100 200 200" focusable="false"><circle r="100" fill="url(#ft-brass)"/><circle r="94" fill="url(#ft-top)"/>`;
+    for (let i = 0; i < 24; i++) { const a = i * 15 * RAD; s += `<circle cx="${(86 * Math.sin(a)).toFixed(1)}" cy="${(86 * Math.cos(a)).toFixed(1)}" r="5.6" fill="${i % 2 ? '#FFC233' : '#FF8A3D'}"/>`; }
+    s += `<circle r="77" fill="none" stroke="#FFD98A" stroke-width="1.6"/>`;
+    const cols = ['#FFB627', '#19B5A5', '#F0457F', '#8B7BFF'];
+    for (let i = 0; i < 12; i++) s += `<g transform="rotate(${30 * i})"><path d="M0 26 C17 38 17 58 0 74 C-17 58 -17 38 0 26Z" fill="${cols[i % 4]}"/><path d="M0 36 C9 44 9 54 0 62 C-9 54 -9 44 0 36Z" fill="#fff" opacity=".18"/><circle cy="49" r="3.4" fill="#FFF3DC"/></g>`;
+    for (let i = 0; i < 12; i++) s += `<path transform="rotate(${30 * i + 15})" d="M0 6 C6 11 6 18 0 24 C-6 18 -6 11 0 6Z" fill="${i % 2 ? '#FFE39A' : '#FFC233'}"/>`;
+    return s + `</svg>`;
+  })();
+  Home.table = function (el, o) {
+    const n = o.items.length, STEPN = 360 / Math.max(1, n);
+    const motion = () => !o.reduce && (o.animOn ? o.animOn() : true);
+    el.classList.add('tt'); el.classList.toggle('still', !motion());
+    el.innerHTML = DEFS + `<div class="tt-bg" aria-hidden="true"><div class="tt-sky"></div>${SKYLINE}<div class="tt-floor"></div>${GARLAND}</div>
+<div class="tt-spot" aria-hidden="true"></div><div class="tt-base" aria-hidden="true">${TABLE_BASE}</div><div class="tt-top" aria-hidden="true" id="${o.topId || 'tt-top'}">${PLAIN_TOP}</div>
+<div class="tt-items" aria-hidden="true">${o.items.map((h, i) => `<div class="ti" data-i="${i}" style="--i:${i}"><div class="ti-in"><span class="ti-pool"></span><span class="ti-plate"></span><span class="ti-ch">${h}</span></div></div>`).join('')}</div>
+<div class="tt-mark" aria-hidden="true"></div><div class="tt-fx" aria-hidden="true"></div>` + (o.extra || '');
+    const top = el.querySelector('.tt-top'), box = el.querySelector('.tt-items'), items = [...el.querySelectorAll('.ti')], fx = el.querySelector('.tt-fx');
+    let geo = { cx: 0, cy: 0, Ri: 0 }, ang = 0, front = -1, busy = false, raf = 0;
+    function measure() {
+      const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return;
+      const R = Math.max(50, Math.min(w * 0.46, h * 0.56));
+      geo = { cx: w / 2, cy: h * 0.5, Ri: R * 0.83, R };
+      el.style.setProperty('--R', R.toFixed(1) + 'px'); el.style.setProperty('--cx', geo.cx.toFixed(1) + 'px'); el.style.setProperty('--cy', geo.cy.toFixed(1) + 'px');
+      el.style.setProperty('--sz', (R * clamp(4.6 / Math.max(1, n), 0.38, 0.6)).toFixed(1) + 'px');
+      layout();
+    }
+    function layout() {
+      const { cx, cy, Ri } = geo; if (!Ri) return;
+      top.style.transform = `scaleY(${TILT}) rotate(${ang.toFixed(2)}deg)`;
+      let best = 0, bz = -2;
+      for (let i = 0; i < n; i++) {
+        const th = (i * STEPN - ang) * RAD, z = Math.cos(th), s = 0.5 + 0.5 * ((z + 1) / 2);
+        items[i].style.transform = `translate3d(${(cx + Ri * Math.sin(th)).toFixed(1)}px,${(cy + Ri * TILT * z).toFixed(1)}px,0) scale(${s.toFixed(3)})`;
+        items[i].style.zIndex = String(100 + Math.round(z * 60));
+        if (z > bz) { bz = z; best = i; }
+      }
+      if (best !== front) { if (front >= 0) items[front].classList.remove('front'); front = best; if (items[front]) items[front].classList.add('front'); }
+    }
+    function sparks(x, y, k) {
+      if (!motion() || !fx.animate) return;
+      const cols = ['#FFE39A', '#FFB13B', '#FF8FB5', '#9FF0E2', '#FFF3DC'];
+      for (let i = 0; i < k; i++) { const p = document.createElement('i'); p.className = 'fx-p'; p.style.left = x + 'px'; p.style.top = y + 'px'; p.style.background = cols[i % cols.length]; fx.appendChild(p);
+        const a = (Math.PI * 2 * i) / k + Math.random() * 0.5, d = 40 + Math.random() * 60;
+        const an = p.animate([{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 1 }, { transform: `translate(calc(-50% + ${(Math.cos(a) * d).toFixed(1)}px),calc(-50% + ${(Math.sin(a) * d - 20).toFixed(1)}px)) scale(1)`, opacity: 1, offset: 0.6 }, { transform: `translate(calc(-50% + ${(Math.cos(a) * d * 1.2).toFixed(1)}px),calc(-50% + ${(Math.sin(a) * d * 1.2 + 14).toFixed(1)}px)) scale(.2)`, opacity: 0 }], { duration: 700 + Math.random() * 400, easing: 'cubic-bezier(.2,.7,.3,1)' });
+        an.onfinish = () => p.remove(); setTimeout(() => p.remove(), 1500); }
+    }
+    function spinTo(idx, done) {
+      if (!n) { done && done(); return; }
+      items.forEach(x => x.classList.remove('win'));
+      const start = ang, delta = (((idx * STEPN - start) % 360) + 360) % 360, total = start + 360 * 3 + delta;
+      const dur = motion() ? 4200 : 0, t0 = performance.now(); let last = Math.round(start / STEPN), prev = start;
+      busy = true; el.classList.add('spinning');
+      const frame = now => {
+        if (!el.isConnected) { busy = false; return; }
+        const pr = dur ? Math.min(1, (now - t0) / dur) : 1; ang = start + (total - start) * (1 - Math.pow(1 - pr, 3));
+        box.style.setProperty('--lean', clamp(-(ang - prev) * 1.6, -14, 14).toFixed(2) + 'deg'); prev = ang;
+        const st = Math.round(ang / STEPN); if (st !== last) { last = st; o.tick && o.tick(); }
+        layout();
+        if (pr < 1) raf = requestAnimationFrame(frame);
+        else { ang = total; layout(); busy = false; el.classList.remove('spinning'); box.style.setProperty('--lean', '0deg');
+          const w = items[((idx % n) + n) % n]; if (w) { w.classList.add('win'); sparks(geo.cx, geo.cy + geo.Ri * TILT - geo.R * 0.2, 16); }
+          done && done(); }
+      };
+      raf = requestAnimationFrame(frame);
+    }
+    /* by hand: the table follows the finger; let go slowly and it settles on the nearest place, flick it and the station takes over */
+    let pid = null, lx = 0, lt = 0, vel = 0, drag = false, moved = 0, settle = 0;
+    const settleTo = to => { cancelAnimationFrame(settle); const step = () => { if (!el.isConnected || busy || drag) return; const d = to - ang; if (Math.abs(d) < 0.1) { ang = to; layout(); return; } ang += d * 0.2; layout(); settle = requestAnimationFrame(step); }; settle = requestAnimationFrame(step); };
+    el.addEventListener('pointerdown', e => { if (busy || (e.button != null && e.button > 0) || (e.target.closest && e.target.closest('button'))) return; pid = e.pointerId; lx = e.clientX; lt = performance.now(); vel = 0; moved = 0; drag = true; cancelAnimationFrame(settle); try { el.setPointerCapture(pid); } catch (err) {} });
+    el.addEventListener('pointermove', e => { if (!drag || e.pointerId !== pid || busy) return; const dx = e.clientX - lx, now = performance.now(), dt = Math.max(1, now - lt) / 1000; lx = e.clientX; lt = now; moved += Math.abs(dx);
+      const dA = -dx / (geo.Ri || 200) / RAD; if (motion()) { ang += dA; vel = vel * 0.6 + (dA / dt) * 0.4; layout(); } });
+    const end = e => { if (!drag || (e.pointerId != null && e.pointerId !== pid)) return; drag = false; try { el.releasePointerCapture(pid); } catch (err) {}
+      if (busy) return; if (moved > 24 && Math.abs(vel) > 260 && o.onFlick) { o.onFlick(); if (!busy) settleTo(Math.round(ang / STEPN) * STEPN); } else settleTo(Math.round(ang / STEPN) * STEPN); };
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+    if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (el.isConnected) measure(); else ro.disconnect(); }); ro.observe(el); }
+    measure();
+    return { spinTo, busy: () => busy, front: () => front, angle: () => ang };
+  };
+
   Home.FOUR = FOUR;
   window.LBLHome = Home;
 })();

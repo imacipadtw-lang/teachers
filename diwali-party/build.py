@@ -49,3 +49,7 @@ assert rec.count(rk) == 1
 rec = rec.replace(rk, json.dumps({k: photos[k] for k in rneed}))
 open(os.path.join(here, 'record.html'), 'w', encoding='utf-8').write(rec)
 print('built record.html', len(rec), 'bytes')
+
+# ---- sw.js: the offline copy lists every page by its contents, so refresh it whenever a page is rebuilt ----
+import subprocess, sys
+subprocess.run([sys.executable, os.path.join(here, 'make_offline.py')], check=True)

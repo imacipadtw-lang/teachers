@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
   let bad = 0; const check = (c, m) => { if (!c) { bad++; console.log('FAIL', m); } };
   const f = (process.env.LBL_URL || 'file:///home/user/lunch-box-lab.html');
   await p.addInitScript(() => { window.__say = []; const st = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (...a) { if (this.buffer && this.buffer.length > 1) window.__say.push('buf' + this.buffer.duration.toFixed(2)); return st.apply(this, a); }; if (window.speechSynthesis) speechSynthesis.speak = u => window.__say.push('tts:' + u.text); });
-  // 1) old saved state (icons:'clay', no iconsV) is migrated to photos once
+  // 1) old saved state (no iconsV 3) is moved to the drawn characters once; a later choice by the user stays
   await p.goto(f + '#home');
   await p.evaluate(() => localStorage.setItem('lunchboxlab.v1', JSON.stringify({ icons: 'clay', words: [{ pic: '🍎', en: 'apple', zh: '蘋果', count: true, pl: 'apples' }], boxes: {} })));
   await p.reload(); await p.goto(f + '#words'); await p.waitForTimeout(200);
@@ -55,7 +55,8 @@ const { chromium } = require('playwright');
   console.log('audio with capitalised words:', JSON.stringify(said.slice(-3)));
   check(said.some(x => /^buf/.test(x)), 'capitalised words found no recording');
   await p.goto(f + '#words'); await p.click('#w-reset'); await p.click('#w-reset');
-  // 6) no-WebP fallback: a failed photo switches the app to clay characters
+  // 6) no-WebP fallback: with photos chosen, a failed photo switches the app to clay characters (the drawn characters are the default since 115.12.13)
+  await p.goto(f + '#words'); await p.click('#ic-photo'); await p.waitForTimeout(200);
   await p.goto(f + '#home'); await p.waitForTimeout(300);
   await p.evaluate(() => { const i = document.querySelector('img.tileimg'); i.dispatchEvent(new Event('error')); });
   await p.waitForTimeout(300);
