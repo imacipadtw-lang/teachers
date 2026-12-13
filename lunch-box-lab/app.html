@@ -43,6 +43,29 @@ a{color:var(--sky)}
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-top:8px;padding-bottom:8px}
 .bar-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:12px}
 .brand{font-family:var(--display);font-weight:800;font-size:20px;text-decoration:none;color:inherit;white-space:nowrap}
+/* the school crest: a medal that hangs from the corner of the bar and turns right round every few seconds; the tag under it goes home */
+:root{--crest:url("__CREST_URI__")}
+.brand{position:relative;display:flex;align-items:center;min-height:36px;padding-left:76px}
+.medal{position:absolute;left:0;top:-4px;width:66px;display:flex;flex-direction:column;align-items:center;perspective:420px;z-index:2;animation:medalbob 2.8s ease-in-out infinite}
+.coin{position:relative;width:56px;height:56px;transform-style:preserve-3d;animation:coinspin 9s cubic-bezier(.5,0,.2,1) infinite;filter:drop-shadow(0 4px 5px rgba(0,0,0,.32))}
+.coin i{position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.coin .cn-f,.coin .cn-b{background:#fff var(--crest) center/102% no-repeat;box-shadow:inset 0 0 0 3px #F6CC5B,inset 0 0 0 4.5px #A8730F,inset 0 6px 10px rgba(255,255,255,.35)}
+.coin .cn-f{transform:translateZ(3px)}
+.coin .cn-b{transform:rotateY(180deg) translateZ(3px)}
+.coin .cn-e{background:#C89320;backface-visibility:visible;-webkit-backface-visibility:visible}
+.coin .cn-e:nth-child(1){transform:translateZ(-2px)}.coin .cn-e:nth-child(2){transform:translateZ(-1px);background:#E2B03A}.coin .cn-e:nth-child(3){transform:translateZ(1px);background:#E2B03A}.coin .cn-e:nth-child(4){transform:translateZ(2px)}
+.medal-tag{margin-top:-11px;position:relative;z-index:1;font:900 12px/1 var(--body);letter-spacing:.04em;color:#FFF7E0;background:#3A1640;border:2px solid #F6CC5B;border-radius:999px;padding:4px 8px 5px;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.mt-here{display:none}
+body.at-home .mt-go{display:none}body.at-home .mt-here{display:inline}
+@media (hover:hover){.brand:hover .medal-tag{background:#F6CC5B;color:#3A1640}}
+.brand:focus-visible{outline:3px solid #FFF7E0;outline-offset:4px;border-radius:12px}
+@keyframes coinspin{0%,72%{transform:rotateY(0)}100%{transform:rotateY(360deg)}}
+@keyframes medalbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.medal,.coin{animation:none}}
+/* the medal hangs a little below the bar: keep each page title clear of it */
+.vhead h1{padding-left:80px}
+@media (max-width:720px){.vhead h1{padding-left:60px}}
+@media (max-width:720px){.brand{padding-left:58px;min-height:58px}.medal{top:-2px;width:52px}.coin{width:44px;height:44px}.medal-tag{font-size:10px;padding:3px 6px 4px;margin-top:-7px}}
 .nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
 .nav::-webkit-scrollbar{display:none}
 .nav a{color:inherit;text-decoration:none;padding:6px 8px;border-radius:999px;white-space:nowrap;font-weight:700;font-size:14px;opacity:.85}
@@ -260,6 +283,29 @@ button.chip.on{background:var(--nori);color:var(--tray);border-color:var(--nori)
 .dot{font-size:46px;font-weight:800}
 .explain{background:var(--tray);border:3px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:10px;align-items:center;text-align:center}
 .explain .say{font-family:var(--display);font-weight:800;font-size:clamp(28px,6vw,40px)}
+/* the count / cannot-count scene */
+.cx{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%}
+.cx-row{display:flex;align-items:flex-end;justify-content:center;gap:clamp(8px,2vw,22px);min-height:clamp(74px,12vh,112px);position:relative}
+.cx-it{position:relative;display:flex;flex-direction:column;align-items:center;transform-origin:50% 100%;animation:cxin .45s cubic-bezier(.3,1.5,.5,1) both}
+.cx .ico-cx{width:clamp(50px,8vw,80px)}.cx .emo.ico-cx{font-size:clamp(38px,6vw,60px)}
+.cx-n1{animation-delay:.15s}.cx-n2{animation-delay:.45s}.cx-n3{animation-delay:.75s}
+.cx-num{position:absolute;top:-10px;right:-8px;min-width:30px;height:30px;border-radius:50%;background:var(--egg);color:#24190A;border:3px solid var(--nori);font:800 18px/24px var(--display);text-align:center;animation:cxpop .3s cubic-bezier(.3,1.6,.5,1) both}
+.cx-n1 .cx-num{animation-delay:.3s}.cx-n2 .cx-num{animation-delay:.6s}.cx-n3 .cx-num{animation-delay:.9s}
+.cx-a .ico-cx{width:clamp(30px,4.6vw,46px)}.cx-b .ico-cx{width:clamp(46px,7vw,70px)}.cx-c .ico-cx{width:clamp(66px,10vw,100px)}
+.cx-a{animation-delay:.15s}.cx-b{animation-delay:.4s}.cx-c{animation-delay:.65s}
+.cx-amt{font:800 13px/1 var(--body);color:var(--muted);white-space:nowrap;margin-top:2px}
+.cx-q{position:absolute;right:-6px;top:-6px;font:800 18px/1 var(--display);color:var(--bad,#B3261E);background:var(--tray);border:3px solid currentColor;border-radius:999px;padding:4px 10px;transform:rotate(8deg);animation:cxwob 1.2s ease-in-out .9s 3 both}
+.cx-word{font:800 clamp(26px,5vw,40px)/1.1 var(--display);display:flex;align-items:baseline;justify-content:center;gap:1px}
+.cx-s{font-style:normal;color:#fff;background:var(--good,#2E6B3E);border-radius:10px;padding:0 6px;margin-left:3px;display:inline-block;animation:cxs .5s cubic-bezier(.3,1.6,.5,1) 1.15s both}
+.cx-arrow{font-style:normal;margin:0 8px;color:var(--muted)}
+.cx-s.cx-off{background:none;color:var(--bad,#B3261E);text-decoration:line-through;text-decoration-thickness:4px;transform:translate(10px,-8px) rotate(24deg);animation:cxoff .9s cubic-bezier(.3,1.3,.5,1) 1.1s both}
+.cx-cap{font-size:17px;font-weight:700}.cx-cap b{font-size:20px}
+@keyframes cxin{from{transform:scale(.01) translateY(20px)}to{transform:none}}
+@keyframes cxpop{from{transform:scale(.01)}to{transform:none}}
+@keyframes cxs{from{transform:translateX(60px) scale(.2) rotate(40deg)}to{transform:none}}
+@keyframes cxoff{0%{transform:translateX(70px) scale(.4)}45%{transform:translateX(0) scale(1.1)}100%{transform:translate(10px,-8px) rotate(24deg)}}
+@keyframes cxwob{0%,100%{transform:rotate(8deg)}50%{transform:rotate(-8deg) translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.cx *{animation:none!important}}
 .slot{min-height:76px;border:3px dashed var(--line);border-radius:16px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;background:var(--tray)}
 .slot .hint{color:var(--muted)}
 .tray{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
@@ -268,6 +314,7 @@ button.chip.on{background:var(--nori);color:var(--tray);border-color:var(--nori)
 .card{background:var(--tray);border:6px solid var(--nori);border-radius:24px;overflow:hidden;max-width:640px;width:100%;margin:0 auto}
 .card-top{background:var(--egg);color:#24190A;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .card-top h2{font-size:30px;font-weight:800}
+.card-name{font:800 22px var(--display);min-width:3em;text-align:center}
 .card-body{padding:20px;display:flex;flex-direction:column;gap:16px}
 .stats{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
 @media (max-width:620px){.stats{grid-template-columns:repeat(3,1fr)}}
@@ -386,7 +433,7 @@ details.panel>summary{cursor:pointer;font-weight:800;font-size:18px}
 </style>
 
 <header class="bar"><div class="bar-in">
-  <a class="brand" href="#home">🍱 Lunch Box Lab</a>
+  <a class="brand" href="#home"><span class="medal"><span class="coin" aria-hidden="true"><i class="cn-e"></i><i class="cn-e"></i><i class="cn-e"></i><i class="cn-e"></i><i class="cn-f"></i><i class="cn-b"></i></span><span class="medal-tag"><span class="mt-go">回到首頁</span><span class="mt-here">土城國小</span></span></span><span class="brand-t">Lunch Box Lab</span></a>
   <nav class="nav" id="nav">
     <a href="#home">首頁</a><a href="#spin">Spin</a><a href="#impostor">Impostor</a><a href="#party">Party Menu</a><a href="#speed">Speed</a>
     <a href="#catch">Catch</a><a href="#pack">Pack</a><a href="#build">Build It</a><a href="#check">Check</a><a href="#card">結果卡</a><a href="#teacher">教師工具</a><a href="#evidence">學習證據</a><a href="#words">單字設定</a><a href="#guide">使用說明</a>
@@ -469,7 +516,11 @@ const cleanName=v=>String(v??'').replace(/[<>&"'`\\\s]/g,'').slice(0,6);
 function readNames(){try{const o=JSON.parse(localStorage.getItem(NAMES_KEY)||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{};}catch(e){return {};}}
 let NAMES=readNames();
 function saveNames(){try{localStorage.setItem(NAMES_KEY,JSON.stringify(NAMES));}catch(e){}}
-const nameOf=n=>cleanName(NAMES[n]);
+/* the whole name is kept (the result card shows it); next to a seat number only the given name is written: the last two
+   characters of a name of three or more, the whole of a two-character name */
+const fullNameOf=n=>cleanName(NAMES[n]);
+const nameOf=n=>{const v=fullNameOf(n);return v.length>=3?v.slice(-2):v;};
+const teamLabel=g=>{const seats=g?[2,4,6]:[1,3,5];return `${g?'B':'A'} 組（${seats.some(n=>nameOf(n))?seats.map(n=>seatTag(n)).join('、'):seats.join('、')+' 號'}）`;};
 const seatTag=n=>{const v=nameOf(n);return v?`${n} 號 ${v}`:`${n} 號`;};
 const grpTxt=g=>(g?[2,4,6]:[1,3,5]).map(seatTag).join('、');
 /* one-time set-up link: …/#names=1:○○,2:○○ saves the names here and drops them from the address bar */
@@ -544,6 +595,21 @@ function confetti(n=150){
       if(t<3)requestAnimationFrame(f);else c.remove();};
     requestAnimationFrame(f);}catch(e){}
 }
+/* Why -s, or why not, as a small scene.  Things you can count line up and are counted 1 2 3, then the word gets its ending.
+   Things you cannot count come as amounts (a little, some, a lot); the counter gives up and the s bounces off. */
+function countFx(w){
+  const f=form(w),en=(w.en||'').trim(),tail=f.toLowerCase().startsWith(en.toLowerCase())?f.slice(en.length):'';
+  const it=(cls,tag)=>`<span class="cx-it ${cls}">${pic(w,'cx')}${tag}</span>`;
+  if(w.count)return `<div class="cx cx-yes" role="img" aria-label="${esc(en)} 可以一個一個數：一、二、三，所以說 ${esc(f)}">
+    <div class="cx-row">${[1,2,3].map(i=>it('cx-n'+i,`<b class="cx-num">${i}</b>`)).join('')}</div>
+    <p class="cx-word">${tail?`<span>${esc(en)}</span><i class="cx-s">${esc(tail)}</i>`:`<span>${esc(en)}</span><i class="cx-arrow">→</i><i class="cx-s">${esc(f)}</i>`}</p>
+    <p class="cx-cap">一個、兩個、三個，<b>數得出來</b></p></div>`;
+  return `<div class="cx cx-no" role="img" aria-label="${esc(en)} 只能說多或少，不能一個一個數，所以不加 s">
+    <div class="cx-row">${[['a','一點點'],['b','一些'],['c','很多']].map(([c,t])=>it('cx-'+c,`<b class="cx-amt">${t}</b>`)).join('')}<span class="cx-q">1？2？</span></div>
+    <p class="cx-word"><span>${esc(en)}</span><i class="cx-s cx-off">s</i></p>
+    <p class="cx-cap">只能說多還是少，<b>數不出來</b></p></div>`;
+}
+const countSfx=w=>{if(w.count)tone([[660,.25,.12],[784,.55,.12],[988,.85,.2]]);else tone([[330,.3,.18,'triangle',.14],[262,.5,.26,'triangle',.12]]);};
 const rule=w=>w.count?`${esc(w.en)} 數得出來，要說 <b>${esc(form(w))}</b>（${suffix(w)==='複數'?'用複數':'加 '+suffix(w)}）。`:`${esc(w.en)} 數不出來，不加 a／an，也不加 -s。`;
 const oldBrowser=!(window.CSS&&CSS.supports&&CSS.supports('aspect-ratio','1')&&CSS.supports('gap','1px'));
 const compatNote=()=>oldBrowser?`<p class="note">這台裝置的瀏覽器較舊，畫面可能跑版。建議用 iPadOS 15 以上，或改用電腦。</p>`:'';
@@ -788,9 +854,14 @@ function spin(){
   const show=w=>{$('#sp-pic').innerHTML=pic(w,'stage',{mouth:'open'});$('#sp-pic').classList.remove('pop');void $('#sp-pic').offsetWidth;$('#sp-pic').classList.add('pop');$('#sp-word').textContent=w.en;$('#sp-zh').textContent=w.zh;};
   /* the party table: every word is a character on it; the one that stops in front is the word of this turn */
   let table=null;
+  /* the table's music: each place that passes the front plays the next note of a small music-box tune written for this page.
+     The table slows down, so the tune slows down with it and ends as the table stops. */
+  const SPIN_TUNE=[523.25,659.25,783.99,880,1046.5,880,783.99,659.25,587.33,659.25,783.99,1046.5,1174.66,1046.5,880,783.99];
+  let spinNoteI=0;
+  const spinNote=()=>{const f=SPIN_TUNE[spinNoteI++%SPIN_TUNE.length];tone([[f,0,.34,'sine',.15],[f*2,0,.16,'triangle',.045],[f*3,0,.07,'sine',.018]]);};
   const goSpin=()=>{if(!$('#sp-go').disabled)$('#sp-go').click();};
   const buildWheel=()=>{const ws=words(),el=$('#sp-table'),H=window.LBLHome;if(!el||!H||!H.table){table=null;return;}
-    table=H.table(el,{items:ws.map(w=>pic(w,'tt')),reduce,animOn:()=>{try{const A=window.ANIME;return !(A&&A.isOn&&!A.isOn());}catch(e){return true;}},tick:()=>sfx.tick(),onFlick:goSpin,topId:'sp-wheel',
+    table=H.table(el,{items:ws.map(w=>pic(w,'tt')),reduce,animOn:()=>{try{const A=window.ANIME;return !(A&&A.isOn&&!A.isOn());}catch(e){return true;}},tick:spinNote,turns:1,dur:2600,onFlick:goSpin,topId:'sp-wheel',
       extra:'<button class="hub" id="sp-hub" aria-label="GO，轉一轉">GO</button>'});
     const hub=$('#sp-hub');if(hub)hub.onclick=goSpin;};
   /* turn the table so that word #idx stops in front; ticks once per place that goes past */
@@ -802,7 +873,7 @@ function spin(){
     const unrated=ws.filter(w=>!B()[w.en]);const pri=S.mode==='post'?unrated.filter(w=>S.boxes[w.en]):[];
     const pool=pri.length?pri:unrated;const target=pick(pool.length?pool:ws);
     $('#sp-go').disabled=true;if($('#sp-hub'))$('#sp-hub').disabled=true;$('#sp-mark').hidden=true;$('#sp-zh').innerHTML='&nbsp;';
-    $('#sp-models').hidden=true;$('#sp-word').textContent='…';
+    $('#sp-models').hidden=true;$('#sp-word').textContent='…';spinNoteI=0;
     spinWheel(ws.indexOf(target),ws.length,()=>{
       if(curView!=='spin')return;
       cur=target;show(target);$('#sp-go').disabled=false;if($('#sp-hub'))$('#sp-hub').disabled=false;$('#sp-say').disabled=false;$('#sp-slow').disabled=false;$('#sp-mark').hidden=false;
@@ -1089,7 +1160,7 @@ function speed(){
    <div class="row center sr-ctl"><button class="btn primary big" id="sr-draw">🎲 抽一位 <kbd>空白</kbd></button><button class="btn good" id="sr-ok" disabled>✓ 說對了 +1 <kbd>1</kbd></button><button class="btn bad" id="sr-no" disabled>✗ 再練 <kbd>2</kbd></button><button class="btn" id="sr-say" disabled>🔊 示範句</button></div>
    <section class="panel sr-panel"><h2>每位同學的開口次數</h2><div class="sr-board" id="sr-board"></div><p class="muted">輪到次數最少的同學會先被抽到，每人都有機會開口。缺席的座號請在「教師工具」點掉。</p></section>
   </div>`;
-  const board=()=>{const tm=$('#sr-teams');if(tm)tm.innerHTML=`<span>A 組（${esc(grpTxt(0))}） <b>${S.groups[0]||0}</b></span><span>B 組（${esc(grpTxt(1))}） <b>${S.groups[1]||0}</b></span>`;$('#sr-board').innerHTML=[1,2,3,4,5,6].map(n=>{const x=S.speed[n]||{ok:0,t:0};const off=S.absent.includes(n);
+  const board=()=>{const tm=$('#sr-teams');if(tm)tm.innerHTML=`<span>${esc(teamLabel(0))} <b>${S.groups[0]||0}</b></span><span>${esc(teamLabel(1))} <b>${S.groups[1]||0}</b></span>`;$('#sr-board').innerHTML=[1,2,3,4,5,6].map(n=>{const x=S.speed[n]||{ok:0,t:0};const off=S.absent.includes(n);
     return `<div class="sr-seat ${off?'off':''} ${cur&&cur.seat===n&&!cur.done?'now':''}"><span class="muted">${esc(seatTag(n))}・${grp(n)} 組${off?'（缺席）':''}</span><b>✓ ${x.ok} / ${x.t}</b></div>`;}).join('');};
   const setBtns=active=>{$('#sr-ok').disabled=!active;$('#sr-no').disabled=!active;$('#sr-say').disabled=!cur;$('#sr-draw').disabled=active;};
   const reveal=()=>{if(!cur)return;$('#sr-frame').textContent=cur.sentence;};
@@ -1210,8 +1281,8 @@ function build(){
   const check=()=>{
     done=true;const mine=picked.map(id=>item.tiles[id].t).join(' ');const goal=item.ans.join(' ');const right=mine===goal;if(right)ok++;right?sfx.good():sfx.bad();setFace($('.qpic'),item.w,right?'open':'flat');
     $$('.tok').forEach(b=>b.disabled=true);$('#b-check').disabled=true;$('#b-clear').disabled=true;
-    const fb=$('#b-fb');fb.hidden=false;
-    fb.innerHTML=`<p class="feedback ${right?'good':'bad'}">${right?'✅ 完全正確！':'❌ 差一點'}</p><p>${rule(item.w)}</p><p class="say">${esc(goal)}.</p>
+    const fb=$('#b-fb');fb.hidden=false;later(()=>countSfx(item.w),right?500:650);
+    fb.innerHTML=`<p class="feedback ${right?'good':'bad'}">${right?'✅ 完全正確！':'❌ 差一點'}</p>${countFx(item.w)}<p class="say">${esc(goal)}.</p>
       <div class="row center"><button class="btn" id="b-say">🔊 聽一次</button>${slowBtn('b-slow')}<button class="btn primary" id="b-next">${r>=ROUNDS?'看結果':'下一句 →'}</button></div>`;
     $('#b-say').onclick=()=>say(goal);$('#b-slow').onclick=()=>say(goal,{slow:true});$('#b-next').onclick=round;later(()=>say(goal),450);
   };
@@ -1254,8 +1325,8 @@ function check(){
     const done=(right,btn,goodBtn)=>{
       if(right)ok++;right?sfx.good():sfx.bad();setFace($('.qpic'),it.w,right?'open':'flat');$$('[data-a],[data-o]').forEach(b=>b.disabled=true);
       btn.classList.add(right?'good':'bad');if(goodBtn)goodBtn.classList.add('good');
-      const fb=$('#k-fb');fb.hidden=false;
-      fb.innerHTML=`<p class="feedback ${right?'good':'bad'}">${right?'✅ 對了':'❌ 再想想'}</p><p>${rule(it.w)}</p>
+      const fb=$('#k-fb');fb.hidden=false;later(()=>countSfx(it.w),right?500:650);
+      fb.innerHTML=`<p class="feedback ${right?'good':'bad'}">${right?'✅ 對了':'❌ 再想想'}</p>${countFx(it.w)}
         <div class="row center"><button class="btn primary" id="k-next">${n>=items.length?'產生結果卡':'下一題 →'}</button></div>`;
       $('#k-next').onclick=()=>{k++;q();};
     };
@@ -1270,10 +1341,11 @@ function check(){
 function card(){
   const sc=S.scores;const d=new Date();const date=`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`;
   const val=(v,t)=>v==null?'—':(t?`${v}/${t}`:v);
-  app.innerHTML=`<div class="view">${head('我的結果卡','填好座號、自評和下一步，拿給老師看。')}
+  app.innerHTML=`<div class="view">${head('我的結果卡','選好座號、自評和下一步，拿給老師看。姓名只存在這台裝置，不會上傳。')}
   <div class="card">
     <div class="card-top"><h2>🍱 Lunch Box Lab</h2>
-      <label>座號 <select id="cd-seat">${['','1','2','3','4','5','6'].map(s=>`<option value="${s}" ${S.seat===s?'selected':''}>${s?esc(seatTag(+s)):'選擇'}</option>`).join('')}</select></label>
+      <label>座號 <select id="cd-seat">${['','1','2','3','4','5','6'].map(s=>`<option value="${s}" ${S.seat===s?'selected':''}>${s?esc(s+' 號'+(fullNameOf(s)?' '+fullNameOf(s):'')):'選擇'}</option>`).join('')}</select></label>
+      <b class="card-name" id="cd-name">${S.seat&&fullNameOf(S.seat)?esc(fullNameOf(S.seat)):''}</b>
       <span>${date}</span></div>
     <div class="card-body">
       <div class="stats">
@@ -1299,13 +1371,13 @@ function card(){
   <p class="muted center" id="cd-msg" aria-live="polite"></p>
   </div>`;
   const SELF={'✔':'✔ 會了，可以教別人','△':'△ 大部分會','?':'? 還需要幫忙'};
-  const cardText=()=>[`Lunch Box Lab 結果卡　${date}　座號 ${S.seat?seatTag(+S.seat):'—'}`,
+  const cardText=()=>[`Lunch Box Lab 結果卡　${date}　座號 ${S.seat||'—'}${S.seat&&fullNameOf(S.seat)?' '+fullNameOf(S.seat):''}`,
     `Catch 最高分 ${val(sc.catchBest)}｜Party Menu ${val(sc.partyFirst,sc.partyTotal||3)}｜Pack the Box ${sc.packLast!=null?sc.packLast+'★':'—'}｜Build It ${val(sc.buildLast,6)}｜Impostor ${val(sc.impostorLast,8)}｜Check ${val(sc.checkLast,sc.checkTotal||6)}`,
     `印章：${STAMPS.filter(x=>S.stamps[x[0]]).map(x=>x[1]).join('、')||'—'}（${Object.keys(S.stamps).length}/${STAMPS.length}）`,
     `想再練：${S.mywords.length?S.mywords.join(', '):'—'}`,`自評：${SELF[S.self]||'—'}`,`下一步：${S.next||'—'}`].join('\n');
   $('#cd-copy').onclick=()=>{const t=cardText();const ta=$('#cd-text');const fallback=()=>{ta.hidden=false;ta.value=t;ta.focus();ta.select();$('#cd-msg').textContent='請長按上面的文字選取，再複製。';};
     try{navigator.clipboard.writeText(t).then(()=>{$('#cd-msg').textContent='已複製。';ta.hidden=true;},fallback);}catch(e){fallback();}};
-  $('#cd-seat').onchange=e=>{S.seat=e.target.value;save();};
+  $('#cd-seat').onchange=e=>{S.seat=e.target.value;save();const nm=$('#cd-name');if(nm)nm.textContent=S.seat?fullNameOf(S.seat):'';};
   $$('#cd-words [data-w]').forEach(b=>b.onclick=()=>{const w=b.dataset.w;S.mywords=S.mywords.includes(w)?S.mywords.filter(x=>x!==w):[...S.mywords,w];save();b.classList.toggle('on');b.setAttribute('aria-pressed',S.mywords.includes(w));});
   $$('#cd-self [data-s]').forEach(b=>b.onclick=()=>{S.self=b.dataset.s;save();$$('#cd-self .btn').forEach(x=>x.classList.toggle('sel',x===b));});
   $$('#cd-next [data-n]').forEach(b=>b.onclick=()=>{S.next=b.dataset.n;save();$$('#cd-next .btn').forEach(x=>x.classList.toggle('sel',x===b));});
@@ -1356,15 +1428,15 @@ function teacher(){
       <p class="muted" id="t-total"></p>
     </section>
     <section class="panel" aria-label="兩組計分"><h2>兩組計分</h2>
-      <div class="groups">${[0,1].map(g=>`<div class="grp"><span>${g?'B':'A'} 組（${esc(grpTxt(g))}）</span><b id="g-${g}">${S.groups[g]||0}</b><div class="row center"><button class="btn" data-g="${g}" data-d="-1" aria-label="−1，${g?'B':'A'} 組減一分">−1</button><button class="btn primary" data-g="${g}" data-d="1" aria-label="+1，${g?'B':'A'} 組加一分">+1</button></div></div>`).join('')}</div>
+      <div class="groups">${[0,1].map(g=>`<div class="grp"><span>${esc(teamLabel(g))}</span><b id="g-${g}">${S.groups[g]||0}</b><div class="row center"><button class="btn" data-g="${g}" data-d="-1" aria-label="−1，${g?'B':'A'} 組減一分">−1</button><button class="btn primary" data-g="${g}" data-d="1" aria-label="+1，${g?'B':'A'} 組加一分">+1</button></div></div>`).join('')}</div>
       <button class="btn ghost" id="g-reset">兩組歸零</button>
     </section>
     <section class="panel" aria-label="抽座號"><h2>抽座號</h2><p class="muted">A 組 ${esc(grpTxt(0))}；B 組 ${esc(grpTxt(1))}（異質分組）。點座號可標成缺席。</p>
       <div class="seats">${[1,2,3,4,5,6].map(n=>`<button class="seat ${S.absent.includes(n)?'off':''}" data-seat="${n}" aria-pressed="${S.absent.includes(n)}">${n}<small class="seatname" id="sn-${n}">${esc(nameOf(n))}</small></button>`).join('')}</div>
       <button class="btn primary" id="s-pick">🎲 抽一位</button><p class="feedback" id="s-out" aria-live="polite">&nbsp;</p>
-      <details class="nmbox" id="nm-box" ${[1,2,3,4,5,6].some(n=>nameOf(n))?'':'open'}><summary>座號的名字（只存在這台裝置，不會上傳）</summary>
-        <div class="nmgrid">${[1,2,3,4,5,6].map(n=>`<label class="nmrow"><span>${n} 號</span><input id="nm-${n}" type="text" maxlength="6" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(nameOf(n))}" aria-label="${n} 號的名字"></label>`).join('')}</div>
-        <p class="muted">填了名字，凡是有座號的地方（抽座號、兩組計分、Speed Round、結果卡、學習證據）都會寫成「2 號 ＋名字」。只寫名字就好；清空就只顯示座號。</p>
+      <details class="nmbox" id="nm-box" ${[1,2,3,4,5,6].some(n=>nameOf(n))?'':'open'}><summary>座號的姓名（只存在這台裝置，不會上傳）</summary>
+        <div class="nmgrid">${[1,2,3,4,5,6].map(n=>`<label class="nmrow"><span>${n} 號</span><input id="nm-${n}" type="text" maxlength="6" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(fullNameOf(n))}" aria-label="${n} 號的姓名"></label>`).join('')}</div>
+        <p class="muted">填姓名（姓和名都寫）。座號旁邊會寫名字兩個字，結果卡寫完整姓名；清空就只顯示座號。學生的 iPad 掃觀課入口的 QR code 時會一起帶過去。</p>
       </details>
     </section>
     <section class="panel" aria-label="學生開啟"><h2>學生用 iPad 開啟</h2>
@@ -1396,7 +1468,7 @@ function teacher(){
   $$('[data-g]').forEach(b=>b.onclick=()=>{const g=+b.dataset.g;S.groups[g]=Math.max(0,(S.groups[g]||0)+(+b.dataset.d));save();$('#g-'+g).textContent=S.groups[g];});
   const gr=$('#g-reset');gr.onclick=()=>{if(gr.dataset.armed){S.groups=[0,0];save();$('#g-0').textContent=0;$('#g-1').textContent=0;gr.textContent='兩組歸零';delete gr.dataset.armed;}else{gr.dataset.armed='1';gr.textContent='再按一次確認歸零';later(()=>{gr.textContent='兩組歸零';delete gr.dataset.armed;},4000);}};
   $$('[data-seat]').forEach(b=>b.onclick=()=>{const n=+b.dataset.seat;S.absent=S.absent.includes(n)?S.absent.filter(x=>x!==n):[...S.absent,n];save();b.classList.toggle('off');b.setAttribute('aria-pressed',S.absent.includes(n));});
-  [1,2,3,4,5,6].forEach(n=>{const el=$('#nm-'+n);if(!el)return;el.oninput=()=>{const v=cleanName(el.value);if(v)NAMES[n]=v;else delete NAMES[n];saveNames();const sm=$('#sn-'+n);if(sm)sm.textContent=v;document.querySelectorAll('.groups .grp>span').forEach((el,g)=>{el.textContent=`${g?'B':'A'} 組（${grpTxt(g)}）`;});};el.onchange=()=>{el.value=nameOf(n);};});
+  [1,2,3,4,5,6].forEach(n=>{const el=$('#nm-'+n);if(!el)return;el.oninput=()=>{const v=cleanName(el.value);if(v)NAMES[n]=v;else delete NAMES[n];saveNames();const sm=$('#sn-'+n);if(sm)sm.textContent=nameOf(n);document.querySelectorAll('.groups .grp>span').forEach((el,g)=>{el.textContent=teamLabel(g);});};el.onchange=()=>{el.value=fullNameOf(n);};});
   if(namesImported){toast(`已存好 ${namesImported} 位同學的名字（只存在這台裝置）`);namesImported=0;}
   $('#s-pick').onclick=()=>{
     const pool=[1,2,3,4,5,6].filter(n=>!S.absent.includes(n));if(!pool.length){$('#s-out').textContent='全部標成缺席了';return;}

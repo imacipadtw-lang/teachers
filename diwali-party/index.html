@@ -31,7 +31,7 @@ h2{margin:40px 0 12px;font:900 22px/1.3 var(--f)}
 ol.steps{margin:0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:s}
 ol.steps li{counter-increment:s;position:relative;padding:14px 18px 14px 66px;border-radius:18px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.2)}
 ol.steps li::before{content:counter(s);position:absolute;left:14px;top:12px;width:38px;height:38px;border-radius:50%;background:var(--gold);color:var(--ol);font:800 22px/40px var(--e);text-align:center}
-.qr{display:grid;grid-template-columns:200px 1fr;gap:20px;align-items:center;padding:18px;border-radius:22px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.2)}
+.qr{display:grid;grid-template-columns:276px 1fr;gap:20px;align-items:center;padding:18px;border-radius:22px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.2)}
 .qr svg{width:200px;height:200px;border-radius:12px;display:block}
 .url{font:700 15px/1.5 ui-monospace,Menlo,monospace;word-break:break-all;color:var(--gold);-webkit-user-select:all;user-select:all}
 kbd{font:700 14px/1 ui-monospace,Menlo,monospace;border:2px solid var(--mut);border-radius:6px;padding:2px 6px}
@@ -45,8 +45,8 @@ a{color:var(--gold)}
 .setup input{display:block;width:100%;margin-top:6px;height:48px;border-radius:12px;border:2px solid #8E86C4;background:#fff;color:#24190A;padding:0 12px;font:500 16px/1 ui-monospace,Menlo,monospace}
 .setup button{height:48px;border-radius:999px;border:3px solid var(--ol);background:var(--gold);color:var(--ol);padding:0 30px;font:900 17px/1 var(--f)}
 #msg{margin-left:10px;color:var(--gold)}
-#qrbox{width:200px;height:200px;background:#fff;border-radius:12px;padding:8px}
-#qrbox img,#qrbox canvas{width:184px!important;height:184px!important;display:block}
+#qrbox{width:276px;height:276px;background:#fff;border-radius:12px;padding:8px}
+#qrbox img,#qrbox canvas{width:260px!important;height:260px!important;display:block}
 #intro{position:fixed;inset:0;z-index:50;background:#000;display:flex;align-items:center;justify-content:center;transition:opacity .6s}
 #intro.out{opacity:0;pointer-events:none}
 #intro video{width:100%;height:100%;object-fit:contain;background:#000}
@@ -105,7 +105,7 @@ a{color:var(--gold)}
 </div>
 
 <h2>學生 iPad 掃這裡</h2>
-<div class="qr"><div id="qrbox" role="img" aria-label="學生入口的 QR code"></div><div><p style="margin:0 0 6px">用 iPad 相機掃描，打開「學生入口」：</p><p class="url" id="kidurl" style="margin:0"></p><p style="margin:10px 0 0;color:var(--mut);font-size:15px">改了 Wordwall 連結要重新掃一次。</p></div></div>
+<div class="qr"><div id="qrbox" role="img" aria-label="學生入口的 QR code"></div><div><p style="margin:0 0 6px">用 iPad 相機掃描，打開「學生入口」：</p><p class="url" id="kidurl" style="margin:0"></p><p style="margin:10px 0 0;color:var(--mut);font-size:15px">改了 Wordwall 連結或座號的姓名，要重新掃一次。</p><p id="nmstate" style="margin:6px 0 0;color:var(--mut);font-size:15px"></p></div></div>
 
 <footer>這四個網頁用同一套時間與句子；要改流程時請一起改。著作權所有 © 2026 imacipadtw-lang。</footer>
 </main>
@@ -118,10 +118,14 @@ a{color:var(--gold)}
  var w=document.getElementById('in-w'),msg=document.getElementById('msg');
  w.value=L.wordwall||'';
  var ok=function(u,host){return u===''||new RegExp('^https://([a-z0-9-]+\\.)*'+host+'/','i').test(u);};
+ function names(){try{var o=JSON.parse(localStorage.getItem('lunchboxlab.names.v1')||'{}')||{},a=[],any=false;for(var i=1;i<=6;i++){var v=String(o[i]||'').replace(/[<>&"'`\\\s,]/g,'').slice(0,6);a.push(v);if(v)any=true;}return any?a.join(','):'';}catch(e){return '';}}
  function draw(){var u=new URL('kids.html',location.href).href,h=[];
   if(L.wordwall)h.push('w='+encodeURIComponent(L.wordwall));
+  /* 座號的姓名（Lunch Box Lab 教師工具存在這台電腦的）也放進 QR code，學生的 iPad 一掃就有；姓名只在這條連結裡，不會上傳 */
+  var nm=names();if(nm){try{var by=new TextEncoder().encode(nm),bin='';for(var i=0;i<by.length;i++)bin+=String.fromCharCode(by[i]);h.push('n='+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''));}catch(e){}}
+  var ns=document.getElementById('nmstate');if(ns)ns.textContent=nm?'座號的姓名：這台電腦存了 '+nm.split(',').filter(Boolean).length+' 位，會跟著 QR code 帶到 iPad（不會上傳）。':'座號的姓名：這台電腦還沒有設定。到 Lunch Box Lab「教師工具 → 抽座號」填好，再回來讓 iPad 掃。';
   if(h.length)u+='#'+h.join('&');document.getElementById('kidurl').textContent=u;
-  var b=document.getElementById('qrbox');b.innerHTML='';try{new QRCode(b,{text:u,width:184,height:184,correctLevel:QRCode.CorrectLevel.L});var im=b.querySelector('img');if(im)im.alt='';}catch(e){b.textContent='QR code 產生失敗，請用上面的網址';}}
+  var b=document.getElementById('qrbox');b.innerHTML='';try{new QRCode(b,{text:u,width:368,height:368,correctLevel:QRCode.CorrectLevel.L});var im=b.querySelector('img');if(im)im.alt='';}catch(e){b.textContent='QR code 產生失敗，請用上面的網址';}}
  document.getElementById('save').onclick=function(){var a=w.value.trim();
   if(!ok(a,'wordwall\\.net')){msg.textContent='Wordwall 連結要以 https://wordwall.net/ 開頭';return;}
   L={wordwall:a||WW};try{localStorage.setItem(K,JSON.stringify(L));msg.textContent='已儲存';}catch(e){msg.textContent='這台電腦不能儲存，請關掉無痕模式';}draw();};

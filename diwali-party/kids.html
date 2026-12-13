@@ -49,6 +49,12 @@ a.go.off{background:#C9C3DD;box-shadow:0 10px 0 #6A6383;border-color:#6A6383}
 (function(){
   /* the teacher's Wordwall link travels in the address (set on the entry page): kids.html#w=... */
   var q={};try{location.hash.slice(1).split('&').forEach(function(x){var i=x.indexOf('=');if(i>0)q[x.slice(0,i)]=decodeURIComponent(x.slice(i+1));});}catch(e){}
+  /* 座號的姓名也放在這條連結裡（老師的電腦有設定才有）：存進這台 iPad，再從網址拿掉。姓名不會上傳。 */
+  if(q.n){try{var bin=atob(q.n.replace(/-/g,'+').replace(/_/g,'/')),by=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)by[i]=bin.charCodeAt(i);
+    var list=new TextDecoder('utf-8').decode(by).split(','),o={};
+    list.slice(0,6).forEach(function(v,i){v=String(v||'').replace(/[<>&"'`\\\s]/g,'').slice(0,6);if(v)o[i+1]=v;});
+    if(Object.keys(o).length)localStorage.setItem('lunchboxlab.names.v1',JSON.stringify(o));}catch(e){}
+   try{history.replaceState(null,'',location.pathname+location.search+(q.w?'#w='+encodeURIComponent(q.w):''));}catch(e){}}
   var ok=function(u){return /^https:\/\/([a-z0-9-]+\.)*wordwall\.net\//i.test(u||'');};
   if(!ok(q.w))q.w='https://wordwall.net/play/125078/397/409?wwmethod=link';   /* 老師 115.11.30 給的 Wordwall 指派作業連結 */
   ['g1'].forEach(function(id){var a=document.getElementById(id),u=q[a.dataset.k];

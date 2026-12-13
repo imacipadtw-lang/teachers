@@ -28,6 +28,11 @@ for mark, stem, what in (('<!--FIT-->', 'fit', 'one screen: fit every game insid
         js = open(os.path.join(here, stem + '.js'), encoding='utf-8').read()
         assert '</script' not in js and '</style' not in css
         out = out.replace(mark, '<style>/* ' + what + ' */\n' + css + '</style>\n<script>' + js + '</script>')
+# the school crest on the top bar (crest.webp, from the school's own emblem file)
+import base64
+crest = 'data:image/webp;base64,' + base64.b64encode(open(os.path.join(here, 'crest.webp'), 'rb').read()).decode()
+assert out.count('__CREST_URI__') == 1
+out = out.replace('__CREST_URI__', crest)
 assert out.count('<!--QR-->') == 1
 out = out.replace('<!--QR-->', qr)
 dest = os.environ.get('LBL_OUT') or os.path.join(os.path.dirname(here), 'lunch-box-lab.html')

@@ -172,6 +172,12 @@
     const scene = $('#fest-scene'), top = $('#fest-top'), itemsBox = $('#fest-items'), items = $$('.fi'), fx = $('#fest-fx');
     let geo = { cx: 0, cy: 0, R: 0, Ri: 0 };
     let ang = 0, vel = 0, target = null, stiff = 9, raf = 0, lastT = 0, front = -1, dragging = false, moved = 0, userSpin = false, lastStepSeen = 0;
+    /* left alone, the table keeps turning slowly so every station comes to the front in turn.  A touch, a key or the mouse over the
+       table stops it; it starts again a few seconds after the last one.  Never under reduced motion, never while out of sight. */
+    const AUTO_V = 9, AUTO_IDLE = 4200;          /* degrees a second (one round in 40 s); wait after the last touch */
+    let autoOn = false, autoT = 0, hover = false, inView = true;
+    const autoWanted = () => window.LBL_AUTOSPIN === true || (window.LBL_AUTOSPIN !== false && !navigator.webdriver);
+    const autoOK = () => autoWanted() && motion() && !dragging && !hover && inView && !document.hidden && root.isConnected;
     const happy = {};
 
     /* start on the first station whose lamp is still dark */
@@ -205,26 +211,34 @@
     const nearest = a => Math.round(a / STEP) * STEP;
     function settle() {
       userSpin = false; stiff = 9; itemsBox.style.setProperty('--lean', '0deg');
+      autoArm();
       const s = ST[front]; if (s) $('#fest-live').textContent = `第 ${s.no} 站 ${s.name}，${FOUR[s.four].name}，${s.time}，共 ${s.dur}。`;
     }
     function loop(t) {
       raf = 0; const dt = Math.min(0.05, (t - lastT) / 1000 || 0.016); lastT = t;
-      if (!dragging) {
+      if (autoOn && !autoOK()) { autoOn = false; if (!dragging) target = nearest(ang); }
+      if (autoOn) { ang += AUTO_V * dt; vel = 0; }
+      else if (!dragging) {
         if (target == null) { ang += vel * dt; vel *= Math.exp(-dt * 2.4); if (Math.abs(vel) < 45) target = nearest(ang + vel * 0.12); }
         if (target != null) { const d = target - ang; ang += d * (1 - Math.exp(-dt * stiff)); vel = d * stiff * 0.5; if (Math.abs(d) < 0.06) { ang = target; target = null; vel = 0; } }
       }
       if (userSpin) { const stepNow = Math.round(ang / STEP); if (stepNow !== lastStepSeen) { lastStepSeen = stepNow; api.tick(); } }
       itemsBox.style.setProperty('--lean', clamp(-vel * 0.028, -12, 12).toFixed(2) + 'deg');
       layout();
-      if (dragging || target != null || Math.abs(vel) > 0.5) kick(); else settle();
+      if (autoOn || dragging || target != null || Math.abs(vel) > 0.5) kick(); else settle();
     }
+    function autoArm() {
+      clearTimeout(autoT); if (!root.isConnected) return;
+      autoT = setTimeout(() => { if (!root.isConnected) return; if (autoOK() && target == null && Math.abs(vel) < 0.5) { autoOn = true; userSpin = false; kick(); } else autoArm(); }, AUTO_IDLE);
+    }
+    const autoStop = () => { autoOn = false; autoArm(); };
     function kick() { if (!raf) { lastT = performance.now(); raf = requestAnimationFrame(loop); } }
     function turnTo(i, user) {
       const cur = Math.round(ang / STEP), want = ((i % N) + N) % N; let diff = want - (((cur % N) + N) % N);
       if (diff > N / 2) diff -= N; if (diff < -N / 2) diff += N;
       const to = (cur + diff) * STEP;
       if (!motion()) { ang = to; target = null; vel = 0; layout(); settle(); return; }
-      userSpin = !!user; lastStepSeen = Math.round(ang / STEP); stiff = 9; target = to; kick();
+      autoOn = false; userSpin = !!user; lastStepSeen = Math.round(ang / STEP); stiff = 9; target = to; kick();
     }
     Home.turnTo = (i, user) => turnTo(i, user);
     Home.front = () => front;
@@ -323,6 +337,7 @@
     let pid = null, lastX = 0, lastMoveT = 0, downItem = null, openOnClick = null;
     scene.addEventListener('pointerdown', e => {
       if (e.button != null && e.button > 0) return;
+      autoOn = false; clearTimeout(autoT);
       pid = e.pointerId; lastX = e.clientX; lastMoveT = performance.now(); moved = 0; dragging = true; vel = 0; target = null; userSpin = true; lastStepSeen = Math.round(ang / STEP); openOnClick = null;
       downItem = (e.target.closest && e.target.closest('.fi')) || null;
       try { scene.setPointerCapture(pid); } catch (err) {}
@@ -363,6 +378,10 @@
       if (!pmRaf) pmRaf = requestAnimationFrame(() => { pmRaf = 0; root.style.setProperty('--px', px.toFixed(3)); root.style.setProperty('--py', py.toFixed(3)); });
     });
 
+    scene.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { hover = true; } });
+    scene.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { hover = false; autoArm(); } });
+    if (window.IntersectionObserver) { const io = new IntersectionObserver(es => { if (!root.isConnected) { io.disconnect(); return; } inView = es[es.length - 1].isIntersecting; if (inView) autoArm(); }, { threshold: 0.25 }); io.observe(scene); }
+    Home.auto = () => autoOn;
     Home.keys = function (e) {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.key === 'ArrowLeft') { turnTo(front - 1, true); e.preventDefault(); }
@@ -458,8 +477,8 @@
     function spinTo(idx, done) {
       if (!n) { done && done(); return; }
       items.forEach(x => x.classList.remove('win'));
-      const start = ang, delta = (((idx * STEPN - start) % 360) + 360) % 360, total = start + 360 * 3 + delta;
-      const dur = motion() ? 4200 : 0, t0 = performance.now(); let last = Math.round(start / STEPN), prev = start;
+      const start = ang, delta = (((idx * STEPN - start) % 360) + 360) % 360, total = start + 360 * (o.turns == null ? 3 : o.turns) + delta;
+      const dur = motion() ? (o.dur || 4200) : 0, t0 = performance.now(); let last = Math.round(start / STEPN), prev = start;
       busy = true; el.classList.add('spinning');
       const frame = now => {
         if (!el.isConnected) { busy = false; return; }

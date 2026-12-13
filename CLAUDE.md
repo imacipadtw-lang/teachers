@@ -291,6 +291,12 @@
     - `run_all.sh` 現在 21 組（多了 `pack3d`、`fit`；另一個工作階段加了 `offline`，它點「安裝到這台電腦」前要先打開抽屜）。
     - 沒有做到：都沒有在教室的電腦和真的 iPad 上看過（特別是 CSS 3D 在 Safari 的樣子、手指拖的手感、Safari 工具列收放時的高度）。入口頁 `diwali-party/index.html` 仍是要捲的一長頁（老師自己用的目錄，不是上課畫面）。Party Menu、Impostor、Speed Round 的畫面還沒有換成和 Pack 一樣的舞臺。
     - 另一個工作階段同時在改 `lunch-box-lab/`（Spin 的派對桌、角色圖、離線版）。兩邊都改 `app.html` 時：先 `git pull --rebase`，`index.html` 有衝突就用來源重建（`LBL_OUT=… python3 build.py && python3 make_pages.py index.html …`），不要手動合併 `index.html`。
+  - **115.12.13 深夜（第二批）：校徽、首頁自己轉、名字、可數／不可數的動畫**（管理者逐頁看過後的要求）：
+    - 每一頁左上角是土城國小校徽的獎牌（`crest.webp`，`build.py` 內嵌；會 3D 轉一圈），下面的小牌子寫「回到首頁」（在首頁寫「土城國小」）；各頁標題往右讓開（`.vhead h1{padding-left}`）。校徽原圖只有 154×165，放大會糊。
+    - 首頁的派對桌沒人碰的時候自己慢慢轉（`home.js` 的 `AUTO_V`；滑鼠移上去、拖動、分頁在背景、系統關掉動畫時停；Playwright 底下不轉，要測就設 `window.LBL_AUTOSPIN=true`）。Spin 轉的時候有音樂盒的音（`SPIN_TUNE`）。
+    - 雞肉（炸雞腿）、水餃重新畫（`chars.js`）。
+    - 座號的名字：教師工具存**完整姓名**（`lunchboxlab.names.v1`），計分列、抽座號、學習證據寫「2 號＋名字兩個字」（`nameOf`），結果卡寫完整姓名（`fullNameOf`）。入口頁給 iPad 掃的 QR code 會把姓名一起帶過去（`kids.html#…&n=`，base64url），**姓名只在裝置和那條連結裡，不進倉庫、不進測試**。
+    - Build It、Check 答完後的可數／不可數小動畫（`countFx`／`countSfx`）：可數＝三個角色 1、2、3 數出來，字尾跳進來；不可數＝一點點／一些／很多三種份量，「1？2？」數不出來，s 被劃掉彈開。
 - `family-superpower/`：社會課「家庭對我們有什麼重要性？」課本 P.52–55 互動簡報（115.12.2，網址 https://imacipadtw-lang.github.io/teachers/family-superpower/ ，Claude Slides 可編輯版 https://claude.ai/artifact/8moToprm43DDBHePG5Qscx ）。課本每頁拆成 3–4 張剪報、一張一頁放大；P.54–55 紙偶立體（紙藝）風格；背景明亮可愛（管理者要求）。「放大看」＝每按一下圖片像鏡頭一樣放大到正在講的地方（`data-crop`，Slides 原生；網頁版由播放器換成放大框），同時出現答案。回家任務那頁日期寫當天（管理者要求每次都寫今天日期）。改內容：改 `src/build.py`（投影片）後跑 `python3 build.py`、`python3 site.py`，再把 Slides 檔重新發布並複製網頁版到這裡。課本圖片僅供本班課堂教學使用（`noindex`）。 **115.12.2 管理者要求「內容要跟課程目標緊密結合，有目的的教學、學生有學習成效」**：改成 31 頁，三個「我能」學習目標（①P.52–53 家庭的 4 種支持、②P.54 家庭活動與好處、③P.55 考量時間喜好並討論），每頁左下角標目標（`goal_pill`）；課前小測與出口卡同一題做前後測；每個目標後有過關檢核（`check1`、`check2`、`apply3` 小組規畫任務＋三星評分）；統整頁、出口卡自評。課綱對照寫在 README（家E1、2c-Ⅱ-2、Bc-Ⅱ-2、Bc-Ⅱ-1、家E11、3c-Ⅱ-1、2b-Ⅱ-1、Da-Ⅱ-1、家E12；課本是康軒三上第 2 單元第 1 課）。以後加頁也要對應目標。
 - `homework-check/`：作業抽查紀錄（習作開關、考卷家長簽名印章；115.11.10 起全部由教務組登入操作，導師登入預設關閉，`config.js` 的 `teacherLogin`）。同樣是 GitHub Pages 前端＋Google 試算表＋Apps Script，說明與安裝步驟見 `homework-check/README.md`。
   - 115.11.6 下午正式部署：**獨立的 Apps Script 專案「作業抽查_後端程式」**（不綁試算表；第一次使用時程式自動建立試算表「作業抽查_資料表」，ID 記在指令碼屬性 `SHEET_ID`），誰可以存取＝所有人，網址填在 `config.js`。教務組密碼由管理者第一次開網站時自己設定（`init`），不印在執行紀錄。
