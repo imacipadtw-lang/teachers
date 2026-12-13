@@ -214,6 +214,10 @@ for a in D['activities']:
 proto.getparent().remove(proto)
 ref_row = [r for r in T1.rows if r.cells[0].text.startswith('參考資料')][0]
 fill(ref_row.cells[0], ['**參考資料：**'] + D['refs'])
+for p in ref_row.cells[0].paragraphs[1:]:  # 每一筆凸排兩個字，同一筆不拆到兩頁
+    p.paragraph_format.left_indent = Pt(22)
+    p.paragraph_format.first_line_indent = Pt(-22)
+    p.paragraph_format.keep_together = True
 fb = T1.rows[len(T1.rows) - 1]
 fill(fb.cells[0], D['afterClass'], center=True)
 fill(fb.cells[4], D['afterClass'], center=True)
