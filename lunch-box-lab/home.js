@@ -241,6 +241,8 @@
       autoOn = false; userSpin = !!user; lastStepSeen = Math.round(ang / STEP); stiff = 9; target = to; kick();
     }
     Home.turnTo = (i, user) => turnTo(i, user);
+    /* a push from outside (the cut from the opening film): the table whirls, slows down and settles like after a flick */
+    Home.whirl = v => { if (!motion()) return; autoOn = false; clearTimeout(autoT); userSpin = false; target = null; vel = clamp(v, -1600, 1600); kick(); };
     Home.front = () => front;
 
     /* ----- the card of the station in front ----- */
@@ -474,16 +476,22 @@
         const an = p.animate([{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 1 }, { transform: `translate(calc(-50% + ${(Math.cos(a) * d).toFixed(1)}px),calc(-50% + ${(Math.sin(a) * d - 20).toFixed(1)}px)) scale(1)`, opacity: 1, offset: 0.6 }, { transform: `translate(calc(-50% + ${(Math.cos(a) * d * 1.2).toFixed(1)}px),calc(-50% + ${(Math.sin(a) * d * 1.2 + 14).toFixed(1)}px)) scale(.2)`, opacity: 0 }], { duration: 700 + Math.random() * 400, easing: 'cubic-bezier(.2,.7,.3,1)' });
         an.onfinish = () => p.remove(); setTimeout(() => p.remove(), 1500); }
     }
+    /* the speed climbs evenly for the first sixth, then falls away to nothing: no jerk at the start, none at the stop */
+    const spinEase = p => { const a = 0.16, k = 1 / (a / 2 + (1 - a) / 2.5);
+      if (p < a) return k * (p * p) / (2 * a);
+      const q = (p - a) / (1 - a); return k * (a / 2 + (1 - a) * (1 - Math.pow(1 - q, 2.5)) / 2.5); };
     function spinTo(idx, done) {
       if (!n) { done && done(); return; }
       items.forEach(x => x.classList.remove('win'));
-      const start = ang, delta = (((idx * STEPN - start) % 360) + 360) % 360, total = start + 360 * (o.turns == null ? 3 : o.turns) + delta;
-      const dur = motion() ? (o.dur || 4200) : 0, t0 = performance.now(); let last = Math.round(start / STEPN), prev = start;
+      /* the turn is the draw itself, so it is shown even when the system asks for less motion: then one slower turn, no lean */
+      const calm = !motion(), turns = calm ? 1 : (o.turns == null ? 3 : o.turns);
+      const start = ang, delta = (((idx * STEPN - start) % 360) + 360) % 360, total = start + 360 * turns + delta;
+      const dur = calm ? 2200 : (o.dur || 4200), t0 = performance.now(); let last = Math.round(start / STEPN), prev = start;
       busy = true; el.classList.add('spinning');
       const frame = now => {
         if (!el.isConnected) { busy = false; return; }
-        const pr = dur ? Math.min(1, (now - t0) / dur) : 1; ang = start + (total - start) * (1 - Math.pow(1 - pr, 3));
-        box.style.setProperty('--lean', clamp(-(ang - prev) * 1.6, -14, 14).toFixed(2) + 'deg'); prev = ang;
+        const pr = dur ? Math.min(1, (now - t0) / dur) : 1; ang = start + (total - start) * spinEase(pr);
+        box.style.setProperty('--lean', calm ? '0deg' : clamp(-(ang - prev) * 1.6, -14, 14).toFixed(2) + 'deg'); prev = ang;
         const st = Math.round(ang / STEPN); if (st !== last) { last = st; o.tick && o.tick(); }
         layout();
         if (pr < 1) raf = requestAnimationFrame(frame);

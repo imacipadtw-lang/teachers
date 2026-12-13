@@ -44,7 +44,19 @@ async function walk(b, W, H, embedded) {
   await p.goto(base + '#home'); await p.evaluate(() => { try { const s = JSON.parse(localStorage.getItem('lunchboxlab.v1') || '{}'); delete s.party; localStorage.setItem('lunchboxlab.v1', JSON.stringify(s)); } catch (e) {} });
   await go('party'); await snap('party', 'choosing');
   for (const en of ['egg', 'hamburger', 'apple']) { await p.click(`.pm-food:has(.lbl:text-is("${en}"))`); await p.waitForTimeout(120); }
-  await snap('party', 'three chosen, none from India'); await p.click('.pm-food:has(.lbl:text-is("apple"))'); await p.click('.pm-food:has(.lbl:text-is("curry"))'); await p.waitForTimeout(150); await snap('party', 'ready');
+  // three foods and none from India: a small window says so; it must sit whole inside the screen, and closing it leaves the page as it was
+  { await p.waitForTimeout(350); const pop = await p.evaluate(() => { const c = document.querySelector('#popup .pp-card'); if (!c) return null; const r = c.getBoundingClientRect(); return { t: c.querySelector('.pp-t').textContent, top: r.top, bottom: r.bottom, left: r.left, right: r.right, ih: innerHeight, iw: innerWidth }; });
+    if (!pop || pop.t !== '請至少選一種印度食物') { bad++; rows.push(`FAIL ${tag} party: no reminder window after three foods with none from India`); }
+    else if (pop.top < 0 || pop.bottom > pop.ih || pop.left < 0 || pop.right > pop.iw) { bad++; rows.push(`FAIL ${tag} party: the reminder window is cut off`); }
+    await p.click('#pp-ok'); await p.waitForTimeout(150); if (await p.$('#popup')) { bad++; rows.push(`FAIL ${tag} party: the reminder window did not close`); } }
+  await snap('party', 'three chosen, none from India');
+  // the big QR code for iPads (the button is in the bar, which the slides hide)
+  if (!embedded) { await p.click('#qrchip'); await p.waitForTimeout(300); const q = await p.evaluate(() => { const c = document.querySelector('#popup .pp-card'); if (!c) return null; const r = c.getBoundingClientRect(), g = c.querySelector('.qr-big').getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, ih: innerHeight, iw: innerWidth, side: g.width, sc: c.scrollHeight - c.clientHeight }; });
+    if (!q) { bad++; rows.push(`FAIL ${tag} party: the QR window did not open`); }
+    else if (q.top < 0 || q.bottom > q.ih || q.left < 0 || q.right > q.iw || q.sc > 2) { bad++; rows.push(`FAIL ${tag} party: the QR window is cut off or scrolls`); }
+    else if (q.side < Math.min(q.ih, q.iw) * 0.42) { bad++; rows.push(`FAIL ${tag} party: the big QR code is small (${Math.round(q.side)}px)`); }
+    await p.keyboard.press('Escape'); await p.waitForTimeout(120); }
+  await p.click('.pm-food:has(.lbl:text-is("apple"))'); await p.click('.pm-food:has(.lbl:text-is("curry"))'); await p.waitForTimeout(150); await snap('party', 'ready');
   await p.click('#pm-next'); await snap('party', 'which sentence');
   for (let k = 0; k < 3; k++) { await (await p.$$('[data-o]'))[0].click(); await p.waitForTimeout(200);
     if (!(await p.$('#pm-go'))) { if (k === 0) await snap('party', 'hint after a miss'); await (await p.$$('[data-o]:not([disabled])'))[0].click(); await p.waitForTimeout(200); }

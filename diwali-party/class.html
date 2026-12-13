@@ -216,6 +216,32 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-12px) rotate(2deg)}}
 .col p{margin:10px 0 0;font:800 52px/1.1 var(--f);background:#F3EEFF;border-radius:22px;padding:10px 8px 4px}
 .col p b{color:#12A56B}.col p s{color:#E0407F;text-decoration-thickness:6px}
+/* 「數得出來嗎？」那一頁的第 3 步：數不出來的，加上量詞就能數（英文、中文都寫出來） */
+.mw{position:absolute;left:96px;top:306px;width:1426px;height:512px;z-index:3;background:#FFF8E1;color:var(--ol);border:6px solid var(--ol);border-radius:44px;box-shadow:0 12px 0 var(--ol);padding:20px 20px 14px;text-align:center}
+.mw h3{margin:0;font:800 56px/1.1 var(--f);white-space:nowrap}
+.mw h3 b{display:inline-block;margin:0 8px;padding:4px 24px 0;border-radius:999px;border:5px solid var(--ol);background:var(--gold)}
+.mwrow{display:flex;justify-content:space-between;margin:12px 0 6px}
+.mwrow figure{margin:0;width:194px;display:flex;flex-direction:column;align-items:center}
+.mwrow figure>span{display:block;width:138px;height:138px;animation:bob 3.2s ease-in-out infinite;animation-delay:calc(var(--i,0)*-.5s)}
+.mwrow figcaption{font:800 34px/1.12 var(--f);white-space:nowrap}
+.mwrow figcaption b,.mw p b{color:#C2410C}
+.mwrow figcaption small{display:block;margin-top:6px;font:800 33px/1.1 var(--z);color:#4A3B7A}
+.mwrow figcaption small b{color:#C2410C}
+.mw p{margin:10px 0 0;font:800 44px/1.15 var(--f);background:#fff;border:4px solid var(--ol);border-radius:22px;padding:10px 10px 4px;white-space:nowrap}
+.mw p small{font:800 33px/1 var(--z);color:#4A3B7A;margin-left:22px}
+/* iPad 掃描用的 QR code：每一頁右上角都有，點一下（或按 Q）放大 */
+#kq{position:absolute;right:14px;top:14px;width:104px;z-index:6;background:#fff;border:5px solid var(--ol);border-radius:18px;padding:6px 6px 2px;box-shadow:0 6px 0 var(--ol);display:flex;flex-direction:column;align-items:center;line-height:0;cursor:pointer}
+#kq[hidden],#kqbig[hidden]{display:none}
+#kq svg,#kq-bigsvg svg{width:100%;height:auto;display:block}
+#kq small{font:800 16px/1.6 var(--z);color:var(--ol);white-space:nowrap}
+#kqbig{position:fixed;inset:0;z-index:70;background:rgba(8,5,28,.8);display:grid;place-items:center;padding:3vmin}
+#kqbig>div{background:#fff;color:var(--ol);border:.7vmin solid var(--ol);border-radius:4vmin;box-shadow:0 1.4vmin 0 var(--ol);padding:3vmin 4vmin;display:flex;align-items:center;gap:4.5vmin;max-width:96vw}
+#kq-bigsvg{width:min(78vh,48vw);line-height:0;flex:none}
+.kq-side{display:flex;flex-direction:column;gap:2.6vmin;align-items:flex-start;min-width:0}
+.kq-side b{font:800 min(7.4vmin,4.4vw)/1.14 var(--z)}.kq-side span{font:800 min(3.6vmin,2.2vw)/1.45 var(--z);color:#4A3B7A;white-space:nowrap}
+#kq-close{font:800 min(4vmin,2.4vw)/1 var(--z);padding:1.6vmin 4.6vmin 1.1vmin;border-radius:999px;border:.5vmin solid var(--ol);background:var(--gold);color:var(--ol);box-shadow:0 .7vmin 0 var(--ol);cursor:pointer}
+#lab-qr{background:#fff;color:var(--ol);gap:8px;padding:2px 14px 0 4px!important;font-size:16px!important}
+#lab-qr span{display:block;width:38px;line-height:0;border-radius:6px;overflow:hidden}#lab-qr svg{width:100%;height:auto;display:block}
 
 /* team vs team */
 .vs{position:absolute;left:96px;top:312px;display:flex;align-items:center;gap:30px}
@@ -398,7 +424,7 @@ a.ext{display:block;text-align:center;text-decoration:none}
  </section>
 
  <!-- 5 teacher-led: countable or not (before the group task) -->
- <section class="slide" data-st="2" data-at="360" data-lab="impostor" data-labname="3 Impostor" data-labsec="75" data-host="wave" data-hostsize="small" data-say="" data-note="教師導學・點撥釐清｜小組任務前，先用兩個例子讓學生自己說出規則，再抓內鬼確認每個人都懂，才放手給小組（逐步釋放責任：Pearson &amp; Gallagher, 1983；形成性評量：Black &amp; Wiliam, 1998）">
+ <section class="slide" data-st="2" data-at="360" data-lab="impostor" data-labname="3 Impostor" data-labsec="75" data-host="wave" data-hostsize="small" data-say="" data-note="教師導學・點撥釐清｜小組任務前，先用兩個例子讓學生自己說出規則，再抓內鬼確認每個人都懂，才放手給小組（逐步釋放責任：Pearson &amp; Gallagher, 1983；形成性評量：Black &amp; Wiliam, 1998）。數不出來的加上量詞就能數（a bowl of rice），s 加在量詞上">
   <div class="tag zhfirst">教師導學 <b>THINK</b></div>
   <h2 class="ttl">Can you <span class="em">count</span> it?</h2>
   <div class="col yes rv" data-s="1"><h3><span class="th up"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="7" y="27" width="15" height="30" rx="4" fill="#7C6BF2" stroke="#1B1440" stroke-width="4"/><path d="M26 28 L30 10 Q31 4 37 6 Q42 8 41 15 L39 26 H52 Q58 26 57 32 L54 50 Q53 56 47 56 H26 Z" fill="#FFD9A8" stroke="#1B1440" stroke-width="4" stroke-linejoin="round"/></svg></span>數得出來 <b>加 s</b></h3>
@@ -407,7 +433,18 @@ a.ext{display:block;text-align:center;text-decoration:none}
   <div class="col no rv" data-s="2"><h3><span class="th down"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="7" y="27" width="15" height="30" rx="4" fill="#7C6BF2" stroke="#1B1440" stroke-width="4"/><path d="M26 28 L30 10 Q31 4 37 6 Q42 8 41 15 L39 26 H52 Q58 26 57 32 L54 50 Q53 56 47 56 H26 Z" fill="#FFD9A8" stroke="#1B1440" stroke-width="4" stroke-linejoin="round"/></svg></span>數不出來 <b>不加 s</b></h3>
    <div class="plates"><figure><img data-ph="rice" alt="" style="--i:3"><figcaption>rice</figcaption></figure><figure><img data-ph="curry" alt="" style="--i:1"><figcaption>curry</figcaption></figure><figure><img data-ph="naan" alt="" style="--i:2"><figcaption>naan</figcaption></figure></div>
    <p>some rice <s>rices</s></p></div>
-  <button class="cta rv" data-s="3" data-open style="top:826px;font-size:60px;padding:20px 50px 12px">▶ 抓內鬼！</button>
+  <div class="mw rv" data-s="3"><h3>數不出來的，加上<b>量詞</b>就能數</h3>
+   <div class="mwrow">
+    <figure><span data-char="rice" aria-hidden="true" style="--i:0"></span><figcaption>a <b>bowl</b> of<br>rice<small>一<b>碗</b>飯</small></figcaption></figure>
+    <figure><span data-char="curry" aria-hidden="true" style="--i:1"></span><figcaption>a <b>bowl</b> of<br>curry<small>一<b>碗</b>咖哩</small></figcaption></figure>
+    <figure><span data-char="cream" aria-hidden="true" style="--i:2"></span><figcaption>a <b>cup</b> of<br>cream<small>一<b>杯</b>奶油</small></figcaption></figure>
+    <figure><span data-char="cake" aria-hidden="true" style="--i:3"></span><figcaption>a <b>piece</b> of<br>cake<small>一<b>塊</b>蛋糕</small></figcaption></figure>
+    <figure><span data-char="fish" aria-hidden="true" style="--i:4"></span><figcaption>a <b>piece</b> of<br>fish<small>一<b>塊</b>魚</small></figcaption></figure>
+    <figure><span data-char="chicken" aria-hidden="true" style="--i:5"></span><figcaption>a <b>piece</b> of<br>chicken<small>一<b>塊</b>雞肉</small></figcaption></figure>
+    <figure><span data-char="naan" aria-hidden="true" style="--i:6"></span><figcaption>a <b>piece</b> of<br>naan<small>一<b>片</b>烤餅</small></figcaption></figure>
+   </div>
+   <p>one <b>bowl</b> of rice → two <b>bowls</b> of rice<small>兩碗飯：s 加在量詞上</small></p></div>
+  <button class="cta rv" data-s="4" data-open style="top:826px;font-size:60px;padding:20px 50px 12px">▶ 抓內鬼！</button>
  </section>
 
  <!-- 6 group work: Party Menu -->
@@ -474,6 +511,7 @@ a.ext{display:block;text-align:center;text-decoration:none}
 
  <button id="timer" hidden aria-label="倒數計時，點一下開始或暫停"><svg viewBox="0 0 380 380" aria-hidden="true"><circle class="bg" cx="190" cy="190" r="160"/><circle class="fg" cx="190" cy="190" r="160"/></svg><b>3:30</b><small>點一下開始</small></button>
  <div class="mx" id="host" aria-hidden="true"><div class="mx-bubble"></div></div>
+ <button id="kq" type="button" hidden aria-label="iPad 掃我（QR code，點一下放大）"><span id="kq-svg"></span><small>iPad 掃我</small></button>
  <div id="rail"><div id="lamps"></div><div id="note"></div>
   <div id="tools"><button id="b-prev" aria-label="上一步">‹</button><button id="b-next" aria-label="下一步">›</button><button id="b-eyes" aria-label="請看老師畫面">👀</button><button id="b-snd" aria-label="聲音開關">♪</button><button id="b-full" aria-label="全螢幕">⛶</button><button id="b-help" aria-label="操作說明">?</button></div>
   <button id="clock" aria-label="上課時間，點一下開始，連點兩下歸零"><small>課堂時間</small><span>20:00</span></button></div>
@@ -482,10 +520,11 @@ a.ext{display:block;text-align:center;text-decoration:none}
  <div id="fx" hidden aria-hidden="true"><div class="rays"></div><div class="word"></div></div>
 </div>
 
+<div id="kqbig" hidden><div role="dialog" aria-modal="true" aria-label="iPad 掃描用的 QR code"><div id="kq-bigsvg" role="img" aria-label="學生入口的 QR code"></div><div class="kq-side"><b>用 iPad 的相機<br>掃這裡</b><span>學生入口<br>1 Wordwall<br>2 Party Menu<br>3 錄音站</span><button id="kq-close" type="button">關閉</button></div></div></div>
 <div id="lab" hidden>
  <iframe id="labfr" title="Lunch Box Lab"></iframe>
  <div id="lab-msg" hidden role="alert"><p>Lunch Box Lab 還沒載入，可能是網路不穩。</p><button id="lab-retry">再試一次</button><a id="lab-open" target="_blank" rel="noopener">另開分頁 ↗</a></div>
- <div id="labbar"><button id="lab-back">← 回簡報</button><span id="lab-name"></span><span id="lab-t">0:00</span><span id="lab-clock"></span><a id="lab-new" target="_blank" rel="noopener">另開分頁 ↗</a><button id="lab-next">下一頁 →</button></div>
+ <div id="labbar"><button id="lab-back">← 回簡報</button><span id="lab-name"></span><span id="lab-t">0:00</span><span id="lab-clock"></span><a id="lab-new" target="_blank" rel="noopener">另開分頁 ↗</a><button id="lab-qr" type="button" aria-label="iPad 掃我（QR code，點一下放大）"><span id="lab-qr-svg"></span>iPad 掃我</button><button id="lab-next">下一頁 →</button></div>
 </div>
 
 <div id="help" hidden><div role="dialog" aria-label="操作說明">
@@ -553,6 +592,7 @@ a.ext{display:block;text-align:center;text-decoration:none}
   </g>
  </g>
 </g></svg></template>
+<script src="vendor/qrcode.min.js"></script>
 <script>// Original 3D-clay style food characters as SVG strings. All shapes are drawn here; no external assets.
 (function(){
 let uid=0; let curFace={};
@@ -767,7 +807,27 @@ $('#b-full').onclick=e=>{e.stopPropagation();const d=document;if(d.fullscreenEle
 $('#b-eyes').onclick=e=>{e.stopPropagation();eyes.hidden=!eyes.hidden;};
 const sndBtn=$('#b-snd');const setSound=v=>{sound=v;sndBtn.textContent=v?'♪':'×';sndBtn.setAttribute('aria-pressed',String(v));};sndBtn.onclick=e=>{e.stopPropagation();setSound(!sound);if(sound){ac();bell(880,0,.3);}};
 const help=$('#help');$('#b-help').onclick=e=>{e.stopPropagation();help.hidden=false;};$('#help-x').onclick=()=>{help.hidden=true;};help.onclick=e=>{if(e.target===help)help.hidden=true;};
+/* iPad 掃描用的 QR code（學生入口 kids.html，帶這台電腦存的 Wordwall 連結和座號姓名；姓名只在這條連結裡，不會上傳） */
+const kq=$('#kq'),kqbig=$('#kqbig');
+(function(){
+ const WW='https://wordwall.net/play/125078/397/409?wwmethod=link';
+ function link(){let u=/\.github\.io$/.test(location.hostname)?new URL('kids.html',location.href).href.split('#')[0]:'https://imacipadtw-lang.github.io/teachers/diwali-party/kids.html';const h=[];
+  try{const o=JSON.parse(localStorage.getItem('dp.links')||'{}')||{},w=o.wordwall||o.w||'';if(/^https:\/\/([a-z0-9-]+\.)*wordwall\.net\//i.test(w)&&w!==WW)h.push('w='+encodeURIComponent(w));}catch(e){}
+  try{const o=JSON.parse(localStorage.getItem('lunchboxlab.names.v1')||'{}')||{},a=[1,2,3,4,5,6].map(n=>String(o[n]||'').replace(/[<>&"'`\\\s,]/g,'').slice(0,6));
+   if(a.some(Boolean)){const by=new TextEncoder().encode(a.join(','));let bin='';by.forEach(b=>bin+=String.fromCharCode(b));h.push('n='+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''));}}catch(e){}
+  return u+(h.length?'#'+h.join('&'):'');}
+ function svg(text){try{const q=new QRCode(document.createElement('div'),{text,width:64,height:64,correctLevel:QRCode.CorrectLevel.M}),m=q._oQRCode,n=m.getModuleCount();let d='';
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(m.isDark(r,c))d+=`M${c+2} ${r+2}h1v1h-1z`;
+  return `<svg viewBox="0 0 ${n+4} ${n+4}" shape-rendering="crispEdges" aria-hidden="true"><rect width="${n+4}" height="${n+4}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;}catch(e){return '';}}
+ const lq=$('#lab-qr');const draw=()=>{const s=window.QRCode?svg(link()):'';kq.hidden=!s;lq.hidden=!s;if(s){$('#kq-svg').innerHTML=s;$('#kq-bigsvg').innerHTML=s;$('#lab-qr-svg').innerHTML=s;}return !!s;};
+ draw();
+ kq.onclick=e=>{e.stopPropagation();if(draw()){kqbig.hidden=false;try{$('#kq-close').focus();}catch(err){}}};
+ lq.onclick=kq.onclick;
+ kqbig.addEventListener('click',e=>{e.stopPropagation();kqbig.hidden=true;});
+})();
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;
+ if(!kqbig.hidden){if(k==='Escape'||k==='Enter'||k===' '||k==='q'||k==='Q'){e.preventDefault();kqbig.hidden=true;}return;}
+ if((k==='q'||k==='Q')&&!labOpen&&help.hidden){kq.click();return;}
  if(!help.hidden){if(k==='Escape'||k==='Enter')help.hidden=true;return;}
  if(labOpen){if(k==='Escape')closeLab(false);return;}
  if(k==='b'||k==='B'){eyes.hidden=!eyes.hidden;return;}

@@ -22,13 +22,17 @@ if '<!--HOME-->' in out:    # home page: the party-table stage, the 40-minute st
     assert '</script' not in js and '</style' not in css
     out = out.replace('<!--HOME-->', '<style>/* home */\n' + css + '</style>\n<script>' + js + '</script>')
 for mark, stem, what in (('<!--FIT-->', 'fit', 'one screen: fit every game inside the window'), ('<!--PACK3D-->', 'pack3d', 'Pack the Box: the turntable and the 3D lunch box'),
-                         ('<!--SPEED3D-->', 'speed3d', 'Speed Round: the festival night stage')):
+                         ('<!--SPEED3D-->', 'speed3d', 'Speed Round: the festival night stage'), ('<!--INTRO-->', 'intro', 'the opening film and the cut into the home page')):
     assert out.count(mark) == 1 and os.path.exists(os.path.join(here, stem + '.css')), mark
     if True:
         css = open(os.path.join(here, stem + '.css'), encoding='utf-8').read()
         js = open(os.path.join(here, stem + '.js'), encoding='utf-8').read()
         assert '</script' not in js and '</style' not in css
         out = out.replace(mark, '<style>/* ' + what + ' */\n' + css + '</style>\n<script>' + js + '</script>')
+# QR codes drawn in the page (vendor/qrcode.min.js, MIT: davidshimjs/qrcodejs) for the iPad code on every page
+qrlib = open(os.path.join(here, 'vendor', 'qrcode.min.js'), encoding='utf-8').read()
+assert out.count('<!--QRLIB-->') == 1 and '</script' not in qrlib
+out = out.replace('<!--QRLIB-->', '<script>/* qrcodejs (MIT) */\n' + qrlib + '\n</script>')
 # the school crest on the top bar (crest.webp, from the school's own emblem file)
 import base64
 crest = 'data:image/webp;base64,' + base64.b64encode(open(os.path.join(here, 'crest.webp'), 'rb').read()).decode()

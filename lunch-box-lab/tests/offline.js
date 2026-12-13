@@ -9,7 +9,7 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const URL_ = process.env.LBL_URL || 'file://' + path.resolve(__dirname, '../index.html');
 const FILE = URL_.replace(/^file:\/\//, ''), DIR = path.dirname(FILE), NAME = path.basename(FILE);
 let bad = 0; const check = (c, m) => { if (!c) { bad++; console.log('FAIL', m); } else console.log('ok  ', m); };
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.css': 'text/css' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.png': 'image/png', '.jpg': 'image/jpeg', '.mp4': 'video/mp4', '.webmanifest': 'application/manifest+json', '.css': 'text/css' };
 
 (async () => {
   const b = await chromium.launch();
@@ -81,6 +81,10 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
     let dir = true; try { await p.goto(base, { timeout: 15000 }); } catch (e) { dir = false; }
     await p.waitForTimeout(600);
     check(dir && await p.$('#app') !== null, 'network off: the folder address opens too');
+    // the opening film was saved whole; a player asks for pieces of it, and they are cut from the saved copy
+    const film = await p.evaluate(async () => { try { const a = await fetch('welcome.mp4', { headers: { Range: 'bytes=0-99' } }), b = await fetch('welcome.mp4', { headers: { Range: 'bytes=1000-' } }), w = await fetch('welcome.mp4');
+      return { s1: a.status, n1: (await a.arrayBuffer()).byteLength, cr: a.headers.get('content-range'), s2: b.status, n2: (await b.arrayBuffer()).byteLength, n: (await w.arrayBuffer()).byteLength, ok: w.status }; } catch (e) { return { err: String(e) }; } });
+    check(film.s1 === 206 && film.n1 === 100 && /^bytes 0-99\/\d+$/.test(film.cr || '') && film.s2 === 206 && film.n2 === film.n - 1000 && film.ok === 200 && film.n > 1e6, 'network off: the opening film plays from the saved copy ' + JSON.stringify(film));
     await c.setOffline(false);
     await c.close();
   }

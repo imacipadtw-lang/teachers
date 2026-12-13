@@ -6,7 +6,7 @@
 
 | 檔案 | 用途 |
 |---|---|
-| `index.html` | 入口頁（四個連結＋學生 iPad 用的 QR code，`qr-lab.svg`）。**一打開先蓋滿整個畫面播歡迎影片** `welcome.mp4`（10 秒，1920×1080，由原檔放大＋輕微銳利化，`welcome.jpg` 是封面；角落標「AI 生成影片」，下方註明）：瀏覽器不准自動有聲播放時先靜音播，點一下（或 Enter／空白鍵／F）就從頭全螢幕＋有聲播放；播完自動收起並離開全螢幕，右下「略過」或 Esc 直接關；頁面上「▶ 再看一次歡迎影片」可以重播（115.12.13） |
+| `index.html` | 入口頁（四個連結＋學生 iPad 用的 QR code，`qr-lab.svg`）。**一打開先蓋滿整個畫面播歡迎影片** `welcome.mp4`（15 秒，1920×1080，由原檔放大＋輕微銳利化，和 `../lunch-box-lab/welcome.mp4` 是同一個檔；`welcome.jpg` 是封面；角落標「AI 生成影片」，下方註明）：瀏覽器不准自動有聲播放時先靜音播，點一下（或 Enter／空白鍵／F）就從頭全螢幕＋有聲播放；**播完金色蓋滿畫面，接到 Lunch Box Lab 首頁**（`toLab()`，在這個分頁記 `lbl.arrive`，那一頁不再播影片，只從金色打開）；右下「略過」或 Esc 留在入口頁；按「上一頁」回來不會再自動播；頁面上「▶ 再看一次歡迎影片」可以重播（115.12.13） |
 | `talk.html` | **說課簡報**（給來賓，15 頁）。**建置結果**：改 `talk.src.html` 後執行 `python3 build.py`。一直按 → 或空白鍵就能講完；第 7 頁把真的 Spin 開在簡報裡跑、第 4 頁播 AI 語音並畫出即時聲波、第 12 頁請來賓掃 QR code 玩 Party Menu、最後一頁粒子排出「謝謝聆聽」。按 `N` 開講稿視窗（同一台電腦會跟著換頁），手機直接開就是講稿。圖在 `talk-assets/`（四個教具的實際截圖） |
 | `class.html` | 上課簡報（中師後 20 分鐘，10 頁）。**建置結果，不要直接改**：改 `class.src.html` 後執行 `python3 build.py` |
 | `script.html` | 上課腳本（**書籤分頁、整頁不用下滑**）：16 個分頁，每一段按幾下、中師用**中文**說哪一句、哪幾句用英語、Ankita 做什麼；「單字」分頁 13 個字各有單字與整句的語音，「科技怎麼講」分頁是議課時的回答。**建置結果**：改 `make_script.py` 的 `STEPS`（中文台詞）或 `lines.json`（有音檔的英語）後執行 `python3 make_script.py` |
@@ -76,6 +76,8 @@
 - 要停用：把 `sw.js` 換成只取消登記自己的版本（寫在 `sw.js` 開頭的註解裡），並把 `make_offline.py` 從 `build.py`、`make_script.py` 拿掉。
 
 ## 測試
+`node diwali-party/tests/entry.js`（入口頁的影片：標示 AI 生成、略過留在入口頁、播完金色蓋滿畫面接到 Lunch Box Lab 首頁、那一頁從金色打開而且不再播一次、按上一頁回來不重播）。上課簡報每一頁右上角有 iPad 掃描用的 QR code（`#kq`，按 Q 放大；簡報裡開著遊戲時在下面那一列 `#lab-qr`），掃了是學生入口；第 5 頁多一步量詞（`tests/steps.js` 整節課 37 下）。
+
 `node diwali-party/tests/offline.js`（離線版：自己開一個小伺服器，按「存好離線版」後關掉網路，逐頁打開、發音引擎、聲音、字型；也檢查 `sw.js` 有沒有過期）。其他測試：在倉庫根目錄 `python3 -m http.server 8791 &`，再執行 `node diwali-party/tests/talk.js`（說課簡報：只按下一步走完 15 頁、文字不出界、教具真的在簡報裡轉、示範不寫進紀錄、QR、講稿同步；`SHOTS=資料夾` 會存每一頁的圖）、`node diwali-party/tests/script.js`（上課腳本：句子與音檔對得上、各尺寸整頁看得完、播放順序）與 `node diwali-party/tests/steps.js`（要 Playwright）：核對每一頁的步數、計時、要開哪一站，並只用「下一步」鍵從第 1 頁走到最後（一般與減少動態兩種模式），按鍵總數要等於 `script.html` 寫的 36 下。**簡報增減步驟時，`tests/steps.js` 的 `EXPECT` 和 `script.html` 的「按鍵」說明要一起改。**
 
 115.11.18 測過：10 頁在 1180×820、1366×768、1280×720、1920×1080 逐頁檢查無破版與錯誤；三個站在 iframe 內開啟並可操作；Lunch Box Lab 載不進來時 7 秒後出現說明與「再試一次／另開分頁」，恢復後可重試；計時器開始與重設；重新整理後回到原頁；`index.html`、`script.html`、`plan.html` 在 390 寬不左右捲動。**沒有在真的教室大螢幕與 iPad Safari 上測過。**

@@ -1,0 +1,16 @@
+/* Opening film (welcome.mp4) and the cut from its last frame into the home page.
+   The film covers the whole window; when it ends the camera dives into the silver plate the two teachers are holding,
+   the plate turns to gold, and the gold opens like an iris onto the party table, which is already spinning. */
+#intro{position:fixed;left:0;top:0;right:0;bottom:0;z-index:95;background:#000;overflow:hidden;display:block}
+#intro.clear{background:transparent}
+#intro video{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;background:#000;will-change:transform}
+#intro.clear video{display:none}
+#intro canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+#intro .in-b{position:absolute;bottom:max(20px,env(safe-area-inset-bottom,0px));height:52px;border-radius:999px;border:3px solid #24190A;padding:0 24px;font:800 18px/1 var(--display,system-ui);cursor:pointer;z-index:2}
+#intro #intro-snd{left:50%;transform:translateX(-50%);background:#F6CC5B;color:#24190A;box-shadow:0 5px 0 #24190A}
+#intro #intro-skip{right:max(20px,env(safe-area-inset-right,0px));background:#fff;color:#24190A}
+#intro .in-b:focus-visible{outline:4px solid #fff;outline-offset:3px}
+#intro .in-tag{position:absolute;top:max(16px,env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font:700 14px/1 var(--body,system-ui);letter-spacing:.06em;pointer-events:none;z-index:2}
+#intro.going .in-b,#intro.going .in-tag{display:none}
+body.intro-on{overflow:hidden}
+@media (max-width:720px){#intro .in-b{height:46px;font-size:15px;padding:0 16px}#intro #intro-snd{left:16px;transform:none}}

@@ -439,6 +439,42 @@ details.panel>summary{cursor:pointer;font-weight:800;font-size:18px}
 .pm-grid.need-india .pm-food.pm-india:not(.on){border-color:var(--egg);animation:pmcall 1s ease-in-out infinite}
 @keyframes pmcall{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 .pm-why{text-align:center;font-weight:700;color:var(--warn)}
+/* a small window in the middle of the screen: the Party Menu reminder, the big QR code */
+.popup{position:fixed;left:0;top:0;right:0;bottom:0;z-index:90;display:grid;place-items:center;padding:20px;background:rgba(29,20,10,.62)}
+.pp-card{background:var(--tray);color:var(--nori);border:5px solid var(--egg);border-radius:30px;padding:26px 30px 24px;width:min(560px,94vw);max-height:94vh;overflow:auto;text-align:center;box-shadow:0 26px 60px rgba(0,0,0,.4);display:flex;flex-direction:column;align-items:center;gap:14px;animation:ppin .3s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes ppin{from{transform:translateY(22px) scale(.92)}to{transform:none}}
+.pp-t{margin:0;font:800 clamp(26px,3.6vw,38px)/1.25 var(--display)}
+.pp-s{margin:0;font-weight:700;color:var(--muted);font-size:17px}
+.pp-foods{display:flex;justify-content:center;gap:clamp(10px,2.4vw,22px)}
+.pp-foods>span{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;font:800 18px/1.1 var(--display);padding:16px 12px 10px;border:3px solid var(--egg);border-radius:18px;background:#FFF8E1;min-width:92px;animation:pmcall 1s ease-in-out infinite}
+.pp-foods>span:nth-child(2){animation-delay:.15s}.pp-foods>span:nth-child(3){animation-delay:.3s}
+.pp-foods .ico-pp{width:72px}.pp-foods .emo.ico-pp{font-size:54px}
+.pp-foods .tag{position:absolute;top:-10px;left:50%;transform:translateX(-50%);font:800 10px/1.6 var(--body);letter-spacing:.06em;background:var(--egg);color:#24190A;border-radius:999px;padding:0 8px}
+.pp-ok{min-width:160px}
+.pp-qr .pp-card{width:min(640px,94vw);border-color:var(--nori)}
+.qr-big{background:#fff;border-radius:18px;padding:10px;width:min(46vh,78vw,460px);line-height:0;flex:none}
+.pp-side{display:flex;flex-direction:column;align-items:center;gap:14px;min-width:0}
+@media (orientation:landscape) and (min-width:700px){.pp-qr .pp-card{flex-direction:row;justify-content:center;gap:28px;width:min(900px,94vw);padding:22px 28px}.pp-qr .qr-big{width:min(78vh,46vw,560px)}.pp-qr .pp-side{flex:1 1 0;max-width:300px}.pp-qr .pp-t{font-size:clamp(24px,2.8vw,34px)}}
+.qr-big svg{width:100%;height:auto;display:block}
+.pp-url{margin:0;font:600 13px/1.3 ui-monospace,Menlo,Consolas,monospace;color:var(--muted);word-break:break-all;max-width:100%}
+@media (prefers-reduced-motion:reduce){.pp-card,.pp-foods>span{animation:none}}
+/* the QR code that hangs from the right end of the bar on every page, for iPads */
+.qrchip{position:relative;align-self:flex-start;flex:none;width:64px;height:36px;margin:0;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.qrchip .qr-card{position:absolute;right:0;top:-4px;width:64px;background:#fff;border:3px solid #3A1640;border-radius:12px;padding:4px 4px 2px;box-shadow:0 4px 0 rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;line-height:0;z-index:2}
+.qrchip svg{width:100%;height:auto;display:block}
+.qrchip .qr-lab{font:900 11px/1.5 var(--body);letter-spacing:.02em;color:#3A1640;white-space:nowrap}
+.qrchip:focus-visible .qr-card{outline:4px solid #fff;outline-offset:2px}
+@media (hover:hover){.qrchip:hover .qr-card{border-color:#F6CC5B;background:#FFF8E1}}
+/* room in the bar for the QR code: the links sit a little closer */
+@media (min-width:721px){.nav{gap:2px}.nav a{padding:6px 6px}.brand{font-size:18px}.bar-in{gap:10px}}
+.vhead{padding-right:76px}
+body.embedded .vhead{padding-right:0}
+@media (max-width:720px){.qrchip{width:46px}.qrchip .qr-card{width:46px;top:-2px;border-width:2px;border-radius:9px;padding:3px 3px 1px}.qrchip .qr-lab{font-size:9px}.vhead{padding-right:54px}}
+/* arriving from the entry page's film: the window stays gold until the iris opens (intro.js) */
+html.arriving body::before{content:"";position:fixed;left:0;top:0;right:0;bottom:0;z-index:94;background:radial-gradient(circle at 50% 50%,#FFF9E0,#FFDC72 30%,#F4A82C 70%,#D8780E)}
+.cx-mw{margin:2px 0 0;font:800 clamp(15px,2.2vw,19px)/1.3 var(--display);background:var(--warn-bg);color:#3D2A00;border-radius:999px;padding:4px 14px}
+.cx-mw b{color:var(--lacquer)}
+
 .pm-many{display:flex;gap:10px;justify-content:center;align-items:center}
 .pm-many .ico{width:clamp(56px,9vw,84px)}
 .pm-many .emo{font-size:48px}
@@ -447,6 +483,8 @@ details.panel>summary{cursor:pointer;font-weight:800;font-size:18px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 
+<script>/* came from the entry page's film: keep the window gold from the first paint (intro.js opens it) */
+try{var a=+sessionStorage.getItem('lbl.arrive');sessionStorage.removeItem('lbl.arrive');if(a&&Date.now()-a<20000&&(!location.hash||location.hash==='#home')){document.documentElement.className+=' arriving';setTimeout(function(){document.documentElement.classList.remove('arriving');},7000);}}catch(e){}</script>
 <header class="bar"><div class="bar-in">
   <a class="brand" href="#home"><span class="medal"><span class="coin" aria-hidden="true"><i class="cn-e"></i><i class="cn-e"></i><i class="cn-e"></i><i class="cn-e"></i><i class="cn-f"></i><i class="cn-b"></i></span><span class="medal-tag"><span class="mt-go">回到首頁</span><span class="mt-here">土城國小</span></span></span><span class="brand-t">Lunch Box Lab</span></a>
   <nav class="nav" id="nav">
@@ -455,6 +493,7 @@ details.panel>summary{cursor:pointer;font-weight:800;font-size:18px}
   </nav>
   <a class="mini" id="mini" href="#teacher" hidden></a>
   <button class="mute" id="mute" aria-label="關閉聲音" title="聲音開關">🔊</button>
+  <button class="qrchip" id="qrchip" type="button" aria-label="iPad 掃我（QR code，點一下放大）" title="iPad 掃我（點一下放大）" hidden><span class="qr-card"><span id="qr-mini"></span><span class="qr-lab">iPad 掃我</span></span></button>
 </div></header>
 <main id="app"></main>
 
@@ -464,6 +503,8 @@ details.panel>summary{cursor:pointer;font-weight:800;font-size:18px}
 <!--FIT-->
 <!--PACK3D-->
 <!--SPEED3D-->
+<!--INTRO-->
+<!--QRLIB-->
 <script>
 (function(){
 'use strict';
@@ -525,7 +566,8 @@ const S=load();
 if(S.example){S.words=DEFAULT_WORDS.map(w=>({...w}));S.example=false;S.boxes={};S.post={};save();}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 /* Wordwall assignment link: the one saved in the lesson site's teacher settings on this device, else the default */
-function wwLink(){try{const o=JSON.parse(localStorage.getItem('dp.links')||'{}');if(o&&/^https:\/\/([a-z0-9-]+\.)*wordwall\.net\//i.test(o.w||''))return o.w;}catch(e){}return 'https://wordwall.net/play/125078/397/409?wwmethod=link';}
+const WW_DEFAULT='https://wordwall.net/play/125078/397/409?wwmethod=link';
+function wwLink(){try{const o=JSON.parse(localStorage.getItem('dp.links')||'{}')||{},w=o.w||o.wordwall||'';if(/^https:\/\/([a-z0-9-]+\.)*wordwall\.net\//i.test(w))return w;}catch(e){}return WW_DEFAULT;}
 /* seat names: typed in by the teacher and kept only in this browser (never in this file, never uploaded) */
 const NAMES_KEY='lunchboxlab.names.v1';
 const cleanName=v=>String(v??'').replace(/[<>&"'`\\\s]/g,'').slice(0,6);
@@ -598,6 +640,35 @@ function setFace(container,w,mouth){try{const el=container.querySelector('.ico,.
   el.outerHTML=pic(w,el.className.match(/ico-(\w+)/)[1],{mouth});}catch(e){}}
 const STAMPS=[['catch','Catch','fish','🎧'],['party','Party Menu','samosa','🎉'],['pack','Pack the Box','box','🍱'],['impostor','Impostor','samosa','🕵️'],['build','Build It','hamburger','🧱'],['check','Check','egg','✅']];
 function toast(t){try{const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600);}catch(e){}}
+/* a small window in the middle of the screen; one at a time; Enter, Space, Esc or a tap outside closes it */
+function popup(inner,kind,label,okText){
+  closePopup();const last=document.activeElement,d=document.createElement('div');d.className='popup '+(kind||'');d.id='popup';
+  const ok=`<button class="btn primary big pp-ok" id="pp-ok" type="button">${esc(okText||'好')}</button>`;
+  d.innerHTML=`<div class="pp-card" role="${kind==='pp-warn'?'alertdialog':'dialog'}" aria-modal="true" aria-label="${esc(label)}">${inner.includes('<!--ok-->')?inner.replace('<!--ok-->',ok):inner+ok}</div>`;
+  document.body.appendChild(d);
+  const key=e=>{if(e.key==='Escape'||e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();close();}else if(e.key==='Tab'){e.preventDefault();try{d.querySelector('#pp-ok').focus();}catch(err){}}else e.stopPropagation();};
+  const close=()=>{removeEventListener('keydown',key,true);d.remove();try{if(last&&last.isConnected)last.focus();}catch(e){}};
+  addEventListener('keydown',key,true);d.addEventListener('click',e=>{if(e.target===d)close();});d.querySelector('#pp-ok').onclick=close;d._close=close;
+  try{d.querySelector('#pp-ok').focus();}catch(e){}
+}
+function closePopup(){const d=document.getElementById('popup');if(d&&d._close)d._close();}
+/* the QR code on every page, for iPads.  A game page gives that page; the other pages give the pupils' entry page
+   (with this device's Wordwall link and seat names, the same link as the QR code on the lesson's entry page). */
+const SITE='https://imacipadtw-lang.github.io/teachers/',QR_PAGES=['spin','impostor','party','speed','catch','pack','build','check','card'];
+const qrMemo={};
+function qrSvg(text){if(qrMemo[text])return qrMemo[text];try{const q=new QRCode(document.createElement('div'),{text,width:64,height:64,correctLevel:QRCode.CorrectLevel.M}),m=q._oQRCode,n=m.getModuleCount();let d='';
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(m.isDark(r,c))d+=`M${c+2} ${r+2}h1v1h-1z`;
+  return qrMemo[text]=`<svg viewBox="0 0 ${n+4} ${n+4}" shape-rendering="crispEdges" aria-hidden="true"><rect width="${n+4}" height="${n+4}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;}catch(e){return '';}}
+function qrTarget(){
+  if(QR_PAGES.includes(curView)){const a=$('#nav a[href="#'+curView+'"]');return {url:SITE+'lunch-box-lab/#'+curView,what:(a?a.textContent.trim():curView)+'（這一頁）'};}
+  let u=SITE+'diwali-party/kids.html';const h=[];
+  try{const o=JSON.parse(localStorage.getItem('dp.links')||'{}')||{},w=o.wordwall||o.w||'';if(/^https:\/\/([a-z0-9-]+\.)*wordwall\.net\//i.test(w)&&w!==WW_DEFAULT)h.push('w='+encodeURIComponent(w));}catch(e){}
+  try{const a=[1,2,3,4,5,6].map(n=>fullNameOf(n).replace(/[\s,]/g,''));if(a.some(Boolean)){const by=new TextEncoder().encode(a.join(','));let bin='';by.forEach(b=>bin+=String.fromCharCode(b));h.push('n='+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''));}}catch(e){}
+  return {url:u+(h.length?'#'+h.join('&'):''),what:'學生入口',list:'1 Wordwall<br>2 Party Menu<br>3 錄音站'};
+}
+function paintQr(){const b=$('#qrchip');if(!b)return;const svg=window.QRCode?qrSvg(qrTarget().url):'';if(!svg){b.hidden=true;return;}b.hidden=false;$('#qr-mini').innerHTML=svg;}
+function qrBox(){const t=qrTarget(),svg=qrSvg(t.url);if(!svg)return;
+  popup(`<div class="qr-big" role="img" aria-label="QR code：${esc(t.what)}">${svg}</div><div class="pp-side"><p class="pp-t">用 iPad 的相機<br>掃這裡</p><p class="pp-s">會打開：${esc(t.what)}${t.list?'<br>'+t.list:''}</p><p class="pp-url">${esc(t.url.split('#')[0])}${t.url.includes('#')?'#…':''}</p><!--ok--></div>`,'pp-qr','iPad 掃描用的 QR code','關閉');}
 function stamp(k){if(S.stamps[k])return;S.stamps[k]=1;save();const n=Object.keys(S.stamps).length;const st=STAMPS.find(x=>x[0]===k)||[k,k,'box','🏅'];toast(`🏅 新印章：${st[1]}！（${n}/${STAMPS.length}）`);
   try{if(window.ANIME&&ANIME.stamp)ANIME.stamp({name:st[1],html:tile(st[2],st[3]),n,total:STAMPS.length});}catch(e){}}
 function confetti(n=150){
@@ -623,8 +694,11 @@ function countFx(w){
   return `<div class="cx cx-no" role="img" aria-label="${esc(en)} 只能說多或少，不能一個一個數，所以不加 s">
     <div class="cx-row">${[['a','一點點'],['b','一些'],['c','很多']].map(([c,t])=>it('cx-'+c,`<b class="cx-amt">${t}</b>`)).join('')}<span class="cx-q">1？2？</span></div>
     <p class="cx-word"><span>${esc(en)}</span><i class="cx-s cx-off">s</i></p>
-    <p class="cx-cap">只能說多還是少，<b>數不出來</b></p></div>`;
+    <p class="cx-cap">只能說多還是少，<b>數不出來</b></p>${measureOf(w)?`<p class="cx-mw">要數，就加量詞：a <b>${measureOf(w)[0]}</b> of ${esc(en)} 一<b>${measureOf(w)[1]}</b>${measureOf(w)[2]}</p>`:''}</div>`;
 }
+/* things you cannot count get a measure word when you do want to count them (a bowl of rice, two bowls of rice) */
+const MEASURE={rice:['bowl','碗','飯'],cream:['cup','杯','奶油'],cake:['piece','塊','蛋糕'],fish:['piece','塊','魚'],chicken:['piece','塊','雞肉'],naan:['piece','片','烤餅'],curry:['bowl','碗','咖哩']};
+const measureOf=w=>MEASURE[(w.en||'').trim().toLowerCase()]||null;
 const countSfx=w=>{if(w.count)tone([[660,.25,.12],[784,.55,.12],[988,.85,.2]]);else tone([[330,.3,.18,'triangle',.14],[262,.5,.26,'triangle',.12]]);};
 const rule=w=>w.count?`${esc(w.en)} 數得出來，要說 <b>${esc(form(w))}</b>（${suffix(w)==='複數'?'用複數':'加 '+suffix(w)}）。`:`${esc(w.en)} 數不出來，不加 a／an，也不加 -s。`;
 const oldBrowser=!(window.CSS&&CSS.supports&&CSS.supports('aspect-ratio','1')&&CSS.supports('gap','1px'));
@@ -877,7 +951,7 @@ function spin(){
   const spinNote=()=>{const f=SPIN_TUNE[spinNoteI++%SPIN_TUNE.length];tone([[f,0,.34,'sine',.15],[f*2,0,.16,'triangle',.045],[f*3,0,.07,'sine',.018]]);};
   const goSpin=()=>{if(!$('#sp-go').disabled)$('#sp-go').click();};
   const buildWheel=()=>{const ws=words(),el=$('#sp-table'),H=window.LBLHome;if(!el||!H||!H.table){table=null;return;}
-    table=H.table(el,{items:ws.map(w=>pic(w,'tt')),reduce,animOn:()=>{try{const A=window.ANIME;return !(A&&A.isOn&&!A.isOn());}catch(e){return true;}},tick:spinNote,turns:1,dur:2600,onFlick:goSpin,topId:'sp-wheel',
+    table=H.table(el,{items:ws.map(w=>pic(w,'tt')),reduce,animOn:()=>{try{const A=window.ANIME;return !(A&&A.isOn&&!A.isOn());}catch(e){return true;}},tick:spinNote,turns:2,dur:3600,onFlick:goSpin,topId:'sp-wheel',
       extra:'<button class="hub" id="sp-hub" aria-label="GO，轉一轉">GO</button>'});
     const hub=$('#sp-hub');if(hub)hub.onclick=goSpin;};
   /* turn the table so that word #idx stops in front; ticks once per place that goes past */
@@ -1080,6 +1154,9 @@ function party(){
   const sentence=w=>`I want some ${form(w)}.`;
   let group=(S.party&&S.party.group)||'';
   let chosen=[],k=0,first=0,missed=false;
+  /* three foods and none from India: say so in a window, with the three foods from India to look at */
+  const needIndiaBox=()=>{tone([[659,0,.16,'sine',.14],[523,.16,.26,'sine',.14]]);
+    popup(`<p class="pp-t">請至少選一種印度食物</p><div class="pp-foods">${ws.filter(fromIndia).map(w=>`<span><i class="tag">INDIA</i>${pic(w,'pp')}${esc(w.en)}</span>`).join('')}</div>`,'pp-warn','請至少選一種印度食物','好');};
   const plate=()=>`<div class="lunchbox"><div class="lb-in">${[0,1,2].map(i=>`<div class="pslot ${chosen[i]?'filled':''}">${chosen[i]?pic(chosen[i],'slot'):`<span class="n">${i+1}</span>`}</div>`).join('')}</div></div>`;
   const pickView=()=>{
     clearView();
@@ -1097,8 +1174,9 @@ function party(){
     $$('.seg [data-g]').forEach(b=>b.onclick=()=>{group=b.dataset.g;pickView();});
     $$('.pm-food').forEach(b=>b.onclick=()=>{const w=ws[+b.dataset.i];
       if(chosen.includes(w)){chosen=chosen.filter(x=>x!==w);pickView();return;}
-      if(chosen.length>=3){sfx.bad();$('#pm-msg').textContent=hasIndia?'已經 3 種了。先點掉一種，再換別的。':'已經 3 種了，可是還少一種印度食物。先點掉一種，再選有 INDIA 標籤的。';return;}
-      chosen=[...chosen,w];stopVoice();say(w.en);pickView();});
+      if(chosen.length>=3){sfx.bad();$('#pm-msg').textContent=hasIndia?'已經 3 種了。先點掉一種，再換別的。':'已經 3 種了，可是還少一種印度食物。先點掉一種，再選有 INDIA 標籤的。';if(!hasIndia)needIndiaBox();return;}
+      chosen=[...chosen,w];stopVoice();say(w.en);pickView();
+      if(chosen.length===3&&needIndia&&!chosen.some(fromIndia))needIndiaBox();});
     $('#pm-next').onclick=()=>{k=0;first=0;formView();};
   };
   const formView=()=>{
@@ -1710,13 +1788,13 @@ function guide(){
 /* ---------- router ---------- */
 const VIEWS={home,spin,catch:catchView,party,pack,speed,impostor,build,check,card,teacher,words:wordsView,guide,evidence};
 function route(){
-  clearView();stopVoice();viewKeys=null;
+  clearView();stopVoice();viewKeys=null;closePopup();
   let name=(location.hash||'#home').slice(1);if(!Object.prototype.hasOwnProperty.call(VIEWS,name))name='home';
   curView=name;document.body.dataset.view=name;if(!['spin','teacher','speed'].includes(name))keepAwake(false);
   $$('#nav a').forEach(a=>{const on=a.getAttribute('href')==='#'+name;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   app.classList.toggle('is-home',name==='home');document.body.classList.toggle('at-home',name==='home');
   if(stationOf(name))lightLamp(name,false,true);
-  VIEWS[name]();paintTimer();window.scrollTo(0,0);
+  VIEWS[name]();paintTimer();paintQr();window.scrollTo(0,0);
   const vw=app.querySelector('.view');if(vw)vw.classList.add('enter');
   const act=$('#nav a.on'),nv=$('#nav');if(act&&nv)nv.scrollLeft=Math.max(0,act.offsetLeft-(nv.clientWidth-act.offsetWidth)/2);
 }
@@ -1740,7 +1818,22 @@ try{if('serviceWorker' in navigator&&(ON_PAGES||/^(localhost|127\.0\.0\.1)$/.tes
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__lblInstall=e;});
 addEventListener('hashchange',route);
 if(T.running){syncTimer();if(T.running)startTicking();}
+$('#qrchip').onclick=qrBox;
 route();
+/* the opening film (welcome.mp4), then the cut into the home page: only when the home page is opened fresh, in its own
+   window, from the site or a local server.  Coming from the entry page's film, only the second half of the cut. */
+(function(){try{
+  const I=window.LBLIntro;if(!I)return;
+  const hooks={tone,onReveal:on=>{try{if(on&&window.LBLHome&&LBLHome.whirl)LBLHome.whirl(1150);}catch(e){}}};
+  if(document.documentElement.classList.contains('arriving')){I.arrive(hooks);return;}
+  if((location.hash&&location.hash!=='#home')||window.LBL_INTRO===false)return;
+  if(navigator.webdriver&&window.LBL_INTRO!==true)return;
+  let framed=false;try{framed=window.self!==window.top;}catch(e){framed=true;}
+  if(framed||IS_FILE)return;
+  const nav=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{};
+  if(nav.type==='back_forward')return;
+  I.start(Object.assign({src:'welcome.mp4',poster:'welcome.jpg'},hooks));
+}catch(e){}})();
 })();
 </script>
 

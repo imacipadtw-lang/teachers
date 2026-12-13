@@ -49,6 +49,14 @@ a{color:var(--gold)}
 #qrbox img,#qrbox canvas{width:260px!important;height:260px!important;display:block}
 #intro{position:fixed;inset:0;z-index:50;background:#000;display:flex;align-items:center;justify-content:center;transition:opacity .6s}
 #intro.out{opacity:0;pointer-events:none}
+/* 影片播完：金色從老師手上的銀盤長出來蓋滿畫面，接著換到 Lunch Box Lab 首頁（那一頁從同一片金色打開） */
+#intro{overflow:hidden}
+#gold{position:absolute;left:0;top:0;right:0;bottom:0;z-index:3;background:radial-gradient(circle at 50% 50%,#FFF9E0,#FFDC72 30%,#F4A82C 70%,#D8780E);clip-path:circle(0 at var(--gx,41.5%) var(--gy,72.5%));transition:clip-path .95s cubic-bezier(.7,0,.85,.55)}
+#gold.go{clip-path:circle(150% at var(--gx,41.5%) var(--gy,72.5%))}
+#intro video{transition:transform .95s cubic-bezier(.7,0,.85,.55)}
+#intro.dive video{transform:scale(4.2) rotate(8deg)}
+#intro.dive .ib,#intro.dive .aitag{display:none}
+@media (prefers-reduced-motion:reduce){#gold,#intro video{transition:none}}
 #intro video{width:100%;height:100%;object-fit:contain;background:#000}
 #intro .aitag{position:absolute;top:max(16px,env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font:700 14px/1 var(--f);letter-spacing:.06em;pointer-events:none}
 .replaynote{margin:-12px 0 22px;font-size:14px;color:var(--mut)}
@@ -70,7 +78,7 @@ a{color:var(--gold)}
 <h1>Food for Ankita's <em>Diwali Party</em></h1>
 <p class="lede">Ankita 主教前 20 分鐘，中師主教後 20 分鐘。大螢幕只開「上課簡報」一個網頁，學生的 iPad 開「學生入口」。用到 Wordwall 和自己做的 Lunch Box Lab、錄音站。</p>
 <button class="replay" id="replay" type="button">▶ 再看一次歡迎影片</button>
-<p class="replaynote">歡迎影片為 AI 生成。</p>
+<p class="replaynote">歡迎影片為 AI 生成。播完會接到 Lunch Box Lab 首頁；按「略過」就留在這一頁。</p>
 <div class="grid">
  <a class="card" href="talk.html"><i>上課前・說課</i><b>說課簡報</b><span>給來賓看的 15 頁。只要一直按 → 或空白鍵；教具會直接在簡報裡跑，最後請來賓掃 QR code 自己玩一次。在簡報按 N 可以開講稿視窗，用手機開這一頁則直接是講稿。</span><u>打開說課簡報 →</u></a>
  <a class="card main" href="class.html"><i>大螢幕</i><b>上課簡報</b><span>中師的後 20 分鐘。一直按「下一步」就好，Spin、Impostor、Speed Round 會直接在簡報裡打開；計時器和課堂時間都在畫面上。</span><u>打開簡報 →</u></a>
@@ -143,12 +151,24 @@ a{color:var(--gold)}
  function full(){snd.style.display='none';fs();v.muted=false;v.currentTime=0;var p=v.play();if(p&&p.catch)p.catch(function(){});}
  function open(){o.classList.remove('out');full();}
  /* 打開就先試著有聲播放；瀏覽器不准就靜音播放，等點一下再全螢幕＋開聲音 */
- v.muted=false;var p=v.play();
- if(p&&p.then)p.then(function(){snd.textContent='⛶ 點一下：全螢幕';},function(){v.muted=true;v.play().catch(function(){});});
+ /* 按「上一頁」回來的時候不再自動播（不然播完又會被帶去 Lunch Box Lab） */
+ var back=false;try{back=(performance.getEntriesByType('navigation')[0]||{}).type==='back_forward';}catch(e){}
+ if(back){close();}else{v.muted=false;var p=v.play();
+ if(p&&p.then)p.then(function(){snd.textContent='⛶ 點一下：全螢幕';},function(){v.muted=true;v.play().catch(function(){});});}
  o.addEventListener('click',function(e){if(e.target.id==='skip')return;full();});
  document.getElementById('skip').onclick=function(e){e.stopPropagation();close();};
  document.getElementById('replay').onclick=open;
- v.addEventListener('ended',function(){setTimeout(close,600);});
+ /* 播完：接進 Lunch Box Lab 首頁。先記下「剛看完影片」（只記在這個分頁），那一頁就不再播一次影片，只做從金色打開的後半段 */
+ function toLab(){if(o.classList.contains('out')||o.classList.contains('dive'))return;
+  try{sessionStorage.setItem('lbl.arrive',String(Date.now()));}catch(e){}
+  var W=v.clientWidth||innerWidth,H=v.clientHeight||innerHeight,vw=v.videoWidth||16,vh=v.videoHeight||9,k=Math.min(W/vw,H/vh),x=(W-vw*k)/2+vw*k*.415,y=(H-vh*k)/2+vh*k*.725;
+  var g=document.createElement('div');g.id='gold';g.style.setProperty('--gx',x+'px');g.style.setProperty('--gy',y+'px');o.appendChild(g);v.style.transformOrigin=x+'px '+y+'px';
+  var still=false;try{still=matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
+  requestAnimationFrame(function(){requestAnimationFrame(function(){g.classList.add('go');o.classList.add('dive');});});
+  setTimeout(function(){location.href='../lunch-box-lab/#home';},still?60:1050);}
+ v.addEventListener('ended',toLab);
+ /* 按上一頁回到這裡時，把金色拿掉、影片收起來，直接看到這一頁 */
+ addEventListener('pageshow',function(e){var g=document.getElementById('gold');if(g){g.remove();o.classList.remove('dive');v.style.transform='';close();}});
  v.addEventListener('error',function(){close();});
  document.addEventListener('keydown',function(e){if(o.classList.contains('out'))return;if(e.key==='Escape')close();else if(e.key==='Enter'||e.key===' '||e.key==='f'||e.key==='F'){e.preventDefault();full();}});
 })();
