@@ -2259,6 +2259,199 @@ body.fit .pk-side .btn{min-height:44px}
   window.LBLPack = { stage };
 })();
 </script>
+<style>/* Speed Round: the festival night stage */
+/* Speed Round: the festival night stage (speed3d.js draws it; the game stays in app.html).
+   Always a night scene, in light and dark theme alike, so the colours are fixed here. */
+.speedstage.s3d{background-color:#2C0C3A;border-color:#F1B63A;color:#FFF3C4;overflow:hidden;isolation:isolate}
+.speedstage.s3d>*{position:relative;z-index:1}
+.speedstage.s3d .frame{color:#FFF3C4;text-shadow:0 2px 0 rgba(0,0,0,.45)}
+.speedstage.s3d .seatbadge{background:#FFC83D;color:#2C0C3A;box-shadow:0 4px 0 #9A5D0C;display:inline-block}
+.speedstage.s3d .rbg{stroke:rgba(255,255,255,.2)}
+.speedstage.s3d .rfg{stroke:#FFC83D}
+.speedstage.s3d .rfg.low{stroke:#FF7A5C}
+.speedstage.s3d .ringwrap span{color:#FFF3C4}
+
+/* the sky behind everything: dusk, stars, a soft spotlight on the tray */
+.speedstage.s3d>.s3-sky{position:absolute;z-index:0;top:0;left:0;right:0;bottom:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 46% 58% at 50% 46%,rgba(255,214,120,.24),rgba(255,214,120,0) 70%),
+    radial-gradient(1.5px 1.5px at 12% 22%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 27% 9%,#fff 50%,transparent 51%),
+    radial-gradient(2px 2px at 71% 14%,#FFE9A8 50%,transparent 51%),radial-gradient(1.5px 1.5px at 88% 27%,#fff 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 6% 52%,#FFE9A8 50%,transparent 51%),radial-gradient(1.5px 1.5px at 94% 55%,#fff 50%,transparent 51%),
+    linear-gradient(180deg,#1B0B33 0%,#3A1150 58%,#6A1E4E 100%)}
+.s3-wire{position:absolute;top:0;left:0;right:0;height:clamp(26px,7%,44px)}
+.s3-wire svg{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
+.s3-wire i{position:absolute;width:clamp(7px,1.3vh,11px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-20%);box-shadow:0 0 8px currentColor;animation:s3-twinkle 2.4s ease-in-out infinite}
+.s3-wire i:nth-of-type(3n){animation-delay:-.8s}
+.s3-wire i:nth-of-type(3n+1){animation-delay:-1.6s}
+@keyframes s3-twinkle{50%{opacity:.35}}
+
+/* six lamps, one for each seat: A 組 on the left (1, 3, 5), B 組 on the right (2, 4, 6) */
+.s3-lamps{position:absolute;bottom:6px;display:flex;gap:clamp(2px,.8vw,8px);align-items:flex-end}
+.s3-lamps.a{left:10px}
+.s3-lamps.b{right:10px}
+.s3-lamp{position:relative;height:clamp(50px,10vh,90px);aspect-ratio:40/58;display:block;transform-origin:50% 100%}
+body.fit .speedv .s3-lamp{height:clamp(44px,calc(var(--fh)*.11),92px)}
+.s3-lamp svg{width:100%;height:100%;display:block;overflow:visible}
+.s3-lamp .fl{opacity:0;transform-origin:20px 30px;transform:scale(.2);transition:opacity .35s,transform .45s cubic-bezier(.2,1.6,.4,1)}
+.s3-lamp.on .fl{opacity:1;transform:scale(calc(.72 + var(--g,0)*.14))}
+.s3-lamp.on .fl2{animation:s3-flick 1.1s ease-in-out infinite alternate}
+.s3-lamp .gl{opacity:0;transition:opacity .4s}
+.s3-lamp.on .gl{opacity:.55}
+.s3-lamp.off{opacity:.3}
+.s3-lamp.now{animation:s3-now .7s ease-in-out infinite alternate}
+.s3-lamp.dance{animation:s3-dance .5s ease-in-out 6 alternate}
+@keyframes s3-flick{from{transform:scale(1,1) rotate(-3deg)}to{transform:scale(.92,1.1) rotate(3deg)}}
+@keyframes s3-now{to{transform:translateY(-12%) scale(1.08);filter:drop-shadow(0 0 8px #FFE58A)}}
+@keyframes s3-dance{to{transform:translateY(-22%) rotate(8deg)}}
+
+/* the turning brass tray the food stands on (a flat disc, tipped back) */
+.s3-plate{position:relative;display:grid;place-items:center}
+.s3-plate>.stage-pic{position:relative;z-index:1}
+.s3-disc{position:absolute;z-index:0;left:50%;top:86%;width:136%;aspect-ratio:1;border-radius:50%;
+  transform:translate(-50%,-50%) rotateX(74deg);box-shadow:0 22px 0 #8A5A10,0 60px 40px rgba(0,0,0,.5)}
+.s3-spin,.s3-disc svg{width:100%;height:100%;display:block;border-radius:50%}
+.s3-disc svg{animation:s3-turn 26s linear infinite}
+@keyframes s3-turn{to{transform:rotate(360deg)}}
+.s3-disc.no{animation:s3-wob .5s ease-in-out}
+@keyframes s3-wob{25%{transform:translate(-53%,-50%) rotateX(74deg)}75%{transform:translate(-47%,-50%) rotateX(74deg)}}
+
+/* the seat badge rolls over like a drum when a seat is drawn */
+.speedstage.s3d{perspective:900px}
+.seatbadge.s3-roll{animation:s3-roll .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes s3-roll{from{transform:rotateX(-720deg) scale(.7)}to{transform:rotateX(0) scale(1)}}
+
+/* the spark at the end of the clock ring */
+.s3-sparkarm{position:absolute;top:0;left:0;right:0;bottom:0;transition:transform .25s linear;pointer-events:none}
+.s3-sparkarm i{position:absolute;left:50%;top:6%;width:16%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);
+  background:radial-gradient(circle,#fff 0 28%,#FFE58A 30% 55%,rgba(255,200,61,0) 72%);animation:s3-spark .28s linear infinite alternate}
+.s3-sparkarm.idle i{opacity:0}
+@keyframes s3-spark{to{transform:translate(-50%,-50%) scale(1.5) rotate(40deg)}}
+.ringwrap.s3-out{animation:s3-out .5s ease-in-out 2}
+@keyframes s3-out{50%{transform:scale(1.14);filter:drop-shadow(0 0 10px #FF7A5C)}}
+
+/* fireworks */
+.s3-fx{position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden}
+.s3-p{position:absolute;width:9px;height:9px;border-radius:50%;box-shadow:0 0 8px currentColor;will-change:transform,opacity}
+.s3-p.rk{width:6px;height:16px;border-radius:3px}
+.speedstage.s3d>.s3-ribbon{position:absolute;z-index:2;left:50%;top:17%;transform:translate(-50%,-50%);white-space:nowrap;
+  font:800 clamp(22px,4.4vw,44px) var(--display);color:#2C0C3A;background:#FFC83D;border:4px solid #FFF3C4;border-radius:999px;padding:4px 26px;
+  box-shadow:0 6px 0 #9A5D0C;animation:s3-rib 3.4s ease-in-out both}
+@keyframes s3-rib{0%{transform:translate(-50%,-50%) scale(0) rotate(-8deg)}12%,88%{transform:translate(-50%,-50%) scale(1) rotate(-2deg)}100%{transform:translate(-50%,-50%) scale(0)}}
+
+/* when motion is switched off, nothing keeps moving */
+.speedstage.s3-still .s3-wire i,.speedstage.s3-still .s3-disc svg,.speedstage.s3-still .s3-lamp,.speedstage.s3-still .s3-lamp .fl2,
+.speedstage.s3-still .s3-sparkarm i,.speedstage.s3-still .seatbadge,.speedstage.s3-still .ringwrap,.speedstage.s3-still .s3-disc{animation:none}
+.speedstage.s3-still .s3-ribbon{animation:none}
+</style>
+<script>/* Speed Round: the festival night stage.
+   LBLSpeed.stage(el, o) dresses the stage that app.html's speed() has already drawn:
+     - a dusk sky with a string of lights, and six oil lamps, one for each seat (A 組 left: 1, 3, 5; B 組 right: 2, 4, 6).
+       A lamp is lit once that pupil has had a turn, and burns taller with every right answer: the round's goal
+       ("everyone speaks at least once") is the row of lamps all lit;
+     - a brass tray, tipped back, that turns under the food and spins when a seat is drawn;
+     - the seat badge rolls over like a drum, a spark runs round the clock ring, a right answer sends a rocket up from
+       that pupil's lamp, and when the last lamp is lit the whole sky goes off.
+   The game itself (who is drawn, the sentence, the points, the voice) stays in app.html; this file only draws and moves things.
+   o: { motion(): may things move, later(fn, ms): a timer the page clears, win(): the fanfare }
+   No picture files and no library: SVG and CSS made here. */
+(function () {
+  'use strict';
+  const WARM = ['#FFC83D', '#FF7A5C', '#FFE58A', '#FF9F1C'], COOL = ['#6FD3FF', '#7CF0C8', '#C9B6FF', '#9EC5FF'];
+  const DEFS = '<svg width="0" height="0" style="position:absolute" focusable="false"><defs>' +
+    '<radialGradient id="s3-glow"><stop offset="0" stop-color="#FFE58A" stop-opacity=".9"/><stop offset="1" stop-color="#FFE58A" stop-opacity="0"/></radialGradient>' +
+    '<linearGradient id="s3-flame" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF3A6"/><stop offset=".55" stop-color="#FFB42A"/><stop offset="1" stop-color="#F0551E"/></linearGradient>' +
+    '<linearGradient id="s3-clay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D8703A"/><stop offset="1" stop-color="#8E3A16"/></linearGradient>' +
+    '<radialGradient id="s3-brass" cx="34%" cy="28%" r="85%"><stop offset="0" stop-color="#FFF3C4"/><stop offset=".5" stop-color="#F1B63A"/><stop offset="1" stop-color="#9A5D0C"/></radialGradient>' +
+    '</defs></svg>';
+  /* the string of lights: a wire that sags, and a bulb every so often along it */
+  const WIRE = (() => {
+    let s = '<div class="s3-wire"><svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false"><path d="M0 10Q50 150 100 10" fill="none" stroke="#C9A45A" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>';
+    const cols = ['#FFC83D', '#FF7A5C', '#6FD3FF', '#7CF0C8', '#FFE58A', '#C9B6FF'];
+    for (let i = 0; i < 13; i++) { const t = (i + .5) / 13; s += `<i style="left:${(100 * t).toFixed(1)}%;top:${(10 + 280 * t * (1 - t)).toFixed(1)}%;background:${cols[i % 6]};color:${cols[i % 6]}"></i>`; }
+    return s + '</div>';
+  })();
+  const LAMP = n => `<span class="s3-lamp" data-n="${n}"><svg viewBox="0 0 40 58" focusable="false"><ellipse class="gl" cx="20" cy="22" rx="19" ry="21" fill="url(#s3-glow)"/>` +
+    '<g class="fl"><path class="fl2" style="transform-origin:20px 30px" d="M20 4c7 9 9 14 9 19a9 9 0 0 1-18 0c0-5 2-10 9-19z" fill="url(#s3-flame)"/><path d="M20 15c3 4 4 7 4 9a4 4 0 0 1-8 0c0-2 1-5 4-9z" fill="#FFF6C9"/></g>' +
+    '<path d="M3 34h34c0 11-7 17-17 17S3 45 3 34z" fill="url(#s3-clay)"/><ellipse cx="20" cy="34" rx="17" ry="4" fill="#7A2E12"/><ellipse cx="20" cy="34" rx="13" ry="2.4" fill="#F1B63A"/>' +
+    `<text x="20" y="47" text-anchor="middle" font-size="11" font-weight="800" fill="#FFF3C4">${n}</text></svg></span>`;
+  /* the tray: a rangoli painted on brass */
+  const DISC = (() => {
+    let s = '<svg viewBox="-100 -100 200 200" focusable="false"><circle r="100" fill="url(#s3-brass)"/><circle r="90" fill="#3A1150"/><circle r="82" fill="none" stroke="#FFD98A" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/>';
+    const cols = ['#FF7A5C', '#FFC83D', '#6FD3FF', '#7CF0C8'];
+    for (let i = 0; i < 12; i++) s += `<path transform="rotate(${i * 30})" d="M0 -74C13 -56 13 -40 0 -26C-13 -40 -13 -56 0 -74z" fill="${cols[i % 4]}" stroke="#FFF3C4" stroke-width="1.5"/>`;
+    for (let i = 0; i < 12; i++) s += `<circle transform="rotate(${i * 30 + 15})" cx="0" cy="-58" r="4" fill="#FFF3C4"/>`;
+    return s + '<circle r="22" fill="url(#s3-brass)"/><circle r="12" fill="#B23A28"/></svg>';
+  })();
+  const restart = (n, c) => { if (!n) return; n.classList.remove(c); void n.offsetWidth; n.classList.add(c); };
+
+  function stage(el, o) {
+    o = o || {};
+    const motion = () => !o.motion || !!o.motion(), later = o.later || ((f, ms) => setTimeout(f, ms));
+    el.classList.add('s3d');
+    const sky = document.createElement('div'); sky.className = 's3-sky'; sky.setAttribute('aria-hidden', 'true');
+    sky.innerHTML = DEFS + WIRE + '<div class="s3-fx"></div><div class="s3-lamps a">' + [1, 3, 5].map(LAMP).join('') + '</div><div class="s3-lamps b">' + [2, 4, 6].map(LAMP).join('') + '</div>';
+    el.insertBefore(sky, el.firstChild);
+    const fx = sky.querySelector('.s3-fx'), lampEls = Array.from(sky.querySelectorAll('.s3-lamp')), lampOf = n => lampEls.find(L => +L.dataset.n === +n);
+    /* the tray goes under the picture; the picture itself is still app.html's #sr-pic */
+    const picEl = el.querySelector('.stage-pic'), plate = document.createElement('div'); plate.className = 's3-plate';
+    const disc = document.createElement('div'); disc.className = 's3-disc'; disc.setAttribute('aria-hidden', 'true'); disc.innerHTML = '<div class="s3-spin">' + DISC + '</div>';
+    picEl.parentNode.insertBefore(plate, picEl); plate.appendChild(disc); plate.appendChild(picEl);
+    const spin = disc.firstChild;
+    const ring = el.querySelector('.ringwrap'), arm = document.createElement('div'); arm.className = 's3-sparkarm idle'; arm.setAttribute('aria-hidden', 'true'); arm.innerHTML = '<i></i>'; ring.appendChild(arm);
+    const still = () => el.classList.toggle('s3-still', !motion()); still();
+
+    function burst(x, y, cols, n, r) {
+      for (let i = 0; i < n; i++) {
+        const p = document.createElement('i'), c = cols[i % cols.length]; p.className = 's3-p'; p.style.cssText = `left:0;top:0;background:${c};color:${c}`; fx.appendChild(p);
+        if (!p.animate) { p.remove(); continue; }
+        const a = i / n * 6.283 + Math.random() * .4, d = r * (.55 + Math.random() * .5);
+        p.animate([{ transform: `translate(${x}px,${y}px) scale(1)`, opacity: 1 }, { transform: `translate(${x + Math.cos(a) * d}px,${y + Math.sin(a) * d + r * .22}px) scale(.25)`, opacity: 0 }],
+          { duration: 900 + Math.random() * 500, easing: 'cubic-bezier(.1,.7,.3,1)', fill: 'forwards' }).onfinish = () => p.remove();
+      }
+    }
+    /* a rocket from one lamp up into the sky, then it opens */
+    function rocket(seat, big) {
+      if (!motion()) return;
+      const F = fx.getBoundingClientRect(), L = lampOf(seat); if (!L || !F.width) return;
+      const R = L.getBoundingClientRect(), x0 = R.left + R.width / 2 - F.left, y0 = R.top - F.top, left = seat % 2 === 1;
+      const x1 = F.width * (left ? .2 + Math.random() * .25 : .55 + Math.random() * .25), y1 = F.height * (.16 + Math.random() * .16);
+      const cols = left ? WARM : COOL, r = Math.min(F.width, F.height) * (big ? .34 : .27);
+      const k = document.createElement('i'); k.className = 's3-p rk'; k.style.cssText = `left:0;top:0;background:${cols[2]};color:${cols[2]}`; fx.appendChild(k);
+      if (!k.animate) { k.remove(); return; }
+      k.animate([{ transform: `translate(${x0}px,${y0}px)` }, { transform: `translate(${x1}px,${y1}px)` }], { duration: 420, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' })
+        .onfinish = () => { k.remove(); burst(x1, y1, cols, big ? 26 : 18, r); };
+    }
+    function finale() {
+      const present = lampEls.filter(L => !L.classList.contains('off'));
+      const rb = document.createElement('div'); rb.className = 's3-ribbon'; rb.setAttribute('role', 'status'); rb.textContent = '每個人都開口了！'; el.appendChild(rb);
+      later(() => rb.remove(), 3400);
+      if (o.win) o.win();
+      if (!motion()) return;
+      present.forEach((L, i) => { restart(L, 'dance'); later(() => rocket(+L.dataset.n, true), 150 + i * 260); later(() => rocket(+L.dataset.n, true), 1500 + i * 200); });
+    }
+    return {
+      /* list: [{ n, t: turns, ok: right answers, off: absent }] */
+      lamps(list) { (list || []).forEach(s => { const L = lampOf(s.n); if (!L) return; L.classList.toggle('on', s.t > 0); L.classList.toggle('off', !!s.off); L.style.setProperty('--g', String(Math.min(2, s.ok || 0))); }); },
+      draw(seat) {
+        still(); lampEls.forEach(L => L.classList.toggle('now', +L.dataset.n === +seat)); arm.classList.remove('idle'); ring.classList.remove('s3-out'); disc.classList.remove('no');
+        if (!motion()) return;
+        restart(el.querySelector('.seatbadge'), 's3-roll');
+        if (spin.animate) spin.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(720deg)' }], { duration: 1100, easing: 'cubic-bezier(.15,.75,.2,1)' });
+      },
+      /* p: the part of the time that is left, 1 → 0 */
+      tick(p, reset) { if (reset) arm.style.transition = 'none'; arm.style.transform = `rotate(${(360 * p).toFixed(1)}deg)`; if (reset) { void arm.offsetWidth; arm.style.transition = ''; } },
+      timeup() { arm.classList.add('idle'); if (motion()) restart(ring, 's3-out'); },
+      mark(ok, seat, all) {
+        lampEls.forEach(L => L.classList.remove('now')); arm.classList.add('idle');
+        if (ok) rocket(seat); else if (motion()) restart(disc, 'no');
+        if (all) later(finale, 700);
+      }
+    };
+  }
+  window.LBLSpeed = { stage };
+})();
+</script>
 <script>
 (function(){
 'use strict';
@@ -2971,6 +3164,9 @@ function speed(){
    <div class="row center sr-ctl"><button class="btn primary big" id="sr-draw">🎲 抽一位 <kbd>空白</kbd></button><button class="btn good" id="sr-ok" disabled>✓ 說對了 +1 <kbd>1</kbd></button><button class="btn bad" id="sr-no" disabled>✗ 再練 <kbd>2</kbd></button><button class="btn" id="sr-say" disabled>🔊 示範句</button></div>
    <section class="panel sr-panel"><h2>每位同學的開口次數</h2><div class="sr-board" id="sr-board"></div><p class="muted">輪到次數最少的同學會先被抽到，每人都有機會開口。缺席的座號請在「教師工具」點掉。</p></section>
   </div>`;
+  const animOn=()=>{try{const A=window.ANIME;return !(A&&A.isOn&&!A.isOn());}catch(e){return true;}};
+  /* the festival night stage (speed3d.js): it only draws and moves things */
+  const ST=window.LBLSpeed?window.LBLSpeed.stage($('.speedstage'),{motion:()=>!reduce&&animOn(),later,win:()=>sfx.win()}):null;
   let srPrev=null;
   const srPop=(el,d)=>{if(!el||reduce)return;el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');if(d>0){const p=document.createElement('i');p.className='srplus';p.textContent='+'+d;p.setAttribute('aria-hidden','true');(el.closest('.sr-seat,.tm')||el.parentNode).appendChild(p);later(()=>p.remove(),1300);}};
   const board=()=>{const tm=$('#sr-teams');
@@ -2979,13 +3175,14 @@ function speed(){
     return `<div class="sr-seat ${off?'off':''} ${cur&&cur.seat===n&&!cur.done?'now':''}"><span class="sr-who"><span class="muted">${n} 號・${grp(n)} 組${off?'（缺席）':''}</span>${nm?`<span class="sr-name">${esc(nm)}</span>`:''}</span><b class="snum"><span data-k="s${n}">✓ ${x.ok}</span><small> / ${x.t}</small></b></div>`;}).join('');
     const now={g0:S.groups[0]||0,g1:S.groups[1]||0};[1,2,3,4,5,6].forEach(n=>{now['s'+n]=(S.speed[n]||{}).ok||0;});
     if(srPrev)Object.keys(now).forEach(k=>{const d=now[k]-(srPrev[k]||0);if(d)srPop(document.querySelector(`[data-k="${k}"]`),d);});
-    srPrev=now;};
+    srPrev=now;
+    if(ST)ST.lamps([1,2,3,4,5,6].map(n=>({n,t:(S.speed[n]||{}).t||0,ok:(S.speed[n]||{}).ok||0,off:S.absent.includes(n)})));};
   const setBtns=active=>{$('#sr-ok').disabled=!active;$('#sr-no').disabled=!active;$('#sr-say').disabled=!cur;$('#sr-draw').disabled=active;};
   const reveal=()=>{if(!cur)return;$('#sr-frame').textContent=cur.sentence;};
-  const timeUp=()=>{if(!cur||cur.done)return;const c=cur;beep();reveal();later(()=>{if(cur===c)say(c.sentence);},600);};
-  const countdown=()=>{const id=++run;const t0=Date.now();const ring=$('#sr-ring');ring.classList.remove('low');ring.style.transition='none';ring.style.strokeDashoffset='0';void ring.getBoundingClientRect();ring.style.transition='';
+  const timeUp=()=>{if(!cur||cur.done)return;const c=cur;beep();reveal();if(ST)ST.timeup();later(()=>{if(cur===c)say(c.sentence);},600);};
+  const countdown=()=>{const id=++run;const t0=Date.now();const ring=$('#sr-ring');ring.classList.remove('low');ring.style.transition='none';ring.style.strokeDashoffset='0';void ring.getBoundingClientRect();ring.style.transition='';if(ST)ST.tick(1,true);
     const tick=()=>{if(id!==run||!cur||cur.done)return;const left=Math.max(0,LIMIT-(Date.now()-t0)/1000);$('#sr-sec').textContent=Math.ceil(left);
-      ring.style.strokeDashoffset=String(C*(1-left/LIMIT));ring.classList.toggle('low',left<=3);if(left<=3&&left>0&&Math.ceil(left)!==cur.lastTick){cur.lastTick=Math.ceil(left);sfx.tick();}
+      ring.style.strokeDashoffset=String(C*(1-left/LIMIT));if(ST)ST.tick(left/LIMIT);ring.classList.toggle('low',left<=3);if(left<=3&&left>0&&Math.ceil(left)!==cur.lastTick){cur.lastTick=Math.ceil(left);sfx.tick();}
       if(left<=0){timeUp();return;}later(tick,200);};tick();};
   const draw=()=>{
     if(cur&&!cur.done)return;
@@ -2998,7 +3195,7 @@ function speed(){
     cur={seat,w,sentence:`${frame} ${form(w)}.`,done:false,lastTick:0};
     $('#sr-seat').textContent=`${seatTag(seat)}・${grp(seat)} 組`;
     $('#sr-pic').innerHTML=pic(w,'stage');$('#sr-pic').classList.remove('pop');void $('#sr-pic').offsetWidth;$('#sr-pic').classList.add('pop');
-    $('#sr-frame').textContent=`${frame} ___.`;sfx.tick();setBtns(true);board();countdown();
+    $('#sr-frame').textContent=`${frame} ___.`;sfx.tick();setBtns(true);board();if(ST)ST.draw(seat);countdown();
   };
   const mark=ok=>{
     if(!cur||cur.done)return;cur.done=true;run++;const c=cur;
@@ -3006,6 +3203,7 @@ function speed(){
     if(ok){const g=c.seat%2?0:1;S.groups[g]=(S.groups[g]||0)+1;sfx.good();setFace($('#sr-pic'),c.w,'open');later(praise,250);later(()=>{if(cur===c)say(c.sentence);},1100);}
     else{sfx.bad();setFace($('#sr-pic'),c.w,'flat');later(()=>{if(cur===c)say(c.sentence,{slow:true});},450);}
     reveal();save();setBtns(false);board();
+    if(ST)ST.mark(ok,c.seat,x.t===1&&[1,2,3,4,5,6].filter(n=>!S.absent.includes(n)).every(n=>(S.speed[n]||{}).t>0));
   };
   $('#sr-draw').onclick=draw;$('#sr-ok').onclick=()=>mark(true);$('#sr-no').onclick=()=>mark(false);
   $('#sr-say').onclick=()=>cur&&say(cur.sentence);

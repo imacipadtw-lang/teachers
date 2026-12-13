@@ -1,4 +1,4 @@
-"""Build lunch-box-lab.html: app.html + embedded voice clips (clips-*.js), characters, photos, the anime layer and the home stage."""
+"""Build lunch-box-lab.html: app.html + embedded voice clips (clips-*.js), characters, photos, the anime layer, the home stage and the stages of Pack the Box and Speed Round."""
 import glob, os
 here = os.path.dirname(os.path.abspath(__file__))
 app = open(os.path.join(here, 'app.html'), encoding='utf-8').read()
@@ -21,7 +21,8 @@ if '<!--HOME-->' in out:    # home page: the party-table stage, the 40-minute st
     js = open(os.path.join(here, 'home.js'), encoding='utf-8').read()
     assert '</script' not in js and '</style' not in css
     out = out.replace('<!--HOME-->', '<style>/* home */\n' + css + '</style>\n<script>' + js + '</script>')
-for mark, stem, what in (('<!--FIT-->', 'fit', 'one screen: fit every game inside the window'), ('<!--PACK3D-->', 'pack3d', 'Pack the Box: the turntable and the 3D lunch box')):
+for mark, stem, what in (('<!--FIT-->', 'fit', 'one screen: fit every game inside the window'), ('<!--PACK3D-->', 'pack3d', 'Pack the Box: the turntable and the 3D lunch box'),
+                         ('<!--SPEED3D-->', 'speed3d', 'Speed Round: the festival night stage')):
     assert out.count(mark) == 1 and os.path.exists(os.path.join(here, stem + '.css')), mark
     if True:
         css = open(os.path.join(here, stem + '.css'), encoding='utf-8').read()
