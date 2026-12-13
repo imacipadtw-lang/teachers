@@ -2,6 +2,7 @@
  *   在倉庫根目錄：python3 -m http.server 8791 &
  *   node diwali-party/tests/record.js
  * 用 Chromium 的假麥克風（一直有聲音）＋假的語音辨識（說什麼由 window.__say 決定）。
+ * 這一支測的是「沒有逐音回饋」時的兩條退路（網址加 ?pa=0 關掉 ../pron/）；逐音回饋本身測 tests/record-pa.js。
  * 檢查：評分規則、選 A 組 → ＋ 選食物 → 錄音 → 星星與回饋 → 重錄（第一次／最後分數）→ Publish → 老師看結果；
  *       沒有語音辨識的瀏覽器改成只看音量；手機寬度不左右捲動。
  */
@@ -27,7 +28,7 @@ function toneWav() {
 
   const p = await ctx.newPage(); await p.emulateMedia({ reducedMotion: 'reduce' }); const errs = [];
   p.on('pageerror', e => errs.push('' + e));
-  await p.goto(BASE + '/record.html', { waitUntil: 'networkidle' });
+  await p.goto(BASE + '/record.html?pa=0', { waitUntil: 'networkidle' });
 
   // 1. 評分規則
   const r = await p.evaluate(() => { const F = Object.fromEntries(__rec.FOODS.map(f => [f.id, f]));
@@ -67,7 +68,7 @@ function toneWav() {
   await p.reload({ waitUntil: 'networkidle' });
   ok((await p.$$('.turn')).length === 2, '重新整理後兩位的錄音應該還在');
   // 老師看結果
-  await p.goto(BASE + '/record.html#teacher'); await p.waitForTimeout(500);
+  await p.goto(BASE + '/record.html?pa=0#teacher'); await p.waitForTimeout(500);
   const tv = await p.textContent('#tvbody');
   ok(/80 分/.test(tv) && /100 分/.test(tv) && /A 組：已發布/.test(tv), '老師畫面應該有第一次 80、最後 100、已發布：' + tv.slice(0, 200));
   ok((await p.$$('#tvbody tbody tr')).length === 2, '老師畫面應該有兩列');
@@ -77,7 +78,7 @@ function toneWav() {
   const c2 = await b.newContext({ viewport: { width: 390, height: 844 }, permissions: ['microphone'] });
   await c2.addInitScript('delete window.SpeechRecognition;delete window.webkitSpeechRecognition;window.webkitSpeechRecognition=undefined;window.SpeechRecognition=undefined;');
   const q = await c2.newPage(); await q.emulateMedia({ reducedMotion: 'reduce' }); const e2 = []; q.on('pageerror', e => e2.push('' + e));
-  await q.goto(BASE + '/record.html', { waitUntil: 'networkidle' });
+  await q.goto(BASE + '/record.html?pa=0', { waitUntil: 'networkidle' });
   ok(/不能辨識英語/.test(await q.textContent('#mode')), '沒有辨識時要寫出只檢查有沒有說完整');
   await q.click('#tB'); await q.click('#add'); await q.click('#grid [data-f="samosa"]');
   await q.click('.turn [data-a=rec]'); await q.waitForTimeout(2200); await q.click('.turn [data-a=rec]');
