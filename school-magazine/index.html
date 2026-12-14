@@ -197,7 +197,54 @@ select.tx{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
 .paper .shade{position:absolute;inset:0;background:rgba(255,255,255,.0);transition:.3s}
 .paper.focus .shade{background:rgba(255,255,255,.55)}
 .zone{position:absolute;border:2px solid rgba(74,107,55,.55);background:rgba(230,240,216,.35);border-radius:6px;display:flex;align-items:flex-start;justify-content:flex-start;transition:.3s}
-.zone span{background:rgba(74,107,55,.9);color:#fff;font-size:11px;font-weight:800;padding:2px 7px;border-radius:0 0 6px 0;line-height:1.4}
+.zone{flex-direction:column;align-items:stretch}
+.zone .slots{flex:1;display:grid;gap:3px;padding:4px;min-height:0}
+.zone .sl{border:1.5px dashed rgba(74,107,55,.45);border-radius:4px;background:rgba(255,255,255,.55);display:grid;place-items:center;
+  font-size:clamp(8px,1.6vw,13px);line-height:1;color:rgba(74,107,55,.55);min-height:0;overflow:hidden;transition:background .4s,transform .4s}
+.zone .sl.on{border:1.5px solid transparent;color:#fff;font-weight:900;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.zone .sl.on.doc{background:#4e8a3c}
+.zone .sl.on.img{background:#e08a2e}
+.zone .sl.on.form{background:#3b7fb6}
+.zone .sl.on.new{animation:pop .6s ease-out}
+button.sl{font:inherit;padding:0;cursor:zoom-in;margin:0}
+button.sl:hover{filter:brightness(1.12);transform:scale(1.06)}
+button.sl:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+.paper.focus .zone:not(.hit) button.sl{pointer-events:none}
+.zv{position:fixed;inset:0;z-index:60;background:rgba(30,28,22,.72);display:grid;place-items:center;padding:16px}
+.zv[hidden]{display:none}
+.zv-box{background:var(--card);border-radius:18px;max-width:min(920px,96vw);width:100%;max-height:94vh;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:lbin .25s ease-out}
+@keyframes lbin{from{transform:translateY(14px) scale(.97)}to{transform:none}}
+.zv-h{display:flex;align-items:flex-start;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+.zv-h div{flex:1;min-width:0}
+.zv-h b{display:block;font-size:16px;color:var(--g9);overflow-wrap:anywhere}
+.zv-h small{display:block;font-size:12.5px;color:var(--ink2);margin-top:2px}
+.zv-x{border:0;background:var(--g1);color:var(--g8);width:36px;height:36px;border-radius:50%;font-size:22px;line-height:1;flex:none}
+.zv-x:hover{background:var(--g2)}
+.zv-body{overflow:auto;display:grid;place-items:center;background:#f3efe4;min-height:240px;padding:10px}
+.zv-body img{max-width:100%;max-height:72vh;object-fit:contain;border-radius:6px;box-shadow:0 4px 16px rgba(0,0,0,.15);background:#fff}
+.zv-body .msg{color:var(--ink2);font-size:14px;text-align:center;padding:30px}
+.zv-body table{border-collapse:collapse;background:#fff;font-size:14px;width:100%;max-width:760px}
+.zv-body th,.zv-body td{border:1px solid var(--line);padding:7px 9px;text-align:left}
+.zv-body th{background:var(--g1);color:var(--g8)}
+.zv-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-top:1px solid var(--line)}
+.zv-nav button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:7px 14px;font-weight:800;color:var(--g8)}
+.zv-nav button:disabled{opacity:.4;cursor:default}
+.zv-nav span{font-size:13px;color:var(--ink2)}
+@keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+.zone.full{border-color:#4e8a3c;background:rgba(78,138,60,.12)}
+.zone.full span{background:#4e8a3c}
+.zone span em{font-style:normal;font-weight:900;opacity:.9;margin-left:4px}
+.pstat{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:14px;font-weight:800;color:var(--g8)}
+.pstat .bar{flex:1;height:8px;border-radius:999px;background:var(--g1);border:1px solid var(--g2);overflow:hidden}
+.pstat .bar i{display:block;height:100%;background:linear-gradient(90deg,#8cc97a,#4e8a3c);border-radius:999px;transition:width .6s}
+.pstat.full{color:#fff;background:linear-gradient(90deg,#5f8a46,#4e8a3c);padding:8px 12px;border-radius:12px;justify-content:center}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--ink2);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.legend .d{background:#4e8a3c}.legend .g{background:#e08a2e}.legend .f{background:#3b7fb6}.legend .e{border:1.5px dashed rgba(74,107,55,.6);background:#fff}
+.lay .tabs button{position:relative;overflow:hidden}
+.lay .tabs button .tb{position:absolute;left:0;bottom:0;height:3px;background:#8cc97a;transition:width .6s}
+.lay .tabs button.on .tb{background:#cfe8bf}
+.zone span{align-self:flex-start;background:rgba(74,107,55,.9);color:#fff;font-size:11px;font-weight:800;padding:2px 7px;border-radius:0 0 6px 0;line-height:1.4}
 .paper.focus .zone{opacity:.25}
 .paper.focus .zone.hit{opacity:1;border:3px solid var(--red);background:rgba(184,38,28,.12);box-shadow:0 0 0 4px rgba(184,38,28,.18);animation:pulse 1.6s infinite}
 .paper.focus .zone.hit span{background:var(--red);font-size:13px}
@@ -308,17 +355,18 @@ footer{text-align:center;color:var(--ink2);font-size:13px;padding:10px 0 34px}
   <div class="grid2">
     <section class="card">
       <div class="step">
-        <h3><span class="no">1</span>選擇班級或處室</h3>
+        <h3><span class="no">1</span>選擇填寫單位</h3>
         <div class="grp">班級導師</div><div class="chips" id="c-class"></div>
+        <div class="grp" style="margin-top:12px">校長・家長會長</div><div class="chips" id="c-head"></div>
         <div class="grp" style="margin-top:12px">行政處室</div><div class="chips" id="c-office"></div>
       </div>
       <div class="step">
         <h3><span class="no">2</span>選擇繳交項目</h3>
-        <div class="items" id="items"><div class="empty">請先在上方選擇班級或處室</div></div>
+        <div class="items" id="items"><div class="empty">請先在上方選擇填寫單位</div></div>
       </div>
       <div class="step" style="margin-bottom:0">
         <h3><span class="no">3</span>上傳檔案</h3>
-        <div class="sel" id="sel">尚未選擇班級／處室與繳交項目</div>
+        <div class="sel" id="sel">尚未選擇填寫單位與繳交項目</div>
         <label class="f" for="teacher">老師姓名</label>
         <select class="tx" id="teacher">
           <option value="">請選擇老師</option>
@@ -356,7 +404,9 @@ footer{text-align:center;color:var(--ink2);font-size:13px;padding:10px 0 34px}
     <aside class="card lay">
       <div class="sec-t"><h2>版面位置</h2><span class="tag">A2 全彩四版</span></div>
       <div class="tabs" id="tabs"></div>
+      <div class="pstat" id="pstat"></div>
       <div class="paper" id="paper"><img id="pimg" alt="校刊版面示意"><div class="shade"></div><div id="zones"></div></div>
+      <div class="legend"><span><i class="d"></i>已交文章</span><span><i class="g"></i>已交照片／畫作</span><span><i class="f"></i>已填得獎紀錄</span><span><i class="e"></i>還沒交</span></div>
       <div class="cap" id="cap">版面參考：114 學年運動會特刊。選好項目後，紅框就是作品會出現的位置。</div>
     </aside>
   </div>
@@ -370,6 +420,13 @@ footer{text-align:center;color:var(--ink2);font-size:13px;padding:10px 0 34px}
 
 <footer>承辦：土城國小教務處｜檔案會自動存到教務處雲端資料夾「115-1 運動會特刊」，並依版面與單位分類</footer>
 
+<div class="zv" id="lb" hidden role="dialog" aria-modal="true" aria-labelledby="lb-t">
+  <div class="zv-box">
+    <div class="zv-h"><div><b id="lb-t"></b><small id="lb-s"></small></div><button type="button" class="zv-x" id="lb-x" aria-label="關閉">×</button></div>
+    <div class="zv-body" id="lb-body"></div>
+    <div class="zv-nav"><button type="button" id="lb-prev">‹ 上一份</button><span id="lb-n"></span><button type="button" id="lb-next">下一份 ›</button></div>
+  </div>
+</div>
 <div class="modal" id="modal"><div class="mbox" id="mbox">
   <div class="big">🎉</div><h3 id="m-t">上傳完成！</h3><p id="m-p"></p>
   <button class="btn" id="m-ok">好的</button>
@@ -407,6 +464,9 @@ var HINT = {
 };
 var CLASSES = ['一甲','二甲','三甲','四甲','五甲','六甲'];
 var OFFICES = ['教務處','學務處','總務處'];
+var HEADS = ['校長','家長會長'];
+/* 校長的姓名由後端名單提供（網頁原始碼不放姓名），按鈕顯示「校長 ○○○」 */
+function uLabel(u){ return u === '校長' && DEFAULT_T && DEFAULT_T['校長'] ? '校長 ' + DEFAULT_T['校長'] : u; }
 var CLASS_PAGE = {'一甲':2,'二甲':2,'三甲':2,'四甲':3,'五甲':3,'六甲':3};
 function classHint(u){
   var n = CLASS_N[u], g = '一二三四五六'.indexOf(u.charAt(0)) + 1;
@@ -419,12 +479,14 @@ function unitItems(u){
     {k:'班級活動剪影', p:4, z: u + '剪影'},
     {k:'得獎紀錄表', p:1, z:'榮譽榜'}];
   return {
-    '教務處':[{k:'校長的話',p:1},{k:'家長會長的話',p:1},{k:'榮譽榜',p:1},{k:'課後照顧',p:4,z:'校內活動花絮'}],
+    '校長':[{k:'校長的話',p:1}],
+    '家長會長':[{k:'家長會長的話',p:1}],
+    '教務處':[{k:'榮譽榜',p:1},{k:'課後照顧',p:4,z:'校內活動花絮'}],
     '學務處':[{k:'活動花絮',p:1},{k:'校內活動花絮',p:4}],
     '總務處':[{k:'各單位捐款芳名錄',p:1}]
   }[u] || [];
 }
-var PROGRESS_UNITS = CLASSES.concat(OFFICES);
+var PROGRESS_UNITS = CLASSES.concat(HEADS, OFFICES);
 var PNAME = {1:'第一版',2:'第二版',3:'第三版',4:'第四版'};
 
 /* ===== 後端（Google Apps Script） ===== */
@@ -433,9 +495,11 @@ var LIVE = /^https:\/\/script\.google\.com\//.test(GAS_URL);
 var CHUNK = 8 * 1024 * 1024;           // 每段 8MB
 var PASS = '';
 var mock = {}, mockF = {}, mockId = 0, mockAw = {};
-function mockCount(u, k){ mock[u] = mock[u] || {}; var n = (mockF[u+'|'+k] || []).length, aw = k === '得獎紀錄表' && mockAw[u];
-  if (aw) mock[u][k] = {count:n+1, form: aw.none ? 'none' : aw.rows.length}; else if (n) mock[u][k] = {count:n}; else delete mock[u][k]; }
-function mockAdd(meta, file){ var key = meta.unit+'|'+meta.item; (mockF[key] = mockF[key] || []).push({id:'m'+(++mockId), name:meta.name, size:file.size, time:'12/14 10:00', teacher:meta.teacher}); mockCount(meta.unit, meta.item); }
+function mockCount(u, k){ mock[u] = mock[u] || {}; var fs = mockF[u+'|'+k] || [], n = fs.length, aw = k === '得獎紀錄表' && mockAw[u];
+  var img = fs.filter(function(f){ return /\.(jpe?g|png|heic|heif|gif|webp|bmp|tiff?)$/i.test(f.name); }).length;
+  var r = {count: n + (aw ? 1 : 0), img: img, doc: n - img}; if (aw) r.form = aw.none ? 'none' : aw.rows.length;
+  if (r.count) mock[u][k] = r; else delete mock[u][k]; }
+function mockAdd(meta, file){ var key = meta.unit+'|'+meta.item; (mockF[key] = mockF[key] || []).push({id:'m'+(++mockId), at:Date.now()+mockId, file:file, name:meta.name, size:file.size, time:'12/14 10:00', teacher:meta.teacher}); mockCount(meta.unit, meta.item); }
 function post(body){
   body.pass = PASS;
   return fetch(GAS_URL, {method:'POST', body: JSON.stringify(body)})
@@ -460,6 +524,12 @@ var api = {
   rename: function(meta, id, name, teacher){
     if (!LIVE){ (mockF[meta.unit+'|'+meta.item] || []).forEach(function(f){ if (f.id === id) f.name = name; }); return Promise.resolve(); }
     return post({op:'rename', section:meta.section, unit:meta.unit, item:meta.item, id:id, name:name, teacher:teacher});
+  },
+  preview: function(meta, f){
+    if (!LIVE) return Promise.resolve(f.file && /^image\//.test(f.file.type) ? {src: URL.createObjectURL(f.file)} : {none: true});
+    return post({op:'preview', section:meta.section, unit:meta.unit, item:meta.item, id:f.id}).then(function(r){
+      return r.none ? {none: true} : {src: 'data:' + r.mime + ';base64,' + r.data};
+    });
   },
   awardsGet: function(unit){
     if (!LIVE) return Promise.resolve(mockAw[unit] ? JSON.parse(JSON.stringify(mockAw[unit])) : null);
@@ -512,7 +582,7 @@ function renderUnits(){
     var n = unitItems(u).length, d = doneCount(u); tot += n; got += d;
     var p = Math.round(d/n*100);
     h += '<button class="u'+(d===n?' done':'')+'" data-u="'+u+'"><div class="ring" style="--p:'+p+'" data-t="'+p+'%"></div>'+
-         '<div><div class="nm">'+u+'</div><div class="st">已交 '+d+' / '+n+' 項</div></div></button>';
+         '<div><div class="nm">'+esc(uLabel(u))+'</div><div class="st">已交 '+d+' / '+n+' 項</div></div></button>';
   });
   $('units').innerHTML = h;
   $('ov-bar').style.width = (tot ? got/tot*100 : 0) + '%';
@@ -521,14 +591,15 @@ function renderUnits(){
     b.onclick = function(){ pickUnit(b.dataset.u); $('items').scrollIntoView({behavior:'smooth',block:'center'}); };
   });
 }
-function loadStatus(){ return api.status().then(function(s){ S.status = s || {}; renderUnits(); if (S.unit) renderItems(); })
+function loadStatus(){ return api.status().then(function(s){ S.status = s || {}; listCache = {}; renderUnits(); if (S.unit) renderItems(); showZone(); })
   .catch(function(){ $('ov-txt').textContent = '進度暫時讀不到，不影響上傳'; }); }
 
 /* 步驟一 */
 function chips(el, arr){
-  $(el).innerHTML = arr.map(function(u){ return '<button class="chip" data-u="'+u+'">'+u+'</button>'; }).join('');
+  $(el).innerHTML = arr.map(function(u){ return '<button class="chip'+(S.unit === u ? ' on' : '')+'" data-u="'+u+'">'+esc(uLabel(u))+'</button>'; }).join('');
 }
-chips('c-class', CLASSES); chips('c-office', OFFICES);
+function drawChips(){ chips('c-class', CLASSES); chips('c-head', HEADS); chips('c-office', OFFICES); }
+drawChips();
 document.addEventListener('click', function(e){
   var c = e.target.closest('.chip'); if (c) pickUnit(c.dataset.u);
 });
@@ -560,32 +631,109 @@ function renderItems(){
 }
 function renderSel(){
   $('sel').innerHTML = S.unit && S.item
-    ? '上傳到：<b>'+S.unit+'</b>｜<b>'+S.item.k+'</b>（'+PNAME[S.item.p]+'）'
-    : (S.unit ? '已選 <b>'+S.unit+'</b>，請選擇繳交項目' : '尚未選擇班級／處室與繳交項目');
+    ? '上傳到：<b>'+esc(uLabel(S.unit))+'</b>｜<b>'+S.item.k+'</b>（'+PNAME[S.item.p]+'）'
+    : (S.unit ? '已選 <b>'+esc(uLabel(S.unit))+'</b>，請選擇繳交項目' : '尚未選擇填寫單位與繳交項目');
   checkGo();
 }
 
 /* 版面預覽 */
-$('tabs').innerHTML = [1,2,3,4].map(function(p){ return '<button data-p="'+p+'">'+PNAME[p]+'</button>'; }).join('');
+$('tabs').innerHTML = [1,2,3,4].map(function(p){ return '<button data-p="'+p+'"><b>'+PNAME[p]+'</b><i class="tb" style="width:0"></i></button>'; }).join('');
 [].forEach.call(document.querySelectorAll('#tabs button'), function(b){
   b.onclick = function(){ S.page = +b.dataset.p; drawPage(null); };
 });
+/* 每一區要收幾份：照片、文章、畫作各是一格，交一份就塗一格 */
+var EXPECT = {'活動花絮':20, '校內活動花絮':20, '課後照顧':8, '班級活動剪影':6, '各單位捐款芳名錄':1, '榮譽榜':1};
+function slotGroups(p, zk){
+  var g = [];
+  PROGRESS_UNITS.forEach(function(u){
+    unitItems(u).forEach(function(it){
+      if (it.p !== p || (it.z || it.k) !== zk) return;
+      if (it.k === '閱讀心得與繪畫作品'){ g.push({u:u, k:it.k, kind:'pair', n:CLASS_N[u]}); }
+      else if (it.k === '校長的話' || it.k === '家長會長的話'){ g.push({u:u, k:it.k, kind:'pair', n:1}); }
+      else if (it.k === '得獎紀錄表'){ g.push({u:u, k:it.k, kind:'form', n:1}); }
+      else g.push({u:u, k:it.k, kind: /花絮|剪影|照顧/.test(it.k) ? 'img' : 'doc', n:EXPECT[it.k] || 1});
+    });
+  });
+  return g;
+}
+function groupCells(gr){
+  var rec = (S.status[gr.u] || {})[gr.k] || {}, c = rec.count || 0, cells = [], i, extra = 0;
+  if (gr.kind === 'pair'){
+    var d = rec.doc != null ? rec.doc : Math.ceil(c/2), m = rec.img != null ? rec.img : Math.floor(c/2);
+    for (i = 0; i < gr.n; i++){
+      cells.push({on: i < d, cls:'doc', icon:'📝', u:gr.u, k:gr.k, pick:'doc', idx:i, tip: gr.u+' '+(gr.n > 1 ? '第'+(i+1)+'份' : '')+'文章'});
+      cells.push({on: i < m, cls:'img', icon: gr.k === '閱讀心得與繪畫作品' ? '🎨' : '📷', u:gr.u, k:gr.k, pick:'img', idx:i, tip: gr.u+' '+(gr.n > 1 ? '第'+(i+1)+'份' : '')+(gr.k === '閱讀心得與繪畫作品' ? '畫作' : '照片')});
+    }
+    extra = Math.max(0, d - gr.n) + Math.max(0, m - gr.n);
+  } else if (gr.kind === 'form'){
+    cells.push({on: rec.form != null || c > 0, cls:'form', icon:'🏆', u:gr.u, k:gr.k, pick:'form', idx:0, tip: gr.u+' 得獎紀錄', label: gr.u.charAt(0)});
+  } else {
+    for (i = 0; i < gr.n; i++) cells.push({on: i < c, cls: gr.kind, icon: gr.kind === 'img' ? '📷' : '📝', u:gr.u, k:gr.k, pick:'all', idx:i, tip: gr.u+' '+gr.k});
+    extra = Math.max(0, c - gr.n);
+  }
+  return {cells: cells, extra: extra};
+}
+function zoneCells(p, zk){
+  var all = [], extra = 0;
+  slotGroups(p, zk).forEach(function(gr){ var r = groupCells(gr); all = all.concat(r.cells); extra += r.extra; });
+  all.forEach(function(c, i){ c.ci = i; });
+  return {cells: all, extra: extra};
+}
+var PX = 560/794, lastOn = {};
+function slotsHtml(cells, r, key, zk){
+  if (!cells.length) return '';
+  var asp = (r[2] / r[3]) * PX, n = cells.length;
+  var cols = Math.max(1, Math.min(n, Math.round(Math.sqrt(n * asp))));
+  var rows = Math.ceil(n / cols);
+  return '<div class="slots" style="grid-template-columns:repeat('+cols+',1fr);grid-template-rows:repeat('+rows+',1fr)">'+
+    cells.map(function(c, i){
+      var id = key+'#'+i, isNew = c.on && lastOn[id] === false;
+      lastOn[id] = c.on;
+      return c.on
+        ? '<button type="button" class="sl '+c.cls+' on'+(isNew?' new':'')+'" data-z="'+esc(zk)+'" data-ci="'+c.ci+'" title="'+esc(c.tip)+'：已繳交，點一下看作品" aria-label="'+esc(c.tip)+'，已繳交，點一下看作品">✔</button>'
+        : '<i class="sl '+c.cls+'" title="'+esc(c.tip)+'：還沒交">'+(c.label || c.icon)+'</i>';
+    }).join('')+'</div>';
+}
+function pageTotals(p){
+  var on = 0, tot = 0;
+  ZONES[p].forEach(function(z){ zoneCells(p, z.k).cells.forEach(function(c){ tot++; if (c.on) on++; }); });
+  return {on:on, tot:tot};
+}
+function drawTabs(){
+  [].forEach.call(document.querySelectorAll('#tabs button'), function(b){
+    var t = pageTotals(+b.dataset.p), pct = t.tot ? t.on / t.tot * 100 : 0;
+    b.querySelector('.tb').style.width = pct + '%';
+    b.querySelector('b').textContent = PNAME[+b.dataset.p] + (t.tot && t.on === t.tot ? ' ✔' : '');
+  });
+}
 function drawPage(hitKey){
   var p = S.page;
   [].forEach.call(document.querySelectorAll('#tabs button'), function(b){ b.classList.toggle('on', +b.dataset.p === p); });
   $('pimg').src = 'data:image/jpeg;base64,' + PAGES[p];
   var h = '';
   ZONES[p].forEach(function(z){
+    var zc = zoneCells(p, z.k), cells = zc.cells, onN = cells.filter(function(c){ return c.on; }).length;
+    var full = cells.length && onN === cells.length;
+    var area = z.r.reduce(function(s, r){ return s + r[2]*r[3]; }, 0), used = 0;
     z.r.forEach(function(r, j){
-      h += '<div class="zone'+(z.k===hitKey?' hit':'')+'" style="left:'+r[0]*100+'%;top:'+r[1]*100+'%;width:'+r[2]*100+'%;height:'+r[3]*100+'%">'+
-           (j===0 ? '<span>'+z.k+'</span>' : '')+'</div>';
+      var take = j === z.r.length - 1 ? cells.length - used : Math.round(cells.length * (r[2]*r[3]) / area);
+      var part = cells.slice(used, used + take); used += take;
+      h += '<div class="zone'+(z.k===hitKey?' hit':'')+(full?' full':'')+'" style="left:'+r[0]*100+'%;top:'+r[1]*100+'%;width:'+r[2]*100+'%;height:'+r[3]*100+'%">'+
+           (j===0 ? '<span>'+(full?'✔ ':'')+z.k+'<em>'+onN+'/'+cells.length+(zc.extra?' +'+zc.extra:'')+'</em></span>' : '')+
+           slotsHtml(part, r, p+'|'+z.k+'|'+j, z.k)+'</div>';
     });
   });
   $('zones').innerHTML = h;
   $('paper').classList.toggle('focus', !!hitKey);
+  var t = pageTotals(p), ps = $('pstat');
+  ps.className = 'pstat' + (t.tot && t.on === t.tot ? ' full' : '');
+  ps.innerHTML = t.tot && t.on === t.tot
+    ? '🎉 '+PNAME[p]+'全部到齊！共 '+t.tot+' 份'
+    : '<span>'+PNAME[p]+'已收到 '+t.on+' / '+t.tot+' 份</span><span class="bar"><i style="width:'+(t.tot ? t.on/t.tot*100 : 0)+'%"></i></span>';
+  drawTabs();
   $('cap').innerHTML = hitKey
     ? '<b>紅框</b>是「'+esc(S.item.k)+'」在'+PNAME[p]+'的位置'+shareText(p, hitKey)+'（參考 114 學年運動會特刊版型，實際以排版為準）。'
-    : '版面參考：114 學年運動會特刊。選好項目後，紅框就是作品會出現的位置。';
+    : '版面參考：114 學年運動會特刊。每一格代表一份稿件，老師交一份就塗上一格，整版塗滿就是全部到齊。';
 }
 function shareText(p, key){
   var m = /^(.甲)專區（(\d+)人）$/.exec(key); if (!m) return '';
@@ -614,6 +762,7 @@ function fillTeachers(list){
     if (t[3]) DEFAULT_T[t[3]] = t[1];
   });
   order.forEach(function(g){ sel.appendChild(groups[g]); });
+  drawChips(); if (S.status) renderUnits(); renderSel();
   var o = document.createElement('option'); o.value = '__other'; o.textContent = '其他（自行輸入）'; sel.appendChild(o);
   if (keep) setTeacher(keep);
 }
@@ -716,6 +865,77 @@ $('go').onclick = function(){
     checkGo();
   });
 };
+
+/* 點版面上已繳交的格子：放大看作品 */
+var listCache = {}, LB = {list: [], i: 0, tok: 0};
+var IMG_RE = /\.(jpe?g|png|heic|heif|gif|webp|bmp|tiff?)$/i;
+function itemMeta(u, k){
+  var it = unitItems(u).filter(function(x){ return x.k === k; })[0];
+  return {unit:u, item:k, section:SECTIONS[it.p]};
+}
+function filesOf(u, k){
+  var key = u + '|' + k;
+  if (!listCache[key]) listCache[key] = api.list(itemMeta(u, k)).then(function(fs){
+    return fs.slice().sort(function(a, b){ return (a.at || 0) - (b.at || 0) || (a.id < b.id ? -1 : 1); });
+  }).catch(function(e){ delete listCache[key]; throw e; });
+  return listCache[key];
+}
+function cellFile(c){
+  return filesOf(c.u, c.k).then(function(fs){
+    if (c.pick === 'doc') fs = fs.filter(function(f){ return !IMG_RE.test(f.name); });
+    else if (c.pick === 'img') fs = fs.filter(function(f){ return IMG_RE.test(f.name); });
+    return fs[c.idx] || null;
+  });
+}
+function lbShow(){
+  var c = LB.list[LB.i], tok = ++LB.tok;
+  $('lb').hidden = false;
+  $('lb-n').textContent = (LB.i + 1) + ' / ' + LB.list.length;
+  $('lb-prev').disabled = LB.i === 0; $('lb-next').disabled = LB.i === LB.list.length - 1;
+  $('lb-t').textContent = c.tip; $('lb-s').textContent = '讀取中…';
+  $('lb-body').innerHTML = '<div class="msg">作品讀取中，請稍候…</div>';
+  if (c.pick === 'form'){
+    api.awardsGet(c.u).then(function(d){
+      if (tok !== LB.tok) return;
+      $('lb-t').textContent = c.u + ' 得獎紀錄';
+      $('lb-s').textContent = d ? '填寫：' + d.teacher + '・' + d.time : '';
+      $('lb-body').innerHTML = !d ? '<div class="msg">這班還沒填寫得獎紀錄。</div>' : d.none ? '<div class="msg">🏆 本學期本班無校外比賽得獎</div>' :
+        '<table><tr><th>學生姓名</th><th>比賽名稱／得獎作品名稱</th><th>獎項名次</th><th>得獎日期</th></tr>' +
+        d.rows.map(function(r){ return '<tr><td>'+esc(r.name)+'</td><td>'+esc(r.contest)+'</td><td>'+esc(r.award)+'</td><td>'+esc(r.date || '')+'</td></tr>'; }).join('') + '</table>';
+    }).catch(function(){ if (tok === LB.tok) $('lb-body').innerHTML = '<div class="msg">讀不到得獎紀錄，請稍後再試。</div>'; });
+    return;
+  }
+  cellFile(c).then(function(f){
+    if (tok !== LB.tok) return;
+    if (!f){ $('lb-s').textContent = ''; $('lb-body').innerHTML = '<div class="msg">找不到這份檔案，可能剛被改名或刪除，請按「重新整理」再看。</div>'; return null; }
+    $('lb-t').textContent = f.name;
+    $('lb-s').textContent = c.tip + (f.teacher ? '・' + f.teacher + ' 老師繳交' : '') + (f.time ? '・' + f.time : '') + '・' + fmt(f.size);
+    return api.preview(itemMeta(c.u, c.k), f).then(function(pv){
+      if (tok !== LB.tok) return;
+      $('lb-body').innerHTML = pv.none
+        ? '<div class="msg">📄 這份檔案沒有預覽圖（可能是剛上傳還在處理，或檔案格式不支援預覽）。<br>檔案已經收到了，教務處在雲端硬碟可以打開。</div>'
+        : '<img alt="'+esc(f.name)+'" src="'+pv.src+'">';
+    });
+  }).catch(function(){ if (tok === LB.tok) $('lb-body').innerHTML = '<div class="msg">讀取失敗，請稍後再試一次。</div>'; });
+}
+function lbClose(){ $('lb').hidden = true; LB.tok++; $('lb-body').innerHTML = ''; if (LB.from) LB.from.focus(); }
+$('zones').addEventListener('click', function(e){
+  var b = e.target.closest('button.sl'); if (!b) return;
+  var zk = b.dataset.z, cells = zoneCells(S.page, zk).cells.filter(function(c){ return c.on; });
+  var ci = +b.dataset.ci;
+  LB.list = cells; LB.i = Math.max(0, cells.findIndex(function(c){ return c.ci === ci; })); LB.from = b;
+  lbShow(); $('lb-x').focus();
+});
+$('lb-x').onclick = lbClose;
+$('lb').addEventListener('click', function(e){ if (e.target === $('lb')) lbClose(); });
+$('lb-prev').onclick = function(){ if (LB.i > 0){ LB.i--; lbShow(); } };
+$('lb-next').onclick = function(){ if (LB.i < LB.list.length - 1){ LB.i++; lbShow(); } };
+document.addEventListener('keydown', function(e){
+  if ($('lb').hidden) return;
+  if (e.key === 'Escape') lbClose();
+  else if (e.key === 'ArrowLeft') $('lb-prev').click();
+  else if (e.key === 'ArrowRight') $('lb-next').click();
+});
 
 /* 得獎紀錄：直接在網頁填寫 */
 var awTok = 0, awDirty = false;
@@ -874,7 +1094,7 @@ $('repfi').onchange = function(){
 /* 完成視窗 */
 function celebrate(t, u, it, n){
   $('m-t').textContent = '上傳完成！謝謝 ' + t + ' 老師';
-  $('m-p').innerHTML = '已收到 <b>'+u+'</b>「'+esc(it.k)+'」共 '+n+' 個檔案，<br>會刊登在校刊'+PNAME[it.p]+'。';
+  $('m-p').innerHTML = '已收到 <b>'+esc(uLabel(u))+'</b>「'+esc(it.k)+'」共 '+n+' 個檔案，<br>會刊登在校刊'+PNAME[it.p]+'。';
   var box = $('mbox'), cols = ['#2c7531','#8cc97a','#e8a317','#b8261c','#7fe0c8'];
   for (var i = 0; i < 36; i++){
     var c = document.createElement('i'); c.className = 'conf';
@@ -895,7 +1115,7 @@ function unlock(p, silent){
   return check.then(function(s){
     try { sessionStorage.setItem('tc-pass', p); } catch(e){}
     $('gate').classList.add('hide');
-    S.status = s || {}; renderUnits();
+    S.status = s || {}; renderUnits(); showZone();
   }).catch(function(err){
     PASS = '';
     if (!silent) $('gerr').textContent = (err && err.message === '密碼錯誤') ? '密碼不正確，請再試一次' : '連線失敗，請稍後再試';
