@@ -44,6 +44,26 @@ button{font:inherit;cursor:pointer}
 .count .dl{font-size:14px}
 .count .dl b{color:#b5793a}
 
+.side{display:grid;gap:14px;min-width:250px}
+.rules{display:flex;align-items:center;gap:14px;padding:14px 16px 14px 14px;background:#fff;border:1px solid var(--line);
+  border-radius:var(--r);box-shadow:var(--sh);text-decoration:none;color:var(--ink);position:relative;transition:transform .25s,box-shadow .25s}
+.rules:hover,.rules:focus-visible{transform:translateY(-3px) rotate(-.6deg);box-shadow:0 16px 30px rgba(120,95,50,.22)}
+.rules:focus-visible{outline:3px solid var(--g4);outline-offset:2px}
+.rules .doc{width:44px;height:56px;flex:none;position:relative;border:1.5px solid var(--g6);border-radius:4px 14px 4px 4px;
+  background:repeating-linear-gradient(#fffdf7 0 9px,var(--g2) 9px 11px) 0 14px/100% calc(100% - 20px) no-repeat,#fffdf7;transition:transform .25s}
+.rules .doc::before{content:"";position:absolute;top:-1.5px;right:-1.5px;width:14px;height:14px;background:linear-gradient(225deg,var(--cream) 50%,var(--g4) 50%);border-radius:0 12px 0 3px;transition:width .25s,height .25s}
+.rules:hover .doc{transform:rotate(-6deg)}
+.rules:hover .doc::before{width:20px;height:20px}
+.rules .stamp{position:absolute;top:-11px;left:-9px;background:var(--red);color:#fff;font-size:12px;font-weight:900;letter-spacing:.1em;
+  padding:3px 9px;border-radius:999px;transform:rotate(-10deg);box-shadow:0 3px 8px rgba(192,80,58,.35);animation:stamp 1.1s ease-out .6s both}
+@keyframes stamp{0%{transform:scale(2.4) rotate(-20deg);opacity:0}55%{transform:scale(.9) rotate(-8deg);opacity:1}100%{transform:scale(1) rotate(-10deg)}}
+.rules .t b{display:block;font-size:17px;color:var(--g9);letter-spacing:.06em}
+.rules .t small{display:block;font-size:12.5px;color:var(--ink2);line-height:1.5}
+.rules .go{margin-left:auto;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--g1);color:var(--g7);font-weight:900;transition:transform .25s,background .25s}
+.rules:hover .go{transform:translateX(4px);background:var(--g2)}
+.gbox .rl{display:inline-block;margin-top:14px;font-size:14px;color:var(--g7);font-weight:700;text-decoration:none;border-bottom:1px dashed var(--g4)}
+@media (prefers-reduced-motion:reduce){.rules,.rules .doc,.rules .go,.rules .doc::before{transition:none}.rules .stamp{animation:none}}
+
 /* ---------- layout ---------- */
 main{margin-top:-86px;position:relative;z-index:2;padding-bottom:40px}
 .card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:26px}
@@ -190,7 +210,7 @@ footer{text-align:center;color:var(--ink2);font-size:13px;padding:10px 0 34px}
 
 @media (max-width:900px){
   .hero-in{grid-template-columns:1fr}
-  .count{min-width:0}
+  .count,.side{min-width:0}
   .grid2{grid-template-columns:1fr}
   .lay{position:static}
   .tips{grid-template-columns:1fr}
@@ -213,6 +233,7 @@ footer{text-align:center;color:var(--ink2);font-size:13px;padding:10px 0 34px}
   <input class="tx" id="gpass" type="password" inputmode="numeric" maxlength="10" placeholder="●●●" autofocus>
   <button class="btn" id="gbtn" type="submit">進入</button>
   <div class="err" id="gerr"></div>
+  <a class="rl" href="https://drive.google.com/file/d/1qRQAc2nlhCDO3MjZdpf-mn-xFwFu5QH_/view" target="_blank" rel="noopener">📜 先看徵稿辦法</a>
 </form></div>
 
 <header class="hero">
@@ -225,6 +246,7 @@ footer{text-align:center;color:var(--ink2);font-size:13px;padding:10px 0 34px}
         <p class="lead">一張照片、一篇作品，都是孩子這學期最好的紀念。<br>老師辛苦了，選好班級和項目，把檔案拖進來就完成！</p>
       </div>
     </div>
+    <div class="side">
     <div class="count">
       <div class="lb">截稿倒數</div>
       <div class="nums">
@@ -233,6 +255,13 @@ footer{text-align:center;color:var(--ink2);font-size:13px;padding:10px 0 34px}
         <div class="n"><b id="cd-m">0</b><span>分</span></div>
       </div>
       <div class="dl">截稿日：<b>115 年 12 月 23 日（三）</b></div>
+    </div>
+    <a class="rules" href="https://drive.google.com/file/d/1qRQAc2nlhCDO3MjZdpf-mn-xFwFu5QH_/view" target="_blank" rel="noopener">
+      <span class="stamp">必讀</span>
+      <span class="doc" aria-hidden="true"></span>
+      <span class="t"><b>徵稿辦法</b><small>各版內容・字數・張數・檔名規則<br>一份看懂，可下載列印</small></span>
+      <span class="go" aria-hidden="true">→</span>
+    </a>
     </div>
   </div>
   <svg class="mtn" viewBox="0 0 1200 150" preserveAspectRatio="none" aria-hidden="true">
