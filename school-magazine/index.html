@@ -136,6 +136,7 @@ main{margin-top:-86px;position:relative;z-index:2;padding-bottom:40px}
 .item .h{font-size:13px;color:var(--ink2)}
 .item .ok{font-size:12px;font-weight:800;color:var(--g7);white-space:nowrap}
 .item .ok.no{color:#b0b6aa}
+.item .ok.part{color:#b45f00}
 .empty{color:var(--ink2);font-size:14px;padding:14px;border:1.5px dashed var(--line);border-radius:14px;text-align:center}
 label.f{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
 .tx{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;font:inherit;outline:none}
@@ -169,6 +170,8 @@ select.tx{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
 .files li .cn .cnt.warn{color:#b45f00;font-weight:800}
 .files li .cn .same{border:0;background:none;color:var(--g7);font-weight:800;font-size:12.5px;padding:2px 0;text-decoration:underline;cursor:pointer}
 .files li .cn .pv{color:var(--g8)}
+.files li .cn .sfx{font-weight:800;color:var(--g8);font-size:14px;white-space:nowrap}
+.files li .cn .warn2{font-style:normal;font-size:12px;color:#b45f00;font-weight:700}
 .files li .x{border:0;background:none;color:#a33;font-size:18px;line-height:1}
 .files li.ok{border-color:var(--g4);background:var(--g1)}
 .files li.err{border-color:#e7b0ab;background:#fdf1f0}
@@ -339,6 +342,7 @@ footer{text-align:center;color:var(--ink2);font-size:13px;padding:10px 0 34px}
 .mbox .big{font-size:54px;line-height:1}
 .mbox h3{margin:10px 0 6px;font-size:22px;color:var(--g8)}
 .mbox p{margin:0 0 18px;color:var(--ink2)}
+.mbox p .pn{display:block;margin-top:10px;padding:8px 10px;border-radius:10px;background:#fff4df;color:#8a5a00;font-weight:800}
 .mbox .btn{margin-top:0}
 .conf{position:absolute;width:8px;height:14px;top:-20px;border-radius:2px;animation:fall 2.4s ease-in forwards}
 @keyframes fall{to{transform:translateY(520px) rotate(540deg);opacity:0}}
@@ -556,14 +560,17 @@ var EXTRA_UNITS = ['美術老師'];   /* 額外補充（不佔固定版面） */
 /* 校長的姓名由後端名單提供（網頁原始碼不放姓名），按鈕顯示「校長 ○○○」 */
 function uLabel(u){ return u === '校長' && DEFAULT_T && DEFAULT_T['校長'] ? '校長 ' + DEFAULT_T['校長'] : u; }
 var CLASS_PAGE = {'一甲':2,'二甲':2,'三甲':2,'四甲':3,'五甲':3,'六甲':3};
-function classHint(u){
+function classHint(u, k){
   var n = CLASS_N[u], g = '一二三四五六'.indexOf(u.charAt(0)) + 1;
   var w = g <= 2 ? 200 : g <= 4 ? 300 : 500;
-  return '每位學生一份閱讀心得（' + w + ' 字以內）＋一幅繪畫作品，全班共 ' + n + ' 份';
+  return k === '繪畫作品'
+    ? '每位學生一幅繪畫作品，全班共 ' + n + ' 幅；拍照或掃描上傳，註明作品名稱及姓名'
+    : '每位學生一篇閱讀心得（' + w + ' 字以內），全班共 ' + n + ' 篇；Word 檔，新細明體 14 號、單行間距';
 }
 function unitItems(u){
   if (CLASS_PAGE[u]) return [
-    {k:'閱讀心得與繪畫作品', p: CLASS_PAGE[u], z: u + '專區（' + CLASS_N[u] + '人）', h: classHint(u)},
+    {k:'閱讀心得', p: CLASS_PAGE[u], z: u + '專區（' + CLASS_N[u] + '人）', h: classHint(u, '閱讀心得')},
+    {k:'繪畫作品', p: CLASS_PAGE[u], z: u + '專區（' + CLASS_N[u] + '人）', h: classHint(u, '繪畫作品')},
     {k:'班級活動剪影', p:4, z: u + '剪影'},
     {k:'得獎紀錄表', p:1, z:'榮譽榜'}];
   return {
@@ -689,7 +696,9 @@ tick(); setInterval(tick, 30000);
 /* 進度 */
 function doneCount(u){
   var st = S.status[u] || {};
-  return unitItems(u).filter(function(it){ return st[it.k] && (st[it.k].count > 0 || st[it.k].done); }).length;
+  return unitItems(u).filter(function(it){ var r = st[it.k]; if (!r) return false; if (r.done) return true;
+    if (CLASS_PAGE[u] && (it.k === '閱讀心得' || it.k === '繪畫作品')) return r.count >= CLASS_N[u];
+    return r.count > 0; }).length;
 }
 function renderUnits(){
   var tot = 0, got = 0, h = '';
@@ -735,10 +744,13 @@ function renderItems(){
   var st = S.status[S.unit] || {};
   $('items').innerHTML = unitItems(S.unit).map(function(it, i){
     var rec = st[it.k], ok = rec && (rec.count > 0 || rec.done);
+    var part = ok && !rec.done && CLASS_PAGE[S.unit] && (it.k === '閱讀心得' || it.k === '繪畫作品') && rec.count < CLASS_N[S.unit];
     var on = S.item && S.item.k === it.k;
     return '<button class="item'+(on?' on':'')+'" data-i="'+i+'"><div class="pg">'+PNAME[it.p].replace('第','第<br>')+'</div>'+
       '<div><div class="t">'+it.k+'</div><div class="h">'+(it.h || HINT[it.k])+'</div></div>'+
-      '<div class="ok'+(ok?'':' no')+'">'+(ok ? okText(rec) : '尚未繳交')+'</div></button>';
+      '<div class="ok'+(ok?'':' no')+(part?' part':'')+'">'+(part ? '已傳 ' + rec.count + ' / ' + CLASS_N[S.unit] + (it.k === '繪畫作品' ? ' 幅' : ' 篇') :
+        ok && !rec.done && CLASS_PAGE[S.unit] && (it.k === '閱讀心得' || it.k === '繪畫作品') ? '✔ 已交齊 ' + rec.count + ' / ' + CLASS_N[S.unit] + (it.k === '繪畫作品' ? ' 幅' : ' 篇') :
+        ok ? okText(rec) : '尚未繳交')+'</div></button>';
   }).join('');
   [].forEach.call(document.querySelectorAll('.item'), function(b){
     b.onclick = function(){ S.item = unitItems(S.unit)[+b.dataset.i]; renderItems(); renderSel(); showZone(); loadList(); loadAwards(); };
@@ -764,7 +776,8 @@ function slotGroups(p, zk){
   PROGRESS_UNITS.forEach(function(u){
     unitItems(u).forEach(function(it){
       if (it.p !== p || (it.z || it.k) !== zk) return;
-      if (it.k === '閱讀心得與繪畫作品'){ g.push({u:u, k:it.k, kind:'pair', n:CLASS_N[u]}); }
+      if (it.k === '閱讀心得'){ g.push({u:u, k:'閱讀心得', k2:'繪畫作品', kind:'pair', n:CLASS_N[u]}); }
+      else if (it.k === '繪畫作品'){ /* 和閱讀心得一起畫成一組 */ }
       else if (it.k === '得獎紀錄表'){ g.push({u:u, k:it.k, kind:'form', n:1}); }
       else g.push({u:u, k:it.k, kind: /花絮|剪影|照顧/.test(it.k) ? 'img' : 'doc', n:EXPECT[it.k] || 1});
     });
@@ -773,17 +786,16 @@ function slotGroups(p, zk){
 }
 function groupCells(gr){
   var r0 = groupCells0(gr), rec = (S.status[gr.u] || {})[gr.k] || {};
-  if (rec.done) r0.cells.forEach(function(c){ if (!c.on) c.ex = true; });
+  r0.cells.forEach(function(c){ var r = (S.status[c.u] || {})[c.k] || {}; if (!c.on && r.done) c.ex = true; });
   return r0;
 }
 function groupCells0(gr){
   var rec = (S.status[gr.u] || {})[gr.k] || {}, c = rec.count || 0, cells = [], i, extra = 0;
   if (gr.kind === 'pair'){
-    var known = rec.doc != null || rec.img != null;
-    var d = known ? (rec.doc || 0) : Math.ceil(c/2), m = known ? (rec.img || 0) : Math.floor(c/2);
+    var rec2 = (S.status[gr.u] || {})[gr.k2] || {}, d = c, m = rec2.count || 0;
     for (i = 0; i < gr.n; i++){
-      cells.push({on: i < d, cls:'doc', icon:'📝', u:gr.u, k:gr.k, pick:'doc', idx:i, tip: gr.u+' '+(gr.n > 1 ? '第'+(i+1)+'份' : '')+'文章'});
-      cells.push({on: i < m, cls:'img', icon: gr.k === '閱讀心得與繪畫作品' ? '🎨' : '📷', u:gr.u, k:gr.k, pick:'img', idx:i, tip: gr.u+' '+(gr.n > 1 ? '第'+(i+1)+'份' : '')+(gr.k === '閱讀心得與繪畫作品' ? '畫作' : '照片')});
+      cells.push({on: i < d, cls:'doc', icon:'📝', u:gr.u, k:gr.k, pick:'all', idx:i, tip: gr.u+' '+(gr.n > 1 ? '第'+(i+1)+'篇' : '')+'閱讀心得'});
+      cells.push({on: i < m, cls:'img', icon:'🎨', u:gr.u, k:gr.k2, pick:'all', idx:i, tip: gr.u+' '+(gr.n > 1 ? '第'+(i+1)+'幅' : '')+'繪畫作品'});
     }
     extra = Math.max(0, d - gr.n) + Math.max(0, m - gr.n);
   } else if (gr.kind === 'form'){
@@ -926,6 +938,8 @@ function cleanC(s){ return String(s || '').replace(/[\\\/:*?"<>|]/g, '').replace
 /* 每個繳交項目的檔名寫法（提醒老師，並給最好填的欄位） */
 var ACT_SUGGEST = ['運動會','校外教學','戶外教育','防災演練','閱讀活動','聖誕節活動','班級慶生會','校園探索','美勞創作','體育課'];
 function namingOf(k){
+  if (k === '閱讀心得') return {mode:'student', kd:'讀書心得', rule:'每篇寫<b>學生姓名</b>就好，系統會自動接上「讀書心得」；同一位學生的心得和畫作，姓名要寫一樣，排版才配得起來。', ex:'王小明讀書心得'};
+  if (k === '繪畫作品') return {mode:'student', kd:'繪畫', rule:'每幅寫<b>學生姓名</b>就好，系統會自動接上「繪畫」；姓名要和他的閱讀心得寫一樣，排版才配得起來。', ex:'王小明繪畫'};
   if (k === '閱讀心得與繪畫作品') return {mode:'student', rule:'每個檔案寫<b>學生姓名</b>，再選是「讀書心得」還是「繪畫」；同一位學生的心得和畫作，姓名要寫一樣，排版才配得起來。', ex:'王小明讀書心得、王小明繪畫'};
   if (k === '美術作品') return {mode:'art', rule:'選<b>班級</b>，寫<b>學生姓名</b>和<b>作品名稱</b>（不是學生作品就選「不分班」，只寫名稱）。', ex:'三甲王小明《我的家》'};
   if (k === '得獎紀錄表') return {mode:'award', rule:'得獎作品照片寫<b>學生姓名</b>和<b>作品名稱</b>。', ex:'王小明我的家人'};
@@ -937,11 +951,11 @@ function namingOf(k){
 var STU_RE = /(閱讀心得|讀書心得|心得|學習單|繪畫作品|繪畫|畫作|作品|圖畫)$/;
 function initNaming(x){
   var nm = S.item ? namingOf(S.item.k) : {mode:'free'}, g = guessContent(x.f.name);
-  x.mode = nm.mode; x.isImg = IMG_RE.test(x.f.name) || /^image\//.test(x.f.type || '');
+  x.mode = nm.mode; x.mk = nm.mode + ':' + (nm.kd || ''); x.isImg = IMG_RE.test(x.f.name) || /^image\//.test(x.f.type || '');
   if (nm.mode === 'student'){
     var base = g.replace(STU_RE, '').replace(STU_RE, '').trim();
     x.nm = base.length >= 2 && base.length <= 4 ? base : '';
-    x.kd = x.isImg || /繪畫|畫作|圖畫/.test(g) ? '繪畫' : '讀書心得';
+    x.kd = nm.kd || (x.isImg || /繪畫|畫作|圖畫/.test(g) ? '繪畫' : '讀書心得');
   } else if (nm.mode === 'award'){ x.nm = ''; x.wk = g; }
   else if (nm.mode === 'art'){ x.cl = x.cl || ''; x.nm = ''; x.wk = g; }
   else if (nm.mode === 'fixed'){ x.c = nm.value; }
@@ -982,7 +996,10 @@ function rowFields(x, i){
   var L = '<span class="cn">', need = function(v){ return cleanC(v) ? '' : ' need'; };
   if (x.mode === 'student'){
     L += '<span class="row2"><input class="w-nm' + need(x.nm) + '" data-i="' + i + '" data-f="nm" value="' + esc(x.nm || '') + '" maxlength="12" list="dl-stu" placeholder="學生姓名" aria-label="學生姓名">' +
-      '<select data-i="' + i + '" data-f="kd" aria-label="作品種類"><option' + (x.kd === '讀書心得' ? ' selected' : '') + '>讀書心得</option><option' + (x.kd === '繪畫' ? ' selected' : '') + '>繪畫</option></select></span>';
+      (S.item && namingOf(S.item.k).kd ? '<span class="sfx">＋' + esc(x.kd) + '</span>' :
+      '<select data-i="' + i + '" data-f="kd" aria-label="作品種類"><option' + (x.kd === '讀書心得' ? ' selected' : '') + '>讀書心得</option><option' + (x.kd === '繪畫' ? ' selected' : '') + '>繪畫</option></select>') + '</span>' +
+      (S.item && S.item.k === '繪畫作品' && !x.isImg ? '<em class="warn2">⚠ 這不是圖片檔，確定是畫作嗎？</em>' : '') +
+      (S.item && S.item.k === '閱讀心得' && x.isImg ? '<em class="warn2">這是照片檔；如果是畫作，請改傳到「繪畫作品」</em>' : '');
   } else if (x.mode === 'award'){
     L += '<span class="row2"><input class="w-nm' + need(x.nm) + '" data-i="' + i + '" data-f="nm" value="' + esc(x.nm || '') + '" maxlength="12" list="dl-stu" placeholder="學生姓名" aria-label="學生姓名">' +
       '<input class="' + need(x.wk).trim() + '" data-i="' + i + '" data-f="wk" value="' + esc(x.wk || '') + '" maxlength="28" placeholder="作品名稱，例如：我的家人" aria-label="作品名稱"></span>';
@@ -1001,8 +1018,8 @@ function rowFields(x, i){
   return L + '<small class="' + (cleanC(x.c) ? 'pv' : '') + '">' + esc(namePreview(x)) + '</small></span>';
 }
 function renderFiles(){
-  var mode = S.item ? namingOf(S.item.k).mode : 'free';
-  S.files.forEach(function(x){ if ((!x.st || x.st === 'err') && x.mode !== mode) initNaming(x); });
+  var nm0 = S.item ? namingOf(S.item.k) : {mode:'free'}, mk = nm0.mode + ':' + (nm0.kd || '');
+  S.files.forEach(function(x){ if ((!x.st || x.st === 'err') && x.mk !== mk) initNaming(x); });
   $('files').innerHTML = S.files.map(function(x, i){
     var icon = x.st==='ok' ? '✅' : x.st==='err' ? '⚠️' : x.st==='up' ? '⏳' : (x.isImg ? '🖼️' : '📄');
     var pct = x.st==='up' ? ' '+Math.round((x.p||0)*100)+'%' : '';
@@ -1216,7 +1233,7 @@ $('ocr-tx').oninput = ocrCheck;
 $('ocr-raw').onclick = function(){ if (OCR.raw && confirm('改回辨識原樣（每一行分開）？剛剛修改的文字會不見。')){ $('ocr-tx').value = OCR.raw; ocrCheck(); } };
 $('ocr-dl').onclick = function(){ var f = ocrFile(); saveBlob(f.blob, f.name); };
 $('ocr-add').onclick = function(){
-  var f = ocrFile(), u = f.unit, its = unitItems(u), k = CLASS_PAGE[u] ? '閱讀心得與繪畫作品' : (u === '校長' ? '校長的話' : u === '家長會長' ? '家長會長的話' : null);
+  var f = ocrFile(), u = f.unit, its = unitItems(u), k = CLASS_PAGE[u] ? '閱讀心得' : (u === '校長' ? '校長的話' : u === '家長會長' ? '家長會長的話' : null);
   var idx = k ? its.map(function(it){ return it.k; }).indexOf(k) : (S.unit === u && S.item ? its.map(function(it){ return it.k; }).indexOf(S.item.k) : 0);
   if (S.unit !== u) pickUnit(u);
   var el = document.querySelector('.item[data-i="' + Math.max(0, idx) + '"]'); if (el && !(S.item && S.item.k === its[Math.max(0, idx)].k)) el.click();
@@ -1553,9 +1570,17 @@ $('repfi').onchange = function(){
 };
 
 /* 完成視窗 */
+/* 交了心得卻還沒交畫作（或反過來）時提醒 */
+function pairNote(u, k){
+  if (!CLASS_PAGE[u] || (k !== '閱讀心得' && k !== '繪畫作品')) return '';
+  var other = k === '閱讀心得' ? '繪畫作品' : '閱讀心得', st = S.status[u] || {}, have = (st[other] || {}).count || 0;
+  var mine = (st[k] || {}).count || 0, need = CLASS_N[u];
+  if (have >= need || (st[other] || {}).done) return '';
+  return '<span class="pn">📌 別忘了「' + other + '」也要上傳：目前 ' + have + ' / ' + need + (other === '繪畫作品' ? ' 幅' : ' 篇') + '</span>';
+}
 function celebrate(t, u, it, n){
   $('m-t').textContent = '上傳完成！謝謝 ' + t + ' 老師';
-  $('m-p').innerHTML = '已收到 <b>'+esc(uLabel(u))+'</b>「'+esc(it.k)+'」共 '+n+' 個檔案，<br>' + (ZONES[it.p] ? '會刊登在校刊'+PNAME[it.p]+'。' : '會提供給排版，依版面空間選用。');
+  $('m-p').innerHTML = '已收到 <b>'+esc(uLabel(u))+'</b>「'+esc(it.k)+'」共 '+n+' 個檔案，<br>' + (ZONES[it.p] ? '會刊登在校刊'+PNAME[it.p]+'。' : '會提供給排版，依版面空間選用。') + pairNote(u, it.k);
   var box = $('mbox'), cols = ['#2c7531','#8cc97a','#e8a317','#b8261c','#7fe0c8'];
   for (var i = 0; i < 36; i++){
     var c = document.createElement('i'); c.className = 'conf';
