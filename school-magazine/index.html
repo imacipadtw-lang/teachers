@@ -132,6 +132,33 @@ select.tx{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
 .files li .x{border:0;background:none;color:#a33;font-size:18px;line-height:1}
 .files li.ok{border-color:var(--g4);background:var(--g1)}
 .files li.err{border-color:#e7b0ab;background:#fdf1f0}
+.aw{margin-top:16px;border:1.5px solid var(--g4);background:linear-gradient(180deg,#fffef8,var(--g1));border-radius:16px;padding:16px}
+.aw-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.aw-h b{font-size:17px;color:var(--g9)}
+.aw-h span{font-size:13px;color:var(--ink2)}
+.aw-none{display:flex;gap:8px;align-items:center;margin:12px 0 4px;font-weight:700;font-size:14px;cursor:pointer}
+.aw-none input{width:18px;height:18px;accent-color:var(--g7)}
+.aw-rows{display:grid;gap:10px;margin-top:10px}
+.aw-row{display:grid;grid-template-columns:22px 1fr 1fr 1.15fr 26px;grid-template-areas:"no name award date x" "no contest contest contest .";
+  gap:6px 8px;align-items:end;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.aw-row .no{grid-area:no;align-self:center;font-size:12px;font-weight:900;color:var(--g7);text-align:center}
+.aw-row label{display:grid;gap:2px;min-width:0}
+.aw-row label span{font-size:11.5px;color:var(--ink2);font-weight:700}
+.aw-row .f-name{grid-area:name}.aw-row .f-award{grid-area:award}.aw-row .f-date{grid-area:date}.aw-row .f-contest{grid-area:contest}
+.aw-row input{border:1.5px solid var(--line);border-radius:8px;padding:7px 8px;font:inherit;font-size:14px;width:100%;min-width:0;background:var(--cream)}
+.aw-row input:focus{outline:none;border-color:var(--g6);background:#fff}
+.aw-row input.need{border-color:#e3a79c;background:#fdf3f1}
+.aw-row .x{grid-area:x;align-self:start;border:0;background:none;color:#a33;font-size:18px;line-height:1;padding:4px 0}
+.aw.off .aw-rows,.aw.off .aw-add{display:none}
+.aw-add{margin-top:8px}
+.aw .btn{margin-top:12px}
+.aw-st{font-size:13px;margin-top:8px;min-height:1em;color:var(--g8);font-weight:700}
+.aw-st.err{color:var(--red)}
+.aw-st.dirty{color:#b5793a}
+.aw-sep{margin-top:12px;padding-top:10px;border-top:1px dashed var(--g4);font-size:13px;color:var(--ink2)}
+@media (max-width:640px){
+  .aw-row{grid-template-columns:22px 1fr 1fr 26px;grid-template-areas:"no name name x" "no award date ." "no contest contest ."}
+}
 .upl{margin-top:18px;border-top:1px dashed var(--line);padding-top:14px}
 .upl-h{display:flex;align-items:center;gap:8px;font-size:15px}
 .upl-h b{color:var(--g9)}
@@ -298,6 +325,15 @@ footer{text-align:center;color:var(--ink2);font-size:13px;padding:10px 0 34px}
           <option value="__other">其他（自行輸入）</option>
         </select>
         <input class="tx" id="teacher-other" placeholder="請輸入姓名" maxlength="20" style="display:none;margin-top:8px">
+        <div class="aw" id="aw" hidden>
+          <div class="aw-h"><b>🏆 得獎紀錄</b><span>直接在這裡填寫，不用列印；之後要補、要改都可以回來改</span></div>
+          <label class="aw-none"><input type="checkbox" id="aw-none"> 本學期本班沒有學生在校外比賽得獎（本班無）</label>
+          <div class="aw-rows" id="aw-rows"></div>
+          <button type="button" class="lnk aw-add" id="aw-add">＋ 新增一筆</button>
+          <button type="button" class="btn" id="aw-save">儲存得獎紀錄</button>
+          <div class="aw-st" id="aw-st" role="status"></div>
+          <div class="aw-sep">得獎作品（圖畫、作文等）若有照片，可以在下面上傳（選填）。</div>
+        </div>
         <div class="drop" id="drop">
           <div class="ic">📂</div>
           <b>把檔案拖到這裡，或點一下選擇檔案</b>
@@ -367,7 +403,7 @@ var HINT = {
   '校內活動花絮':'本學期校內各項活動照片約 20 張，檔名＝4–8 字活動名稱',
   '課後照顧':'課後照顧班活動照片 6–8 張，和學務處照片一起放在「校內活動花絮」，檔名＝4–8 字活動名稱',
   '班級活動剪影':'班級活動照片 6 張，每張以 4–8 字標題命名，例如「校外教學.jpg」',
-  '得獎紀錄表':'填寫附表後上傳，得獎作品請拍照一起傳；無得獎請回填「本班無」'
+  '得獎紀錄表':'直接在網頁填寫本學期學生校外比賽得獎紀錄（免列印）；無得獎請勾選「本班無」，得獎作品照片可另外上傳'
 };
 var CLASSES = ['一甲','二甲','三甲','四甲','五甲','六甲'];
 var OFFICES = ['教務處','學務處','總務處'];
@@ -396,8 +432,9 @@ var GAS_URL = 'https://script.google.com/macros/s/AKfycbyY6lAwLeHDlnBAo1D3d7jUHE
 var LIVE = /^https:\/\/script\.google\.com\//.test(GAS_URL);
 var CHUNK = 8 * 1024 * 1024;           // 每段 8MB
 var PASS = '';
-var mock = {}, mockF = {}, mockId = 0;
-function mockCount(u, k){ mock[u] = mock[u] || {}; var n = (mockF[u+'|'+k] || []).length; if (n) mock[u][k] = {count:n}; else delete mock[u][k]; }
+var mock = {}, mockF = {}, mockId = 0, mockAw = {};
+function mockCount(u, k){ mock[u] = mock[u] || {}; var n = (mockF[u+'|'+k] || []).length, aw = k === '得獎紀錄表' && mockAw[u];
+  if (aw) mock[u][k] = {count:n+1, form: aw.none ? 'none' : aw.rows.length}; else if (n) mock[u][k] = {count:n}; else delete mock[u][k]; }
 function mockAdd(meta, file){ var key = meta.unit+'|'+meta.item; (mockF[key] = mockF[key] || []).push({id:'m'+(++mockId), name:meta.name, size:file.size, time:'12/14 10:00', teacher:meta.teacher}); mockCount(meta.unit, meta.item); }
 function post(body){
   body.pass = PASS;
@@ -423,6 +460,14 @@ var api = {
   rename: function(meta, id, name, teacher){
     if (!LIVE){ (mockF[meta.unit+'|'+meta.item] || []).forEach(function(f){ if (f.id === id) f.name = name; }); return Promise.resolve(); }
     return post({op:'rename', section:meta.section, unit:meta.unit, item:meta.item, id:id, name:name, teacher:teacher});
+  },
+  awardsGet: function(unit){
+    if (!LIVE) return Promise.resolve(mockAw[unit] ? JSON.parse(JSON.stringify(mockAw[unit])) : null);
+    return post({op:'awards_get', unit:unit}).then(function(r){ return r.data; });
+  },
+  awardsSave: function(unit, teacher, none, rows){
+    if (!LIVE){ var d = {teacher:teacher, none:none, rows:none ? [] : rows, time:'12/14 10:00'}; mockAw[unit] = d; mockCount(unit, '得獎紀錄表'); return Promise.resolve(d); }
+    return post({op:'awards_save', unit:unit, teacher:teacher, none:none, rows:rows}).then(function(r){ return r.data; });
   },
   /* 分段上傳：onProg(0~1) */
   upload: function(meta, file, onProg){
@@ -488,13 +533,18 @@ document.addEventListener('click', function(e){
   var c = e.target.closest('.chip'); if (c) pickUnit(c.dataset.u);
 });
 function pickUnit(u){
-  S.unit = u; S.item = null; $('upl').hidden = true;
+  S.unit = u; S.item = null; $('upl').hidden = true; $('aw').hidden = true;
   if (tAuto && DEFAULT_T[u]) setTeacher(DEFAULT_T[u]);
   [].forEach.call(document.querySelectorAll('.chip'), function(c){ c.classList.toggle('on', c.dataset.u === u); });
   renderItems(); renderSel(); showZone();
 }
 
 /* 步驟二 */
+function okText(rec){
+  if (rec.form == null) return '✔ 已傳 '+rec.count+' 個';
+  var t = rec.form === 'none' ? '✔ 本班無' : '✔ 已填 '+rec.form+' 筆', f = rec.count - 1;
+  return t + (f > 0 ? '・'+f+' 個檔案' : '');
+}
 function renderItems(){
   var st = S.status[S.unit] || {};
   $('items').innerHTML = unitItems(S.unit).map(function(it, i){
@@ -502,10 +552,10 @@ function renderItems(){
     var on = S.item && S.item.k === it.k;
     return '<button class="item'+(on?' on':'')+'" data-i="'+i+'"><div class="pg">'+PNAME[it.p].replace('第','第<br>')+'</div>'+
       '<div><div class="t">'+it.k+'</div><div class="h">'+(it.h || HINT[it.k])+'</div></div>'+
-      '<div class="ok'+(ok?'':' no')+'">'+(ok ? '✔ 已傳 '+rec.count+' 個' : '尚未繳交')+'</div></button>';
+      '<div class="ok'+(ok?'':' no')+'">'+(ok ? okText(rec) : '尚未繳交')+'</div></button>';
   }).join('');
   [].forEach.call(document.querySelectorAll('.item'), function(b){
-    b.onclick = function(){ S.item = unitItems(S.unit)[+b.dataset.i]; renderItems(); renderSel(); showZone(); loadList(); };
+    b.onclick = function(){ S.item = unitItems(S.unit)[+b.dataset.i]; renderItems(); renderSel(); showZone(); loadList(); loadAwards(); };
   });
 }
 function renderSel(){
@@ -666,6 +716,76 @@ $('go').onclick = function(){
     checkGo();
   });
 };
+
+/* 得獎紀錄：直接在網頁填寫 */
+var awTok = 0, awDirty = false;
+function isAwardItem(){ return !!(S.unit && S.item && S.item.k === '得獎紀錄表' && CLASS_PAGE[S.unit]); }
+function awRowHtml(r, i){
+  r = r || {}; var n = i + 1;
+  return '<div class="aw-row" data-i="'+i+'"><span class="no">'+n+'</span>'+
+    '<label class="f-name"><span>學生姓名</span><input data-f="name" maxlength="30" placeholder="例：王OO" aria-label="第'+n+'筆 學生姓名" value="'+esc(r.name||'')+'"></label>'+
+    '<label class="f-award"><span>獎項名次</span><input data-f="award" maxlength="40" placeholder="例：佳作、第一名" aria-label="第'+n+'筆 獎項名次" value="'+esc(r.award||'')+'"></label>'+
+    '<label class="f-date"><span>得獎日期</span><input data-f="date" type="date" min="2026-08-01" max="2026-12-31" aria-label="第'+n+'筆 得獎日期" value="'+esc(r.date||'')+'"></label>'+
+    '<button type="button" class="x" title="刪除這一筆" aria-label="刪除第'+n+'筆">×</button>'+
+    '<label class="f-contest"><span>比賽名稱／得獎作品名稱</span><input data-f="contest" maxlength="80" placeholder="例：草屯鎮立圖書館心得寫作比賽" aria-label="第'+n+'筆 比賽名稱或得獎作品名稱" value="'+esc(r.contest||'')+'"></label></div>';
+}
+function awRead(){
+  return [].map.call(document.querySelectorAll('#aw-rows .aw-row'), function(el){
+    var o = {}; [].forEach.call(el.querySelectorAll('input'), function(inp){ o[inp.dataset.f] = inp.value.trim(); }); return o;
+  });
+}
+function awRender(rows){
+  if (!rows.length) rows = [{}];
+  $('aw-rows').innerHTML = rows.map(awRowHtml).join('');
+}
+function awSetState(d){
+  $('aw-none').checked = !!(d && d.none);
+  $('aw').classList.toggle('off', !!(d && d.none));
+  awRender(d && !d.none ? d.rows : []);
+  var st = $('aw-st'); st.className = 'aw-st';
+  st.textContent = d ? '✔ 已儲存（' + d.teacher + '，' + d.time + '）' + (d.none ? '：本班無' : '，共 ' + d.rows.length + ' 筆') : '';
+  awDirty = false;
+}
+function loadAwards(){
+  if (!isAwardItem()){ $('aw').hidden = true; return; }
+  var tok = ++awTok, unit = S.unit;
+  $('aw').hidden = false; $('aw-st').className = 'aw-st'; $('aw-st').textContent = '讀取中…'; awRender([]);
+  api.awardsGet(unit).then(function(d){ if (tok === awTok) awSetState(d); })
+    .catch(function(){ if (tok === awTok){ $('aw-st').className = 'aw-st err'; $('aw-st').textContent = '讀不到之前的紀錄，請重新整理網頁再試。'; } });
+}
+function awMark(){ awDirty = true; var st = $('aw-st'); st.className = 'aw-st dirty'; st.textContent = '有修改還沒儲存，填好後請按「儲存得獎紀錄」。'; }
+$('aw-rows').addEventListener('input', function(e){ if (e.target.matches('input')){ e.target.classList.remove('need'); awMark(); } });
+$('aw-rows').addEventListener('click', function(e){
+  var x = e.target.closest('.x'); if (!x) return;
+  var rows = awRead(); rows.splice(+x.closest('.aw-row').dataset.i, 1); awRender(rows); awMark();
+});
+$('aw-add').onclick = function(){ var rows = awRead(); rows.push({}); awRender(rows); var all = document.querySelectorAll('#aw-rows .aw-row'); all[all.length-1].querySelector('input').focus(); awMark(); };
+$('aw-none').onchange = function(){ $('aw').classList.toggle('off', $('aw-none').checked); awMark(); };
+$('aw-save').onclick = function(){
+  var st = $('aw-st'), t = getTeacher(), none = $('aw-none').checked;
+  if (!t){ st.className = 'aw-st err'; st.textContent = '請先在上面「老師姓名」選擇您的名字。'; $('teacher').focus(); return; }
+  var rows = awRead().filter(function(r){ return r.name || r.contest || r.award || r.date; });
+  if (!none){
+    var bad = 0;
+    [].forEach.call(document.querySelectorAll('#aw-rows .aw-row'), function(el){
+      var o = {}; [].forEach.call(el.querySelectorAll('input'), function(inp){ o[inp.dataset.f] = inp; });
+      var any = o.name.value.trim() || o.contest.value.trim() || o.award.value.trim() || o.date.value;
+      if (!any) return;
+      ['name','contest','award'].forEach(function(f){ if (!o[f].value.trim()){ o[f].classList.add('need'); bad++; } });
+    });
+    if (!rows.length){ st.className = 'aw-st err'; st.textContent = '請至少填一筆得獎紀錄，或勾選「本班無」。'; return; }
+    if (bad){ st.className = 'aw-st err'; st.textContent = '紅框的欄位還沒填（學生姓名、比賽名稱、獎項名次都要填）。'; return; }
+  }
+  var btn = $('aw-save'), unit = S.unit; btn.disabled = true; btn.textContent = '儲存中…';
+  api.awardsSave(unit, t, none, none ? [] : rows).then(function(d){
+    awSetState(d); loadStatus();
+    $('m-t').textContent = '已收到！謝謝 ' + t + ' 老師';
+    $('m-p').innerHTML = '<b>' + unit + '</b> 的得獎紀錄' + (d.none ? '：本班無' : '共 ' + d.rows.length + ' 筆') + '，<br>教務處會依此整理第一版榮譽榜。';
+    $('modal').classList.add('show');
+  }).catch(function(err){ st.className = 'aw-st err'; st.textContent = '沒有儲存成功：' + ((err && err.message) || '連線失敗') + '，請再按一次。'; })
+    .then(function(){ btn.disabled = false; btn.textContent = '儲存得獎紀錄'; });
+};
+window.addEventListener('beforeunload', function(e){ if (awDirty){ e.preventDefault(); e.returnValue = ''; } });
 
 /* 已上傳的檔案：改名、換檔、刪除 */
 var listTok = 0;
