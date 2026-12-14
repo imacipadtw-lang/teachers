@@ -587,6 +587,12 @@ let namesImported=0;
   try{decodeURIComponent(m[1]).split(',').forEach(p=>{const i=p.indexOf(':');if(i<1)return;const k=+p.slice(0,i),v=cleanName(p.slice(i+1));if(k>=1&&k<=6&&Number.isInteger(k)){if(v){NAMES[k]=v;namesImported++;}else delete NAMES[k];}});}catch(e){}
   saveNames();try{history.replaceState(null,'',location.pathname+location.search+'#teacher');}catch(e){try{location.hash='#teacher';}catch(e2){}}
 })();
+/* the iPad QR code of a page: …/lunch-box-lab/?p=impostor#impostor.  Some QR scanners drop the part after #, so the page
+   also rides in ?p=; it becomes the #page here and leaves the address bar. */
+(function(){const m=/[?&]p=([a-z]+)/.exec(location.search||'');if(!m)return;
+  const h=location.hash&&location.hash.length>1?location.hash:'#'+m[1];
+  try{history.replaceState(null,'',location.pathname+h);}catch(e){try{location.hash=h;}catch(e2){}}
+})();
 
 /* ---------- helpers ---------- */
 const $=(s,r=document)=>r.querySelector(s);
@@ -660,7 +666,7 @@ function qrSvg(text){if(qrMemo[text])return qrMemo[text];try{const q=new QRCode(
   for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(m.isDark(r,c))d+=`M${c+2} ${r+2}h1v1h-1z`;
   return qrMemo[text]=`<svg viewBox="0 0 ${n+4} ${n+4}" shape-rendering="crispEdges" aria-hidden="true"><rect width="${n+4}" height="${n+4}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;}catch(e){return '';}}
 function qrTarget(){
-  if(QR_PAGES.includes(curView)){const a=$('#nav a[href="#'+curView+'"]');return {url:SITE+'lunch-box-lab/#'+curView,what:(a?a.textContent.trim():curView)+'（這一頁）'};}
+  if(QR_PAGES.includes(curView)){const a=$('#nav a[href="#'+curView+'"]');return {url:SITE+'lunch-box-lab/?p='+curView+'#'+curView,what:(a?a.textContent.trim():curView)+'（這一頁）'};}
   let u=SITE+'diwali-party/kids.html';const h=[];
   try{const o=JSON.parse(localStorage.getItem('dp.links')||'{}')||{},w=o.wordwall||o.w||'';if(/^https:\/\/([a-z0-9-]+\.)*wordwall\.net\//i.test(w)&&w!==WW_DEFAULT)h.push('w='+encodeURIComponent(w));}catch(e){}
   try{const a=[1,2,3,4,5,6].map(n=>fullNameOf(n).replace(/[\s,]/g,''));if(a.some(Boolean)){const by=new TextEncoder().encode(a.join(','));let bin='';by.forEach(b=>bin+=String.fromCharCode(b));h.push('n='+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''));}}catch(e){}
@@ -668,7 +674,7 @@ function qrTarget(){
 }
 function paintQr(){const b=$('#qrchip');if(!b)return;const svg=window.QRCode?qrSvg(qrTarget().url):'';if(!svg){b.hidden=true;return;}b.hidden=false;$('#qr-mini').innerHTML=svg;}
 function qrBox(){const t=qrTarget(),svg=qrSvg(t.url);if(!svg)return;
-  popup(`<div class="qr-big" role="img" aria-label="QR code：${esc(t.what)}">${svg}</div><div class="pp-side"><p class="pp-t">用 iPad 的相機<br>掃這裡</p><p class="pp-s">會打開：${esc(t.what)}${t.list?'<br>'+t.list:''}</p><p class="pp-url">${esc(t.url.split('#')[0])}${t.url.includes('#')?'#…':''}</p><!--ok--></div>`,'pp-qr','iPad 掃描用的 QR code','關閉');}
+  popup(`<div class="qr-big" role="img" aria-label="QR code：${esc(t.what)}">${svg}</div><div class="pp-side"><p class="pp-t">用 iPad 的相機<br>掃這裡</p><p class="pp-s">會打開：${esc(t.what)}${t.list?'<br>'+t.list:''}</p><p class="pp-url">${esc(t.list?t.url.split('#')[0]+(t.url.includes('#')?'#…':''):t.url.split('#')[0])}</p><!--ok--></div>`,'pp-qr','iPad 掃描用的 QR code','關閉');}
 function stamp(k){if(S.stamps[k])return;S.stamps[k]=1;save();const n=Object.keys(S.stamps).length;const st=STAMPS.find(x=>x[0]===k)||[k,k,'box','🏅'];toast(`🏅 新印章：${st[1]}！（${n}/${STAMPS.length}）`);
   try{if(window.ANIME&&ANIME.stamp)ANIME.stamp({name:st[1],html:tile(st[2],st[3]),n,total:STAMPS.length});}catch(e){}}
 function confetti(n=150){
