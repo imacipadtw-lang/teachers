@@ -103,6 +103,12 @@ select.tx{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
 .files li{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px}
 .files li .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .files li .sz{color:var(--ink2);font-size:12px}
+.files li .cn{flex:1;min-width:0;display:grid;gap:3px}
+.files li .cn small{font-size:11px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.files li .cn input{border:1.5px solid var(--line);border-radius:8px;padding:6px 9px;font:inherit;font-size:14px;width:100%;background:var(--cream)}
+.files li .cn input:focus{outline:none;border-color:var(--g6);background:#fff}
+.files li .cn input.need{border-color:#e3a79c;background:#fdf3f1}
+.fhint{font-size:13px;color:var(--red);margin-top:8px;min-height:0}
 .files li .x{border:0;background:none;color:#a33;font-size:18px;line-height:1}
 .files li.ok{border-color:var(--g4);background:var(--g1)}
 .files li.err{border-color:#e7b0ab;background:#fdf1f0}
@@ -270,12 +276,13 @@ footer{text-align:center;color:var(--ink2);font-size:13px;padding:10px 0 34px}
           <input type="file" id="fi" multiple hidden>
         </div>
         <ul class="files" id="files"></ul>
+        <div class="fhint" id="fhint"></div>
         <button class="btn" id="go" disabled>確認上傳</button>
         <div class="upl" id="upl" hidden>
           <div class="upl-h"><b>已上傳的檔案</b><span class="n" id="upl-n"></span><button class="lnk" id="upl-r">重新整理</button></div>
           <ul class="upl-l" id="upl-l"></ul>
           <div class="msg" id="upl-msg"></div>
-          <small class="note">傳錯了可以改檔名、換成新檔案或刪除。刪除的檔案教務處 30 天內還能救回。</small>
+          <small class="note">雲端上的檔名是「內容_班級_老師」。傳錯了可以改內容名稱、換成新檔案或刪除；刪除的檔案教務處 30 天內還能救回。</small>
           <input type="file" id="repfi" hidden>
         </div>
       </div>
@@ -291,7 +298,7 @@ footer{text-align:center;color:var(--ink2);font-size:13px;padding:10px 0 34px}
 
   <div class="tips">
     <div class="tip"><h4>📷 照片請傳原始檔</h4><p>請直接從手機或相機上傳，不要用 LINE 轉傳，LINE 會壓縮照片，印出來會模糊。</p></div>
-    <div class="tip"><h4>🏷️ 檔名就是標題</h4><p>活動照片用活動名稱命名，例如「防災演練.jpg」。作品請用「班級＋姓名＋作品名稱」，例如「五甲林OO讀書心得.doc」「五甲林OO繪畫.jpg」。</p></div>
+    <div class="tip"><h4>🏷️ 寫上檔案內容</h4><p>選好檔案後，在每個檔案旁寫上內容，例如「防災演練」「林OO讀書心得」。雲端上的檔名會自動整理成<b>「【項目】內容_班級_老師」</b>，不用自己改檔名。</p></div>
     <div class="tip"><h4>✍️ 閱讀心得＋繪畫</h4><p><b>每位學生一份閱讀心得＋一幅繪畫作品</b>。心得用 Word，新細明體 14 號、單行間距；低年級 200、中年級 300、高年級 500 字以內。</p></div>
   </div>
 </main>
@@ -362,7 +369,7 @@ var CHUNK = 8 * 1024 * 1024;           // 每段 8MB
 var PASS = '';
 var mock = {}, mockF = {}, mockId = 0;
 function mockCount(u, k){ mock[u] = mock[u] || {}; var n = (mockF[u+'|'+k] || []).length; if (n) mock[u][k] = {count:n}; else delete mock[u][k]; }
-function mockAdd(meta, file){ var key = meta.unit+'|'+meta.item; (mockF[key] = mockF[key] || []).push({id:'m'+(++mockId), name:file.name, size:file.size, time:'12/14 10:00', teacher:meta.teacher}); mockCount(meta.unit, meta.item); }
+function mockAdd(meta, file){ var key = meta.unit+'|'+meta.item; (mockF[key] = mockF[key] || []).push({id:'m'+(++mockId), name:meta.name, size:file.size, time:'12/14 10:00', teacher:meta.teacher}); mockCount(meta.unit, meta.item); }
 function post(body){
   body.pass = PASS;
   return fetch(GAS_URL, {method:'POST', body: JSON.stringify(body)})
@@ -553,25 +560,44 @@ function addFiles(list){
   [].forEach.call(list, function(f){
     if (f.size > MAX){ alert('「'+f.name+'」超過 1GB，請壓縮後再上傳，或洽教務處。'); return; }
     if (!f.size){ alert('「'+f.name+'」是空檔案。'); return; }
-    S.files.push({f:f, st:''});
+    S.files.push({f:f, st:'', c:guessContent(f.name)});
   });
   renderFiles();
 }
+function splitExt(n){ var d = n.lastIndexOf('.'); return d > 0 ? [n.slice(0, d), n.slice(d)] : [n, '']; }
+var AUTO_NAME = /^(img|dsc|dscn|dscf|pxl|mvimg|vid|mov|dji|gopr|p\d{5,}|line_|screenshot|screen shot|螢幕擷取|螢幕快照|截圖|image|photo|未命名|新增|untitled|document|文件|messages-image)/i;
+function guessContent(name){
+  var b = splitExt(name)[0].replace(/[\\\/:*?"<>|]/g, '').trim();
+  if (!b || AUTO_NAME.test(b) || /^[\d\s_\-().]+$/.test(b)) return '';
+  return b.slice(0, 40);
+}
+function cleanC(s){ return String(s || '').replace(/[\\\/:*?"<>|]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40); }
 function renderFiles(){
   $('files').innerHTML = S.files.map(function(x, i){
     var icon = x.st==='ok' ? '✅' : x.st==='err' ? '⚠️' : x.st==='up' ? '⏳' : '📄';
     var pct = x.st==='up' ? ' '+Math.round((x.p||0)*100)+'%' : '';
-    return '<li class="'+x.st+'"'+(x.st==='up' ? ' style="background:linear-gradient(90deg,var(--g2) '+Math.round((x.p||0)*100)+'%,#fff 0)"' : '')+'><span>'+icon+'</span><span class="nm">'+esc(x.f.name)+'</span><span class="sz">'+fmt(x.f.size)+pct+'</span>'+
+    var edit = !x.st || x.st === 'err';
+    var cn = edit
+      ? '<span class="cn"><input data-i="'+i+'" value="'+esc(x.c||'')+'" maxlength="40" placeholder="這個檔案的內容，例如：防災演練" class="'+(cleanC(x.c)?'':'need')+'"><small>原檔名：'+esc(x.f.name)+'</small></span>'
+      : '<span class="nm">'+esc(cleanC(x.c) || x.f.name)+'</span>';
+    return '<li class="'+x.st+'"'+(x.st==='up' ? ' style="background:linear-gradient(90deg,var(--g2) '+Math.round((x.p||0)*100)+'%,#fff 0)"' : '')+'><span>'+icon+'</span>'+cn+'<span class="sz">'+fmt(x.f.size)+pct+'</span>'+
            (x.st ? '' : '<button class="x" data-i="'+i+'" title="移除">×</button>')+'</li>';
   }).join('');
   [].forEach.call(document.querySelectorAll('.files .x'), function(b){
     b.onclick = function(){ S.files.splice(+b.dataset.i, 1); renderFiles(); };
   });
+  [].forEach.call(document.querySelectorAll('.files .cn input'), function(inp){
+    inp.oninput = function(){ S.files[+inp.dataset.i].c = inp.value; inp.classList.toggle('need', !cleanC(inp.value)); checkGo(); };
+  });
   checkGo();
 }
 function checkGo(){
-  $('go').disabled = !(S.unit && S.item && getTeacher() && S.files.some(function(x){ return x.st !== 'ok'; }));
+  var pend = S.files.filter(function(x){ return x.st !== 'ok'; });
+  var miss = pend.filter(function(x){ return !cleanC(x.c); }).length;
+  $('fhint').textContent = miss ? '還有 ' + miss + ' 個檔案沒寫內容，請在檔案旁寫上這是什麼（例如：防災演練、林OO讀書心得）。' : '';
+  $('go').disabled = !(S.unit && S.item && getTeacher() && pend.length && !miss);
 }
+function driveName(content, unit, teacher, ext){ return cleanC(content) + '_' + unit + '_' + teacher + (ext || ''); }
 function b64(f){
   return new Promise(function(ok, no){
     var r = new FileReader();
@@ -585,12 +611,16 @@ $('go').onclick = function(){
   var btn = $('go'); btn.disabled = true; btn.textContent = '上傳中，請勿關閉網頁…';
   var todo = S.files.filter(function(x){ return x.st !== 'ok'; });
   var okN = 0, errN = 0, unit = S.unit, item = S.item;
+  var seen = {}, dup = {};
+  todo.forEach(function(x){ var k = cleanC(x.c); dup[k] = (dup[k] || 0) + 1; });
+  todo.forEach(function(x){ var k = cleanC(x.c); seen[k] = (seen[k] || 0) + 1;
+    x.dn = driveName(dup[k] > 1 ? k + '-' + seen[k] : k, unit, teacher, splitExt(x.f.name)[1]); });
   var chain = Promise.resolve();
   todo.forEach(function(x){
     chain = chain.then(function(){
       x.st = 'up'; x.p = 0; renderFiles();
       return api.upload({unit:unit, section:SECTIONS[item.p], item:item.k, teacher:teacher,
-                         name:x.f.name, mime:x.f.type || 'application/octet-stream'}, x.f,
+                         name:x.dn, mime:x.f.type || 'application/octet-stream'}, x.f,
                         function(p){ x.p = p; renderFiles(); }).then(function(){
         x.st = 'ok'; okN++;
       }).catch(function(err){ x.st = 'err'; x.err = err && err.message; errN++; }).then(renderFiles);
@@ -628,7 +658,7 @@ function renderList(){
   $('upl-l').innerHTML = files.length ? files.map(function(f, i){
     return '<li data-i="'+i+'"><span class="ic">'+fileIcon(f.name)+'</span><span class="nm">'+esc(f.name)+'</span>'+
       '<span class="meta">'+fmt(f.size)+(f.teacher ? '・'+esc(f.teacher) : '')+(f.time ? '・'+esc(f.time) : '')+'</span>'+
-      '<div class="act"><button data-a="ren">改檔名</button><button data-a="rep">換檔案</button><button data-a="del" class="del">刪除</button></div></li>';
+      '<div class="act"><button data-a="ren">改名稱</button><button data-a="rep">換檔案</button><button data-a="del" class="del">刪除</button></div></li>';
   }).join('') : '<li class="empty2">這個項目還沒有上傳檔案。</li>';
 }
 function needTeacher(){
@@ -638,6 +668,12 @@ function needTeacher(){
 }
 function failMsg(err){ $('upl-msg').textContent = '沒有成功：' + ((err && err.message) || '連線失敗') + '，請再試一次。'; }
 var delTimer = null, repIdx = -1;
+/* 雲端檔名＝內容_班級_老師.副檔名；拆出「內容」讓老師只改這一段 */
+function partsOf(f){
+  var se = splitExt(f.name), base = se[0], suf = f.teacher ? '_' + S.unit + '_' + f.teacher : '';
+  if (suf && base.slice(-suf.length) === suf) return {c: base.slice(0, -suf.length), suf: suf, ext: se[1]};
+  return {c: base, suf: '', ext: se[1]};
+}
 $('upl-r').onclick = loadList;
 $('upl-l').addEventListener('click', function(e){
   var b = e.target.closest('button'); if (!b) return;
@@ -654,18 +690,17 @@ $('upl-l').addEventListener('click', function(e){
     b.disabled = true; b.textContent = '刪除中…';
     api.del(curMeta(), f.id, t).then(function(){ loadList(); loadStatus(); }).catch(function(err){ failMsg(err); renderList(); });
   } else if (a === 'ren'){
-    var dot = f.name.lastIndexOf('.'), ext = dot > 0 ? f.name.slice(dot) : '';
-    li.innerHTML = '<span class="ic">✏️</span><input class="rn" value="'+esc(dot > 0 ? f.name.slice(0, dot) : f.name)+'" maxlength="100">'+
+    var pc = partsOf(f);
+    li.innerHTML = '<span class="ic">✏️</span><input class="rn" value="'+esc(pc.c)+'" maxlength="40" placeholder="檔案內容，例如：防災演練">'+
       '<div class="act"><button data-a="save" class="save">儲存</button><button data-a="cancel">取消</button></div>';
-    li.dataset.ext = ext; var inp = li.querySelector('.rn'); inp.focus(); inp.select();
+    var inp = li.querySelector('.rn'); inp.focus(); inp.select();
     inp.onkeydown = function(ev){ if (ev.key === 'Enter') li.querySelector('.save').click(); if (ev.key === 'Escape') renderList(); };
   } else if (a === 'cancel'){
     renderList();
   } else if (a === 'save'){
     var t2 = needTeacher(); if (!t2) return;
-    var nm = li.querySelector('.rn').value.trim(); if (!nm){ $('upl-msg').textContent = '請輸入檔名。'; return; }
-    var ext2 = li.dataset.ext || '';
-    if (ext2 && nm.toLowerCase().slice(-ext2.length) !== ext2.toLowerCase()) nm += ext2;
+    var nc = cleanC(li.querySelector('.rn').value); if (!nc){ $('upl-msg').textContent = '請寫上檔案內容。'; return; }
+    var pc2 = partsOf(f), nm = nc + (pc2.suf || ('_' + S.unit + '_' + (f.teacher || t2))) + pc2.ext;
     b.disabled = true; b.textContent = '儲存中…';
     api.rename(curMeta(), f.id, nm, t2).then(loadList).catch(function(err){ failMsg(err); renderList(); });
   } else if (a === 'rep'){
@@ -677,10 +712,10 @@ $('repfi').onchange = function(){
   var nf = $('repfi').files[0]; $('repfi').value = '';
   if (!nf || repIdx < 0) return;
   if (nf.size > MAX){ $('upl-msg').textContent = '「'+nf.name+'」超過 1GB，請壓縮後再上傳。'; return; }
-  var old = S.upl[repIdx], meta = curMeta(), t = getTeacher();
+  var old = S.upl[repIdx], meta = curMeta(), t = getTeacher(), po = partsOf(old);
   var li = document.querySelector('.upl-l li[data-i="'+repIdx+'"]');
   li.classList.add('busy'); li.querySelector('.act').innerHTML = '<span class="meta">換成「'+esc(nf.name)+'」上傳中…</span>';
-  api.upload({unit:meta.unit, section:meta.section, item:meta.item, teacher:t, name:nf.name, mime:nf.type || 'application/octet-stream'}, nf,
+  api.upload({unit:meta.unit, section:meta.section, item:meta.item, teacher:t, name:driveName(po.c || guessContent(nf.name) || '更新檔案', meta.unit, t, splitExt(nf.name)[1]), mime:nf.type || 'application/octet-stream'}, nf,
     function(p){ li.style.setProperty('--p', Math.round(p*100)+'%'); })
     .then(function(){ return api.del(meta, old.id, t); })
     .then(function(){ loadList(); loadStatus(); })
