@@ -106,6 +106,27 @@ select.tx{appearance:none;-webkit-appearance:none;background:#fff url("data:imag
 .files li .x{border:0;background:none;color:#a33;font-size:18px;line-height:1}
 .files li.ok{border-color:var(--g4);background:var(--g1)}
 .files li.err{border-color:#e7b0ab;background:#fdf1f0}
+.upl{margin-top:18px;border-top:1px dashed var(--line);padding-top:14px}
+.upl-h{display:flex;align-items:center;gap:8px;font-size:15px}
+.upl-h b{color:var(--g9)}
+.upl-h .n{color:var(--ink2);font-size:13px;flex:1}
+.lnk{border:0;background:none;color:var(--g7);font-weight:800;font-size:13px;padding:4px}
+.upl-l{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}
+.upl-l li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 12px;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center}
+.upl-l li .ic{font-size:20px;grid-row:span 2}
+.upl-l li .nm{font-weight:700;font-size:14px;overflow-wrap:anywhere}
+.upl-l li .meta{font-size:12px;color:var(--ink2)}
+.upl-l li .act{grid-column:2;display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.upl-l li .act button{border:1.5px solid var(--line);background:var(--cream);border-radius:9px;padding:5px 11px;font-size:13px;font-weight:800;color:var(--g8)}
+.upl-l li .act button:hover{border-color:var(--g4)}
+.upl-l li .act .del{color:var(--red)}
+.upl-l li .act .del.sure{background:var(--red);border-color:var(--red);color:#fff}
+.upl-l li .act .save{background:var(--g7);border-color:var(--g7);color:#fff}
+.upl-l li input.rn{grid-column:2;border:1.5px solid var(--g4);border-radius:9px;padding:7px 10px;font:inherit;font-size:14px;width:100%}
+.upl-l li.busy{background:linear-gradient(90deg,var(--g2) var(--p,0%),#fff 0)}
+.upl .msg{font-size:13px;color:var(--red);margin-top:8px;min-height:1em}
+.upl .note{display:block;font-size:12px;color:var(--ink2);margin-top:8px}
+.upl .empty2{font-size:13px;color:var(--ink2);padding:6px 2px}
 .btn{width:100%;margin-top:14px;border:0;border-radius:14px;padding:14px;font-size:17px;font-weight:900;letter-spacing:.08em;color:#fff;
   background:linear-gradient(135deg,var(--g7),var(--g6));box-shadow:0 8px 20px rgba(95,138,70,.28);transition:.2s}
 .btn:hover{transform:translateY(-1px)}
@@ -245,11 +266,18 @@ footer{text-align:center;color:var(--ink2);font-size:13px;padding:10px 0 34px}
         <div class="drop" id="drop">
           <div class="ic">📂</div>
           <b>把檔案拖到這裡，或點一下選擇檔案</b>
-          <small>可一次選多個檔案｜照片、Word、PDF、影片皆可｜單檔最大 1GB</small>
+          <small>可一次選多個檔案，也可分次上傳，多於建議張數也可以傳｜照片、Word、PDF、影片皆可｜單檔最大 1GB</small>
           <input type="file" id="fi" multiple hidden>
         </div>
         <ul class="files" id="files"></ul>
         <button class="btn" id="go" disabled>確認上傳</button>
+        <div class="upl" id="upl" hidden>
+          <div class="upl-h"><b>已上傳的檔案</b><span class="n" id="upl-n"></span><button class="lnk" id="upl-r">重新整理</button></div>
+          <ul class="upl-l" id="upl-l"></ul>
+          <div class="msg" id="upl-msg"></div>
+          <small class="note">傳錯了可以改檔名、換成新檔案或刪除。刪除的檔案教務處 30 天內還能救回。</small>
+          <input type="file" id="repfi" hidden>
+        </div>
       </div>
     </section>
 
@@ -289,7 +317,7 @@ var ZONES = {
   2:[{k:'一甲專區（2人）',r:[[0,0,.5,1/3]]},{k:'二甲專區（2人）',r:[[.5,0,.5,1/3]]},
      {k:'三甲專區（8人）',r:[[0,1/3,1,2/3]]}],
   3:[{k:'四甲專區（5人）',r:[[0,0,1,5/16]]},{k:'五甲專區（6人）',r:[[0,5/16,1,6/16]]},{k:'六甲專區（5人）',r:[[0,11/16,1,5/16]]}],
-  4:[{k:'校內活動花絮',r:[[0,0,1,.237]]},{k:'課後照顧',r:[[0,.237,1,.08]]},
+  4:[{k:'校內活動花絮',r:[[0,0,1,.33]]},
      {k:'一甲剪影',r:[[0,.33,.5,.24]]},{k:'二甲剪影',r:[[.5,.33,.5,.24]]},
      {k:'三甲剪影',r:[[0,.57,.55,.23]]},{k:'四甲剪影',r:[[.55,.57,.45,.23]]},
      {k:'五甲剪影',r:[[0,.8,.5,.2]]},{k:'六甲剪影',r:[[.5,.8,.5,.2]]}]
@@ -301,7 +329,7 @@ var HINT = {
   '各單位捐款芳名錄':'各單位捐款芳名錄（捐款人、金額、用途），第一版留一小版面',
   '活動花絮':'本學期戶外教育活動照片，檔名＝活動名稱，例如「工藝館一日遊.jpg」',
   '校內活動花絮':'本學期校內各項活動照片約 20 張，檔名＝4–8 字活動名稱',
-  '課後照顧':'課後照顧班活動照片 6–8 張，檔名＝4–8 字活動名稱，例如「課後照顧課程.jpg」',
+  '課後照顧':'課後照顧班活動照片 6–8 張，和學務處照片一起放在「校內活動花絮」，檔名＝4–8 字活動名稱',
   '班級活動剪影':'班級活動照片 6 張，每張以 4–8 字標題命名，例如「校外教學.jpg」',
   '得獎紀錄表':'填寫附表後上傳，得獎作品請拍照一起傳；無得獎請回填「本班無」'
 };
@@ -319,7 +347,7 @@ function unitItems(u){
     {k:'班級活動剪影', p:4, z: u + '剪影'},
     {k:'得獎紀錄表', p:1, z:'榮譽榜'}];
   return {
-    '教務處':[{k:'校長的話',p:1},{k:'家長會長的話',p:1},{k:'榮譽榜',p:1},{k:'課後照顧',p:4}],
+    '教務處':[{k:'校長的話',p:1},{k:'家長會長的話',p:1},{k:'榮譽榜',p:1},{k:'課後照顧',p:4,z:'校內活動花絮'}],
     '學務處':[{k:'活動花絮',p:1},{k:'校內活動花絮',p:4}],
     '總務處':[{k:'各單位捐款芳名錄',p:1}]
   }[u] || [];
@@ -332,7 +360,9 @@ var GAS_URL = 'https://script.google.com/macros/s/AKfycbyY6lAwLeHDlnBAo1D3d7jUHE
 var LIVE = /^https:\/\/script\.google\.com\//.test(GAS_URL);
 var CHUNK = 8 * 1024 * 1024;           // 每段 8MB
 var PASS = '';
-var mock = {};
+var mock = {}, mockF = {}, mockId = 0;
+function mockCount(u, k){ mock[u] = mock[u] || {}; var n = (mockF[u+'|'+k] || []).length; if (n) mock[u][k] = {count:n}; else delete mock[u][k]; }
+function mockAdd(meta, file){ var key = meta.unit+'|'+meta.item; (mockF[key] = mockF[key] || []).push({id:'m'+(++mockId), name:file.name, size:file.size, time:'12/14 10:00', teacher:meta.teacher}); mockCount(meta.unit, meta.item); }
 function post(body){
   body.pass = PASS;
   return fetch(GAS_URL, {method:'POST', body: JSON.stringify(body)})
@@ -346,9 +376,21 @@ var api = {
       .then(function(r){ return r.json(); })
       .then(function(j){ if (!j.ok) throw new Error(j.error); if (j.teachers) fillTeachers(j.teachers); return j.status; });
   },
+  list: function(meta){
+    if (!LIVE) return Promise.resolve((mockF[meta.unit+'|'+meta.item] || []).slice().reverse());
+    return post({op:'list', section:meta.section, unit:meta.unit, item:meta.item}).then(function(r){ return r.files || []; });
+  },
+  del: function(meta, id, teacher){
+    if (!LIVE){ var a = mockF[meta.unit+'|'+meta.item] || []; mockF[meta.unit+'|'+meta.item] = a.filter(function(f){ return f.id !== id; }); mockCount(meta.unit, meta.item); return Promise.resolve(); }
+    return post({op:'delete', section:meta.section, unit:meta.unit, item:meta.item, id:id, teacher:teacher});
+  },
+  rename: function(meta, id, name, teacher){
+    if (!LIVE){ (mockF[meta.unit+'|'+meta.item] || []).forEach(function(f){ if (f.id === id) f.name = name; }); return Promise.resolve(); }
+    return post({op:'rename', section:meta.section, unit:meta.unit, item:meta.item, id:id, name:name, teacher:teacher});
+  },
   /* 分段上傳：onProg(0~1) */
   upload: function(meta, file, onProg){
-    if (!LIVE) return new Promise(function(ok){ var p = 0, t = setInterval(function(){ p += .25; onProg(Math.min(p,1)); if (p >= 1){ clearInterval(t); ok(); } }, 200); });
+    if (!LIVE) return new Promise(function(ok){ var p = 0, t = setInterval(function(){ p += .25; onProg(Math.min(p,1)); if (p >= 1){ clearInterval(t); mockAdd(meta, file); ok(); } }, 200); });
     meta.op = 'start'; meta.size = file.size;
     return post(meta).then(function(r){
       var session = r.session, off = 0;
@@ -410,7 +452,7 @@ document.addEventListener('click', function(e){
   var c = e.target.closest('.chip'); if (c) pickUnit(c.dataset.u);
 });
 function pickUnit(u){
-  S.unit = u; S.item = null;
+  S.unit = u; S.item = null; $('upl').hidden = true;
   if (tAuto && DEFAULT_T[u]) setTeacher(DEFAULT_T[u]);
   [].forEach.call(document.querySelectorAll('.chip'), function(c){ c.classList.toggle('on', c.dataset.u === u); });
   renderItems(); renderSel(); showZone();
@@ -427,7 +469,7 @@ function renderItems(){
       '<div class="ok'+(ok?'':' no')+'">'+(ok ? '✔ 已傳 '+rec.count+' 個' : '尚未繳交')+'</div></button>';
   }).join('');
   [].forEach.call(document.querySelectorAll('.item'), function(b){
-    b.onclick = function(){ S.item = unitItems(S.unit)[+b.dataset.i]; renderItems(); renderSel(); showZone(); };
+    b.onclick = function(){ S.item = unitItems(S.unit)[+b.dataset.i]; renderItems(); renderSel(); showZone(); loadList(); };
   });
 }
 function renderSel(){
@@ -551,7 +593,6 @@ $('go').onclick = function(){
                          name:x.f.name, mime:x.f.type || 'application/octet-stream'}, x.f,
                         function(p){ x.p = p; renderFiles(); }).then(function(){
         x.st = 'ok'; okN++;
-        if (!LIVE){ mock[unit] = mock[unit] || {}; var r = mock[unit][item.k] || {count:0}; r.count++; mock[unit][item.k] = r; }
       }).catch(function(err){ x.st = 'err'; x.err = err && err.message; errN++; }).then(renderFiles);
     });
   });
@@ -561,10 +602,89 @@ $('go').onclick = function(){
     if (okN){
       S.files = S.files.filter(function(x){ return x.st !== 'ok'; }); renderFiles();
       celebrate(teacher, unit, item, okN);
-      loadStatus();
+      loadStatus(); loadList();
     }
     checkGo();
   });
+};
+
+/* 已上傳的檔案：改名、換檔、刪除 */
+var listTok = 0;
+function curMeta(){ return {unit:S.unit, item:S.item.k, section:SECTIONS[S.item.p]}; }
+function fileIcon(n){ return /\.(jpe?g|png|heic|gif|webp)$/i.test(n) ? '🖼️' : /\.(mp4|mov|m4v|avi)$/i.test(n) ? '🎬' : /\.pdf$/i.test(n) ? '📕' : '📄'; }
+function loadList(){
+  if (!(S.unit && S.item)){ $('upl').hidden = true; return; }
+  var tok = ++listTok, meta = curMeta();
+  $('upl').hidden = false; $('upl-msg').textContent = '';
+  $('upl-n').textContent = '讀取中…';
+  api.list(meta).then(function(files){
+    if (tok !== listTok) return;
+    S.upl = files; renderList();
+  }).catch(function(){ if (tok === listTok){ $('upl-n').textContent = ''; $('upl-l').innerHTML = '<li class="empty2">清單暫時讀不到，請按「重新整理」。</li>'; } });
+}
+function renderList(){
+  var files = S.upl || [];
+  $('upl-n').textContent = files.length ? '共 ' + files.length + ' 個' : '';
+  $('upl-l').innerHTML = files.length ? files.map(function(f, i){
+    return '<li data-i="'+i+'"><span class="ic">'+fileIcon(f.name)+'</span><span class="nm">'+esc(f.name)+'</span>'+
+      '<span class="meta">'+fmt(f.size)+(f.teacher ? '・'+esc(f.teacher) : '')+(f.time ? '・'+esc(f.time) : '')+'</span>'+
+      '<div class="act"><button data-a="ren">改檔名</button><button data-a="rep">換檔案</button><button data-a="del" class="del">刪除</button></div></li>';
+  }).join('') : '<li class="empty2">這個項目還沒有上傳檔案。</li>';
+}
+function needTeacher(){
+  var t = getTeacher();
+  if (!t){ $('upl-msg').textContent = '請先在上面「老師姓名」選擇您的名字，再修改或刪除。'; $('teacher').focus(); }
+  return t;
+}
+function failMsg(err){ $('upl-msg').textContent = '沒有成功：' + ((err && err.message) || '連線失敗') + '，請再試一次。'; }
+var delTimer = null, repIdx = -1;
+$('upl-r').onclick = loadList;
+$('upl-l').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  var li = b.closest('li'), f = S.upl[+li.dataset.i], a = b.dataset.a;
+  $('upl-msg').textContent = '';
+  if (a === 'del'){
+    if (!b.classList.contains('sure')){
+      [].forEach.call(document.querySelectorAll('.upl-l .del.sure'), function(x){ x.classList.remove('sure'); x.textContent = '刪除'; });
+      b.classList.add('sure'); b.textContent = '確定刪除？';
+      clearTimeout(delTimer); delTimer = setTimeout(function(){ b.classList.remove('sure'); b.textContent = '刪除'; }, 5000);
+      return;
+    }
+    var t = needTeacher(); if (!t) return;
+    b.disabled = true; b.textContent = '刪除中…';
+    api.del(curMeta(), f.id, t).then(function(){ loadList(); loadStatus(); }).catch(function(err){ failMsg(err); renderList(); });
+  } else if (a === 'ren'){
+    var dot = f.name.lastIndexOf('.'), ext = dot > 0 ? f.name.slice(dot) : '';
+    li.innerHTML = '<span class="ic">✏️</span><input class="rn" value="'+esc(dot > 0 ? f.name.slice(0, dot) : f.name)+'" maxlength="100">'+
+      '<div class="act"><button data-a="save" class="save">儲存</button><button data-a="cancel">取消</button></div>';
+    li.dataset.ext = ext; var inp = li.querySelector('.rn'); inp.focus(); inp.select();
+    inp.onkeydown = function(ev){ if (ev.key === 'Enter') li.querySelector('.save').click(); if (ev.key === 'Escape') renderList(); };
+  } else if (a === 'cancel'){
+    renderList();
+  } else if (a === 'save'){
+    var t2 = needTeacher(); if (!t2) return;
+    var nm = li.querySelector('.rn').value.trim(); if (!nm){ $('upl-msg').textContent = '請輸入檔名。'; return; }
+    var ext2 = li.dataset.ext || '';
+    if (ext2 && nm.toLowerCase().slice(-ext2.length) !== ext2.toLowerCase()) nm += ext2;
+    b.disabled = true; b.textContent = '儲存中…';
+    api.rename(curMeta(), f.id, nm, t2).then(loadList).catch(function(err){ failMsg(err); renderList(); });
+  } else if (a === 'rep'){
+    if (!needTeacher()) return;
+    repIdx = +li.dataset.i; $('repfi').click();
+  }
+});
+$('repfi').onchange = function(){
+  var nf = $('repfi').files[0]; $('repfi').value = '';
+  if (!nf || repIdx < 0) return;
+  if (nf.size > MAX){ $('upl-msg').textContent = '「'+nf.name+'」超過 1GB，請壓縮後再上傳。'; return; }
+  var old = S.upl[repIdx], meta = curMeta(), t = getTeacher();
+  var li = document.querySelector('.upl-l li[data-i="'+repIdx+'"]');
+  li.classList.add('busy'); li.querySelector('.act').innerHTML = '<span class="meta">換成「'+esc(nf.name)+'」上傳中…</span>';
+  api.upload({unit:meta.unit, section:meta.section, item:meta.item, teacher:t, name:nf.name, mime:nf.type || 'application/octet-stream'}, nf,
+    function(p){ li.style.setProperty('--p', Math.round(p*100)+'%'); })
+    .then(function(){ return api.del(meta, old.id, t); })
+    .then(function(){ loadList(); loadStatus(); })
+    .catch(function(err){ failMsg(err); loadList(); });
 };
 
 /* 完成視窗 */
