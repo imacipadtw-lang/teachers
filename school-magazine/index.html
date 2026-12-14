@@ -452,8 +452,8 @@ var ZONES = {
      {k:'五甲剪影',r:[[0,.79,.5,.21]]},{k:'六甲剪影',r:[[.5,.79,.5,.21]]}]
 };
 var HINT = {
-  '校長的話':'校長照片＋文章（圖文分開存檔）',
-  '家長會長的話':'會長照片＋文章（圖文分開存檔）',
+  '校長的話':'校長的話文章一篇（只要文字，不需附照片）',
+  '家長會長的話':'家長會長的話文章一篇（只要文字，不需附照片）',
   '榮譽榜':'依各班導師提交的「得獎紀錄表」撰寫學生對外比賽優異成績',
   '各單位捐款芳名錄':'各單位捐款芳名錄（捐款人、金額、用途），第一版留一小版面',
   '活動花絮':'本學期戶外教育活動照片，檔名＝活動名稱，例如「工藝館一日遊.jpg」',
@@ -649,7 +649,6 @@ function slotGroups(p, zk){
     unitItems(u).forEach(function(it){
       if (it.p !== p || (it.z || it.k) !== zk) return;
       if (it.k === '閱讀心得與繪畫作品'){ g.push({u:u, k:it.k, kind:'pair', n:CLASS_N[u]}); }
-      else if (it.k === '校長的話' || it.k === '家長會長的話'){ g.push({u:u, k:it.k, kind:'pair', n:1}); }
       else if (it.k === '得獎紀錄表'){ g.push({u:u, k:it.k, kind:'form', n:1}); }
       else g.push({u:u, k:it.k, kind: /花絮|剪影|照顧/.test(it.k) ? 'img' : 'doc', n:EXPECT[it.k] || 1});
     });
