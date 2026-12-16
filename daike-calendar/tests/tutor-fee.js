@@ -25,7 +25,7 @@ F.TUTOR_FEE_FROM[F.nameHash("輪值乙")] = "2026-12-16";
 ok(!F.tutorFeeOk("輪值乙", "2026-12-15") && F.tutorFeeOk("輪值乙", "2026-12-16") && F.tutorFeeOk("輪值乙", "2026-12-31"), "從某一天起可以領：那天以前不行，那天起可以");
 const r1 = T("輪值乙", { date: "2026-12-14" }), r2 = T("輪值乙", { date: "2026-12-21" });
 ok(r1.adminTutor && r1.nofee && !r2.adminTutor && !r2.nofee, "同一個人：12/14 的代導 0 元、12/21 的代導 133 元");
-ok(Object.keys(F.TUTOR_FEE_FROM).length === 3 && Object.values(F.TUTOR_FEE_FROM).filter(d => d === "2026-12-16").length === 3, "程式裡的名單：兩位從 2026-12-16 起（加上測試用的一位）");
+ok(Object.keys(F.TUTOR_FEE_FROM).length === 4 && Object.values(F.TUTOR_FEE_FROM).filter(d => d === "2026-12-14").length === 3, "程式裡的名單：輪值三位從 2026-12-14 起（另一位是測試用的）");
 const sub = F.feeFix({ type: "sub", id: "代-1", who: "行政甲", other: "導師甲", date: "2026-11-17", period: "1", cls: "三甲", leaveType: "公假", rate: 405 }, []);
 ok(!sub.nofee && !sub.adminTutor, "行政人員代課（不是代導師）：照常 405 元");
 const A = PAY.acct({ events: [t1, t2, t3, sub], heli: [], rateSub: 405, rateTutor: 133 }, "2026-11");
