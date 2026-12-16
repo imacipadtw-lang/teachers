@@ -6,7 +6,7 @@ const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const i = html.indexOf("var PAY = (function"), j = html.indexOf("})();", i) + 5;
 const PAY = new Function(html.slice(i, j) + "; return PAY;")();
 const a = html.indexOf("const FEE_ON_RE"), b = html.indexOf("async function apiPost0");
-const F = new Function("PAY", html.slice(a, b) + "; TUTOR_FEE_T.add(nameHash('可領老師')); return { feeFix, tutorFeeOk, TUTOR_FEE_T, nameHash };")(PAY);
+const F = new Function("PAY", html.slice(a, b) + "; TUTOR_FEE_T.add(nameHash('可領老師')); return { feeFix, tutorFeeOk, TUTOR_FEE_T, TUTOR_FEE_FROM, nameHash };")(PAY);
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; console.log("  ✓ " + m); };
 
 ok(F.TUTOR_FEE_T.size === 3 && F.tutorFeeOk("可領老師") && !F.tutorFeeOk("行政甲") && !F.tutorFeeOk(""), "名單（雜湊）：名單上的人可以領，其他人不行");
@@ -20,6 +20,12 @@ ok(t3.adminTutor, "老師請身心調適假那天的代導師是行政：一樣 
 ok(t4.adminTutor && !PAY.isLive(t4), "直播共學那一本的代導也一樣：行政 0 元，不列進直播共學");
 ok(!t5.adminTutor && t5.exempt === "費用自理", "費用自理：不動");
 ok(!t6.adminTutor && t6.nofee, "假日本來就不計：不動");
+// 115.12.16 管理者更正：輪值的另外兩位「日後…已經有代導費用」——從某一天起才可以領（TUTOR_FEE_FROM），以前的照舊 0 元
+F.TUTOR_FEE_FROM[F.nameHash("輪值乙")] = "2026-12-16";
+ok(!F.tutorFeeOk("輪值乙", "2026-12-15") && F.tutorFeeOk("輪值乙", "2026-12-16") && F.tutorFeeOk("輪值乙", "2026-12-31"), "從某一天起可以領：那天以前不行，那天起可以");
+const r1 = T("輪值乙", { date: "2026-12-14" }), r2 = T("輪值乙", { date: "2026-12-21" });
+ok(r1.adminTutor && r1.nofee && !r2.adminTutor && !r2.nofee, "同一個人：12/14 的代導 0 元、12/21 的代導 133 元");
+ok(Object.keys(F.TUTOR_FEE_FROM).length === 3 && Object.values(F.TUTOR_FEE_FROM).filter(d => d === "2026-12-16").length === 3, "程式裡的名單：兩位從 2026-12-16 起（加上測試用的一位）");
 const sub = F.feeFix({ type: "sub", id: "代-1", who: "行政甲", other: "導師甲", date: "2026-11-17", period: "1", cls: "三甲", leaveType: "公假", rate: 405 }, []);
 ok(!sub.nofee && !sub.adminTutor, "行政人員代課（不是代導師）：照常 405 元");
 const A = PAY.acct({ events: [t1, t2, t3, sub], heli: [], rateSub: 405, rateTutor: 133 }, "2026-11");

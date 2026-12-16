@@ -3048,7 +3048,7 @@ function tickClock(){
 }
 tickClock(); setInterval(tickClock, 20000);
 /* 版本號：看到這個日期＝最新版本（粉色、深色兩種模式都一樣） */
-const APP_VERSION = "專業版 2026.12.13";
+const APP_VERSION = "專業版 2026.12.16";
 { const v = document.getElementById("appVer"); if(v) v.textContent = APP_VERSION; document.querySelectorAll(".appfoot .ver").forEach(x => x.textContent = "代課・調課查詢 " + APP_VERSION); }
 function setTheme(t){
   const dark = t === "dark";
@@ -3112,10 +3112,19 @@ const liveLeaverOf = e => !e ? "" : (e.type === "leave" || e.type === "tutorLeav
 const MIND_LEAVE_RE = /身心/;
 /* 115.12.11 管理者：「代導 133 元只有恒○能支領，其他行政不能支領代導費用，因此其他人代導都是 0 元」——
  * 代導師費（每日 133 元）只發給下面名單上的人；其他人（行政人員）代導師照樣登記、照樣列出，但 0 元。
- * 公開倉庫不放姓名：用姓名雜湊（nameHash）；以後有別人可以領代導費，把他的 nameHash 加進來（「恒／恆」兩種寫法都要加）。 */
-const TUTOR_FEE_T = new Set(["adc4eb8b", "d608af6f"]);
+ * 公開倉庫不放姓名：用姓名雜湊（nameHash）；以後有別人可以領代導費，把他的 nameHash 加進來（「恒／恆」兩種寫法都要加）。
+ * 115.12.16 管理者更正：輪值的詠○、繼○「日後…已經有代導費用」——從 12/16 起代導的日子支領 133 元（TUTOR_FEE_FROM：雜湊 → 從哪一天起）；
+ * 12/15 以前的代導（10/16、10/19 等）照 12/11 的規則仍是 0 元，已送會計的月份不動。怡○（教務組）沒有說，仍是 0 元。 */
+const TUTOR_FEE_T = new Set(["adc4eb8b", "d608af6f"]);                    // 一直都可以領
+const TUTOR_FEE_FROM = { "53488239": "2026-12-16", "b63dc2f0": "2026-12-16" };   // 從這一天起可以領
 const TUTOR_NOFEE = "行政人員代導（不支領代導費）";
-const tutorFeeOk = n => !!n && TUTOR_FEE_T.has(nameHash(n));
+const tutorFeeOk = (n, d) => {
+  if(!n) return false;
+  const h = nameHash(n); if(TUTOR_FEE_T.has(h)) return true;
+  const from = TUTOR_FEE_FROM[h]; if(!from) return false;
+  const t = new Date(), day = d || `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`;   // 沒給日期＝今天
+  return day >= from;
+};
 function feeFix(e, heli){
   if(e && e.exempt === "本土語直播共學" && !e.self && !isLiveTeacher(liveLeaverOf(e))){
     e.exempt = ""; e.liveReg = true;                              // 直播共學的課，但請假的是本土語老師 → 校內代課
@@ -3124,7 +3133,7 @@ function feeFix(e, heli){
   if(e && e.type === "sub" && !e.self && !e.nofee && !e.exempt && MIND_LEAVE_RE.test(e.leaveType || "") && !PAY.isHeliSub(e, heli || [])){
     e.exempt = PAY.MIND_EXEMPT; e.nofee = true; e.mind = true;   // 身心調適假代課：另一本（預算經費）
   }
-  if(e && e.type === "tutor" && !e.self && (!e.nofee || PAY.isLive(e)) && !tutorFeeOk(e.who)){
+  if(e && e.type === "tutor" && !e.self && (!e.nofee || PAY.isLive(e)) && !tutorFeeOk(e.who, e.date)){
     e.exempt = TUTOR_NOFEE; e.nofee = true; e.adminTutor = true;   // 行政人員代導：0 元（115.12.11）
   }
   return e;
@@ -3158,7 +3167,7 @@ const store = {
  * 若是別人代的（輪到的人那天有事），輪到的人不變，下次仍然輪到他。同一位連續代好幾天只算一次。
  * 115.12.11 管理者給了校長排定的順序（恒○ → 怡○ → 詠○ → 繼○ → 再回到恒○…，11/17 恒○第 1 輪、怡○第 2 輪），
  * 「下次要再系統提示接下來是誰代導」：這份順序直接放在程式裡（ROT_DEFAULT，姓名雜湊，公開倉庫不放姓名），每台電腦都會提示；
- * 只有恒○支領代導費（TUTOR_FEE_T），提示上一併寫「代導一日支領 133 元／無代導費用」。
+ * 只有恒○支領代導費（TUTOR_FEE_T），提示上一併寫「代導一日支領 133 元／無代導費用」；115.12.16 起詠○、繼○也支領（TUTOR_FEE_FROM）。
  * 這台電腦另外存了順序（設定裡「改這台電腦的順序」）就以那份為準；11/16 舊版存的（rotList）不再使用，避免蓋掉校長排定的順序。 */
 const ROT_DEFAULT = { order: [["adc4eb8b", "d608af6f"], ["86ccfa3a"], ["53488239"], ["b63dc2f0"]], before: "2026-11-16" };   // 11/17 起算：起算點＝最後一位、前一天
 const ROT = {
@@ -5976,7 +5985,9 @@ function renderPlan(){
       html += `<div class="rowc"><div class="rhead"><b>${esc(CF.md(d))}</b><span class="abs-sc">${esc(home||"")}${home ? " 導師" : ""}${T.sub ? "・由 " + esc(T.sub) + " 代" : ""}</span></div><div data-chk="tutor.${i}"></div></div>`;
     });
     if(!days.length && T.from) html += `<div class="empty">這段期間都是週末，沒有要登記的日子（假日要代導師請勾「週六、週日也列」）</div>`;
-    if(days.length && T.sub) html += tutorFeeOk(T.sub) ? `<p class="fee">代導師 <b>${days.length}</b> 日 × ${RATE_TUTOR} 元 ＝ <b>${(days.length*RATE_TUTOR).toLocaleString()} 元</b>（由 ${esc(T.sub)} 領）</p>`
+    const paidN = T.sub ? days.filter(d => tutorFeeOk(T.sub, d)).length : 0;   // 115.12.16：有些人從某一天起才可以領
+    if(days.length && T.sub) html += paidN === days.length ? `<p class="fee">代導師 <b>${days.length}</b> 日 × ${RATE_TUTOR} 元 ＝ <b>${(days.length*RATE_TUTOR).toLocaleString()} 元</b>（由 ${esc(T.sub)} 領）</p>`
+      : paidN ? `<p class="fee">代導師 <b>${paidN}</b> 日 × ${RATE_TUTOR} 元 ＝ <b>${(paidN*RATE_TUTOR).toLocaleString()} 元</b>（由 ${esc(T.sub)} 領；另 ${days.length - paidN} 日在可以支領的日期以前，0 元）</p>`
       : `<p class="fee">代導師 <b>${days.length}</b> 日：<b>0 元</b>（${esc(T.sub)}是行政人員，不支領代導費；照樣登記）</p>`;
   } else if(plan.kind==="absent"){
     const A = plan.absent, days = absDays();
@@ -6098,7 +6109,7 @@ function refreshPlan(){
     if(fee){
       const live = U.rows.map(r => isLiveTeacher(U.leaver) && liveAt(U.date, r.period, r.cls, r.subject)), nLive = live.filter(Boolean).length;   // 115.11.27：只有直播共學老師請假才另列
       const n = U.rows.length, rates = U.rows.map((r, i) => live[i] ? 0 : rateFor(U.leaver, U.date, r.period, r.cls, r.subject, U.note)), comb = rates.filter(x => x && x !== RATE_SUB).length;
-      const tut = !(U.tutor&&home) ? "" : (U.tutorSub && !tutorFeeOk(U.tutorSub)) ? `；代導師 1 日 <b>0 元</b>（${esc(U.tutorSub)}是行政人員，不支領代導費）` : `；代導師 1 日 <b>${RATE_TUTOR} 元</b>（由代導師領）`;
+      const tut = !(U.tutor&&home) ? "" : (U.tutorSub && !tutorFeeOk(U.tutorSub, U.date)) ? `；代導師 1 日 <b>0 元</b>（${esc(U.tutorSub)}是行政人員，不支領代導費）` : `；代導師 1 日 <b>${RATE_TUTOR} 元</b>（由代導師領）`;
       fee.innerHTML = U.self
         ? `<b>費用自理</b>：代課 <b>${n}</b> 節${U.tutor&&home?"、代導師 1 日":""}由 ${esc(U.leaver||"請假老師")} 自己付給代課老師，<b>不列入公費</b>（會計報表、簽收單不會出現）`
         : nLive === n && n
