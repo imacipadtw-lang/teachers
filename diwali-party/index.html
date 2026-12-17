@@ -59,6 +59,7 @@ a{color:var(--gold)}
 @media (prefers-reduced-motion:reduce){#gold,#intro video{transition:none}}
 #intro video{width:100%;height:100%;object-fit:contain;background:#000}
 #intro .aitag{position:absolute;top:max(16px,env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font:700 14px/1 var(--f);letter-spacing:.06em;pointer-events:none}
+.alllinks{background:var(--gold);text-decoration:none;margin-right:8px}
 .replaynote{margin:-12px 0 22px;font-size:14px;color:var(--mut)}
 #intro .ib{position:absolute;bottom:max(20px,env(safe-area-inset-bottom,0px));height:52px;border-radius:999px;border:3px solid var(--ol);padding:0 24px;font:900 18px/1 var(--f);cursor:pointer}
 #snd{left:50%;transform:translateX(-50%);background:var(--gold);color:var(--ol);box-shadow:0 6px 0 var(--ol)}
@@ -77,15 +78,15 @@ a{color:var(--gold)}
 <p class="eyebrow">五年甲班英語・數位學習公開觀課</p>
 <h1>Food for Ankita's <em>Diwali Party</em></h1>
 <p class="lede">Ankita 主教前 20 分鐘，中師主教後 20 分鐘。大螢幕只開「上課簡報」一個網頁，學生的 iPad 開「學生入口」。用到 Wordwall 和自己做的 Lunch Box Lab、錄音站。</p>
-<button class="replay" id="replay" type="button">▶ 再看一次歡迎影片</button>
+<a class="replay alllinks" href="links.html">📋 所有資料一頁看完</a> <button class="replay" id="replay" type="button">▶ 再看一次歡迎影片</button>
 <p class="replaynote">歡迎影片為 AI 生成。播完會接到 Lunch Box Lab 首頁；按「略過」就留在這一頁。</p>
 <div class="grid">
- <a class="card" href="talk.html"><i>上課前・說課</i><b>說課簡報</b><span>給來賓看的 15 頁。只要一直按 → 或空白鍵；教具會直接在簡報裡跑，最後請來賓掃 QR code 自己玩一次。在簡報按 N 可以開講稿視窗，用手機開這一頁則直接是講稿。</span><u>打開說課簡報 →</u></a>
+ <a class="card" href="talk.html"><i>上課前・說課</i><b>說課簡報</b><span>給來賓看的 16 頁（第 6 頁是課程架構圖）。只要一直按 → 或空白鍵；教具會直接在簡報裡跑，最後請來賓掃 QR code 自己玩一次。在簡報按 N 可以開講稿視窗，用手機開這一頁則直接是講稿。</span><u>打開說課簡報 →</u></a>
  <a class="card main" href="class.html"><i>大螢幕</i><b>上課簡報</b><span>中師的後 20 分鐘。一直按「下一步」就好，Spin、Impostor、Speed Round 會直接在簡報裡打開；計時器和課堂時間都在畫面上。</span><u>打開簡報 →</u></a>
  <a class="card" href="script.html"><i>手機或平板</i><b>上課腳本</b><span>書籤分頁，整頁看得完。每一段按幾下、我用中文說哪一句、哪幾句用英語（可以按 ▶ 聽）、Ankita 做什麼。</span><u>看腳本 →</u></a>
  <a class="card" href="plan.html"><i>觀課與議課</i><b>教案</b><span>設計理念、課綱對應、40 分鐘流程、評量與觀課焦點。正式教案是南投縣公版格式：頁面最上方可下載 Word 與 PDF。</span><u>看教案 →</u></a>
  <a class="card" href="https://claude.ai/artifact/SH17MJWTy8d23rPyXExoX3"><i>修改教案・只有自己能開</i><b>教案 AI 修改</b><span>寫一句要怎麼改，AI 改好先標出改了哪裡，按「採用」才寫進教案；可以下載 Word。要用自己的帳號登入才打得開。</span><u>打開 →</u></a>
- <a class="card" href="collect.html"><i>課後・老師收成果</i><b>收成果（形成性評量）</b><span>各組 iPad 按「📤 交給老師」，用 AirDrop 或 LINE 傳檔案過來，在這裡加入：全班的錄音、分數、加不加 s、Speed Round 與自評，依回饋三問寫成形成性評量說明。</span></a>
+ <a class="card" href="collect.html"><i>課後・老師收成果</i><b>收成果（形成性評量）</b><span>第一次在這裡設定好「自動收成果」，之後各組 iPad 的成果會自己送過來，學生不用按；也可以按「📤 交給老師」用檔案交。這裡整理全班的錄音、分數、加不加 s、Speed Round 與自評，依回饋三問寫成形成性評量說明。</span></a>
  <a class="card" href="record.html#teacher"><i>組間互學・老師看</i><b>錄音站</b><span>學生按 3 號進來：選食物、錄 I want some ___.，電腦自動給星星。這個連結是老師看結果：每位第一次和最後的分數、錄了幾次、可以重播。設好自動收集後，全班的錄音會自動交到「收成果」。</span><u>看結果 →</u></a>
  <a class="card" href="kids.html"><i>學生 iPad</i><b>學生入口</b><span>只有 1 Wordwall、2 Party Menu、3 錄音站 三個大按鈕。</span><u>打開 →</u></a>
  <a class="card" href="../lunch-box-lab/"><i>老師工具</i><b>Lunch Box Lab</b><span>首頁照當天的順序排成 1 → 6（Spin、Wordwall、Impostor、Party Menu、錄音站、Speed Round），下面是延伸練習。老師的「使用說明」與「學習證據」也在裡面。</span><u>打開程式 →</u></a>

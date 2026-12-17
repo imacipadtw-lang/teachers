@@ -1,0 +1,112 @@
+<!doctype html>
+<!-- 著作權所有 © 2026 imacipadtw-lang，保留一切權利。本檔公開可見不代表授權，見倉庫根目錄 LICENSE。 -->
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noai,noimageai">
+<title>12/28 觀課資料總覽</title>
+<meta name="theme-color" content="#17114A"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Noto+Sans+TC:wght@500;700;900&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:dark;--night:#17114A;--deep:#0C0828;--ink:#FFF7E6;--mut:#CFC8F2;--gold:#FFC531;--pink:#FF4FA3;--teal:#27E0C7;--ol:#24190A;
+ --f:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--e:"Baloo 2","Noto Sans TC",system-ui,sans-serif}
+*{box-sizing:border-box}
+html{background:var(--deep)}
+body{margin:0;min-height:100vh;color:var(--ink);font:500 16px/1.6 var(--f);background:radial-gradient(900px 600px at 85% 0,#4A34B8 0,transparent 60%),radial-gradient(700px 500px at 0 100%,#7A1F7A 0,transparent 60%),linear-gradient(var(--night),var(--deep)) fixed}
+.wrap{max-width:1180px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{margin:0;font:800 14px/1 var(--e);letter-spacing:.2em;color:var(--gold)}
+h1{margin:8px 0 4px;font:900 clamp(28px,4.4vw,44px)/1.15 var(--f);text-wrap:balance}
+.lede{margin:0 0 20px;color:var(--mut)}
+.groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+section{padding:16px;border-radius:22px;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.16);min-width:0}
+h2{margin:0 0 10px;font:900 19px/1.3 var(--f);display:flex;align-items:center;gap:10px}
+h2 .dot{width:12px;height:12px;border-radius:50%;background:var(--c,var(--gold));flex:none}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 12px;border-radius:14px;background:#fff;color:var(--ol)}
+li a.name{font:900 17px/1.35 var(--f);color:var(--ol);text-decoration:none}
+li a.name:hover{text-decoration:underline;text-decoration-thickness:2px}
+li .what{grid-column:1/2;font-size:14px;line-height:1.45;color:#4A416F}
+li .url{grid-column:1/-1;font:600 12.5px/1.4 ui-monospace,Menlo,monospace;color:#6A5B8F;word-break:break-all;-webkit-user-select:all;user-select:all}
+li .btns{grid-row:1/3;grid-column:2;display:flex;gap:6px}
+li button,li .open{height:40px;min-width:56px;padding:0 12px;border-radius:999px;border:2px solid var(--ol);background:#fff;color:var(--ol);font:800 14px/36px var(--f);text-decoration:none;text-align:center;cursor:pointer}
+li .open{background:var(--gold)}
+li button.ok{background:#1B6E3A;border-color:#1B6E3A;color:#fff}
+li.note .what{color:#8A1C3C}
+footer{margin-top:24px;font-size:13px;color:var(--mut)}
+@media (max-width:860px){.groups{grid-template-columns:1fr}}
+@media (max-width:420px){li{grid-template-columns:1fr}li .btns{grid-row:auto;grid-column:1}}
+@media print{body{background:#fff;color:#000}section{border-color:#999;background:#fff}li{border:1px solid #bbb}.btns{display:none!important}.eyebrow,.lede,footer{color:#333}}
+</style>
+</head><body>
+<div class="wrap">
+<p class="eyebrow">DIWALI PARTY · 115.12.28</p>
+<h1>五年甲班英語觀課資料總覽</h1>
+<p class="lede">點名稱開啟；「複製」會把網址複製起來，可以貼到 LINE 或簡報。</p>
+<div class="groups" id="groups"></div>
+<footer>入口頁會先播開場影片；要找資料請用這一頁。</footer>
+</div>
+<script>
+const G = [
+  { t: '上課當天', c: '#FFC531', items: [
+    ['上課簡報', 'class.html', '大螢幕播放，整節課 37 下；每一頁右上角有給 iPad 掃的 QR code。'],
+    ['Lunch Box Lab', '../lunch-box-lab/', 'Spin、Impostor、Party Menu、Speed Round 等六站，首頁就是當天的路線。'],
+    ['學生入口', 'kids.html', '學生 iPad 開這一頁：1 Wordwall、2 Party Menu、3 錄音站。'],
+    ['錄音站', 'record.html', '組間互學：錄 I want some ___.，電腦當場給分數和回饋；老師看結果加 #teacher。'],
+    ['Wordwall 指派作業', 'https://wordwall.net/play/125078/397/409?wwmethod=link', '學生自學：輸入座號作答，會留下每個人的成績。'],
+  ]},
+  { t: '說課與教案', c: '#FF4FA3', items: [
+    ['說課簡報', 'talk.html', '一直按 → 或空白鍵；課程架構在第 6 頁。'],
+    ['說課講稿', 'talk.html?notes', '每一頁要講的話，後面有可能被問到的問題。'],
+    ['教案（網頁版）', 'plan.html', '上方可以下載南投縣公版 Word／PDF、直接列印。'],
+    ['正式教案（Claude 文件）', 'https://claude.ai/artifact/LMtdfCnHis1oEKgkfxQ6t2', '只有老師本人登入才能開，可匯出 Word／PDF。', 'note'],
+    ['課程架構圖（A4 橫式 PDF）', 'download/architecture.pdf', '一張圖看懂整節課：流程、四學、自主學習歷程、學習證據。'],
+  ]},
+  { t: '老師準備與課後', c: '#27E0C7', items: [
+    ['上課腳本', 'script.html', '每一段要說的話與手勢，每一句都可以點來聽。'],
+    ['收成果', 'collect.html', '學生的錄音、分數與形成性評量說明都在這裡；第一次要先設定自動收成果。'],
+    ['觀課入口頁', './', '開場影片、老師設定（Wordwall 連結、座號名字、QR code）、離線版。'],
+  ]},
+  { t: '依據', c: '#B9A8FF', items: [
+    ['教育部中小學數位教學指引 3.0 版', 'https://pads.moe.edu.tw/news_detail.php?id=956', '第 26 頁：四學模式沒有固定順序，也不須全部採用。'],
+  ]},
+];
+const BASE = 'https://imacipadtw-lang.github.io/teachers/diwali-party/';
+const full = h => new URL(h, /^https?:/.test(h) ? undefined : BASE).href;
+const box = document.getElementById('groups');
+for (const g of G) {
+  const s = document.createElement('section');
+  s.style.setProperty('--c', g.c);
+  const h = document.createElement('h2');
+  h.innerHTML = '<span class="dot" aria-hidden="true"></span>';
+  h.append(g.t);
+  const ul = document.createElement('ul');
+  for (const [name, href, what, cls] of g.items) {
+    const li = document.createElement('li');
+    if (cls) li.className = cls;
+    const url = full(href);
+    const a = document.createElement('a');
+    a.className = 'name'; a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = name;
+    const btns = document.createElement('span'); btns.className = 'btns';
+    const op = document.createElement('a');
+    op.className = 'open'; op.href = href; op.target = '_blank'; op.rel = 'noopener'; op.textContent = '開啟';
+    op.setAttribute('aria-label', '開啟' + name);
+    const cp = document.createElement('button');
+    cp.type = 'button'; cp.textContent = '複製';
+    cp.setAttribute('aria-label', '複製' + name + '的網址');
+    cp.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(url); }
+      catch (e) { const r = document.createRange(); r.selectNodeContents(u); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+      cp.textContent = '已複製'; cp.classList.add('ok');
+      setTimeout(() => { cp.textContent = '複製'; cp.classList.remove('ok'); }, 1600);
+    });
+    btns.append(op, cp);
+    const w = document.createElement('span'); w.className = 'what'; w.textContent = what;
+    const u = document.createElement('span'); u.className = 'url'; u.textContent = url;
+    li.append(a, btns, w, u);
+    ul.append(li);
+  }
+  s.append(h, ul);
+  box.append(s);
+}
+</script>
+</body></html>
