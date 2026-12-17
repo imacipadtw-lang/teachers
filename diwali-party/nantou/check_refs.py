@@ -32,6 +32,13 @@ REFS 的來源（115.12.13 核對）：
     Kyndt et al.（2013）　只讀到摘要：合作學習對學習成就與態度有正向效果。效果量 0.54 是二手整理（TUM Clearinghouse）的數字，教案不寫數字。
     Double et al.（2020）　出版社頁面（開放取用）：同儕互評對學業表現 g = 0.31；各學習階段的差異不顯著。教案只寫方向，不寫數字。
     英國 EEF 的教學工具箱（3-5 人一組）沒有列入：它自己把這一項的證據強度評為低。
+  115.12.17（晚上）加的五篇（社會情緒學習 SEL；管理者語音：「這節課有沒有辦法結合 SEL？」「有沒有相關的理論基礎，證實對英語的學習成效有幫助」）：
+    CASEL（2020）　casel.org 的 PDF（網址 casel-sel-framework-11-2020，文件上沒有年份，年份取自網址）：五項能力的名稱與定義；
+                  「Classrooms」一段列出明確教學、合作學習等教學實務、與語文等學科課程整合。教案只用這兩點。
+    Durlak et al.（2011）　Crossref 摘要：213 個學校本位 SEL 方案、270,034 名學生；技能、態度、行為與學業表現顯著提升，學業成就 11 個百分等級。
+    Horwitz et al.（1986）　Crossref 書目（作者欄是大寫）；只用「外語課堂焦慮是與外語課堂學習相關的特定焦慮、可能干擾學習」。
+    Krashen（1982）　Pergamon 出版的專書（情意濾網假說）；沒有 DOI，只核對書目。
+    Sung et al.（2016）　Crossref 書目；摘要（作者所屬臺師大的學術資料庫）：110 篇實驗與準實驗研究，平均效果量 0.523（中等）。教案寫「中等程度的正向效果」，不寫數字。
 """
 import html, json, re, subprocess, sys, tempfile, urllib.error, urllib.parse, urllib.request
 
@@ -52,22 +59,30 @@ REFS = [
  dict(key=('Anderson & Krathwohl', '2001'), text="Anderson, L. W., & Krathwohl, D. R. (Eds.). (2001). A taxonomy for learning, teaching, and assessing: A revision of Bloom's taxonomy of educational objectives. Longman."),
  dict(key=('Black & Wiliam', '1998'), doi='10.1080/0969595980050102', cr=dict(family=['Black', 'Wiliam'], volume='5', issue='1', page='7-74', year=1998),
       text='Black, P., & Wiliam, D. (1998). Assessment and classroom learning. Assessment in Education: Principles, Policy & Practice, 5(1), 7-74. https://doi.org/10.1080/0969595980050102'),
+ dict(key=('CASEL', '2020'), text="Collaborative for Academic, Social, and Emotional Learning. (2020). CASEL'S SEL framework: What are the core competence areas and where are they promoted? https://casel.org/casel-sel-framework-11-2020/"),
  dict(key=('Double et al.', '2020'), doi='10.1007/s10648-019-09510-3', cr=dict(family=['Double', 'McGrane', 'Hopfenbeck'], volume='32', issue='2', page='481-509', year=2020),
       text='Double, K. S., McGrane, J. A., & Hopfenbeck, T. N. (2020). The impact of peer assessment on academic performance: A meta-analysis of control group studies. Educational Psychology Review, 32(2), 481-509. https://doi.org/10.1007/s10648-019-09510-3'),
+ dict(key=('Durlak et al.', '2011'), doi='10.1111/j.1467-8624.2010.01564.x', cr=dict(family=['Durlak', 'Weissberg', 'Dymnicki', 'Taylor', 'Schellinger'], volume='82', issue='1', page='405-432', year=2011),
+      text="Durlak, J. A., Weissberg, R. P., Dymnicki, A. B., Taylor, R. D., & Schellinger, K. B. (2011). The impact of enhancing students' social and emotional learning: A meta-analysis of school-based universal interventions. Child Development, 82(1), 405-432. https://doi.org/10.1111/j.1467-8624.2010.01564.x"),
  dict(key=('Gillies', '2016'), doi='10.14221/ajte.2016v41n3.3', cr=dict(family=[None, 'Gillies'], volume='41', issue='3', page='39-54', year=2016),
       text='Gillies, R. M. (2016). Cooperative learning: Review of research and practice. Australian Journal of Teacher Education, 41(3), 39-54. https://doi.org/10.14221/ajte.2016v41n3.3'),
  dict(key=('Hadwin et al.', '2018'), doi='10.4324/9781315697048-6', cr=dict(family=['Hadwin', 'Järvelä', 'Miller'], page='83-106', year=2017),  # 線上 2017 年 9 月，版權頁 2018
       text='Hadwin, A., Järvelä, S., & Miller, M. (2018). Self-regulation, co-regulation, and shared regulation in collaborative learning environments. In D. H. Schunk & J. A. Greene (Eds.), Handbook of self-regulation of learning and performance (2nd ed., pp. 83-106). Routledge. https://doi.org/10.4324/9781315697048-6'),
  dict(key=('Hattie & Timperley', '2007'), doi='10.3102/003465430298487', cr=dict(family=['Hattie', 'Timperley'], volume='77', issue='1', page='81-112', year=2007),
       text='Hattie, J., & Timperley, H. (2007). The power of feedback. Review of Educational Research, 77(1), 81-112. https://doi.org/10.3102/003465430298487'),
+ dict(key=('Horwitz et al.', '1986'), doi='10.1111/j.1540-4781.1986.tb05256.x', cr=dict(family=['HORWITZ', 'HORWITZ', 'COPE'], volume='70', issue='2', page='125-132', year=1986),
+      text='Horwitz, E. K., Horwitz, M. B., & Cope, J. (1986). Foreign language classroom anxiety. The Modern Language Journal, 70(2), 125-132. https://doi.org/10.1111/j.1540-4781.1986.tb05256.x'),
  dict(key=('Järvelä & Hadwin', '2013'), doi='10.1080/00461520.2012.748006', cr=dict(family=['Järvelä', 'Hadwin'], volume='48', issue='1', page='25-39', year=2013),
       text='Järvelä, S., & Hadwin, A. F. (2013). New frontiers: Regulating learning in CSCL. Educational Psychologist, 48(1), 25-39. https://doi.org/10.1080/00461520.2012.748006'),
+ dict(key=('Krashen', '1982'), text='Krashen, S. D. (1982). Principles and practice in second language acquisition. Pergamon Press.'),
  dict(key=('Kyndt et al.', '2013'), doi='10.1016/j.edurev.2013.02.002', cr=dict(family=['Kyndt', 'Raes', 'Lismont', 'Timmers', 'Cascallar', 'Dochy'], volume='10', page='133-149', year=2013),
       text='Kyndt, E., Raes, E., Lismont, B., Timmers, F., Cascallar, E., & Dochy, F. (2013). A meta-analysis of the effects of face-to-face cooperative learning. Do recent studies falsify or verify earlier findings? Educational Research Review, 10, 133-149. https://doi.org/10.1016/j.edurev.2013.02.002'),
  dict(key=('Lou et al.', '1996'), doi='10.3102/00346543066004423', cr=dict(family=['Lou', 'Abrami', 'Spence', 'Poulsen', 'Chambers', "d’Apollonia"], volume='66', issue='4', page='423-458', year=1996),
       text="Lou, Y., Abrami, P. C., Spence, J. C., Poulsen, C., Chambers, B., & d'Apollonia, S. (1996). Within-class grouping: A meta-analysis. Review of Educational Research, 66(4), 423-458. https://doi.org/10.3102/00346543066004423"),
  dict(key=('Pearson & Gallagher', '1983'), doi='10.1016/0361-476X(83)90019-X', cr=dict(family=['Pearson', 'Gallagher'], volume='8', issue='3', page='317-344', year=1983),
       text='Pearson, P. D., & Gallagher, M. C. (1983). The instruction of reading comprehension. Contemporary Educational Psychology, 8(3), 317-344. https://doi.org/10.1016/0361-476X(83)90019-X'),
+ dict(key=('Sung et al.', '2016'), doi='10.1016/j.compedu.2015.11.008', cr=dict(family=['Sung', 'Chang', 'Liu'], volume='94', page='252-275', year=2016),
+      text="Sung, Y.-T., Chang, K.-E., & Liu, T.-C. (2016). The effects of integrating mobile devices with teaching and learning on students' learning performance: A meta-analysis and research synthesis. Computers & Education, 94, 252-275. https://doi.org/10.1016/j.compedu.2015.11.008"),
  dict(key=('Sweller', '1988'), doi='10.1207/s15516709cog1202_4', cr=dict(family=['Sweller'], volume='12', issue='2', page='257-285', year=1988),
       text='Sweller, J. (1988). Cognitive load during problem solving: Effects on learning. Cognitive Science, 12(2), 257-285. https://doi.org/10.1207/s15516709cog1202_4'),
  dict(key=('Wiliam', '2011'), text='Wiliam, D. (2011). Embedded formative assessment. Solution Tree Press.'),

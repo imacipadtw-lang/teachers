@@ -23,7 +23,7 @@ const ok = (c, m) => { if (!c) fail.push(m); };
   await p.goto(BASE + '/talk.html', { waitUntil: 'networkidle' });
   await p.waitForTimeout(600);
   const n = await p.evaluate(() => window.__talk.n);
-  ok(n === 16, `應該有 16 頁，實際 ${n}`);
+  ok(n === 17, `應該有 17 頁，實際 ${n}`);
 
   // 1. 一路按下一步
   let presses = 0, seen = new Set([0]);
@@ -50,10 +50,10 @@ const ok = (c, m) => { if (!c) fail.push(m); };
         await p.waitForTimeout(4500);   // 轉盤轉完
         const lab = await p.evaluate(() => { const d = document.getElementById('labfr').contentWindow.document;
           return { live: window.__talk.lab, word: (d.querySelector('#sp-word') || {}).textContent || '' }; });
-        ok(lab.live, '第 7 頁：教具沒有在簡報裡載入');
-        ok(lab.word && lab.word !== 'Ready?', `第 7 頁：按下一步後轉盤沒有轉（畫面上是「${lab.word}」）`);
+        ok(lab.live, '第 8 頁：教具沒有在簡報裡載入');
+        ok(lab.word && lab.word !== 'Ready?', `第 8 頁：按下一步後轉盤沒有轉（畫面上是「${lab.word}」）`);
         const after = await p.evaluate(() => JSON.stringify(Object.assign({}, localStorage)));
-        ok(after === before, '第 7 頁：示範的結果被寫進了上課紀錄（localStorage 變了）');
+        ok(after === before, '第 8 頁：示範的結果被寫進了上課紀錄（localStorage 變了）');
       }
       if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'talk-' + String(st.cur + 1).padStart(2, '0') + '.png') });
       if (st.cur === n - 1) break;
@@ -78,7 +78,7 @@ const ok = (c, m) => { if (!c) fail.push(m); };
   for (let g = 0; g < 60; g++) { await p.keyboard.press('ArrowRight'); await p.waitForTimeout(120);
     const c = await p.evaluate(() => window.__talk.cur); if (shortSeen[shortSeen.length - 1] !== c) shortSeen.push(c);
     if (c === n - 1 && await p.evaluate(() => window.__talk.step === window.__talk.max(window.__talk.cur))) break; }
-  ok(shortSeen.join(',') === '0,2,3,5,6,7,12,13,15', `5 分鐘版應該只講第 1、3、4、6、7、8、13、14、16 頁，實際走過 ${shortSeen.map(x => x + 1).join(',')}`);
+  ok(shortSeen.join(',') === '0,2,3,5,6,7,8,13,14,16', `5 分鐘版應該只講第 1、3、4、6、7、8、9、14、15、17 頁，實際走過 ${shortSeen.map(x => x + 1).join(',')}`);
   await p.keyboard.press('s'); await p.waitForTimeout(200);
   ok(await p.evaluate(() => window.__talk.short) === false, '再按一次 S 應該回到完整版');
   ok(!errs.length, '簡報有錯誤：' + errs.join(' | '));

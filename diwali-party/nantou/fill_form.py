@@ -186,6 +186,18 @@ for tr in list(T0.rows)[15:]:  # 本主題只有一個單元：拿掉單元二�
 # ── 教學單元設計：一、教學設計理念 ──
 ti = [p for p in doc.paragraphs if p.text.strip() == '二、教學單元設計'][0]._element
 for s in D['rationale']:
+    if s == '{{SEL}}' and D.get('sel'):   # 社會情緒學習（SEL）融入：說明、圖 2、對照表、研究依據（115.12.17）
+        S = D['sel']
+        new_par(ti, '社會情緒學習（SEL）融入', 12, True)
+        new_par(ti, S['p1'], 12, indent=24)
+        _sel = os.path.join(HERE, '..', 'download', 'sel.png')
+        if os.path.exists(_sel):
+            _p = new_par(ti, '', 12, align='center'); _p.paragraph_format.keep_with_next = True
+            _p.add_run().add_picture(_sel, width=Cm(15.5))
+            new_par(ti, S['fig'], 10.5, align='center')
+        new_table(ti, [['社會情緒能力', '在本節課的位置', '學生的表現']] + S['rows'], [3.4, 4.4, 8.4], size=10)
+        new_par(ti, S['p2'], 12, indent=24)
+        continue
     new_par(ti, s, 12, indent=24)
 
 # ── 二、教學單元設計（表 1） ──

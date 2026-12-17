@@ -41,6 +41,10 @@ talk = talk.replace(tk, json.dumps({k: photos[k] for k in tneed}))
 arch = rd(os.path.join(here, 'talk-assets', 'architecture-dark.svg'))
 assert talk.count('<!--ARCH-->') == 1
 talk = talk.replace('<!--ARCH-->', arch)
+# 社會情緒學習（SEL）融入圖（make_sel.py 產生的黑底版），嵌進第 7 頁
+sel = rd(os.path.join(here, 'talk-assets', 'sel-dark.svg'))
+assert talk.count('<!--SEL-->') == 1
+talk = talk.replace('<!--SEL-->', sel)
 open(os.path.join(here, 'talk.html'), 'w', encoding='utf-8').write(talk)
 print('built talk.html', len(talk), 'bytes')
 
