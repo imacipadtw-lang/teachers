@@ -13,6 +13,7 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
+from docx.enum.text import WD_BREAK
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'download', 'diwali-plan.docx')
@@ -176,6 +177,17 @@ for el in main.children:
     elif el.name == 'p':
         p = doc.add_paragraph(); p.paragraph_format.first_line_indent = Pt(24)
         add_inline(p, el, 12); strip_edges(p)
+    elif el.name == 'figure':   # 課程架構圖：用 make_architecture.py 轉好的 PNG
+        png = os.path.join(HERE, 'download', 'architecture-rot.png')   # 轉 90 度、單獨一頁，印出來字才夠大
+        if os.path.exists(png):
+            p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER; p.paragraph_format.page_break_before = True
+            p.paragraph_format.keep_with_next = True
+            p.add_run().add_picture(png, height=Cm(22.5))
+            cap = el.find('figcaption')
+            if cap:
+                c = doc.add_paragraph(); c.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                set_font(c.add_run(clean(cap.get_text()).strip() + '（A4 橫式大圖：download/architecture.pdf）'), 10.5)
+                c.add_run().add_break(WD_BREAK.PAGE)
     elif el.name == 'div' and el.find('table'):
         add_table(el.find('table'))
     elif el.name in ('ol', 'ul'):

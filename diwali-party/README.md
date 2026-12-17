@@ -83,3 +83,13 @@
 115.11.18 測過：10 頁在 1180×820、1366×768、1280×720、1920×1080 逐頁檢查無破版與錯誤；三個站在 iframe 內開啟並可操作；Lunch Box Lab 載不進來時 7 秒後出現說明與「再試一次／另開分頁」，恢復後可重試；計時器開始與重設；重新整理後回到原頁；`index.html`、`script.html`、`plan.html` 在 390 寬不左右捲動。**沒有在真的教室大螢幕與 iPad Safari 上測過。**
 
 115.11.22 測過 `script.html`：1512×860、1280×800、1180×820（iPad 橫）、820×1180（iPad 直）、1024×768 五種尺寸，14 個分頁都整頁看得完、不用捲動（內容太多時自動等比例縮到最小 0.68）；390 寬不左右捲動，只有最長的四個分頁要上下捲；單句播放、整段依序播放、0.75×、跟著唸、課前打勾的記憶、`←``→` 換頁、網址 `#分頁` 都正常；73 句音檔全部對得上 `lines.json`。
+
+## 自動收成果與課程架構圖（115.12.17）
+
+- **收成果** `collect.html`：學生的 iPad 有新成果（錄音站的錄音與判讀、Lunch Box Lab 的 Speed Round、Spin 自評、Party Menu、結果卡）就自動送出，學生不用按按鈕；老師的收成果頁每 10 秒取回，依回饋三問寫成形成性評量說明（`../lunch-box-lab/handin.js` 的 `report()`／`lblReport()`）。
+  - 送到哪裡：老師自己 Google 帳號裡的 Apps Script（`collect-server.gs`，一次設定，步驟在收成果頁）。存在她雲端硬碟的「Lunch Box Lab 收成果」資料夾，一台裝置一個檔；不收姓名。讀取要讀取碼，第一台來讀的裝置自動設定，之後別台讀不到（換電腦：刪指令碼屬性 `READ_HASH`）。
+  - 網址怎麼到 iPad：收成果頁存在 `dp.links.c`，入口頁、上課簡報、Lunch Box Lab 的學生 QR code 都會帶 `c=`，`kids.html` 存進 iPad。**設定後 iPad 要重新掃一次 QR code。**
+  - 沒有設定網址時什麼都不送；仍可用「📤 交給老師」傳檔案（AirDrop／LINE）。
+  - 理論依據寫在收成果頁、教案「捌」與說課講稿：Wiliam (2011)、Hattie & Timperley (2007)、Black & Wiliam (1998)、Sweller (1988)；收成果頁另有 Siemens & Long (2011)。
+  - 測試 `node diwali-party/tests/collect.js`（在 Node 裡用模擬的 Google 服務真的執行 `collect-server.gs`）。
+- **課程架構圖** `make_architecture.py`：一份程式產生黑底（`talk-assets/architecture-dark.svg`，`build.py` 嵌進說課簡報第 6 頁）、白底（`download/architecture.svg`，教案圖 1）、`architecture.png`／`architecture-rot.png`（Word 用，轉 90 度單獨一頁）、`architecture.pdf`（A4 橫式）。**改了教案的流程、目標或文獻，要改這支程式再跑**，然後 `build.py`、`make_downloads.js`。

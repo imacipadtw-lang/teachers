@@ -25,6 +25,14 @@ h1{font-size:30px;margin:4px 0}
 .hi-rep{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:6px 18px 14px}
 .hi-rep td.lv.low{color:var(--bad)}.hi-rep td.lv.mid{color:var(--good)}
 .tip{color:var(--mute);font-size:14px}
+h2{font-size:21px;margin:0 0 6px}
+.auto,.theory,.manual{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 18px;margin:0 0 14px}
+.auto .state{font-weight:800;margin:0 0 8px}.auto .state.ok{color:var(--good)}.auto .state.bad{color:var(--bad)}
+.arow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.arow label{font-weight:800}
+.arow input{flex:1 1 320px;min-width:0;font:15px/1.4 ui-monospace,monospace;padding:10px 12px;border:2px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink)}
+.theory summary,.manual summary,#ahow summary{cursor:pointer;font-weight:800}
+.theory li,#ahow li{margin:6px 0}
+.manual .drop{margin-top:10px}
 @media print{.drop,.btn,.back,.msg{display:none!important}body{padding:0}.hi-rep{border:0}}
 </style>
 </head>
@@ -32,17 +40,44 @@ h1{font-size:30px;margin:4px 0}
 <main>
 <a class="back" href="index.html">‹ 回觀課資料</a>
 <h1>收成果｜全班形成性評量</h1>
-<p class="lead">各組的 iPad 按「📤 交給老師」，用 AirDrop 或 LINE 把檔案傳到這台裝置，再在這裡加入。這台裝置自己的紀錄（例如大螢幕的 Speed Round）會自動算進去。資料只存在這台裝置，不上傳。</p>
+<p class="lead">學生的 iPad 有新成果就<b>自動交過來</b>，學生不用按任何按鈕；這一頁每 10 秒更新一次。這台裝置自己的紀錄（例如大螢幕的 Speed Round）也會算進去。檔案不含學生姓名，名字只在這台裝置的名單上顯示。</p>
+<section class="auto" id="auto">
+ <h2>自動收集</h2>
+ <p class="state" id="astate" role="status">還沒設定自動收集網址。</p>
+ <div class="arow"><label for="aurl">自動收集網址</label><input id="aurl" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false"><button class="btn small" id="asave" type="button">儲存並測試</button></div>
+ <details id="ahow"><summary>第一次設定（約 3 分鐘，只要做一次）</summary>
+  <ol>
+   <li>用電腦打開 <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">script.google.com 新專案</a>（用你自己的 Google 帳號）。</li>
+   <li>按 <button class="btn small plain" id="acopy" type="button">複製程式碼</button>，把裡面原本的字全部刪掉，貼上，按儲存。</li>
+   <li>右上角「部署 → 新增部署作業」→ 類型選「網頁應用程式」→ 執行身分「我」、誰可以存取「所有人」→ 部署 → 依畫面授權。</li>
+   <li>複製「網頁應用程式網址」，貼到上面的框，按「儲存並測試」。</li>
+   <li>回<a href="index.html">觀課資料入口頁</a>，iPad 掃新的 QR code（網址會跟著 QR code 到每一台 iPad）。</li>
+  </ol>
+  <p class="tip">資料存在你自己 Google 雲端硬碟的「Lunch Box Lab 收成果」資料夾，只有第一台打開這一頁的裝置能讀（讀取碼存在這台裝置）。要換一台電腦看，請到那個 Apps Script 專案的「專案設定 → 指令碼屬性」刪掉 READ_HASH。</p>
+ </details>
+</section>
+<details class="theory" id="theory"><summary>為什麼這樣收：理論基礎</summary>
+ <ol>
+  <li><b>在任務中引出學習證據</b>：錄音、Speed Round、自評都是課堂任務本身留下的證據，不另外考試；這是形成性評量五項關鍵策略中的「設計能引出學習證據的活動」（Wiliam, 2011）。</li>
+  <li><b>用證據調整下一步教學</b>：彙整的結果用在當節與下一節的補救、延伸，不作為成績（Black &amp; Wiliam, 1998）。</li>
+  <li><b>回饋回答三個問題</b>：說明依「要去哪裡、現在在哪裡、下一步怎麼做」整理（Hattie &amp; Timperley, 2007）。</li>
+  <li><b>減少與學習無關的操作</b>：學生不必另外上傳、傳檔，注意力留在聽與說；這是認知負荷理論減少無關負荷的做法（Sweller, 1988）。</li>
+  <li><b>學習分析</b>：把課堂中自然留下的數位紀錄，彙整成教學者能即時使用的資訊（Siemens &amp; Long, 2011）。</li>
+  <li><b>自我調節學習</b>：課前與下課前自評、聽回饋後重錄，對應「定標、監評、調節」；教師端看到的是同一個循環的證據（Zimmerman, 2002）。</li>
+ </ol>
+</details>
+<details class="manual"><summary>沒有網路時：用檔案交（AirDrop／LINE）</summary>
 <div class="drop" id="drop">
  <label class="btn" for="files">＋ 加入收到的檔案</label>
  <input type="file" id="files" accept=".html,.htm,text/html" multiple hidden>
  <span>或把檔案拖到這裡。同一台 iPad 交了好幾次，只留最新的一次。</span>
 </div>
+</details>
 <p class="msg" id="msg" role="status"></p>
 <div class="subs" id="subs"></div>
 <div id="out"></div>
 <p class="tip">學生名字只顯示這台裝置上存的名單（Lunch Box Lab 教師工具設定），檔案裡沒有姓名。</p>
-<p><button class="btn plain small" id="clear" type="button">清除這台裝置收到的檔案</button></p>
+<p><button class="btn plain small" id="clear" type="button">清除收到的成果</button></p>
 </main>
 <script src="../lunch-box-lab/handin.js"></script>
 <script>
@@ -56,14 +91,14 @@ const st=m=>db.transaction('subs',m).objectStore('subs');
 const all=()=>db?new Promise(res=>{const q=st('readonly').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([]);}):Promise.resolve([...mem.values()]);
 const put=o=>db?new Promise(res=>{const q=st('readwrite').put(o);q.onsuccess=q.onerror=()=>res();}):(mem.set(o.dev,o),Promise.resolve());
 const del=k=>db?new Promise(res=>{const q=st('readwrite').delete(k);q.onsuccess=q.onerror=()=>res();}):(mem.delete(k),Promise.resolve());
-const whoTxt=w=>w==='T'?'老師的電腦':/^\d$/.test(w)?H.seatTxt(w):w?H.teamTxt(w):'一台裝置';
+const whoTxt=(w,dev)=>w==='T'?'老師的電腦':/^\d$/.test(w)?H.seatTxt(w):w?H.teamTxt(w):'iPad（'+String(dev||'').slice(0,4)+'）';
 const hm=iso=>{try{const d=new Date(iso);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}catch(e){return'';}};
 async function render(){
   const subs=(await all()).sort((a,b)=>String(a.who).localeCompare(String(b.who)));
   let here=null;try{here=await H.gather();here.who='這台';}catch(e){}
   const use=subs.filter(s=>!here||s.dev!==here.dev);
   if(here&&(here.takes.length||here.lbl))use.push(here);
-  $('#subs').innerHTML=subs.map(s=>'<div class="sub"><div><b>'+esc(whoTxt(s.who))+'</b><br><small>交出 '+esc(hm(s.at))+'・錄音 '+(s.takes||[]).length+' 句</small></div><button class="btn plain small" data-del="'+esc(s.dev)+'" type="button" aria-label="移除 '+esc(whoTxt(s.who))+' 的檔案">移除</button></div>').join('')+
+  $('#subs').innerHTML=subs.map(s=>'<div class="sub"><div><b>'+esc(whoTxt(s.who,s.dev))+'</b><br><small>'+(s.src==='auto'?'自動交出 ':'檔案交出 ')+esc(hm(s.at))+'・錄音 '+(s.takes||[]).length+' 句</small></div><button class="btn plain small" data-del="'+esc(s.dev)+'" type="button" aria-label="移除 '+esc(whoTxt(s.who,s.dev))+' 的資料">移除</button></div>').join('')+
     (here&&(here.takes.length||here.lbl)?'<div class="sub"><div><b>這台裝置</b><br><small>自動算進去・錄音 '+here.takes.length+' 句</small></div></div>':'');
   $('#subs').querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{await del(b.dataset.del);render();});
   $('#out').innerHTML=use.length?H.report(use,{audio:true})+H.lblReport(use):'<p class="tip">還沒有收到檔案。</p>';
@@ -79,9 +114,41 @@ const dr=$('#drop');
 dr.addEventListener('dragover',e=>{e.preventDefault();dr.classList.add('over');});
 dr.addEventListener('dragleave',()=>dr.classList.remove('over'));
 dr.addEventListener('drop',e=>{e.preventDefault();dr.classList.remove('over');addFiles([...e.dataTransfer.files]);});
-const cl=$('#clear');cl.onclick=async()=>{if(!cl.dataset.armed){cl.dataset.armed='1';cl.textContent='再按一次確認清除';setTimeout(()=>{delete cl.dataset.armed;cl.textContent='清除這台裝置收到的檔案';},4000);return;}
-  delete cl.dataset.armed;cl.textContent='清除這台裝置收到的檔案';for(const s of await all())await del(s.dev);$('#msg').textContent='已清除。';render();};
-openDb().then(d=>{db=d;render();});
+const cl=$('#clear');cl.onclick=async()=>{if(!cl.dataset.armed){cl.dataset.armed='1';cl.textContent='再按一次確認清除';setTimeout(()=>{delete cl.dataset.armed;cl.textContent='清除收到的成果';},4000);return;}
+  delete cl.dataset.armed;cl.textContent='清除收到的成果';for(const s of await all())await del(s.dev);Object.keys(seen).forEach(k=>delete seen[k]);
+  const e=ep();if(e){try{await fetch(e,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({op:'clear',key:rkey()})});}catch(x){}}
+  $('#msg').textContent='已清除（雲端資料夾裡的也一起清掉）。';render();};
+/* ---------- 自動收集：每 10 秒向老師自己的 Apps Script 取一次 ---------- */
+const KEY_K='dp.collect.key';
+function rkey(){let k='';try{k=localStorage.getItem(KEY_K)||'';}catch(e){}
+  if(!k){const a=new Uint8Array(18);crypto.getRandomValues(a);k=[...a].map(b=>b.toString(16).padStart(2,'0')).join('');try{localStorage.setItem(KEY_K,k);}catch(e){}}return k;}
+function links(){try{return JSON.parse(localStorage.getItem('dp.links')||'{}')||{};}catch(e){return {};}}
+function ep(){const c=links().c||'';return H.CRX.test(c)?c:'';}
+const seen={};let polling=false;
+function ast(cls,t){const el=$('#astate');el.className='state '+(cls||'');el.textContent=t;}
+async function poll(){
+  const e=ep();if(!e){ast('','還沒設定自動收集網址：學生的成果要用檔案交。設定方法在下面。');return;}
+  if(polling)return;polling=true;
+  try{
+    const r=await fetch(e+'?key='+rkey()+'&t='+Date.now());const j=await r.json();
+    if(!j.ok){ast('bad',j.err==='key'?'這個收集網址已經由另一台裝置讀取，這台讀不到。要改用這台看，請到 Apps Script 專案的「指令碼屬性」刪掉 READ_HASH。':'收集網址回應有問題（'+(j.err||'')+'）。');return;}
+    let changed=false;
+    for(const m of (j.subs||[])){if(seen[m.dev]===m.at)continue;
+      const d=await (await fetch(e+'?key='+rkey()+'&dev='+encodeURIComponent(m.dev)+'&t='+Date.now())).json();
+      if(d&&d.dev){d.src='auto';d.got=m.got;await put(d);seen[m.dev]=m.at;changed=true;}}
+    const t=new Date();ast('ok','✓ 自動收集中：'+(j.subs||[]).length+' 台裝置交來成果｜上次更新 '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')+':'+String(t.getSeconds()).padStart(2,'0'));
+    if(changed)render();
+  }catch(err){ast('bad','連不到收集網址（網路或網址有誤），10 秒後再試。');}
+  finally{polling=false;}
+}
+$('#aurl').value=links().c||'';
+$('#asave').onclick=async()=>{const u=$('#aurl').value.trim();
+  if(!H.CRX.test(u)){ast('bad','網址要像這樣：https://script.google.com/macros/s/一長串/exec');return;}
+  const L=links();L.c=u;try{localStorage.setItem('dp.links',JSON.stringify(L));}catch(e){}
+  ast('','測試中…');try{const j=await (await fetch(u+'?ping=1&t='+Date.now())).json();if(!j||j.app!=='lbl-collect'){ast('bad','這個網址不是收成果的程式，請確認貼上的是部署後的網頁應用程式網址。');return;}}catch(e){ast('bad','連不到這個網址：請確認部署時「誰可以存取」選「所有人」。');return;}
+  poll();};
+$('#acopy').onclick=async()=>{try{const t=await (await fetch('collect-server.gs')).text();await navigator.clipboard.writeText(t);$('#acopy').textContent='已複製 ✓';}catch(e){window.open('collect-server.gs','_blank');}};
+openDb().then(async d=>{db=d;(await all()).forEach(x=>{if(x.src==='auto')seen[x.dev]=x.at;});render();poll();setInterval(poll,10000);});
 })();
 </script>
 </body>

@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Noto+Sans+TC:wght@700;900&display=swap" media="print" onload="this.media='all'">
 <style>
 /* 組間互學錄音站：小組一台 iPad。畫面帶入這一組在 Party Menu 選的三樣食物（沒有就按 ＋ 選）→ 按麥克風說 I want some ___. → 按停止 → 電腦打星星 → 全組說完按 Publish。
-   錄音只存在這台 iPad（IndexedDB），不上傳。
+   錄音存在這台 iPad（IndexedDB）；老師設好自動收集網址時，會由 ../lunch-box-lab/handin.js 自動交到老師自己的 Apps Script（collect-server.gs）。
    評分：../pron/ 的發音回饋引擎在這台 iPad 上逐個音比對（哪一個字、哪一個音不清楚、沒說出來、聽起來像哪個音）；
    引擎載入不了時退回瀏覽器內建的英語語音辨識，再不行只檢查有沒有說完整，畫面會寫出來。 */
 :root{color-scheme:dark;--night:#17114A;--ink:#FFF7E6;--mut:#CFC8F2;--ol:#24190A;--gold:#FFC531;--pink:#FF8AC0;--mint:#5FE6D2;--red:#FF7A7A;
@@ -431,6 +431,7 @@ async function record(t){
    if(mode==='pa'&&t.pa0===undefined)t.pa0=pa;
    Object.assign(t,{blob,mime:blob&&blob.type,pts,stars:stars(pts),mode,r,pa,voiced:Math.round(voiced),srErr,at:new Date().toISOString()});
    try{await DB.put(t);}catch(e){toast('這台 iPad 存不了錄音（可能是無痕模式），分數還是看得到。');}
+   if(window.LBLHandin)LBLHandin.soon();
    busy=null;unpublish();render();
    const fb=mode==='pa'?paFeedback(pa,f,voiced):feedback(r,f,mode,voiced);if(fb.snd)play('voice/'+fb.snd+'.mp3');}};
  const meter=()=>{if(an){an.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];const rms=Math.sqrt(s/buf.length),now=performance.now();if(rms>0.02)voiced+=now-last;last=now;
@@ -453,7 +454,7 @@ $('#grid').onclick=async e=>{const b=e.target.closest('[data-f]');if(!b)return;p
 $('#playAll').onclick=async()=>{for(const t of mine())if(t.blob)await playBlob(t.blob);};
 $('#pub').onclick=()=>{const list=mine().filter(t=>t.blob);if(!list.length)return;
  const now=new Date(),at=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
- LS.set('dp.rec.pub.'+team,{ok:true,at,stars:list.reduce((a,t)=>a+t.stars,0),max:list.length*3,n:list.length});render();play('voice/c17.mp3');};
+ LS.set('dp.rec.pub.'+team,{ok:true,at,stars:list.reduce((a,t)=>a+t.stars,0),max:list.length*3,n:list.length});render();play('voice/c17.mp3');if(window.LBLHandin)LBLHandin.sync(true);};
 
 /* ---------- 老師看結果（#teacher） ---------- */
 function tvIssues(pa,f){if(!pa)return '';if(!pa.ok)return '沒有聲音或太短';if(pa.mismatch)return '整句對不上（沒聽清楚）';
@@ -479,7 +480,7 @@ function teacher(){
   h+=H.report([{takes:rows.map(t=>({team:t.team,slot:t.slot,food:t.food,tries:t.tries,first:t.first,pts:t.pts,mode:t.mode,j0:H.judge(t,0),j1:H.judge(t,1)}))}])+'<p>全班各組的成果：請各組按「📤 傳給老師」，再到 <a href="collect.html">收成果（形成性評量）</a> 一起看。</p>';}
  $('#tvbody').innerHTML=h;$('#tvbody').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>playBlob(rows[+b.dataset.i].blob));
 }
-{const sd=$('#send');if(sd)sd.onclick=()=>{try{localStorage.setItem('dp.handin.who',JSON.stringify(team));}catch(e){}window.LBLHandin&&window.LBLHandin.open();};}
+{const sd=$('#send');if(sd&&window.LBLHandin){sd.addEventListener('click',()=>{try{localStorage.setItem('dp.handin.who',JSON.stringify(team));}catch(e){}});LBLHandin.button(sd);}}
 $('#tvSens').onchange=e=>{LS.set('dp.rec.sens',+e.target.value);$('#tvNote').textContent='已改成「'+e.target.selectedOptions[0].textContent+'」，下一次錄音開始用。';};
 $('#tvPa').onchange=e=>{LS.set('dp.rec.pa',e.target.value);if(e.target.value==='on')startPA();teacher();};
 $('#tvClear').onclick=async e=>{const b=e.currentTarget;if(!b.dataset.armed){b.dataset.armed='1';b.textContent='確定要清除？再按一次';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='清除這台 iPad 的錄音';}},4000);return;}

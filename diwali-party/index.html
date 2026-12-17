@@ -86,7 +86,7 @@ a{color:var(--gold)}
  <a class="card" href="plan.html"><i>觀課與議課</i><b>教案</b><span>設計理念、課綱對應、40 分鐘流程、評量與觀課焦點。正式教案是南投縣公版格式：頁面最上方可下載 Word 與 PDF。</span><u>看教案 →</u></a>
  <a class="card" href="https://claude.ai/artifact/SH17MJWTy8d23rPyXExoX3"><i>修改教案・只有自己能開</i><b>教案 AI 修改</b><span>寫一句要怎麼改，AI 改好先標出改了哪裡，按「採用」才寫進教案；可以下載 Word。要用自己的帳號登入才打得開。</span><u>打開 →</u></a>
  <a class="card" href="collect.html"><i>課後・老師收成果</i><b>收成果（形成性評量）</b><span>各組 iPad 按「📤 交給老師」，用 AirDrop 或 LINE 傳檔案過來，在這裡加入：全班的錄音、分數、加不加 s、Speed Round 與自評，依回饋三問寫成形成性評量說明。</span></a>
- <a class="card" href="record.html#teacher"><i>組間互學・老師看</i><b>錄音站</b><span>學生按 3 號進來：選食物、錄 I want some ___.，電腦自動給星星。這個連結是老師看結果：每位第一次和最後的分數、錄了幾次、可以重播。錄音只存在那台 iPad。</span><u>看結果 →</u></a>
+ <a class="card" href="record.html#teacher"><i>組間互學・老師看</i><b>錄音站</b><span>學生按 3 號進來：選食物、錄 I want some ___.，電腦自動給星星。這個連結是老師看結果：每位第一次和最後的分數、錄了幾次、可以重播。設好自動收集後，全班的錄音會自動交到「收成果」。</span><u>看結果 →</u></a>
  <a class="card" href="kids.html"><i>學生 iPad</i><b>學生入口</b><span>只有 1 Wordwall、2 Party Menu、3 錄音站 三個大按鈕。</span><u>打開 →</u></a>
  <a class="card" href="../lunch-box-lab/"><i>老師工具</i><b>Lunch Box Lab</b><span>首頁照當天的順序排成 1 → 6（Spin、Wordwall、Impostor、Party Menu、錄音站、Speed Round），下面是延伸練習。老師的「使用說明」與「學習證據」也在裡面。</span><u>打開程式 →</u></a>
 </div>
@@ -130,6 +130,7 @@ a{color:var(--gold)}
  function names(){try{var o=JSON.parse(localStorage.getItem('lunchboxlab.names.v1')||'{}')||{},a=[],any=false;for(var i=1;i<=6;i++){var v=String(o[i]||'').replace(/[<>&"'`\\\s,]/g,'').slice(0,6);a.push(v);if(v)any=true;}return any?a.join(','):'';}catch(e){return '';}}
  function draw(){var u=new URL('kids.html',location.href).href,h=[];
   if(L.wordwall)h.push('w='+encodeURIComponent(L.wordwall));
+  if(/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(L.c||''))h.push('c='+encodeURIComponent(L.c));
   /* 座號的姓名（Lunch Box Lab 教師工具存在這台電腦的）也放進 QR code，學生的 iPad 一掃就有；姓名只在這條連結裡，不會上傳 */
   var nm=names();if(nm){try{var by=new TextEncoder().encode(nm),bin='';for(var i=0;i<by.length;i++)bin+=String.fromCharCode(by[i]);h.push('n='+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''));}catch(e){}}
   var ns=document.getElementById('nmstate');if(ns)ns.textContent=nm?'座號的姓名：這台電腦存了 '+nm.split(',').filter(Boolean).length+' 位，會跟著 QR code 帶到 iPad（不會上傳）。':'座號的姓名：這台電腦還沒有設定。到 Lunch Box Lab「教師工具 → 抽座號」填好，再回來讓 iPad 掃。';
@@ -137,7 +138,7 @@ a{color:var(--gold)}
   var b=document.getElementById('qrbox');b.innerHTML='';try{new QRCode(b,{text:u,width:368,height:368,correctLevel:QRCode.CorrectLevel.L});var im=b.querySelector('img');if(im)im.alt='';}catch(e){b.textContent='QR code 產生失敗，請用上面的網址';}}
  document.getElementById('save').onclick=function(){var a=w.value.trim();
   if(!ok(a,'wordwall\\.net')){msg.textContent='Wordwall 連結要以 https://wordwall.net/ 開頭';return;}
-  L={wordwall:a||WW};try{localStorage.setItem(K,JSON.stringify(L));msg.textContent='已儲存';}catch(e){msg.textContent='這台電腦不能儲存，請關掉無痕模式';}draw();};
+  L.wordwall=a||WW;try{localStorage.setItem(K,JSON.stringify(L));msg.textContent='已儲存';}catch(e){msg.textContent='這台電腦不能儲存，請關掉無痕模式';}draw();};
  draw();
 })();
 </script>

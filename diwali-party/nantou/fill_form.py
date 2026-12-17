@@ -13,6 +13,7 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Pt, Cm
+from docx.enum.text import WD_BREAK
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', 'download', 'diwali-plan-nantou.docx')
@@ -140,6 +141,11 @@ for i, s in enumerate(D['principles'], 1):
     new_par(anchor, f'{i}. ' + s, 12)
 new_par(anchor, '（二）課程架構', 12, True)
 new_par(anchor, D['archLead'], 12, indent=24)
+_png = os.path.join(HERE, '..', 'download', 'architecture-rot.png')   # 課程架構圖（make_architecture.py）：轉 90 度、單獨一頁，印出來字才夠大
+if os.path.exists(_png) and D.get('archFig'):
+    _p = new_par(anchor, '', 12, align='center'); _p.paragraph_format.page_break_before = True; _p.paragraph_format.keep_with_next = True
+    _p.add_run().add_picture(_png, height=Cm(22.5))
+    _c = new_par(anchor, D['archFig'], 10.5, align='center'); _c.add_run().add_break(WD_BREAK.PAGE)
 new_table(anchor, [['時間', '學習階段', '學習活動', '教學資源']] + D['arch'], [2.6, 2.8, 7.2, 3.6])
 if D.get('terms'):  # 四學與教師導學用語說明（115.12.13 管理者：不熟四學的來賓要看得懂每個詞在哪裡、為什麼這樣用）
     new_par(anchor, D['termsLead'], 12, indent=24).paragraph_format.keep_with_next = True

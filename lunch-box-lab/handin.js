@@ -214,6 +214,65 @@
     } catch (e) { return null; }
   }
 
+  /* ---------- 自動交給老師（115.12.17） ----------
+     老師在收成果頁設定好「自動收集網址」（她自己 Google 帳號裡的 Apps Script，diwali-party/collect-server.gs），
+     網址跟著學生入口的 QR code 到每一台 iPad（dp.links.c）。之後這台裝置每 15 秒看一次有沒有新成果，有就自己送出，
+     學生不用按任何按鈕（減少與學習無關的操作負荷：Sweller, 1988）。沒有設定網址時什麼都不送。 */
+  const CRX = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
+  function endpoint() { const o = LS.get('dp.links', {}) || {}; return CRX.test(o.c || '') ? o.c : ''; }
+  function autoWho(d) {
+    const w = LS.get('dp.handin.who', '') || LS.get('dp.rec.team', '');
+    if (w) return w;
+    const l = d.lbl || {};
+    if (l.party && /^[AB]$/.test(l.party.group)) return l.party.group;
+    if (/^[1-6]$/.test(String(l.seat || ''))) return String(l.seat);
+    return '';
+  }
+  function hasWork(d) {
+    if (d.takes.length) return true; const l = d.lbl; if (!l) return false;
+    return Object.keys(l.speed || {}).length || Object.keys(l.boxes || {}).length || Object.keys(l.post || {}).length || !!l.party || !!l.self;
+  }
+  function fp(d) {
+    const s = JSON.stringify({ w: d.who, l: d.lbl, p: d.pub, t: d.takes.map(t => [t.team, t.slot, t.food, t.tries, t.pts, t.at]) });
+    let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + s.length;
+  }
+  let syncing = false, autoOn = false;
+  const status = { state: '', at: LS.get('dp.handin.sentAt', '') };
+  async function sync(force) {
+    const ep = endpoint(); if (!ep || syncing) return false;
+    syncing = true;
+    try {
+      const d = await gather(); d.who = autoWho(d); d.auto = true;
+      if (!hasWork(d)) return false;
+      const f = fp(d); if (!force && f === LS.get('dp.handin.sent', '')) return false;
+      status.state = 'sending'; paint();
+      await fetch(ep, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) });
+      LS.set('dp.handin.sent', f); LS.set('dp.handin.sentAt', d.at); status.state = 'ok'; status.at = d.at; paint(); return true;
+    } catch (e) { status.state = 'fail'; paint(); return false; }
+    finally { syncing = false; }
+  }
+  let soonT = 0;
+  function soon() { clearTimeout(soonT); soonT = setTimeout(() => sync(), 1200); }
+  function auto() {
+    if (autoOn) return; autoOn = true;
+    setTimeout(() => sync(), 2500); setInterval(() => sync(), 15000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') sync(); });
+    window.addEventListener('online', () => sync());
+    paint();
+  }
+  function label() {
+    if (!endpoint()) return '📤 交給老師';
+    if (status.state === 'fail') return '📤 交給老師（自動送出失敗，可按這裡）';
+    return status.at ? '✓ 自動交出 ' + hm(status.at).split(' ')[1] : '✓ 自動交給老師';
+  }
+  function paint() {
+    document.querySelectorAll('.hi-fab,[data-handin]').forEach(b => {
+      const t = label(); if (b.classList.contains('hi-fab')) b.textContent = t;
+      else b.textContent = endpoint() ? (status.state === 'fail' ? '📤 交給老師' : '✓ 自動交出') : '📤 交給老師';
+      b.title = endpoint() ? '這台的成果會自動交給老師' + (status.at ? '（上次 ' + hm(status.at) + '）' : '') + '；按這裡可以另外傳一份檔案' : '把這台的成果交給老師';
+    });
+  }
+
   /* ---------- 介面 ---------- */
   function css() {
     if (document.getElementById('hi-css')) return;
@@ -248,12 +307,12 @@
     const opts = [['A', 'A 組'], ['B', 'B 組'], ['T', '老師電腦'], ['1', '1 號'], ['2', '2 號'], ['3', '3 號'], ['4', '4 號'], ['5', '5 號'], ['6', '6 號']];
     w.innerHTML = '<div class="hi-box"><h2 id="hi-t">📤 交給老師</h2><p>這台是誰的？</p><div class="hi-who">' +
       opts.map(([k, t]) => '<button type="button" data-k="' + k + '" aria-pressed="' + (who === k) + '">' + esc(t + (/^\d$/.test(k) && nameOf(k) ? ' ' + nameOf(k) : '')) + '</button>').join('') +
-      '</div><p>按「傳給老師」→ 選 <b>AirDrop</b> 或 <b>LINE</b>，傳到老師的 iPad 或電腦。老師點開檔案就能看分數、聽錄音。</p><p class="hi-msg" role="status"></p>' +
+      '</div><p>' + (endpoint() ? '這台的成果<b>已經會自動交給老師</b>，不用再傳。選好這台是誰的，老師那邊就看得到名字。若要另外留一份，按「傳給老師」→ 選 AirDrop 或 LINE。' : '按「傳給老師」→ 選 <b>AirDrop</b> 或 <b>LINE</b>，傳到老師的 iPad 或電腦。老師點開檔案就能看分數、聽錄音。') + '</p><p class="hi-msg" role="status"></p>' +
       '<div class="hi-act"><button type="button" class="no">先不要</button><button type="button" class="go">傳給老師</button></div></div>';
     document.body.appendChild(w);
     const msg = w.querySelector('.hi-msg');
     const close = () => { w.remove(); if (prev && prev.focus) prev.focus(); };
-    w.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { who = b.dataset.k; LS.set('dp.handin.who', who); w.querySelectorAll('[data-k]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
+    w.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { who = b.dataset.k; LS.set('dp.handin.who', who); soon(); w.querySelectorAll('[data-k]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); });
     w.querySelector('.no').onclick = close;
     w.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
     w.addEventListener('click', e => { if (e.target === w) close(); });
@@ -277,10 +336,12 @@
     let inFrame = false; try { inFrame = window.self !== window.top; } catch (e) { inFrame = true; }
     if (inFrame || document.querySelector('.hi-fab')) return;
     css(); const b = document.createElement('button'); b.type = 'button'; b.className = 'hi-fab'; b.textContent = '📤 交給老師';
-    b.onclick = open; document.body.appendChild(b); return b;
+    b.onclick = open; document.body.appendChild(b); paint(); return b;
   }
-  function button(el) { if (!el) return; el.addEventListener('click', open); }
-  window.LBLHandin = { gather, report, lblReport, fileHtml, parseFile, open, fab, button, judge, food, nameOf, seatTxt, teamTxt, CSS, VER };
+  function button(el) { if (!el) return; el.setAttribute('data-handin', ''); el.addEventListener('click', open); paint(); }
+  window.LBLHandin = { gather, report, lblReport, fileHtml, parseFile, open, fab, button, judge, food, nameOf, seatTxt, teamTxt, CSS, VER, sync, soon, endpoint, autoWho, hasWork, CRX };
+  /* 自動交出：老師的收成果頁本身不送；其他頁有設定網址就開始 */
+  if (!/collect\.html$/.test(location.pathname)) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', auto); else auto(); }
   if (document.currentScript && document.currentScript.dataset.fab === '1') {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fab); else fab();
   }

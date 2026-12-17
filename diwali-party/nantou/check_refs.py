@@ -23,6 +23,7 @@ REFS 的來源（115.12.13 核對）：
                   頁 25：「教師常須根據學生特質與教學需求，將學生進行異質性或同質性分組」。
                   頁 26 的四學圖：學生自學、組內共學、教師導學(隨時) 三格的字是圖片（看圖抄讀，教案只轉述）；組間互學那一格抽得出文字。
   英文各篇　　　　Crossref 的登記資料；Zimmerman（2002）的三個階段另對過兩份二手摘要（沒有取得全文）。
+  115.12.17 加的三篇（收成果的依據）：Hattie & Timperley（2007）、Sweller（1988）以 Crossref 核對；Wiliam（2011）核對出版社（Solution Tree Press）與圖書館書目，五項關鍵策略之二＝設計能引出學習證據的活動。
   115.12.13 加的四篇（分組、合作學習、同儕互評；管理者：「參考全世界比較有公信力的期刊跟研究…研究效果是好的，才根據那樣方式來做」）：
     Lou et al.（1996）　只讀到摘要：小組學習優於不分組（+0.17）、整體而言同質分組略優於異質（+0.12）。教案直接引用的只有前一句；
                   「3-4 人優於 5-7 人」「能力較弱的學生在異質小組學得較多」是 Gillies（2016，頁 42）對這篇的整理，教案寫「引自 Gillies, 2016」。
@@ -57,6 +58,8 @@ REFS = [
       text='Gillies, R. M. (2016). Cooperative learning: Review of research and practice. Australian Journal of Teacher Education, 41(3), 39-54. https://doi.org/10.14221/ajte.2016v41n3.3'),
  dict(key=('Hadwin et al.', '2018'), doi='10.4324/9781315697048-6', cr=dict(family=['Hadwin', 'Järvelä', 'Miller'], page='83-106', year=2017),  # 線上 2017 年 9 月，版權頁 2018
       text='Hadwin, A., Järvelä, S., & Miller, M. (2018). Self-regulation, co-regulation, and shared regulation in collaborative learning environments. In D. H. Schunk & J. A. Greene (Eds.), Handbook of self-regulation of learning and performance (2nd ed., pp. 83-106). Routledge. https://doi.org/10.4324/9781315697048-6'),
+ dict(key=('Hattie & Timperley', '2007'), doi='10.3102/003465430298487', cr=dict(family=['Hattie', 'Timperley'], volume='77', issue='1', page='81-112', year=2007),
+      text='Hattie, J., & Timperley, H. (2007). The power of feedback. Review of Educational Research, 77(1), 81-112. https://doi.org/10.3102/003465430298487'),
  dict(key=('Järvelä & Hadwin', '2013'), doi='10.1080/00461520.2012.748006', cr=dict(family=['Järvelä', 'Hadwin'], volume='48', issue='1', page='25-39', year=2013),
       text='Järvelä, S., & Hadwin, A. F. (2013). New frontiers: Regulating learning in CSCL. Educational Psychologist, 48(1), 25-39. https://doi.org/10.1080/00461520.2012.748006'),
  dict(key=('Kyndt et al.', '2013'), doi='10.1016/j.edurev.2013.02.002', cr=dict(family=['Kyndt', 'Raes', 'Lismont', 'Timmers', 'Cascallar', 'Dochy'], volume='10', page='133-149', year=2013),
@@ -65,6 +68,9 @@ REFS = [
       text="Lou, Y., Abrami, P. C., Spence, J. C., Poulsen, C., Chambers, B., & d'Apollonia, S. (1996). Within-class grouping: A meta-analysis. Review of Educational Research, 66(4), 423-458. https://doi.org/10.3102/00346543066004423"),
  dict(key=('Pearson & Gallagher', '1983'), doi='10.1016/0361-476X(83)90019-X', cr=dict(family=['Pearson', 'Gallagher'], volume='8', issue='3', page='317-344', year=1983),
       text='Pearson, P. D., & Gallagher, M. C. (1983). The instruction of reading comprehension. Contemporary Educational Psychology, 8(3), 317-344. https://doi.org/10.1016/0361-476X(83)90019-X'),
+ dict(key=('Sweller', '1988'), doi='10.1207/s15516709cog1202_4', cr=dict(family=['Sweller'], volume='12', issue='2', page='257-285', year=1988),
+      text='Sweller, J. (1988). Cognitive load during problem solving: Effects on learning. Cognitive Science, 12(2), 257-285. https://doi.org/10.1207/s15516709cog1202_4'),
+ dict(key=('Wiliam', '2011'), text='Wiliam, D. (2011). Embedded formative assessment. Solution Tree Press.'),
  dict(key=('Willis', '1996'), text='Willis, J. (1996). A framework for task-based learning. Longman.'),
  dict(key=('Zimmerman', '2002'), doi='10.1207/s15430421tip4102_2', cr=dict(family=['Zimmerman'], volume='41', issue='2', page='64-70', year=2002),
       text='Zimmerman, B. J. (2002). Becoming a self-regulated learner: An overview. Theory Into Practice, 41(2), 64-70. https://doi.org/10.1207/s15430421tip4102_2'),

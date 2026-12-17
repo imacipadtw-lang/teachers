@@ -37,6 +37,10 @@ tmiss = [k for k in tneed if k not in photos]; assert not tmiss, tmiss
 tk = '/*{{TALK_PHOTOS}}*/{}'
 assert talk.count(tk) == 1
 talk = talk.replace(tk, json.dumps({k: photos[k] for k in tneed}))
+# 課程架構圖（make_architecture.py 產生的黑底版），直接嵌進第 6 頁，字才會用簡報的字型
+arch = rd(os.path.join(here, 'talk-assets', 'architecture-dark.svg'))
+assert talk.count('<!--ARCH-->') == 1
+talk = talk.replace('<!--ARCH-->', arch)
 open(os.path.join(here, 'talk.html'), 'w', encoding='utf-8').write(talk)
 print('built talk.html', len(talk), 'bytes')
 

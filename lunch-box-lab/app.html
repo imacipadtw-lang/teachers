@@ -675,7 +675,7 @@ function qrSvg(text){if(qrMemo[text])return qrMemo[text];try{const q=new QRCode(
 function qrTarget(){
   if(QR_PAGES.includes(curView)){const a=$('#nav a[href="#'+curView+'"]');return {url:SITE+'lunch-box-lab/#'+curView,what:(a?a.textContent.trim():curView)+'（這一頁）'};}
   let u=SITE+'diwali-party/kids.html';const h=[];
-  try{const o=JSON.parse(localStorage.getItem('dp.links')||'{}')||{},w=o.wordwall||o.w||'';if(/^https:\/\/([a-z0-9-]+\.)*wordwall\.net\//i.test(w)&&w!==WW_DEFAULT)h.push('w='+encodeURIComponent(w));}catch(e){}
+  try{const o=JSON.parse(localStorage.getItem('dp.links')||'{}')||{},w=o.wordwall||o.w||'';if(/^https:\/\/([a-z0-9-]+\.)*wordwall\.net\//i.test(w)&&w!==WW_DEFAULT)h.push('w='+encodeURIComponent(w));if(/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(o.c||''))h.push('c='+encodeURIComponent(o.c));}catch(e){}
   try{const a=[1,2,3,4,5,6].map(n=>fullNameOf(n).replace(/[\s,]/g,''));if(a.some(Boolean)){const by=new TextEncoder().encode(a.join(','));let bin='';by.forEach(b=>bin+=String.fromCharCode(b));h.push('n='+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''));}}catch(e){}
   return {url:u+(h.length?'#'+h.join('&'):''),what:'學生入口',list:'1 Wordwall<br>2 Party Menu<br>3 錄音站'};
 }
@@ -1862,7 +1862,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__lblInstal
 addEventListener('hashchange',route);
 if(T.running){syncTimer();if(T.running)startTicking();}
 $('#qrchip').onclick=qrBox;
-{const hb=$('#handin');if(hb){let inF=false;try{inF=window.self!==window.top;}catch(e){inF=true;}if(inF||!window.LBLHandin)hb.hidden=true;else hb.onclick=()=>window.LBLHandin.open();}}
+{const hb=$('#handin');if(hb){let inF=false;try{inF=window.self!==window.top;}catch(e){inF=true;}if(inF||!window.LBLHandin)hb.hidden=true;else window.LBLHandin.button(hb);}}
 route();
 /* the opening film (welcome.mp4), then the cut into the home page: only when the home page is opened fresh, in its own
    window, from the site or a local server.  Coming from the entry page's film, only the second half of the cut. */

@@ -608,7 +608,7 @@ const kq=$('#kq'),kqbig=$('#kqbig');
 (function(){
  const WW='https://wordwall.net/play/125078/397/409?wwmethod=link';
  function link(){let u=/\.github\.io$/.test(location.hostname)?new URL('kids.html',location.href).href.split('#')[0]:'https://imacipadtw-lang.github.io/teachers/diwali-party/kids.html';const h=[];
-  try{const o=JSON.parse(localStorage.getItem('dp.links')||'{}')||{},w=o.wordwall||o.w||'';if(/^https:\/\/([a-z0-9-]+\.)*wordwall\.net\//i.test(w)&&w!==WW)h.push('w='+encodeURIComponent(w));}catch(e){}
+  try{const o=JSON.parse(localStorage.getItem('dp.links')||'{}')||{},w=o.wordwall||o.w||'';if(/^https:\/\/([a-z0-9-]+\.)*wordwall\.net\//i.test(w)&&w!==WW)h.push('w='+encodeURIComponent(w));if(/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(o.c||''))h.push('c='+encodeURIComponent(o.c));}catch(e){}
   try{const o=JSON.parse(localStorage.getItem('lunchboxlab.names.v1')||'{}')||{},a=[1,2,3,4,5,6].map(n=>String(o[n]||'').replace(/[<>&"'`\\\s,]/g,'').slice(0,6));
    if(a.some(Boolean)){const by=new TextEncoder().encode(a.join(','));let bin='';by.forEach(b=>bin+=String.fromCharCode(b));h.push('n='+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''));}}catch(e){}
   return u+(h.length?'#'+h.join('&'):'');}

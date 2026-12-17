@@ -23,7 +23,7 @@ const ok = (c, m) => { if (!c) fail.push(m); };
   await p.goto(BASE + '/talk.html', { waitUntil: 'networkidle' });
   await p.waitForTimeout(600);
   const n = await p.evaluate(() => window.__talk.n);
-  ok(n === 15, `應該有 15 頁，實際 ${n}`);
+  ok(n === 16, `應該有 16 頁，實際 ${n}`);
 
   // 1. 一路按下一步
   let presses = 0, seen = new Set([0]);
@@ -78,7 +78,7 @@ const ok = (c, m) => { if (!c) fail.push(m); };
   for (let g = 0; g < 60; g++) { await p.keyboard.press('ArrowRight'); await p.waitForTimeout(120);
     const c = await p.evaluate(() => window.__talk.cur); if (shortSeen[shortSeen.length - 1] !== c) shortSeen.push(c);
     if (c === n - 1 && await p.evaluate(() => window.__talk.step === window.__talk.max(window.__talk.cur))) break; }
-  ok(shortSeen.join(',') === '0,2,3,5,6,11,12,14', `5 分鐘版應該只講第 1、3、4、6、7、12、13、15 頁，實際走過 ${shortSeen.map(x => x + 1).join(',')}`);
+  ok(shortSeen.join(',') === '0,2,3,5,6,7,12,13,15', `5 分鐘版應該只講第 1、3、4、6、7、8、13、14、16 頁，實際走過 ${shortSeen.map(x => x + 1).join(',')}`);
   await p.keyboard.press('s'); await p.waitForTimeout(200);
   ok(await p.evaluate(() => window.__talk.short) === false, '再按一次 S 應該回到完整版');
   ok(!errs.length, '簡報有錯誤：' + errs.join(' | '));
