@@ -17,7 +17,8 @@ from docx.enum.text import WD_BREAK
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', 'download', 'diwali-plan-nantou.docx')
-D = json.load(open(os.path.join(HERE, 'nantou_content.json'), encoding='utf8'))
+# DP_CONTENT：另一份內容檔（例如老師自己電腦上、座號後面加了名字的那一份；那一份不進倉庫）
+D = json.load(open(os.environ.get('DP_CONTENT') or os.path.join(HERE, 'nantou_content.json'), encoding='utf8'))
 NAME = os.environ.get('DP_DESIGNER', '').strip()
 FONT = '標楷體'
 doc = docx.Document(os.path.join(HERE, 'form_115_appendix3.docx'))

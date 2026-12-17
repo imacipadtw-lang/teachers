@@ -25,6 +25,7 @@ h1{margin:0;font:800 clamp(28px,4.6vw,44px)/1.1 var(--f)}
 .team{display:flex;gap:10px}
 .team button{min-width:120px;padding:12px 18px;border-radius:999px;border:4px solid var(--ol);background:#C9C3DD;color:var(--ol);font:800 28px/1 var(--f);box-shadow:0 6px 0 var(--ol)}
 .team button[aria-pressed=true]{background:var(--gold)}
+.team button small{display:block;margin-top:6px;font:800 16px/1.25 var(--f);letter-spacing:0}
 .team button:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ol)}
 .hint{margin:0 0 14px;color:var(--mut);font-size:clamp(17px,2.4vw,21px)}
 .hint b{color:var(--gold)}
@@ -443,6 +444,9 @@ async function record(t){
 /* ---------- 按鈕 ---------- */
 async function setTeam(x){if(busy)return;team=x;LS.set('dp.rec.team',x);await useMenu();render();}
 $('#tA').onclick=()=>setTeam('A');$('#tB').onclick=()=>setTeam('B');
+/* 組別按鈕下面寫這一組的座號和名字（名字只在這台 iPad：掃觀課入口 QR code 時帶進來的 lunchboxlab.names.v1；沒有就不寫） */
+(function(){const o=LS.get('lunchboxlab.names.v1',{})||{};const nm=n=>{const v=String(o[n]==null?'':o[n]).replace(/[<>&"'`\\\s,]/g,'').slice(0,6);return v.length>=3?v.slice(-2):v;};
+  [['#tA',[1,3,5]],['#tB',[2,4,6]]].forEach(([id,seats])=>{if(!seats.some(nm))return;const sm=document.createElement('small');sm.textContent=seats.map(n=>n+' '+nm(n)).join('・');$(id).appendChild(sm);});})();
 const pick=$('#pick');
 $('#grid').innerHTML=FOODS.map(f=>'<button data-f="'+f.id+'">'+(PHOTOS[f.ph]?'<img alt="" src="'+PHOTOS[f.ph]+'">':'')+esc(f.say)+'<small>'+esc(f.zh)+'</small></button>').join('');
 $('#add').onclick=()=>{if(!team||busy)return;if(pick.showModal)pick.showModal();else pick.setAttribute('open','');};

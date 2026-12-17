@@ -43,6 +43,25 @@ let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('FAIL', m); } e
   // no names: the page has only blank lines for 座號 and 姓名
   const txt = await p.evaluate(() => document.body.innerText);
   ok(/座號/.test(txt) && /姓名/.test(txt), 'blank 座號／姓名 lines are there');
+  ok(await p.$eval('#printClass', el => el.hidden), 'no names on this device: 「印全班」 button is hidden');
+  // names saved on the device (made-up names, never real ones): print 6 copies with 座號 and 姓名 filled in
+  const c = await b.newPage({ viewport: { width: 1280, height: 900 } });
+  await c.goto(BASE + '/worksheet.html');
+  await c.evaluate(() => localStorage.setItem('lunchboxlab.names.v1', JSON.stringify({ 1: '王小明', 2: '李大華', 3: '張美', 4: '陳一二', 5: '林三四', 6: '吳五六' })));
+  await c.reload({ waitUntil: 'networkidle' });
+  ok(await c.$eval('#printClass', el => !el.hidden), 'names on this device: 「印全班」 button shows');
+  ok(await c.evaluate(() => WSClass.prepare()) === 6, 'class set prepared for 6 seats');
+  await c.emulateMedia({ media: 'print' });
+  const set = await c.$$eval('.page', ps => ps.filter(x => getComputedStyle(x).display !== 'none').map(x => [...x.querySelectorAll('[data-f]')].map(f => f.textContent).join('|')));
+  ok(set.length === 12, '12 printed pages (' + set.length + ')');
+  ok(set[0] === '1|王小明' && set[1] === '1|王小明' && set[10] === '6|吳五六' && set[11] === '6|吳五六', 'each pair of pages carries its own seat and name ' + JSON.stringify(set));
+  const pdf = await c.pdf({ format: 'A4', printBackground: true, preferCSSPageSize: true });
+  const n = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
+  ok(n === 12, 'class-set PDF has 12 pages (' + n + ')');
+  await c.emulateMedia({ media: 'screen' });
+  await c.evaluate(() => WSClass.clear());
+  ok(await c.$$eval('.page', ps => ps.length) === 2 && !(await c.$('.blank .fill')), 'after printing the page is back to the blank 2-page version');
+  await c.close();
   let axe = null; try { axe = require.resolve('axe-core'); } catch (e) {}
   if (axe) {
     await p.addScriptTag({ path: axe });

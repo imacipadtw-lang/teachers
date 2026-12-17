@@ -14,7 +14,7 @@ first time the station is opened), Lunch Box Lab (its own ../lunch-box-lab/sw.js
 import hashlib, json, os, sys
 here = os.path.dirname(os.path.abspath(__file__))
 PAGES = ['index.html', 'class.html', 'kids.html', 'record.html', 'talk.html', 'script.html', 'plan.html', 'padlet.html', 'collect.html', 'links.html', 'worksheet.html']
-ONE = ['download/architecture.svg', 'download/architecture.pdf', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'welcome.mp4', 'welcome.jpg']
+ONE = ['seatnames.js', 'download/architecture.svg', 'download/architecture.pdf', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'welcome.mp4', 'welcome.jpg']
 DIRS = {'voice': ('.mp3',), 'talk-assets': ('.jpg', '.png', '.webp'), 'vendor': ('.js',)}
 PRON = ['../lunch-box-lab/handin.js', '../pron/pron.js', '../pron/lex-diwali.js', '../pron/ort.wasm.min.js']
 

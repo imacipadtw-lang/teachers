@@ -340,8 +340,8 @@ def page1():
  </header>
  <div class="info">
   <span class="cls">五年甲班</span>
-  <label>座號<i class="blank s"></i></label>
-  <label>姓名<i class="blank l"></i></label>
+  <label>座號<i class="blank s" data-f="seat"></i></label>
+  <label>姓名<i class="blank l" data-f="name"></i></label>
   <label>完成日期<i class="blank s"></i>月<i class="blank s"></i>日</label>
  </div>
  <div class="map" data-png="map">
@@ -391,7 +391,7 @@ def page2():
  <header class="hd2">
   <div class="crest sm" data-png="crest_sm"><img src="{CREST}" alt="土城國小校徽"></div>
   <p><b>Food for Ankita&#8217;s Diwali Party</b>　課後學習單 ②</p>
-  <label>座號<i class="blank s"></i></label><label>姓名<i class="blank l"></i></label>
+  <label>座號<i class="blank s" data-f="seat"></i></label><label>姓名<i class="blank l" data-f="name"></i></label>
  </header>
  <section class="task t3" aria-label="第 3 關">
   {task_head(3, '量詞魔法', 'Magic Words', '用量詞說出數不出來的食物。')}
@@ -656,6 +656,9 @@ body.bw .map{background:#fff;color:var(--ink);border:.4mm solid #555;box-shadow:
 body.bw .maph,body.bw .lamps .nm{color:var(--ink)}
 body.bw .maph b{color:var(--ink)}
 
+.blank .fill{display:block;text-align:center;white-space:nowrap;font:700 4.3mm/5mm var(--zh);color:var(--ink);margin-top:-.6mm}
+.bar #printClass[hidden]{display:none}
+.page.cp{display:none}
 @media screen and (max-width:900px){.pages{width:auto;margin:12px 0}.page{margin:0 auto 12px}}
 @media print{
  html,body{background:#fff}
@@ -663,6 +666,7 @@ body.bw .maph b{color:var(--ink)}
  .pages{width:auto;margin:0;zoom:1!important}
  .page{margin:0;box-shadow:none;break-after:page}
  .page:last-child{break-after:auto}
+ body.classprint .page.cp{display:block!important}
  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 '''
@@ -703,6 +707,23 @@ PAGE_JS = r'''
  if(ps)ps.addEventListener('click',function(){pr(false);});
  if(pk)pk.addEventListener('click',function(){pr(true);});
  var pages=document.querySelector('.pages');
+ /* 印全班：名字只在這台電腦（Lunch Box Lab「教師工具 → 抽座號」存的 lunchboxlab.names.v1），網頁原始碼裡沒有名字 */
+ function names(){try{var o=JSON.parse(localStorage.getItem('lunchboxlab.names.v1')||'{}');return o&&typeof o==='object'?o:{};}catch(e){return {};}}
+ function full(o,n){return String(o[n]==null?'':o[n]).replace(/[<>&"'`\\\s,]/g,'').slice(0,6);}
+ function seats(){var o=names(),a=[];for(var n=1;n<=6;n++)a.push({n:n,name:full(o,n)});return a.some(function(x){return x.name;})?a:null;}
+ function fillIn(root,x){[].slice.call(root.querySelectorAll('[data-f]')).forEach(function(bl){var v=bl.getAttribute('data-f')==='seat'?String(x.n):x.name;if(!v)return;var f=document.createElement('span');f.className='fill';f.textContent=v;bl.appendChild(f);});}
+ function clear(){[].slice.call(document.querySelectorAll('.page.cp')).forEach(function(el){el.remove();});[].slice.call(document.querySelectorAll('.blank .fill')).forEach(function(el){el.remove();});b.classList.remove('classprint');}
+ /* 第 1 號寫在原本那兩頁上，2-6 號複製兩頁接在後面（只有列印時看得到）；圖案的 id 參照的是原本那兩頁，所以原本的不能藏起來 */
+ function prepare(){clear();var list=seats();if(!list)return 0;var src=[].slice.call(document.querySelectorAll('.pages > .page'));
+  src.forEach(function(pg){fillIn(pg,list[0]);});
+  list.slice(1).forEach(function(x){src.forEach(function(pg){var c=pg.cloneNode(true);c.classList.add('cp');c.removeAttribute('aria-label');c.setAttribute('aria-hidden','true');
+   [].slice.call(c.querySelectorAll('.blank .fill')).forEach(function(el){el.remove();});fillIn(c,x);pages.appendChild(c);});});
+  b.classList.add('classprint');return list.length;}
+ var pc=document.getElementById('printClass');
+ if(pc&&seats())pc.hidden=false;
+ if(pc)pc.addEventListener('click',function(){if(!prepare())return;var was=b.classList.contains('key');b.classList.remove('key');
+  var back=function(){clear();b.classList.toggle('key',was);window.removeEventListener('afterprint',back);};window.addEventListener('afterprint',back);window.print();});
+ window.WSClass={prepare:prepare,clear:clear};
  function fit(){if(!pages)return;var w=document.documentElement.clientWidth-16,full=793.7;var z=Math.min(1,w/full);pages.style.zoom=z<1?z:'';}
  fit();addEventListener('resize',fit);
  if(/print/.test(location.hash))(document.fonts?document.fonts.ready:Promise.resolve()).then(function(){setTimeout(function(){window.print();},300);});
@@ -732,6 +753,7 @@ def build():
 <div class="bar"><div class="in">
  <h1>Diwali Party 課後學習單<small>五年甲班・A4 兩頁（可雙面）・{VERSION}</small></h1>
  <button type="button" class="pri" id="printStu">🖨 列印</button>
+ <button type="button" id="printClass" hidden title="名字只存在這台電腦">🖨 印全班 6 份（寫好座號、姓名）</button>
  <button type="button" id="printKey">🖨 列印解答</button>
  <a href="download/diwali-worksheet.docx" download>⬇ Word（可編輯）</a>
  <a href="download/diwali-worksheet.pdf" download>⬇ PDF</a>
