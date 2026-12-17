@@ -3048,7 +3048,9 @@ function tickClock(){
 }
 tickClock(); setInterval(tickClock, 20000);
 /* 版本號：看到這個日期＝最新版本（粉色、深色兩種模式都一樣） */
-const APP_VERSION = "專業版 2026.12.16b";
+const APP_VERSION = "專業版 2026.12.17";
+// 115.12.17：管理員（教務組＋管理者指定的第二位管理員）的名字後面標「（管理員）」。名單由後端給（names、data 的 admins），姓名不寫進程式（公開倉庫）
+const adminTag = n => (state.admins || []).includes(n) ? n + "（管理員）" : n;
 { const v = document.getElementById("appVer"); if(v) v.textContent = APP_VERSION; document.querySelectorAll(".appfoot .ver").forEach(x => x.textContent = "代課・調課查詢 " + APP_VERSION); }
 function setTheme(t){
   const dark = t === "dark";
@@ -3279,13 +3281,14 @@ async function loadNames(){
   const sel = $("#name");
   const fill = names => {
     const cur = sel.value || store.get("lastName", localStorage);
-    sel.innerHTML = `<option value="">請選擇您的名字</option>` + names.map(n=>`<option ${n===cur?"selected":""}>${esc(n)}</option>`).join("");
+    sel.innerHTML = `<option value="">請選擇您的名字</option>` + names.map(n=>`<option value="${esc(n)}" ${n===cur?"selected":""}>${esc(adminTag(n))}</option>`).join("");
     if (cur && names.includes(cur) && document.activeElement===document.body) $("#pw").focus();
     const last = store.get("lastName", localStorage);
-    $("#quickNames").innerHTML = last && names.includes(last) ? `<span class="pill" style="border:0;background:none;padding-right:0">上次登入</span><button type="button" class="pill act" data-pick="${esc(last)}">${esc(last)}</button>` : "";
+    $("#quickNames").innerHTML = last && names.includes(last) ? `<span class="pill" style="border:0;background:none;padding-right:0">上次登入</span><button type="button" class="pill act" data-pick="${esc(last)}">${esc(adminTag(last))}</button>` : "";
     loginStats(names.length);
   };
   let cached = null; try{ cached = JSON.parse(store.get(K+"names", localStorage) || "null"); }catch(e){}
+  try{ const a = JSON.parse(store.get(K+"admins", localStorage) || "null"); if (Array.isArray(a)) state.admins = a; }catch(e){}
   if (Array.isArray(cached) && cached.length) fill(cached);          // 上次的名單：立刻顯示，不用等
   else loginStats(0);
   try{ const w = JSON.parse(store.get(K+"week", localStorage) || "null"); if (Array.isArray(w)) renderPubWeek(w, true); }catch(_){}
@@ -3293,7 +3296,9 @@ async function loadNames(){
     const d = await api({action:"names"});                            // 同時讓伺服器先把資料準備好
     if(!d.ok) throw new Error(d.error);
     state.setup = Array.isArray(d.setup) ? d.setup : [];           // 115.11.17：還沒設定自己密碼的老師（第一次登入）
-    if (JSON.stringify(d.names) !== JSON.stringify(cached)){ fill(d.names); store.set(K+"names", JSON.stringify(d.names), localStorage); }
+    const adm = Array.isArray(d.admins) ? d.admins : [], admNew = JSON.stringify(adm) !== JSON.stringify(state.admins || []);   // 115.12.17：管理員名單（標「（管理員）」）
+    state.admins = adm; store.set(K+"admins", JSON.stringify(adm), localStorage);
+    if (JSON.stringify(d.names) !== JSON.stringify(cached) || admNew){ fill(d.names); store.set(K+"names", JSON.stringify(d.names), localStorage); }
     setupMode();
     if (d.offToday) { state.offToday = d.offToday; loginStats(d.names.length); }
     renderPubWeek(d.week); try{ store.set(K+"week", JSON.stringify(d.week||null), localStorage); }catch(_){}
@@ -3727,6 +3732,7 @@ function applyData(d){
   if ((d.role || "teacher") === "teacher"){ renderTeacher(d); return; }      // 115.11.17 老師版：只看自己的、沒有金額
   state.user = d.name; state.role = d.role || "teacher";
   state.teachers = d.teachers || [];
+  if (Array.isArray(d.admins)) state.admins = d.admins;
   state.events = (d.events||[]).filter(e=>inTerm(e.date)).sort((a,b)=>a.date.localeCompare(b.date)||(a.period||0)-(b.period||0));
   state.viewing = d.viewing || d.name;
   if(state.viewing === "__all__") state.school = state.events;                // 全校紀錄留一份：看某位老師時，年曆照樣列出全校（10/30）
@@ -3737,7 +3743,7 @@ function applyData(d){
   }
   const label = state.viewing==="__all__" ? "全校總覽" : state.viewing+" 老師";
   $("#login").style.display="none"; $("#app").style.display="block";
-  $("#who").innerHTML = `${esc(label)}${state.role==="admin"?"<small>教務組管理者</small>":state.role==="acct"?"<small>會計（唯讀）</small>":""}`;
+  $("#who").innerHTML = `${esc(label)}${state.role==="admin"?`<small>${esc(state.user)}（管理員）</small>`:state.role==="acct"?"<small>會計（唯讀）</small>":""}`;
   $("#updated").textContent = d.updated ? "表單更新：" + d.updated : "";
   $("#printNote").textContent = `${label} 115 學年度上學期（${termText()}）代課・調課 年曆`;
   $("#termNote").textContent = `只顯示本學期 ${termText()} 的紀錄。`;
@@ -3909,8 +3915,8 @@ function renderAdmin(){
   const box = $("#adminBox"), mob = $("#adminMobile");
   if(state.role!=="admin"){ box.style.display="none"; mob.innerHTML=""; const vt=$("#viewTop"); if(vt){ vt.hidden=true; vt.innerHTML=""; } document.body.classList.remove("has-view"); return; }
   box.style.display="block";
-  const opts = ["<option value=''>全校總覽</option>", ...state.teachers.map(t=>`<option ${t===state.viewing?"selected":""}>${esc(t)}</option>`)].join("");
-  const pwRows = state.pwStatus.map(p=>`<div class="row"><span>${esc(p.name)}</span>
+  const opts = ["<option value=''>全校總覽</option>", ...state.teachers.map(t=>`<option value="${esc(t)}" ${t===state.viewing?"selected":""}>${esc(adminTag(t))}</option>`)].join("");
+  const pwRows = state.pwStatus.map(p=>`<div class="row"><span>${esc(adminTag(p.name))}</span>
       <span class="st ${p.changed?"c":""}">${p.changed?"已自訂 "+esc(p.at):p.name===state.cred.name?"初始密碼":"還沒設定"}</span>
       ${p.changed && p.name!==state.cred.name ? `<button type="button" data-reset="${esc(p.name)}">重設密碼</button>` : `<span style="width:62px"></span>`}</div>`).join("");
   const html = `<label>查看哪位老師</label><select class="viewAs" aria-label="查看哪位老師">${opts}</select>
@@ -6705,11 +6711,12 @@ const DEFAULT_REPLY = "已處理完成，謝謝您的提醒。";
 function replyText(r, reply){
   const m = String(r.time||"").match(/\d{4}\/(\d{1,2})\/(\d{1,2})/), day = m ? ` ${+m[1]}/${+m[2]} ` : "";
   const what = [r.kind, r.text].filter(Boolean).join("：");
+  const chief = !(state.admins || []).length || state.admins[0] === state.user;    // 115.12.17：教務組本人署名「教務組」，其他管理員署名「（管理員）」
   return `${r.teacher}老師您好：\n`
     + `您${day}在「代課・調課年曆查詢」回報的問題（${r.id}）`
     + (r.record ? `\n關於：${r.record}` : "") + (what ? `\n內容：${what}` : "")
-    + `\n\n教務組回覆：\n${reply}\n\n`
-    + `可登入網頁查看：${SITE}\n教務組 ${state.user}`;
+    + `\n\n${chief ? "教務組" : "管理員"}回覆：\n${reply}\n\n`
+    + `可登入網頁查看：${SITE}\n${chief ? "教務組 " + state.user : state.user + "（管理員）"}`;
 }
 function legacyCopy(text){
   try{
@@ -6780,7 +6787,7 @@ function renderBoard(){
   const today = ymd(now), off = (state.off||{})[today];
   const me = state.viewing === "__all__" ? null : state.viewing;
   const tn = n => /老師$/.test(n) ? n : n + "老師";
-  $("#greet").textContent = !me ? `${hi}，${state.user}（教務組）` : (me === state.user ? `${hi}，${tn(me)}` : `正在看：${tn(me)}的紀錄`);
+  $("#greet").textContent = !me ? `${hi}，${state.user}（管理員）` : (me === state.user ? `${hi}，${tn(me)}` : `正在看：${tn(me)}的紀錄`);
   if(me && me !== state.user && state.role === "admin"){ const b = document.createElement("button"); b.type = "button"; b.className = "btn ghost small greet-back"; b.textContent = "回全校總覽";
     b.onclick = () => { const s = document.querySelector(".viewAs"); if(s){ s.value = ""; s.dispatchEvent(new Event("change")); } }; $("#greet").append(b); }
   const todays = state.events.filter(e => e.date === today && describe(e));
@@ -9461,7 +9468,7 @@ async function demoApi(p){
     const t=new Date(), wd=t.getDay(), mon=new Date(t.getFullYear(),t.getMonth(),t.getDate()+(wd===0?1:wd===6?2:1-wd));
     const ymd=i=>{const d=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;};
     const it=[[{p:"2",c:"三年甲班",k:"sub",j:"國語",a:"甲老師",b:"乙老師"},{p:"導師",c:"三年甲班",k:"tutor",j:"",a:"甲老師",b:"丙老師"}],[],[{p:"5",c:"五年乙班",k:"todo",j:"數學",a:"丁老師",b:""}],[{p:"3",c:"四年甲班",k:"swap",m:"改由 乙老師 上自然",x:"丙老師 的社會移到 週五 第4節"}],[]];
-    return {ok:true,names:DEMO_NAMES,setup:/[?&]setup=1/.test(location.search) ? DEMO_NAMES.filter(n=>n!=="王教務" && !demoPw[n]) : [],week:[0,1,2,3,4,5,6].map(i=>({d:ymd(i),off:"",items:it[i]||[]}))};
+    return {ok:true,names:DEMO_NAMES,admins:["王教務"],setup:/[?&]setup=1/.test(location.search) ? DEMO_NAMES.filter(n=>n!=="王教務" && !demoPw[n]) : [],week:[0,1,2,3,4,5,6].map(i=>({d:ymd(i),off:"",items:it[i]||[]}))};
   }
   if(!DEMO_NAMES.includes(p.name) || !(await ok(p.name,p.h))) return {ok:false,error:p.action==="change"?"目前的密碼不正確":"姓名或密碼不正確（示範模式密碼是 demo）"};
   if(p.action==="change"){ demoPw[p.name]=p.nh; demoPwSave(); return {ok:true}; }
@@ -9473,6 +9480,7 @@ async function demoApi(p){
   const out = {ok:true,name:p.name,role:admin?"admin":"teacher",teachers:admin?DEMO_NAMES:[],viewing:target,
     events: target==="__all__" ? all : all.filter(mine), updated:"示範資料", pwChanged: !!demoPw[p.name]};
   if(admin) out.pwStatus = DEMO_NAMES.map(n=>({name:n,changed:!!demoPw[n],at:demoPw[n]?"剛剛":""}));
+  if(admin) out.admins = ["王教務"];
   out.line = Object.assign({}, demoLine);
   out.reports = demoReports.filter(r=>admin || r.teacher===p.name); out.notify = admin ? {email:"demo@example.com", iphone:false, line:false} : undefined;
   if(admin) out.auto = Object.assign({}, demoAuto);
