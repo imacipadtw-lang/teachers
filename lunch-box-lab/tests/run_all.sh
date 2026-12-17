@@ -7,7 +7,7 @@ export LBL_URL="${LBL_URL:-file://$(cd .. && pwd)/index.html}"
 case "$LBL_URL" in file://*) [ -f "${LBL_URL#file://}" ] || { echo "page not found: $LBL_URL"; exit 1; };; esac
 echo "testing $LBL_URL"
 fail=0
-for t in classes leaks axe nostore voice anime weights rubric review3 full pack speed wheel soak stamps review4 names home offline pack3d speed3d qrpop intro fit; do
+for t in classes leaks axe nostore voice anime weights rubric review3 full pack speed wheel soak stamps review4 names home offline pack3d speed3d roll qrpop intro fit; do
   out=$(node $t.js 2>&1); code=$?
   if [ $code -ne 0 ] || echo "$out" | grep -qE "FAIL|Error:|TimeoutError|ERR_FILE_NOT_FOUND|triggerUncaughtException|ERR \[ '|ERRORS \[ '|^overflow"; then
     echo "== $t FAILED"; echo "$out" | tail -15; fail=1

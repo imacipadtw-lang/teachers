@@ -230,6 +230,14 @@ button[data-del]{white-space:nowrap}
 @keyframes srGlow{0%{box-shadow:0 0 0 0 rgba(255,197,49,.9)}100%{box-shadow:0 0 0 18px rgba(255,197,49,0)}}
 .sr-seat.off{opacity:.4}
 .sr-seat.now{outline:3px solid var(--egg)}
+.sr-seat.roll{outline:4px solid var(--egg);transform:scale(1.06);transition:transform .08s}
+.seatbadge.sr-hop{animation:srHop .22s ease-out}
+.seatbadge.sr-land{animation:srLand 1s cubic-bezier(.2,1.7,.35,1);box-shadow:0 0 0 6px #FFE58A,0 0 34px 10px #FFC83D}
+@keyframes srHop{0%{transform:translateY(0) scale(1)}40%{transform:translateY(-14px) scale(1.06)}100%{transform:translateY(0) scale(1)}}
+@keyframes srLand{0%{transform:scale(.6) rotate(-8deg)}35%{transform:scale(1.35) rotate(4deg)}60%{transform:scale(.92) rotate(-2deg)}80%{transform:scale(1.08)}100%{transform:scale(1)}}
+#sr-draw.rolling{animation:srShake .25s linear infinite}
+@keyframes srShake{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){.seatbadge.sr-hop,.seatbadge.sr-land,#sr-draw.rolling{animation:none}}
 @media (max-height:900px){.speedv .vhead p{display:none}}
 /* Pack the Box */
 .packwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
@@ -459,17 +467,20 @@ details.panel>summary{cursor:pointer;font-weight:800;font-size:18px}
 .pp-url{margin:0;font:600 13px/1.3 ui-monospace,Menlo,Consolas,monospace;color:var(--muted);word-break:break-all;max-width:100%}
 @media (prefers-reduced-motion:reduce){.pp-card,.pp-foods>span{animation:none}}
 /* the QR code that hangs from the right end of the bar on every page, for iPads */
-.qrchip{position:relative;align-self:flex-start;flex:none;width:64px;height:36px;margin:0;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.qrchip .qr-card{position:absolute;right:0;top:-4px;width:64px;background:#fff;border:3px solid #3A1640;border-radius:12px;padding:4px 4px 2px;box-shadow:0 4px 0 rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;line-height:0;z-index:2}
+.handin{flex:none;font:900 15px/1 var(--body);padding:8px 12px;border-radius:999px;border:2px solid #3A1640;background:#FFC83D;color:#3A1640;cursor:pointer;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.25)}.handin:focus-visible{outline:3px solid #fff;outline-offset:2px}@media (max-width:720px){.handin{font-size:12px;padding:6px 8px}}
+.qrchip{position:relative;align-self:flex-start;flex:none;width:104px;height:36px;margin:0;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.qrchip .qr-card{position:absolute;right:0;top:-4px;width:104px;background:#fff;border:3px solid #3A1640;border-radius:12px;padding:4px 4px 2px;box-shadow:0 4px 0 rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;line-height:0;z-index:2}
 .qrchip svg{width:100%;height:auto;display:block}
-.qrchip .qr-lab{font:900 11px/1.5 var(--body);letter-spacing:.02em;color:#3A1640;white-space:nowrap}
+.qrchip .qr-lab{font:900 15px/1.5 var(--body);letter-spacing:.02em;color:#3A1640;white-space:nowrap}
 .qrchip:focus-visible .qr-card{outline:4px solid #fff;outline-offset:2px}
 @media (hover:hover){.qrchip:hover .qr-card{border-color:#F6CC5B;background:#FFF8E1}}
 /* room in the bar for the QR code: the links sit a little closer */
-@media (min-width:721px){.nav{gap:2px}.nav a{padding:6px 6px}.brand{font-size:18px}.bar-in{gap:10px}}
-.vhead{padding-right:76px}
+@media (min-width:721px){.nav{gap:0}.nav a{padding:6px 3px}.brand{font-size:18px}.bar-in{gap:8px}.handin{font-size:14px;padding:7px 9px}}
+.vhead{padding-right:var(--qrpad,118px)}
+.spinv>.sp-modes{padding-right:var(--qrpad,0px)}
+.pk-stage .pk-tip{right:calc(14px + var(--qrpad,0px))}
 body.embedded .vhead{padding-right:0}
-@media (max-width:720px){.qrchip{width:46px}.qrchip .qr-card{width:46px;top:-2px;border-width:2px;border-radius:9px;padding:3px 3px 1px}.qrchip .qr-lab{font-size:9px}.vhead{padding-right:54px}}
+@media (max-width:720px){.qrchip{width:64px}.qrchip .qr-card{width:64px;top:-2px;border-width:2px;border-radius:9px;padding:3px 3px 1px}.qrchip .qr-lab{font-size:11px}.vhead{padding-right:72px}}
 /* arriving from the entry page's film: the window stays gold until the iris opens (intro.js) */
 html.arriving body::before{content:"";position:fixed;left:0;top:0;right:0;bottom:0;z-index:94;background:radial-gradient(circle at 50% 50%,#FFF9E0,#FFDC72 30%,#F4A82C 70%,#D8780E)}
 .cx-mw{margin:2px 0 0;font:800 clamp(15px,2.2vw,19px)/1.3 var(--display);background:var(--warn-bg);color:#3D2A00;border-radius:999px;padding:4px 14px}
@@ -492,6 +503,7 @@ try{var a=+sessionStorage.getItem('lbl.arrive');sessionStorage.removeItem('lbl.a
     <a href="#catch">Catch</a><a href="#pack">Pack</a><a href="#build">Build It</a><a href="#check">Check</a><a href="#card">結果卡</a><a href="#teacher">教師工具</a><a href="#evidence">學習證據</a><a href="#words">單字設定</a><a href="#guide">使用說明</a>
   </nav>
   <a class="mini" id="mini" href="#teacher" hidden></a>
+  <button class="handin" id="handin" type="button" title="把這台的成果交給老師">📤 交給老師</button>
   <button class="mute" id="mute" aria-label="關閉聲音" title="聲音開關">🔊</button>
   <button class="qrchip" id="qrchip" type="button" aria-label="iPad 掃我（QR code，點一下放大）" title="iPad 掃我（點一下放大）" hidden><span class="qr-card"><span id="qr-mini"></span><span class="qr-lab">iPad 掃我</span></span></button>
 </div></header>
@@ -499,6 +511,7 @@ try{var a=+sessionStorage.getItem('lbl.arrive');sessionStorage.removeItem('lbl.a
 
 <!--CLIPS-->
 <!--ANIME-->
+<!--HANDIN-->
 <!--HOME-->
 <!--FIT-->
 <!--PACK3D-->
@@ -667,6 +680,12 @@ function qrTarget(){
   return {url:u+(h.length?'#'+h.join('&'):''),what:'學生入口',list:'1 Wordwall<br>2 Party Menu<br>3 錄音站'};
 }
 function paintQr(){const b=$('#qrchip');if(!b)return;const svg=window.QRCode?qrSvg(qrTarget().url):'';if(!svg){b.hidden=true;return;}b.hidden=false;$('#qr-mini').innerHTML=svg;}
+/* the QR card hangs below the bar: tell the page how far it reaches into the content (--qrpad, layout px), so headings and corner notes keep clear of it */
+function qrRoom(){const app=$('#app'),q=$('#qrchip .qr-card'),v=$('#app .view');if(!app)return;
+  if(!q||!q.offsetParent||!v||document.body.classList.contains('embedded')){app.style.setProperty('--qrpad','0px');return;}
+  const k=+(app.dataset.scale||1)||1,r=q.getBoundingClientRect(),w=v.getBoundingClientRect();
+  app.style.setProperty('--qrpad',Math.max(0,Math.ceil((w.right-r.left+10)/k))+'px');}
+addEventListener('resize',()=>requestAnimationFrame(qrRoom));
 function qrBox(){const t=qrTarget(),svg=qrSvg(t.url);if(!svg)return;
   popup(`<div class="qr-big" role="img" aria-label="QR code：${esc(t.what)}">${svg}</div><div class="pp-side"><p class="pp-t">用 iPad 的相機<br>掃這裡</p><p class="pp-s">會打開：${esc(t.what)}${t.list?'<br>'+t.list:''}</p><p class="pp-url">${esc(t.url.split('#')[0])}${t.url.includes('#')?'#…':''}</p><!--ok--></div>`,'pp-qr','iPad 掃描用的 QR code','關閉');}
 function stamp(k){if(S.stamps[k])return;S.stamps[k]=1;save();const n=Object.keys(S.stamps).length;const st=STAMPS.find(x=>x[0]===k)||[k,k,'box','🏅'];toast(`🏅 新印章：${st[1]}！（${n}/${STAMPS.length}）`);
@@ -1274,12 +1293,35 @@ function speed(){
     const tick=()=>{if(id!==run||!cur||cur.done)return;const left=Math.max(0,LIMIT-(Date.now()-t0)/1000);$('#sr-sec').textContent=Math.ceil(left);
       ring.style.strokeDashoffset=String(C*(1-left/LIMIT));if(ST)ST.tick(left/LIMIT);ring.classList.toggle('low',left<=3);if(left<=3&&left>0&&Math.ceil(left)!==cur.lastTick){cur.lastTick=Math.ceil(left);sfx.tick();}
       if(left<=0){timeUp();return;}later(tick,200);};tick();};
+  /* 抽一位：座號牌先在每個人之間跳、越跳越慢，最後彈一下停在抽到的人（關掉動畫時直接停） */
+  let rolling=0;
+  const roll=(present,seat,done)=>{
+    const btn=$('#sr-draw');const badge=$('#sr-seat');const id=++rolling;
+    /* 自動測試（webdriver）底下不跳，要測就設 window.LBL_ROLL=true，和首頁自轉的做法一樣 */
+    const auto=navigator.webdriver&&!window.LBL_ROLL;
+    if(reduce||!animOn()||auto||present.length<2||!badge){rolling=0;done();return;}
+    btn.disabled=true;btn.classList.add('rolling');$('#sr-frame').textContent='🥁 ...';
+    const seq=[];let i=Math.floor(Math.random()*present.length);
+    for(let k=0;k<12;k++){i=(i+1)%present.length;seq.push(present[i]);}
+    while(seq[seq.length-1]!==seat){i=(i+1)%present.length;seq.push(present[i]);}
+    const cells=[...document.querySelectorAll('#sr-board .sr-seat')];
+    let t=0;seq.forEach((n,k)=>{const last=k===seq.length-1;const f=k/(seq.length-1);t+=last?0:Math.round(55+330*f*f);
+      later(()=>{if(id!==rolling)return;
+        badge.textContent=`${seatTag(n)}・${grp(n)} 組`;
+        badge.classList.remove('sr-hop','sr-land');void badge.offsetWidth;badge.classList.add(last?'sr-land':'sr-hop');
+        cells.forEach((c,j)=>c.classList.toggle('roll',j+1===n));if(ST&&ST.peek)ST.peek(n);
+        if(last){btn.classList.remove('rolling');cells.forEach(c=>c.classList.remove('roll'));sfx.chime?sfx.chime():tone([[880,0,.14],[1320,.09,.3]]);later(()=>{if(id!==rolling)return;rolling=0;done();},850);}
+        else tone([[700+(k%2)*260,0,.035,'triangle',.06]]);},t);});
+  };
   const draw=()=>{
-    if(cur&&!cur.done)return;
+    if((cur&&!cur.done)||rolling)return;
     const present=[1,2,3,4,5,6].filter(n=>!S.absent.includes(n));
     if(!present.length){$('#sr-frame').textContent='全部標成缺席了';return;}
     const cnt=n=>(S.speed[n]&&S.speed[n].t)||0;const min=Math.min(...present.map(cnt));
     const seat=pick(present.filter(n=>cnt(n)===min));
+    roll(present,seat,()=>go(seat));
+  };
+  const go=seat=>{
     const goal=ws.filter(w=>S.boxes[w.en]===1);const w=(goal.length&&Math.random()<.6)?pick(goal):pick(ws);
     const like=false; /* this lesson's finale drills the target frame only */const frame=like?'I like':'I want some';
     cur={seat,w,sentence:`${frame} ${form(w)}.`,done:false,lastTick:0};
@@ -1525,6 +1567,7 @@ function paintTimer(){
 function teacher(){
   const total=()=>S.phases.reduce((a,p)=>a+(+p.min||0),0);
   app.innerHTML=`<div class="view">${head('教師工具','一節課 40 分鐘分段計時（每段時間可改）、兩組計分、隨機抽座號。')}
+   <p class="panel" style="margin:0 0 12px"><b>收全班的成果：</b>各組在 iPad 按「📤 交給老師」傳檔案過來，再到 <a href="../diwali-party/collect.html">收成果（形成性評量）</a> 加入檔案；這台電腦的 Speed Round 紀錄會自動算進去。</p>
   <div class="tgrid">
     <section class="panel timer" aria-label="分段計時">
       <p class="phase-name" id="t-name"></p><div class="clock" id="t-clock" role="timer"></div><p class="center muted" id="t-note"></p>
@@ -1794,7 +1837,7 @@ function route(){
   $$('#nav a').forEach(a=>{const on=a.getAttribute('href')==='#'+name;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   app.classList.toggle('is-home',name==='home');document.body.classList.toggle('at-home',name==='home');
   if(stationOf(name))lightLamp(name,false,true);
-  VIEWS[name]();paintTimer();paintQr();window.scrollTo(0,0);
+  VIEWS[name]();paintTimer();paintQr();window.scrollTo(0,0);requestAnimationFrame(()=>{qrRoom();if(window.LBLFit)LBLFit.soon();});
   const vw=app.querySelector('.view');if(vw)vw.classList.add('enter');
   const act=$('#nav a.on'),nv=$('#nav');if(act&&nv)nv.scrollLeft=Math.max(0,act.offsetLeft-(nv.clientWidth-act.offsetWidth)/2);
 }
@@ -1819,6 +1862,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__lblInstal
 addEventListener('hashchange',route);
 if(T.running){syncTimer();if(T.running)startTicking();}
 $('#qrchip').onclick=qrBox;
+{const hb=$('#handin');if(hb){let inF=false;try{inF=window.self!==window.top;}catch(e){inF=true;}if(inF||!window.LBLHandin)hb.hidden=true;else hb.onclick=()=>window.LBLHandin.open();}}
 route();
 /* the opening film (welcome.mp4), then the cut into the home page: only when the home page is opened fresh, in its own
    window, from the site or a local server.  Coming from the entry page's film, only the second half of the cut. */

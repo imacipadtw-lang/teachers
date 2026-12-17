@@ -201,3 +201,7 @@ body.fit .packwrap{align-items:center}
 body.fit .packwrap .lunchbox{width:min(100%,calc((var(--fh) - 250px)*1.45),520px)}
 body.fit .packwrap .shelf{--t:min(calc((var(--fh) - 150px)/2),calc(var(--fw)/4 - 20px));grid-template-columns:repeat(2,var(--t));justify-content:center}
 body.fit .packwrap .shelf .opt{aspect-ratio:1}
+
+/* the bar spans the same width as the page, so the QR card sits at the right edge of the content */
+body.fit .bar-in{max-width:1500px}
+body.fit .speedv>#sr-teams{margin-right:var(--qrpad,0px)}

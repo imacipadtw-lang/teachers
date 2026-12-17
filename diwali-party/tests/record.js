@@ -71,7 +71,7 @@ function toneWav() {
   await p.goto(BASE + '/record.html?pa=0#teacher'); await p.waitForTimeout(500);
   const tv = await p.textContent('#tvbody');
   ok(/80 分/.test(tv) && /100 分/.test(tv) && /A 組：已發布/.test(tv), '老師畫面應該有第一次 80、最後 100、已發布：' + tv.slice(0, 200));
-  ok((await p.$$('#tvbody tbody tr')).length === 2, '老師畫面應該有兩列');
+  ok((await p.$$('#tvbody .tbl tbody tr')).length === 2, '老師畫面應該有兩列');
   ok(errs.length === 0, '頁面錯誤：' + errs.join(' | '));
 
   // 3. 沒有語音辨識：只看音量

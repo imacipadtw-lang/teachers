@@ -113,6 +113,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .role{background:#fff;color:var(--ol);border:6px solid var(--ol);border-radius:40px;box-shadow:0 12px 0 var(--ol);padding:30px 26px 22px;min-height:336px;display:flex;flex-direction:column;gap:6px}
 .role b{font:800 76px/1 var(--f);color:#D81B7A}.role:nth-child(2) b{color:#E06400}.role:nth-child(3) b{color:#0B8F7F}
 .role span{font:800 52px/1.12 var(--f)}
+.role .ex{margin-top:6px;font:800 30px/1.3 var(--z);font-style:normal;color:#3A2E6B;background:#F3EEFF;border-radius:18px;padding:10px 14px}
+.role span{font-size:46px}.role b{font-size:68px}
+.role .ex u{text-decoration:none;color:#12A56B}
+.rex{position:absolute;left:110px;top:448px;margin:0;font:800 36px/1 var(--z);color:#FFF3C4}.rex b{color:#7CF0B8}
 .role em{margin-top:auto;font:900 32px/1 var(--z);font-style:normal;color:#6A5B8F}
 .role:nth-child(2).show{transition-delay:.1s}.role:nth-child(3).show{transition-delay:.2s}
 
@@ -140,7 +144,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .col p{margin:10px 0 0;font:800 52px/1.1 var(--f);background:#F3EEFF;border-radius:22px;padding:10px 8px 4px}
 .col p b{color:#12A56B}.col p s{color:#E0407F;text-decoration-thickness:6px}
 /* 「數得出來嗎？」那一頁的第 3 步：數不出來的，加上量詞就能數（英文、中文都寫出來） */
-.mw{position:absolute;left:96px;top:306px;width:1426px;height:512px;z-index:3;background:#FFF8E1;color:var(--ol);border:6px solid var(--ol);border-radius:44px;box-shadow:0 12px 0 var(--ol);padding:20px 20px 14px;text-align:center}
+.mw{position:absolute;left:96px;top:250px;width:1426px;height:568px;z-index:3;background:#FFF8E1;color:var(--ol);border:6px solid var(--ol);border-radius:44px;box-shadow:0 12px 0 var(--ol);padding:20px 20px 14px;text-align:center}
 .mw h3{margin:0;font:800 56px/1.1 var(--f);white-space:nowrap}
 .mw h3 b{display:inline-block;margin:0 8px;padding:4px 24px 0;border-radius:999px;border:5px solid var(--ol);background:var(--gold)}
 .mwrow{display:flex;justify-content:space-between;margin:12px 0 6px}
@@ -152,6 +156,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .mwrow figcaption small b{color:#C2410C}
 .mw p{margin:10px 0 0;font:800 44px/1.15 var(--f);background:#fff;border:4px solid var(--ol);border-radius:22px;padding:10px 10px 4px;white-space:nowrap}
 .mw p small{font:800 33px/1 var(--z);color:#4A3B7A;margin-left:22px}
+.mw p.why{margin:8px 0 0;background:none;border:0;padding:0;font:800 29px/1.35 var(--z);color:#4A3B7A;white-space:normal}
+.mw p.why b{color:#C2410C}.mw p.why s{color:#E0407F;text-decoration-thickness:4px}
 /* iPad 掃描用的 QR code：每一頁右上角都有，點一下（或按 Q）放大 */
 #kq{position:absolute;right:14px;top:14px;width:104px;z-index:6;background:#fff;border:5px solid var(--ol);border-radius:18px;padding:6px 6px 2px;box-shadow:0 6px 0 var(--ol);display:flex;flex-direction:column;align-items:center;line-height:0;cursor:pointer}
 #kq[hidden],#kqbig[hidden]{display:none}
@@ -171,6 +177,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .team{width:420px;text-align:center;border:6px solid var(--ol);border-radius:36px;box-shadow:0 10px 0 var(--ol);padding:16px 10px 8px;color:var(--ol)}
 .team.a{background:var(--pink);color:#fff}.team.b{background:var(--teal)}
 .team b{display:block;font:800 72px/1 var(--f)}.team span{font:800 48px/1.2 var(--f)}
+.team span.named{display:flex;justify-content:center;gap:4px 18px;flex-wrap:wrap;font:800 40px/1.25 var(--z)}.team span.named em{font-style:normal;white-space:nowrap}
 .vs i{font:800 92px/1 var(--f);font-style:normal;color:var(--gold);paint-order:stroke fill;-webkit-text-stroke:12px var(--ol);animation:vs 1s ease-in-out infinite}
 @keyframes vs{50%{transform:scale(1.18) rotate(-6deg)}}
 
@@ -347,7 +354,7 @@ a.ext{display:block;text-align:center;text-decoration:none}
  </section>
 
  <!-- 5 teacher-led: countable or not (before the group task) -->
- <section class="slide" data-st="2" data-at="360" data-lab="impostor" data-labname="3 Impostor" data-labsec="75" data-host="wave" data-hostsize="small" data-say="" data-note="教師導學・點撥釐清｜小組任務前，先用兩個例子讓學生自己說出規則，再抓內鬼確認每個人都懂，才放手給小組（逐步釋放責任：Pearson &amp; Gallagher, 1983；形成性評量：Black &amp; Wiliam, 1998）。數不出來的加上量詞就能數（a bowl of rice），s 加在量詞上">
+ <section class="slide" data-st="2" data-at="360" data-lab="impostor" data-labname="3 Impostor" data-labsec="75" data-host="wave" data-hostsize="small" data-say="" data-note="教師導學・點撥釐清｜小組任務前，先用兩個例子讓學生自己說出規則，再抓內鬼確認每個人都懂，才放手給小組（逐步釋放責任：Pearson &amp; Gallagher, 1983；形成性評量：Black &amp; Wiliam, 1998）。數不出來的原因（飯一粒一粒太多太小、咖哩沒有一個一個的形狀），要數就加上量詞（a bowl of rice），s 加在量詞上">
   <div class="tag zhfirst">教師導學 <b>THINK</b></div>
   <h2 class="ttl">Can you <span class="em">count</span> it?</h2>
   <div class="col yes rv" data-s="1"><h3><span class="th up"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="7" y="27" width="15" height="30" rx="4" fill="#7C6BF2" stroke="#1B1440" stroke-width="4"/><path d="M26 28 L30 10 Q31 4 37 6 Q42 8 41 15 L39 26 H52 Q58 26 57 32 L54 50 Q53 56 47 56 H26 Z" fill="#FFD9A8" stroke="#1B1440" stroke-width="4" stroke-linejoin="round"/></svg></span>數得出來 <b>加 s</b></h3>
@@ -356,7 +363,8 @@ a.ext{display:block;text-align:center;text-decoration:none}
   <div class="col no rv" data-s="2"><h3><span class="th down"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="7" y="27" width="15" height="30" rx="4" fill="#7C6BF2" stroke="#1B1440" stroke-width="4"/><path d="M26 28 L30 10 Q31 4 37 6 Q42 8 41 15 L39 26 H52 Q58 26 57 32 L54 50 Q53 56 47 56 H26 Z" fill="#FFD9A8" stroke="#1B1440" stroke-width="4" stroke-linejoin="round"/></svg></span>數不出來 <b>不加 s</b></h3>
    <div class="plates"><figure><img data-ph="rice" alt="" style="--i:3"><figcaption>rice</figcaption></figure><figure><img data-ph="curry" alt="" style="--i:1"><figcaption>curry</figcaption></figure><figure><img data-ph="naan" alt="" style="--i:2"><figcaption>naan</figcaption></figure></div>
    <p>some rice <s>rices</s></p></div>
-  <div class="mw rv" data-s="3"><h3>數不出來的，加上<b>量詞</b>就能數</h3>
+  <div class="mw rv" data-s="3"><h3>想數它？加上<b>量詞</b>就能數</h3>
+   <p class="why">為什麼數不出來？飯是一粒一粒的，太多、太小，數不完；咖哩、奶油沒有一個一個的形狀。<br>所以不說 two <s>rices</s>，要先裝進<b>碗</b>、<b>杯</b>，切成<b>塊</b>，再數「幾碗、幾杯、幾塊」。</p>
    <div class="mwrow">
     <figure><span data-char="rice" aria-hidden="true" style="--i:0"></span><figcaption>a <b>bowl</b> of<br>rice<small>一<b>碗</b>飯</small></figcaption></figure>
     <figure><span data-char="curry" aria-hidden="true" style="--i:1"></span><figcaption>a <b>bowl</b> of<br>curry<small>一<b>碗</b>咖哩</small></figcaption></figure>
@@ -375,10 +383,11 @@ a.ext{display:block;text-align:center;text-decoration:none}
   <div class="tag zhfirst">組內共學 <b>WITH MY TEAM</b></div>
   <h2 class="ttl sm">Plan the <span class="em">Party Menu!</span></h2>
   <div class="rules rv" data-s="1"><span class="pill">選 3 樣食物</span><span class="pill india">1 樣來自印度 <img data-ph="naan" alt=""><img data-ph="curry" alt=""><img data-ph="samosa" alt=""></span></div>
+  <p class="rex rv" data-s="1">例：apple<b>s</b>、rice、samosa<b>s</b>（samosas 來自印度）</p>
   <div class="roles">
-   <div class="role rv" data-s="2"><b>隊長</b><span>負責按 iPad</span><em>Leader</em></div>
-   <div class="role rv" data-s="2"><b>報告員</b><span>帶大家唸菜單</span><em>Reporter</em></div>
-   <div class="role rv" data-s="2"><b>檢查員</b><span>問一句：<br>Can you<br>count it?</span><em>Checker</em></div>
+   <div class="role rv" data-s="2"><b>隊長</b><span>負責按 iPad</span><i class="ex">例：說好要 samosas，<br>隊長就按 samosas。</i><em>Leader</em></div>
+   <div class="role rv" data-s="2"><b>報告員</b><span>帶大家唸菜單</span><i class="ex">例：I want some samosa<u>s</u>.<br>I want some rice.</i><em>Reporter</em></div>
+   <div class="role rv" data-s="2"><b>檢查員</b><span>問：Can you count it?</span><i class="ex">例：指著 rice 問，<br>答 No! → some rice</i><em>Checker</em></div>
   </div>
  </section>
 
@@ -400,7 +409,7 @@ a.ext{display:block;text-align:center;text-decoration:none}
   <div class="tag zhfirst">教師導學 <b>GAME TIME</b></div>
   <h2 class="ttl">Speed <span class="em">Round!</span></h2>
   <span class="racer a" data-char="samosa" data-mouth="open" style="left:1070px" aria-hidden="true"></span><span class="racer b" data-char="dumplings" data-mouth="wow" style="left:1260px" aria-hidden="true"></span>
-  <div class="vs rv" data-s="1"><div class="team a"><b>A 隊</b><span>1 · 3 · 5</span></div><i>VS</i><div class="team b"><b>B 隊</b><span>2 · 4 · 6</span></div></div>
+  <div class="vs rv" data-s="1"><div class="team a"><b>A 隊</b><span data-seats="1,3,5">1 · 3 · 5</span></div><i>VS</i><div class="team b"><b>B 隊</b><span data-seats="2,4,6">2 · 4 · 6</span></div></div>
   <ol class="how h3">
    <li class="rv" data-s="2"><i>1</i>抽到你的號碼，站起來！</li>
    <li class="rv" data-s="2"><i>2</i>10 秒內說：<span class="key">I want some ___.</span></li>
@@ -649,5 +658,12 @@ window.__deck={go,next,prev,get cur(){return cur;},get step(){return step;},get 
 </script>
 <script>/* 離線版：這台裝置存一份，沒有網路時也打得開（sw.js 由 make_offline.py 產生；Lunch Box Lab 的那一份在它自己的資料夾） */
 (function(){try{var h=location.hostname;if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol)||!(/\.github\.io$/.test(h)||h==='localhost'||h==='127.0.0.1'))return;
-navigator.serviceWorker.register('sw.js').catch(function(){});navigator.serviceWorker.register('../lunch-box-lab/sw.js').catch(function(){});}catch(e){}})();</script>
+navigator.serviceWorker.register('sw.js').catch(function(){});navigator.serviceWorker.register('../lunch-box-lab/sw.js').catch(function(){});}catch(e){}})();
+/* 座號後面加名字：名字只存在這台電腦（Lunch Box Lab 教師工具設定的 lunchboxlab.names.v1），不在這個檔案裡；沒設定就只寫座號 */
+function seatNames(){try{const o=JSON.parse(localStorage.getItem('lunchboxlab.names.v1')||'{}')||{};
+  const nm=n=>{const v=String(o[n]==null?'':o[n]).replace(/[<>&"'`\\\s]/g,'').slice(0,6);return v.length>=3?v.slice(-2):v;};
+  document.querySelectorAll('[data-seats]').forEach(el=>{const seats=el.dataset.seats.split(',');if(!seats.some(n=>nm(n)))return;
+    el.textContent='';el.classList.add('named');seats.forEach(n=>{const e=document.createElement('em');e.textContent=n+' '+nm(n);el.appendChild(e);});});}catch(e){}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',seatNames);else seatNames();
+</script>
 </body></html>

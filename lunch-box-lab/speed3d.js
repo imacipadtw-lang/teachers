@@ -87,6 +87,8 @@
     return {
       /* list: [{ n, t: turns, ok: right answers, off: absent }] */
       lamps(list) { (list || []).forEach(s => { const L = lampOf(s.n); if (!L) return; L.classList.toggle('on', s.t > 0); L.classList.toggle('off', !!s.off); L.style.setProperty('--g', String(Math.min(2, s.ok || 0))); }); },
+      /* 抽的時候：燈跟著座號牌一盞一盞亮 */
+      peek(n) { lampEls.forEach(L => L.classList.toggle('now', n != null && +L.dataset.n === +n)); },
       draw(seat) {
         still(); lampEls.forEach(L => L.classList.toggle('now', +L.dataset.n === +seat)); arm.classList.remove('idle'); ring.classList.remove('s3-out'); disc.classList.remove('no');
         if (!motion()) return;

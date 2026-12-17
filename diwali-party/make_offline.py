@@ -13,10 +13,10 @@ first time the station is opened), Lunch Box Lab (its own ../lunch-box-lab/sw.js
 """
 import hashlib, json, os, sys
 here = os.path.dirname(os.path.abspath(__file__))
-PAGES = ['index.html', 'class.html', 'kids.html', 'record.html', 'talk.html', 'script.html', 'plan.html', 'padlet.html']
+PAGES = ['index.html', 'class.html', 'kids.html', 'record.html', 'talk.html', 'script.html', 'plan.html', 'padlet.html', 'collect.html']
 ONE = ['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'welcome.mp4', 'welcome.jpg']
 DIRS = {'voice': ('.mp3',), 'talk-assets': ('.jpg', '.png', '.webp'), 'vendor': ('.js',)}
-PRON = ['../pron/pron.js', '../pron/lex-diwali.js', '../pron/ort.wasm.min.js']
+PRON = ['../lunch-box-lab/handin.js', '../pron/pron.js', '../pron/lex-diwali.js', '../pron/ort.wasm.min.js']
 
 files = [f for f in PAGES + ONE if os.path.isfile(os.path.join(here, f))]
 missing = [f for f in PAGES + ONE if f not in files]

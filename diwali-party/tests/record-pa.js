@@ -22,7 +22,7 @@ async function run(wav, food, check) {
   const ctx = await b.newContext({ viewport: { width: 1024, height: 768 }, permissions: ['microphone'] });
   const p = await ctx.newPage(); await p.emulateMedia({ reducedMotion: 'reduce' }); const errs = []; p.on('pageerror', e => errs.push('' + e));
   await p.goto(BASE + '/record.html', { waitUntil: 'domcontentloaded' });
-  await p.waitForFunction(() => /每一個音/.test(document.querySelector('#mode').textContent), null, { timeout: 120000 });
+  await p.waitForFunction(() => /聽你的發音/.test(document.querySelector("#mode").textContent), null, { timeout: 120000 });
   await p.click('#tA'); await p.click('#add'); await p.click('#grid [data-f="' + food + '"]');
   await p.click('.turn [data-a=rec]'); await p.waitForTimeout(3600); await p.click('.turn [data-a=rec]');
   await p.waitForSelector('.turn .res.show', { timeout: 60000 });
@@ -39,7 +39,7 @@ async function run(wav, food, check) {
     ok(r.stars === '3 顆星' && r.bad.length === 0, 'apples_ok：應該三顆星、沒有紅字：' + r.stars + ' ' + JSON.stringify(r.bad) + ' ' + r.text);
     ok(/\d+ 分/.test(r.text) && (await p.$$('.turn .pa .w')).length === 4, 'apples_ok：要有分數和四個字的格子');
     await p.goto(BASE + '/record.html#teacher'); await p.waitForTimeout(600);
-    ok(/逐音回饋已就緒/.test(await p.textContent('#tvEng')) && (await p.$$('#tvbody tbody tr')).length === 1, 'apples_ok：老師畫面要有一列與引擎狀態');
+    ok(/逐音回饋已就緒/.test(await p.textContent('#tvEng')) && (await p.$$('#tvbody .tbl tbody tr')).length === 1, 'apples_ok：老師畫面要有一列與引擎狀態');
   });
   console.log('apples_ok       ', r.stars, r.take.pts, r.text.replace(/\s+/g, ' ').slice(0, 90));
   r = await run(WAV('eggs_no_s.wav'), 'egg', async r => { ok(/Can you count it\?/.test(r.text) && /eggs/.test(r.text), 'eggs_no_s：要問 Can you count it?：' + r.text); ok(r.stars !== '3 顆星', 'eggs_no_s：不該三顆星'); });

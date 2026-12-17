@@ -16,6 +16,10 @@ if '<!--ANIME-->' in out:   # anime layer: mascot + manga-style effects (anime.c
     css = open(os.path.join(here, 'anime.css'), encoding='utf-8').read()
     js = open(os.path.join(here, 'anime.js'), encoding='utf-8').read()
     out = out.replace('<!--ANIME-->', '<style>/* anime layer */\n' + css + '</style>\n<script>' + js + '</script>')
+if '<!--HANDIN-->' in out:  # 交給老師：this device's results packed into one file for the teacher (handin.js, shared with diwali-party pages)
+    js = open(os.path.join(here, 'handin.js'), encoding='utf-8').read()
+    assert '</script' not in js
+    out = out.replace('<!--HANDIN-->', '<script>' + js + '</script>')
 if '<!--HOME-->' in out:    # home page: the party-table stage, the 40-minute strip and the timetable (home.css / home.js)
     css = open(os.path.join(here, 'home.css'), encoding='utf-8').read()
     js = open(os.path.join(here, 'home.js'), encoding='utf-8').read()
