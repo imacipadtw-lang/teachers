@@ -180,7 +180,7 @@ def fetch_checks():
         got = dict(family=fam, volume=m.get('volume'), issue=m.get('issue'), page=m.get('page'), year=yr)
         diff = [k for k, v in r['cr'].items() if got.get(k) != v]
         title = (m.get('title') or [''])[0]
-        if sq(title).lower().replace('&amp;', '&') not in sq(r['text']).lower(): diff.append('title')
+        if sq(title).lower().replace('&amp;', '&').replace('\u2019', "'") not in sq(r['text']).lower(): diff.append('title')   # Crossref 用彎的撇號（’），文獻用直的
         print('   %s %s（%s）：%s' % ('✓' if not diff else '✗', r['key'][0], r['key'][1], '相符' if not diff else '不符 %s → %s' % (diff, got)))
         ok &= not diff
     print('● 教育部中小學數位教學指引 3.0 版（教育部網站）')
