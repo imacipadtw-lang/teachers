@@ -74,7 +74,7 @@ const setLab = (p, fn) => p.evaluate(src => { const s = JSON.parse(localStorage.
 
   /* 當天：B 組選菜單 → 去錄音站 */
   const hud = await doMenu(p, 'B', ['apple', 'rice', 'samosa'], ['I want some apples.', 'I want some rice.', 'I want some samosas.']);
-  ok(hud.includes('隊長點'), 'Party Menu 寫隊長點、檢查員先問');
+  ok(hud.includes('主廚點') && hud.includes('數數偵探'), 'Party Menu 寫主廚點、數數偵探先問');
   ok((await p.textContent('.view')).includes('第一次就選對：3/3'), '菜單頁有第一次答對數');
   ok(await p.$('#pm-rec') !== null && !(await p.textContent('.view')).includes('唸給另一組聽'), '菜單頁的下一步是錄音站');
   await p.reload(); await p.waitForTimeout(600);

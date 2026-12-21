@@ -114,7 +114,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .role b{font:800 76px/1 var(--f);color:#D81B7A}.role:nth-child(2) b{color:#E06400}.role:nth-child(3) b{color:#0B8F7F}
 .role span{font:800 52px/1.12 var(--f)}
 .role .ex{margin-top:6px;font:800 30px/1.3 var(--z);font-style:normal;color:#3A2E6B;background:#F3EEFF;border-radius:18px;padding:10px 14px}
-.role span{font-size:46px}.role b{font-size:68px}
+.role span{font-size:46px}.role b{font-size:64px;white-space:nowrap}.role b .ric{font-size:.74em;margin-right:.08em;vertical-align:.06em}
 .role .ex u{text-decoration:none;color:#12A56B}
 .rex{position:absolute;left:110px;top:448px;margin:0;font:800 36px/1 var(--z);color:#FFF3C4}.rex b{color:#7CF0B8}
 .role em{margin-top:auto;font:900 32px/1 var(--z);font-style:normal;color:#6A5B8F}
@@ -385,20 +385,20 @@ a.ext{display:block;text-align:center;text-decoration:none}
   <div class="rules rv" data-s="1"><span class="pill">選 3 樣食物</span><span class="pill india">1 樣來自印度 <img data-ph="naan" alt=""><img data-ph="curry" alt=""><img data-ph="samosa" alt=""></span></div>
   <p class="rex rv" data-s="1">例：apple<b>s</b>、rice、samosa<b>s</b>（samosas 來自印度）</p>
   <div class="roles">
-   <div class="role rv" data-s="2"><b>隊長</b><span>負責按 iPad</span><i class="ex">例：說好要 samosas，<br>隊長就按 samosas。</i><em>Leader</em></div>
-   <div class="role rv" data-s="2"><b>報告員</b><span>帶大家唸菜單</span><i class="ex">例：I want some samosa<u>s</u>.<br>I want some rice.</i><em>Reporter</em></div>
-   <div class="role rv" data-s="2"><b>檢查員</b><span>問：Can you count it?</span><i class="ex">例：指著 rice 問，<br>答 No! → some rice</i><em>Checker</em></div>
+   <div class="role rv" data-s="2"><b><small class="ric">🍳</small>主廚</b><span>負責按 iPad</span><i class="ex">例：說好要 samosas，<br>主廚就按 samosas。</i><em>Chef</em></div>
+   <div class="role rv" data-s="2"><b><small class="ric">🎤</small>菜單主播</b><span>帶大家唸菜單</span><i class="ex">例：I want some samosa<u>s</u>.<br>I want some rice.</i><em>Announcer</em></div>
+   <div class="role rv" data-s="2"><b><small class="ric">🔍</small>數數偵探</b><span>問：Can you count it?</span><i class="ex">例：指著 rice 問，<br>答 No! → some rice</i><em>Detective</em></div>
   </div>
  </section>
 
  <!-- 7 team to team: the recorder (record.html) -->
- <section class="slide" data-st="4" data-at="720" data-timer="150" data-go="1" data-host="none" data-say="" data-note="組間互學｜錄音站：各組在自己的 iPad 錄下菜單，電腦自動給星星；另一組聽完回應，Checker 用 Can you count it? 檢查，原組依意見修正重錄（組間互學：比較、提出意見、依它組意見修改；互動假說：Long, 1996）">
+ <section class="slide" data-st="4" data-at="720" data-timer="150" data-go="1" data-host="none" data-say="" data-note="組間互學｜錄音站：各組在自己的 iPad 錄下菜單，電腦自動給星星；另一組聽完回應，數數偵探用 Can you count it? 檢查，原組依意見修正重錄（組間互學：比較、提出意見、依它組意見修改；互動假說：Long, 1996）">
   <div class="tag zhfirst">組間互學 <b>TEAM TO TEAM</b></div>
   <h2 class="ttl">Record <span class="em">Party!</span></h2>
   <div class="talk">
    <div class="bub a rv" data-s="1"><u>A 組</u>🎤 I want some <i class="blank"></i>.<small>🎤 → 說 → ■ 停止 → ★ → Publish</small></div>
    <div class="bub b rv" data-s="2"><u>B 組</u>Yummy! I like your <i class="blank"></i>.</div>
-   <div class="bub k rv" data-s="3"><u>檢查員</u>Can you count it? <span class="em" style="color:#E06400">有錯就重錄！</span></div>
+   <div class="bub k rv" data-s="3"><u>🔍 數數偵探</u>Can you count it? <span class="em" style="color:#E06400">有錯就重錄！</span></div>
   </div>
   <a class="ext rv" data-s="1" href="record.html" target="_blank" rel="noopener">▶ 打開錄音站</a>
  </section>
