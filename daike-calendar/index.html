@@ -2910,7 +2910,15 @@ var PAY = (function () {
       L.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : (a.sup ? 1 : 0) - (b.sup ? 1 : 0) || (+a.p) - (+b.p); });
       var self = L.filter(function (l) { return l.st === "self" || l.st === "hol"; }), n1 = self.filter(function (l) { return l.w === 1; }).length, n15 = self.filter(function (l) { return l.w === 1.5; }).length;
       var units = n1 + n15 * 1.5, pay = payUnits(units), cnt = function (st) { return L.filter(function (l) { return l.st === st; }).length; };
-      var offN = L.filter(function (l) { return l.st === "off" && !l.cof; }).length;
+      /* 115.12.21 管理者：12/24 運動會補休（補假）不支薪，12/19 運動會已另給支援鐘點——補假的名稱含同月支援鐘點的名稱（「運動會補休」含「運動會」），
+         而且這位老師同月有那筆支援鐘點＝管理者已決定不計，不再問「要不要照給」（金額不變，仍不計） */
+      var supNames = []; dates.forEach(function (date) { (sup[date] || []).forEach(function (x) { if (x.who === name && +x.n > 0 && x.name && supNames.indexOf(x.name) < 0) supNames.push(x.name); }); });
+      L.forEach(function (l) {
+        if (l.st !== "off" || l.cof || l.sup) return; var o = offAt(l.date, l.p); if (!o || o.kind !== "補假") return;
+        var sn = supNames.filter(function (n) { return (o.name || "").indexOf(n) >= 0; })[0]; if (!sn) return;
+        l.dec = true; l.why = o.name + "（補假，不計；" + sn + "當天已另給支援鐘點）";
+      });
+      var offN = L.filter(function (l) { return l.st === "off" && !l.cof && !l.dec; }).length;
       if (offN) warn.push(name + " 有 " + offN + " 節遇到停課（不是國定假日、颱風假），目前不計，請確認要不要照給");
       return { name: name, slots: sl, weekly: sl.length, L: L, n1: n1, n15: n15, units: units, pay: pay, amt: pay * rateSub,
                hol: cnt("hol"), off: cnt("off"), subN: cnt("sub"), none: cnt("none"), moved: cnt("moved"), supN: L.filter(function (l) { return l.sup; }).length };
@@ -3048,7 +3056,7 @@ function tickClock(){
 }
 tickClock(); setInterval(tickClock, 20000);
 /* 版本號：看到這個日期＝最新版本（粉色、深色兩種模式都一樣） */
-const APP_VERSION = "專業版 2026.12.17";
+const APP_VERSION = "專業版 2026.12.21";
 // 115.12.17：管理員（教務組＋管理者指定的第二位管理員）的名字後面標「（管理員）」。名單由後端給（names、data 的 admins），姓名不寫進程式（公開倉庫）
 const adminTag = n => (state.admins || []).includes(n) ? n + "（管理員）" : n;
 { const v = document.getElementById("appVer"); if(v) v.textContent = APP_VERSION; document.querySelectorAll(".appfoot .ver").forEach(x => x.textContent = "代課・調課查詢 " + APP_VERSION); }
