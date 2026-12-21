@@ -87,7 +87,7 @@
 ## 自動收成果與課程架構圖（115.12.17）
 
 - **收成果** `collect.html`：學生的 iPad 有新成果（錄音站的錄音與判讀、Lunch Box Lab 的 Speed Round、Spin 自評、Party Menu、結果卡）就自動送出，學生不用按按鈕；老師的收成果頁每 10 秒取回，依回饋三問寫成形成性評量說明（`../lunch-box-lab/handin.js` 的 `report()`／`lblReport()`）。
-  - 送到哪裡：老師自己 Google 帳號裡的 Apps Script（`collect-server.gs`，一次設定，步驟在收成果頁）。存在她雲端硬碟的「Lunch Box Lab 收成果」資料夾，一台裝置一個檔；不收姓名。讀取要讀取碼，第一台來讀的裝置自動設定，之後別台讀不到（換電腦：刪指令碼屬性 `READ_HASH`）。
+  - 送到哪裡：老師自己 Google 帳號裡的 Apps Script（`collect-server.gs`，一次設定，步驟在收成果頁）。存在她雲端硬碟的「Lunch Box Lab 收成果」資料夾，一台裝置一個檔；不收姓名。看全班要「老師密碼」（第一次在收成果頁設定，之後任何裝置輸入密碼就能看；忘記：刪指令碼屬性 `PW_HASH`）。可以設定 LINE 通知：貼上官方帳號的 Channel access token 與自己的使用者 ID（只存在那個 Apps Script 的指令碼屬性），有新成果時等安靜 3 分鐘、兩則至少隔 10 分鐘，傳一則不含姓名與錄音的摘要；收成果頁也能手動傳全班總表。第 2 版（115.12.21）。
   - 網址怎麼到 iPad：收成果頁存在 `dp.links.c`，入口頁、上課簡報、Lunch Box Lab 的學生 QR code 都會帶 `c=`，`kids.html` 存進 iPad。**設定後 iPad 要重新掃一次 QR code。**
   - 沒有設定網址時什麼都不送；仍可用「📤 交給老師」傳檔案（AirDrop／LINE）。
   - 理論依據寫在收成果頁、教案「捌」與說課講稿：Wiliam (2011)、Hattie & Timperley (2007)、Black & Wiliam (1998)、Sweller (1988)；收成果頁另有 Siemens & Long (2011)。
