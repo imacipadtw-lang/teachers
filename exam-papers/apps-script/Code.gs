@@ -122,8 +122,11 @@ function setup() {
   var folder = folder_(c.cfg);
   rebuildSummary_(c, latest_(ss, true));
   var warn = checkConfig_(c);
+  var space = driveSpace_();
+  if (space && space.low) warn.push('雲端硬碟剩餘空間只有約 ' + space.text + '，老師上傳檔案可能會失敗，請先清出空間。');
   var lines = [warn.length ? '設定還有地方要補：' : '設定完成，可以部署了。']
     .concat(warn.map(function (w) { return '・' + w; }))
+    .concat(space && !space.low ? ['雲端硬碟剩餘空間：約 ' + space.text] : [])
     .concat([
       '名單：' + c.papers.length + ' 份試卷、' + teacherNames_(c.papers).length + ' 位老師',
       '收件資料夾：' + folder.getUrl(),
@@ -232,14 +235,21 @@ function apiUpload_(token, req) {
   if (bytes.length > limit) return { ok: false, error: '檔案超過 ' + c.cfg.maxMb + ' MB。' };
 
   var lock = LockService.getScriptLock();
-  if (!lock.tryLock(25000)) return BUSY;
+  if (!lock.tryLock(60000)) return BUSY;       // 上傳願意多等一下：前一位老師的大檔案可能要寫好幾秒
   try {
     var before = latest_(c.ss, false);
     var version = (before.maxV[paper.id + '|' + slot.id] || 0) + 1;
     var now = new Date();
     var grade = GRADE_NAME[paper.grade] + '年級';
     var saved = [grade, fileSafe_(paper.subject), slot.label, fileSafe_(teacher), 'v' + version, Utilities.formatDate(now, TZ, 'MMdd-HHmm')].join('_') + '.' + ext;
-    var file = gradeFolder_(folder_(c.cfg), paper.grade).createFile(Utilities.newBlob(bytes, MIME[ext], saved));
+    var file;
+    try {
+      file = gradeFolder_(folder_(c.cfg), paper.grade).createFile(Utilities.newBlob(bytes, MIME[ext], saved));
+    } catch (err) {
+      // 最常見的原因是教務組的雲端硬碟空間不足；細節留在執行紀錄
+      try { console.error('[upload／雲端硬碟] ' + (err && err.stack || err)); } catch (e2) { }
+      return { ok: false, error: '檔案沒有存進教務組的雲端硬碟（可能是空間不足），這次沒有收到，請通知教務組。' };
+    }
     logSheet_(c.ss).appendRow([
       nowStr_(now), paper.id, grade, paper.subject, slot.id, slot.label, teacher,
       origName, saved, sizeText_(bytes.length), String(version), file.getUrl()
@@ -671,6 +681,15 @@ function folder_(cfg) {
   var nf = DriveApp.createFolder(cfg.folder || DEFAULT_FOLDER);
   props.setProperty('FOLDER_ID', nf.getId());
   return nf;
+}
+/** 雲端硬碟還剩多少空間；查不到（例如沒有容量上限的帳號）回傳 null。不到 500 MB 算偏少 */
+function driveSpace_() {
+  try {
+    var limit = Number(DriveApp.getStorageLimit()), used = Number(DriveApp.getStorageUsed());
+    if (!(limit > 0) || !(used >= 0)) return null;
+    var free = Math.max(0, limit - used);
+    return { low: free < 500 * 1048576, text: free >= 1073741824 ? (free / 1073741824).toFixed(1) + ' GB' : Math.round(free / 1048576) + ' MB' };
+  } catch (err) { return null; }
 }
 function gradeFolder_(root, grade) {
   var name = GRADE_NAME[grade] + '年級';

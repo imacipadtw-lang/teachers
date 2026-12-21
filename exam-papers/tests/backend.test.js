@@ -59,6 +59,14 @@ group('第一次設定（獨立專案，沒有綁試算表）', () => {
   const names = be.book().getSheets().map(s => s.getName());
   check('範本分頁齊全，預設的空白分頁已刪除', names.join() === '設定,命審題名單,進度總表,繳交紀錄,印製備註', names);
   check('提醒還沒填密碼與名單', /還沒有填登入密碼/.test(msg) && /命審題名單」還沒有資料/.test(msg), msg);
+  check('setup 會寫出雲端硬碟剩餘空間', /雲端硬碟剩餘空間：約 10\.0 GB/.test(msg), msg);
+  be.env.drive.used = be.env.drive.limit - 200 * 1048576;
+  check('空間不到 500 MB 會提醒', /雲端硬碟剩餘空間只有約 200 MB/.test(be.ctx.setup()));
+  be.env.drive.limit = 'throw';
+  check('查不到容量時不寫這一行，也不會出錯', !/剩餘空間/.test(be.ctx.setup()));
+  be.env.drive.limit = 0; be.env.drive.used = 123;
+  check('沒有容量上限的帳號不寫這一行', !/剩餘空間/.test(be.ctx.setup()));
+  be.env.drive.limit = 16106127360; be.env.drive.used = 5368709120;
   const blank = be.login('anything');
   check('密碼空白時無法登入', be.login('').ok === false && blank.ok === false);
   check('密碼還沒填：說明系統準備中，不算在輸入錯誤的次數裡', /準備中/.test(blank.error) && !be.env.cache.fails, [blank, be.env.cache]);
@@ -433,12 +441,20 @@ group('其他', () => {
   check('進度總表重畫失敗不影響打勾', r2.ok === true && r2.status.files['g4-國語文'].check.hard === true && be.errors.length === 2);
   be.ctx.rebuildSummary_ = realSummary; be.errors.length = 0;
   // 程式內部出錯時：只回一句話，細節留在執行紀錄
-  const realFolder = be.ctx.folder_;
-  be.ctx.folder_ = function () { throw new Error('SECRET-DETAIL https://drive.google.com/drive/folders/XYZ'); };
+  const realLog = be.ctx.logSheet_;
+  be.ctx.logSheet_ = function () { throw new Error('SECRET-DETAIL https://docs.google.com/spreadsheets/d/XYZ'); };
   const r = up(be, tk, 'g4-國語文', 'answer', '同一人', 'b.docx');
-  check('程式出錯時不把細節回給網頁', r.ok === false && !/SECRET|drive\.google/.test(JSON.stringify(r)) && be.errors.length === 1 && /SECRET-DETAIL/.test(be.errors[0]), r);
-  be.ctx.folder_ = realFolder; be.errors.length = 0;
+  check('程式出錯時不把細節回給網頁', r.ok === false && /系統暫時無法處理/.test(r.error) && !/SECRET|docs\.google/.test(JSON.stringify(r)) && be.errors.length === 1 && /SECRET-DETAIL/.test(be.errors[0]), r);
+  be.ctx.logSheet_ = realLog; be.errors.length = 0;
   check('出錯的那一次沒有留下半筆紀錄', !be.sheet('繳交紀錄').some(row => row[7] === 'b.docx') && be.post('status', [tk]).status.files['g4-國語文'].answer === undefined);
+  // 教務組的雲端硬碟滿了：老師看到可以處理的說明，沒有留下紀錄
+  be.env.drive.full = true;
+  const before = be.env.drive.files.length;
+  const rf = up(be, tk, 'g4-國語文', 'answer', '同一人', 'full.docx');
+  check('雲端硬碟存不進去時有清楚的說明', rf.ok === false && /沒有存進教務組的雲端硬碟（可能是空間不足）/.test(rf.error) && !/配額|模擬|drive\.google/.test(JSON.stringify(rf)) && be.errors.length === 1 && /配額/.test(be.errors[0]), rf);
+  check('存不進去的那一次沒有檔案也沒有紀錄', be.env.drive.files.length === before && !be.sheet('繳交紀錄').some(row => row[7] === 'full.docx'));
+  be.env.drive.full = false; be.errors.length = 0;
+  check('空間清出來以後可以再上傳，版次照舊從 1 開始', (r0 => r0.ok === true && r0.version === 1)(up(be, tk, 'g4-國語文', 'answer', '同一人', 'ok.docx')));
   // 教務組把分頁的欄刪到剩很少：讀取不會出錯，總表會自己把欄補回來
   be.book().getSheetByName('命審題名單').maxCols = 3;
   be.book().getSheetByName('設定').maxCols = 2;

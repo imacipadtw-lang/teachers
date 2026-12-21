@@ -108,7 +108,7 @@
     opt = opt || {};
     var env = {
       opt: opt, props: {}, cache: {}, skew: 0, parseLog: [], toasts: [], menus: [], alerts: [], dialogs: [], logs: [],
-      lockBusy: false, alertAnswer: 'YES', drive: { folders: {}, files: [], seq: 0 }, books: {}, active: null, created: []
+      lockBusy: false, alertAnswer: 'YES', drive: { folders: {}, files: [], seq: 0, limit: 16106127360, used: 5368709120, full: false }, books: {}, active: null, created: []
     };
     var now = function () { return Date.now() + env.skew; };
     env.advance = function (ms) { env.skew += ms; };
@@ -302,6 +302,7 @@
     };
     Folder.prototype.createFile = function (blob) {
       if (!blob || !blob._bytes) throw new Error('createFile 需要 Blob');
+      if (env.drive.full) throw new Error('使用者的雲端硬碟儲存空間配額已用盡（模擬）');
       var id = 'FILE' + (++env.drive.seq), folder = this;
       var rec = { id: id, name: blob._name, mime: blob._mime, size: blob._bytes.length, bytes: blob._bytes, folder: folder.name, folderId: folder.id,
         path: (folder.parent ? folder.parent.name + '/' : '') + folder.name + '/' + blob._name };
@@ -329,6 +330,8 @@
         getUi: function () { return ui; }
       },
       DriveApp: {
+        getStorageLimit: function () { if (env.drive.limit === 'throw') throw new Error('查不到容量'); return env.drive.limit; },
+        getStorageUsed: function () { return env.drive.used; },
         createFolder: function (n) { return new Folder(n, null); },
         getFolderById: function (id) { if (!env.drive.folders[id]) throw new Error('找不到資料夾'); return env.drive.folders[id]; }
       },
