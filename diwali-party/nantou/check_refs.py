@@ -10,12 +10,14 @@
 加 --fetch 時另外上網核對：
   4. 有 DOI 的，向 Crossref（DOI 的登記機構）查作者、年份、卷期、頁碼。
   5. 教育部《中小學數位教學指引 3.0 版》：到教育部網站下載，確認教案引用的句子在第 25、26、33 頁。
+  6. 教育部《社會情緒學習中長程計畫》：下載縣府轉發的附件，確認教案引用的句子在第 3、5、9、23 頁。
 「（甲，年份，引自 乙，年份）」是二手引用：只要求乙在文獻清單裡（APA 第七版），甲不必列。
 
 REFS 的來源（115.12.13 核對）：
   何世敏（2024）　出版社頁面（香港三聯：智能教育出版社，2024 年 4 月，ISBN 9789628904617）與博客來書目；國教署 CIRN 平臺有收錄。
                   只核對了書目與出版社的內容簡介，沒有讀到書的內文，所以教案只用它說明「四學架構由誰提出」。
-  教育部（2025）　pads.moe.edu.tw 公告「教育部中小學數位教學指引3.0」的檔案（封面 2025 年 1 月）。
+  教育部（2025a）pads.moe.edu.tw 公告「教育部中小學數位教學指引3.0」的檔案（封面 2025 年 1 月）。
+                  115.12.21 加了教育部的 SEL 計畫（也是 2025 年），同一作者同一年依書名排序加 a、b：「教育部中小學…」在前＝2025a，「教育部社會情緒學習…」＝2025b。
                   頁 26：「此四學模式並無固定進行順序，也不須全部採用，教師可依據教學需求採用。」
                   頁 33：「學生透過自我調節學習（Self-regulated learning）的訂定目標、選擇策略、執行策略、監控調節的歷程…」
   教育部資訊及科技教育司（無日期）　研習簡報第 44 頁：四學各對應自我調節、共同調節、社群共享調節、他者調節；
@@ -39,10 +41,22 @@ REFS 的來源（115.12.13 核對）：
     Horwitz et al.（1986）　Crossref 書目（作者欄是大寫）；只用「外語課堂焦慮是與外語課堂學習相關的特定焦慮、可能干擾學習」。
     Krashen（1982）　Pergamon 出版的專書（情意濾網假說）；沒有 DOI，只核對書目。
     Sung et al.（2016）　Crossref 書目；摘要（作者所屬臺師大的學術資料庫）：110 篇實驗與準實驗研究，平均效果量 0.523（中等）。教案寫「中等程度的正向效果」，不寫數字。
+  115.12.21 加的一篇（管理者：「培養 SEL 五大能力：自我覺察、自我管理、社會覺察、人際技巧、承擔決定。要適切且專業的放進去」）：
+    教育部（2025b）　《教育部社會情緒學習中長程計畫第一期五年計畫（114-118 年）》（封面：中華民國 114 年 1 月）。教育部網站找不到檔案本身，
+                  用縣府轉發公文的附件（屏東縣萬巒國小網站 SEL_PDF，42 頁：前 2 頁是公文，計畫本文自印刷頁碼 1 起）全文核對。教案引用的四處：
+                  頁 3：SEL 的自我覺察、自我管理 ↔ 核心素養「自主行動」；人際關係 ↔「溝通互動」；社會覺察與負責任的決定 ↔「社會參與」。
+                  頁 5：CASEL 架構譯為自我覺察、自我管理、社會覺察、人際關係技巧、負責任的決定（管理者用的「人際技巧、承擔決定」，天下雜誌等也這樣寫；教案註明教育部的譯名）。
+                  頁 9：各學科的素養導向教學…將社會情緒學習的理念與方法融入學校日常。
+                  頁 23：實施策略 3-3「結合各領域/科目教學實施」。
 """
 import html, json, re, subprocess, sys, tempfile, urllib.error, urllib.parse, urllib.request
 
 GUIDE_PAGE = 'https://pads.moe.edu.tw/news_detail.php?id=956'
+SEL_PLAN_PDF = 'https://www.wtps.ptc.edu.tw/uploads/1741571709170Sky6PYUT.PDF'   # 縣府轉發公文的附件（教育部網站沒有檔案本身）
+SEL_QUOTES = {3: ['社會情緒學習中的「自我覺察」與「自我管理」與核心素養中的「自主行動」的內涵概念相近', '社會情緒學習中「人際關係」與核心素養的「溝通互動」的內涵概念相近', '「社會覺察」與「負責任的決定」與核心素養中的「社會參與」的內涵概念相近'],
+              5: ['包括自我覺察、自我管理、社會覺察、人際關係技巧、負責任的決定'],
+              9: ['各學科的素養導向教學、班級經營策略及團體活動時間，將社會情緒學習的理念與方法融入學校日常'],
+              23: ['結合各領域/科目教學實施', '結合各領域/科目與社會情緒學習']}
 GUIDE_QUOTES = {25: ['教師常須根據學生特質與教學需求，將學生進行異質性或同質性分組'],
                 26: ['其他組根據互評表重點，進行詢問溝通及概念釋疑', '課堂「四學模式」來培養自主學習能力', '此四學模式並無固定進行順序，也不須全部採用，教師可依據教學需求採用', '（定標）', '（擇策）', '（監評）', '（調節）'],
                 33: ['學生透過自我調節學習（Self-regulatedlearning）的訂定目標、選擇策略、執行策略、監控調節的歷程']}
@@ -52,7 +66,8 @@ REFS = [
  dict(key=('何世敏', '2024'), text='何世敏（2024）。讓學生成為學習的主角：自主學習四學架構的理論創新與學校應用。智能教育出版社。'),
  dict(key=('教育部', '2014'), text='教育部（2014）。十二年國民基本教育課程綱要總綱（2021 年修正）。'),
  dict(key=('教育部', '2018'), text='教育部（2018）。十二年國民基本教育課程綱要　國民中小學暨普通型高級中等學校　語文領域－英語文。'),
- dict(key=('教育部', '2025'), text='教育部（2025）。教育部中小學數位教學指引 3.0 版。' + GUIDE_PAGE),
+ dict(key=('教育部', '2025a'), text='教育部（2025a）。教育部中小學數位教學指引 3.0 版。' + GUIDE_PAGE),
+ dict(key=('教育部', '2025b'), text='教育部（2025b）。教育部社會情緒學習中長程計畫第一期五年計畫（114-118 年）。'),
  dict(key=('教育部資訊及科技教育司', '無日期'), text='教育部資訊及科技教育司（無日期）。數位學習工作坊（一）科技輔助自主學習：A1 科技輔助自主學習的推動目標與教學資源〔研習簡報〕。'),
  dict(key=('國家教育研究院', '2018'), where='nantou', text='國家教育研究院（2018）。十二年國民基本教育課程綱要　國民中小學暨普通型高級中等學校　語文領域－英語文課程手冊。'),
  dict(key=('國家教育研究院', '2020'), text='國家教育研究院（2020）。十二年國民基本教育課程綱要　國民中小學暨普通型高級中等學校　議題融入說明手冊。'),
@@ -125,14 +140,14 @@ def citations(body):
     out = []
     for m in re.finditer(r'[（(]([^（）()]*?(?:(?:19|20)\d{2}(?!\s*年)|無日期)[^（）()]*?)[）)]', body):
         inner = m.group(1)
-        if re.match(r'^\s*(?:(?:19|20)\d{2}|無日期)', inner):          # 敘述式：教育部（2025，頁 33）
+        if re.match(r'^\s*(?:(?:19|20)\d{2}|無日期)', inner):          # 敘述式：教育部（2025a，頁 33）
             before = body[max(0, m.start() - 14):m.start()]
             au = next((a for a in AUTHORS if before.endswith(a)), None)
-            if au: out.append((au, re.match(r'^\s*((?:19|20)\d{2}|無日期)', inner).group(1), before[-len(au):] + m.group(0)))
+            if au: out.append((au, re.match(r'^\s*((?:19|20)\d{2}[a-z]?|無日期)', inner).group(1), before[-len(au):] + m.group(0)))
             continue
         for item in re.split(r'[；;]', inner):
             if '引自' in item: item = item.split('引自', 1)[1]   # 二手引用：文獻清單只列實際讀到的那一筆
-            mm = re.match(r'^\s*(.+?)[，,]\s*((?:19|20)\d{2}|無日期)\b', item.strip())
+            mm = re.match(r'^\s*(.+?)[，,]\s*((?:19|20)\d{2}[a-z]?|無日期)(?![\w])', item.strip())
             if mm: out.append((mm.group(1).strip(), mm.group(2), '（' + item.strip() + '）'))
     return out
 
@@ -196,6 +211,22 @@ def fetch_checks():
             nums = re.findall(r'^\s*(\d{1,3})\s*$', t, flags=re.M)
             if nums: found[int(nums[-1])] = sq(t)
     for pg, quotes in GUIDE_QUOTES.items():
+        for q in quotes:
+            hit = sq(q) in found.get(pg, '')
+            print('   %s 頁 %d：%s' % ('✓' if hit else '✗', pg, q)); ok &= hit
+    print('● 教育部社會情緒學習中長程計畫第一期五年計畫（114-118 年）（縣府轉發附件）')
+    with tempfile.NamedTemporaryFile(suffix='.pdf') as f:
+        f.write(get(SEL_PLAN_PDF, binary=True)); f.flush()
+        n = int(re.search(r'Pages:\s+(\d+)', subprocess.run(['pdfinfo', f.name], capture_output=True, text=True).stdout).group(1))
+        found = {}; cover = False
+        for p in range(1, n + 1):
+            t = subprocess.run(['pdftotext', '-f', str(p), '-l', str(p), '-layout', f.name, '-'], capture_output=True, text=True).stdout
+            raw = subprocess.run(['pdftotext', '-f', str(p), '-l', str(p), '-raw', f.name, '-'], capture_output=True, text=True).stdout   # 頁 23 是表格：-layout 會把欄位交錯，內容用 -raw
+            cover |= '社會情緒學習中長程計畫' in t and '中華民國 114 年 1 月' in t
+            nums = re.findall(r'^\s*(\d{1,3})\s*$', t, flags=re.M)
+            if nums and cover: found.setdefault(int(nums[-1]), sq(t) + sq(raw))
+    print('   %s 封面：中華民國 114 年 1 月' % ('✓' if cover else '✗')); ok &= cover
+    for pg, quotes in SEL_QUOTES.items():
         for q in quotes:
             hit = sq(q) in found.get(pg, '')
             print('   %s 頁 %d：%s' % ('✓' if hit else '✗', pg, q)); ok &= hit

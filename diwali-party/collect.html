@@ -121,6 +121,7 @@ h2{font-size:21px;margin:0 0 6px}
   <li><b>回饋回答三個問題</b>：說明依「要去哪裡、現在在哪裡、下一步怎麼做」整理（Hattie &amp; Timperley, 2007）。</li>
   <li><b>減少與學習無關的操作</b>：學生不必另外上傳、傳檔，注意力留在聽與說；這是認知負荷理論減少無關負荷的做法（Sweller, 1988）。</li>
   <li><b>學習分析</b>：把課堂中自然留下的數位紀錄，彙整成教學者能即時使用的資訊（Siemens &amp; Long, 2011）。</li>
+  <li><b>社會情緒學習（SEL）</b>：課前與下課前的自評看得到自我覺察，錄錯後重錄改對看得到自我管理；人際技巧與承擔決定（分工、先肯定再提醒、共同決定菜單）以教學者在課堂上的觀察為主，紀錄不評分（CASEL, 2020）。</li>
   <li><b>自我調節學習</b>：課前與下課前自評、聽回饋後重錄，對應「定標、監評、調節」；教師端看到的是同一個循環的證據（Zimmerman, 2002）。</li>
  </ol>
 </details>
@@ -190,7 +191,7 @@ function liveHtml(use){
       return '<div class="grow"><b>'+x.g+' 組</b><span class="track" role="img" aria-label="'+x.g+' 組句子完整 '+a+'%"><span class="fill" style="width:'+a+'%"></span></span><span>'+a+'%</span></div>'+
         '<div class="grow"><span></span><span class="track" role="img" aria-label="'+x.g+' 組加不加 s 正確 '+b+'%"><span class="fill" style="width:'+b+'%;background:#1B6E3A"></span></span><span>'+b+'%</span></div>';}).join('')+
       '<p class="legend"><i class="dot m"></i>句子完整　<i class="dot g"></i>加不加 s 正確（各組 '+groups.map(x=>x.g+' '+x.n+' 句').join('、')+'）</p>':'<p class="lv-none">兩組都還沒有錄音</p>')+'</div>';
-  if(Object.keys(bx).length)h+='<div><h3>目標一：自評（課前 → 下課前）</h3>'+bar([{n:cb[3],label:'課前 會了',c:'g'},{n:cb[2],label:'有點熟',c:'m'},{n:cb[1],label:'還不熟',c:'r'}])+(Object.keys(po).length?bar([{n:cp[3],label:'下課前 會了',c:'g'},{n:cp[2],label:'有點熟',c:'m'},{n:cp[1],label:'還不熟',c:'r'}])+'<p class="legend">進步的字：'+upN+' 個</p>':'<p class="lv-none">下課前還沒有再比一次</p>')+'</div>';
+  if(Object.keys(bx).length)h+='<div><h3>目標一：自評（課前 → 下課前）・SEL 自我覺察</h3>'+bar([{n:cb[3],label:'課前 會了',c:'g'},{n:cb[2],label:'有點熟',c:'m'},{n:cb[1],label:'還不熟',c:'r'}])+(Object.keys(po).length?bar([{n:cp[3],label:'下課前 會了',c:'g'},{n:cp[2],label:'有點熟',c:'m'},{n:cp[1],label:'還不熟',c:'r'}])+'<p class="legend">進步的字：'+upN+' 個</p>':'<p class="lv-none">下課前還沒有再比一次</p>')+'</div>';
   const need={};takes.forEach(t=>{const j=t.j1;if(!j)return;(j.miss||[]).forEach(w=>need['少了 '+w]=(need['少了 '+w]||0)+1);(j.sounds||[]).forEach(w=>need[w]=(need[w]||0)+1);if(j.s==='wrong'){const f=H.food(t.food),w=String(t.food||'')+(f.count?' 要加 s':' 不加 s');need[w]=(need[w]||0)+1;}});
   const top=Object.entries(need).sort((a,b)=>b[1]-a[1]).slice(0,6);
   h+='<div><h3>全班要再練的地方</h3>'+(top.length?'<div class="chips">'+top.map(([w,n])=>'<span class="chip">'+esc(w)+(n>1?'（'+n+'）':'')+'</span>').join('')+'</div>':'<p class="lv-none">目前沒有電腦能確定要再練的地方</p>')+'</div>';

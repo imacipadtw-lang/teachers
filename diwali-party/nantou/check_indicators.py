@@ -98,7 +98,7 @@ def src(n):
 def doc_text(path):
     if path.endswith('.docx'):
         x = zipfile.ZipFile(path).read('word/document.xml').decode('utf8')
-        x = re.sub(r'</w:p>', '\n', x)
+        x = re.sub(r'</w:p>|<w:br/>|<w:br [^>]*/>', '\n', x)   # 換行（<w:br/>）也算一行：網頁版 Word 把 <br> 變成段落內換行
     else:
         x = open(path, encoding='utf8').read()
         x = re.sub(r'<(script|style)[\s\S]*?</\1>', '', x)

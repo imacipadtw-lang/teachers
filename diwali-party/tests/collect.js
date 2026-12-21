@@ -86,7 +86,8 @@ async function serve(route) {
   ok(out.includes('現在在哪裡') && out.includes('經提醒後改對'), 'the formative write-up is built from the auto-collected data');
   ok(await q.locator('#out audio').count() === 1, 'the recording can be played on the teacher page');
   ok((await q.textContent('#subs')).includes('自動交出'), 'the device is listed as handed in automatically');
-  ok(await q.locator('#theory li').count() === 6, 'the theory section lists six grounds');
+  ok(await q.locator('#theory li').count() === 7, 'the theory section lists seven grounds (SEL added 115.12.21)');
+  ok((await q.textContent('#theory')).includes('社會情緒學習（SEL）'), 'the theory section names SEL');
 
   /* 別台裝置：沒有密碼看不到，輸入密碼就能看全班 */
   const other = await b.newContext(); await other.route('https://script.google.com/**', serve);

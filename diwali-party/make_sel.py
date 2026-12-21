@@ -6,7 +6,7 @@
 輸出（同一張圖，兩種底色）：
   talk-assets/sel-dark.svg   說課簡報（黑底）；build.py 嵌進 talk.html 的 <!--SEL--> 位置（第 7 頁，課程架構的下一頁）
   download/sel.svg、sel.png  教案用（白底）：plan.html 圖 2；PNG 給兩份 Word
-五個能力用 CASEL（2020）的架構；每一格寫的是本節課已經有的活動（教案「貳之五」的表），沒有另外加活動。
+五大能力用 CASEL（2020）的架構，名稱照管理者 115.12.21 給的「自我覺察、自我管理、社會覺察、人際技巧、承擔決定」（教育部〔2025b〕譯為人際關係技巧、負責任的決定，教案有註明）；每一格寫的是本節課已經有的活動（教案「貳之五」的表），沒有另外加活動。
 文獻只用教案參考文獻裡有的（nantou/check_refs.py 的 REFS）。改教案的活動或時間，要一起改這裡。
 """
 import math, os, subprocess
@@ -25,8 +25,8 @@ SEL = [
     ('自我覺察', 'Self-awareness', '20:45・38:30', ['上課前、下課前用大拇指自評：', '會了、有點熟、還不熟']),
     ('自我管理', 'Self-management', '32:00・35:00', ['錄錯了就依回饋重錄；', '說不出來不扣分，再試一次']),
     ('社會覺察', 'Social awareness', '0:00-20:00・28:00', ['認識 Ankita 的排燈節，和元宵節比一比；', '菜單為客人準備一種印度食物']),
-    ('人際關係技巧', 'Relationship skills', '28:00・32:00', ['隊長、檢查員、報告員分工；', '先說 Yummy!，再問 Can you count it?']),
-    ('負責任的決策', 'Responsible decision-making', '28:00', ['小組一起決定菜單：', '顧到客人，也確認句子正確']),
+    ('人際技巧', 'Relationship skills', '28:00・32:00', ['隊長、檢查員、報告員分工；', '先說 Yummy!，再問 Can you count it?']),
+    ('承擔決定', 'Responsible decision-making', '28:00', ['小組一起決定菜單：', '顧到客人，也確認句子正確']),
 ]
 
 
@@ -39,12 +39,14 @@ def svg(theme):
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-labelledby="sel-t-{theme} sel-d-{theme}" class="sel sel-{theme}"'
          ' font-family="\'Noto Sans TC\',\'PingFang TC\',\'Microsoft JhengHei\',system-ui,sans-serif">',
          f'<title id="sel-t-{theme}">社會情緒學習（SEL）融入英語課</title>',
-         f'<desc id="sel-d-{theme}">CASEL 的五項社會情緒能力，各對應本節課已有的活動：' +
+         f'<desc id="sel-d-{theme}">SEL 五大能力（CASEL），各對應本節課已有的活動：' +
          '；'.join(f'{z}（{t}）：{"".join(a)}' for z, _, t, a in SEL) + '。</desc>',
          f'<rect width="{W}" height="{H}" fill="{c["bg"]}"/>']
     o.append('<g class="sel-head">')
     o.append(text(120, 118, '社會情緒學習（SEL）融入英語課', 60, c['ink'], 800))
-    o.append(text(120, 172, '不另外加活動：CASEL 的五項能力，就在這節課本來就有的每一段裡', 30, c['mut'], 500))
+    o.append(text(120, 172, '培養 SEL 五大能力：不另外加活動，就在這節課本來就有的每一段裡', 30, c['mut'], 500))
+    o.append(text(1800, 112, '五大能力：CASEL（2020）', 22, c['mut'], 500, 'end'))
+    o.append(text(1800, 146, '融入各領域教學：教育部（2025b）', 22, c['mut'], 500, 'end'))
     o.append('</g>')
     cx, cy, rx, ry = 960, 590, 585, 290
     cw, ch = 540, 206
@@ -75,7 +77,6 @@ def svg(theme):
     o.append(f'<line x1="120" y1="944" x2="1800" y2="944" stroke="{c["line"]}" stroke-width="2"/>')
     o.append(text(120, 990, '社會情緒學習提升學業表現：213 個學校方案的後設分析，學業成就約提升 11 個百分等級（Durlak et al., 2011）', 26, c['ink'], 500))
     o.append(text(120, 1036, '降低開口的焦慮，學生才聽得進、說得出：情意濾網（Krashen, 1982）、外語課堂焦慮（Horwitz et al., 1986）', 26, c['ink'], 500))
-    o.append(text(1800, 1036, '五項能力：CASEL（2020）', 22, c['mut'], 500, 'end'))
     o.append('</g>')
     o.append('</svg>')
     return '\n'.join(o)

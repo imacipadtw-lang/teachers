@@ -191,12 +191,14 @@ for s in D['rationale']:
         S = D['sel']
         new_par(ti, '社會情緒學習（SEL）融入', 12, True)
         new_par(ti, S['p1'], 12, indent=24)
+        if S.get('p1b'): new_par(ti, S['p1b'], 12, indent=24)
         _sel = os.path.join(HERE, '..', 'download', 'sel.png')
         if os.path.exists(_sel):
             _p = new_par(ti, '', 12, align='center'); _p.paragraph_format.keep_with_next = True
             _p.add_run().add_picture(_sel, width=Cm(15.5))
             new_par(ti, S['fig'], 10.5, align='center')
-        new_table(ti, [['社會情緒能力', '在本節課的位置', '學生的表現']] + S['rows'], [3.4, 4.4, 8.4], size=10)
+        new_table(ti, [['SEL 五大能力', '在本節課的位置', '學生可觀察的表現', '對應課綱']] + S['rows'], [3.0, 3.8, 6.7, 2.7], size=10)   # 115.12.21 加「對應課綱」一欄
+        if S.get('note'): new_par(ti, S['note'], 10.5)
         new_par(ti, S['p2'], 12, indent=24)
         continue
     new_par(ti, s, 12, indent=24)
@@ -273,7 +275,7 @@ last = [p for p in doc.paragraphs if p.text.strip().startswith('分數轉換')][
 fill_after = doc.add_paragraph(); last._element.addnext(fill_after._element)
 end_el = fill_after._element
 new_par(end_el, R['note'], 11)
-new_par(end_el, '附錄(二) 形成性評量規準（對應六項學習目標）', 14, True).paragraph_format.page_break_before = True  # 從新的一頁開始：接在附錄(一) 的浮動表格後面時，LibreOffice 會把這張表壓到頁尾、後面幾列不見
+new_par(end_el, '附錄(二) 形成性評量規準（對應六項認知目標及社會情緒學習目標）', 14, True).paragraph_format.page_break_before = True  # 從新的一頁開始：接在附錄(一) 的浮動表格後面時，LibreOffice 會把這張表壓到頁尾、後面幾列不見
 new_par(end_el, D['rubricNotes'][0], 12, indent=24)
 new_table(end_el, [['學習目標', '精熟（3 分）', '基礎（2 分）', '待加強（1 分）', '評量方式與證據']] + D['rubric'], [2.0, 3.8, 3.4, 3.2, 3.8])
 for s in D['rubricNotes'][1:]:

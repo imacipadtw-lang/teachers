@@ -160,7 +160,7 @@ def svg(theme):
         yy = by + 98 + j * 40
         o.append(text(px + 252, yy, a, 22, c['T'], 800))
         o.append(text(px + 306, yy, b, 20, c['ink'], 500))
-    o.append(text(px + 28, by + bh - 24, '教育部（2025）；Zimmerman (2002)', 18, c['mut']))
+    o.append(text(px + 28, by + bh - 24, '教育部（2025a）；Zimmerman (2002)', 18, c['mut']))
     # 3 學習證據與形成性評量
     px, pw = panels[2]
     o.append(text(px + 28, by + 52, '學習證據 → 形成性評量', 30, c['ink'], 800))
