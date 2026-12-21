@@ -39,6 +39,32 @@ h2{font-size:21px;margin:0 0 6px}
 #linebox .arow{margin:6px 0}#linebox .arow label{min-width:13em}
 .theory li,#ahow li{margin:6px 0}
 .manual .drop{margin-top:10px}
+/* 全班即時統計 */
+.live{background:var(--card);border:2px solid var(--ink);border-radius:18px;padding:14px 18px 16px;margin:0 0 14px}
+.live .lhead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+.live h2{margin:0}.live .now{font-size:14px;color:var(--mute);font-weight:700}
+.live .now i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--good);margin-right:6px;vertical-align:middle}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 6px}
+.kpi{border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:#FFFDF7}
+.kpi b{display:block;font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums}.kpi span{font-size:14px;color:var(--mute);font-weight:700}
+.kpi small{display:block;font-size:13px;color:var(--mute)}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px 22px;margin-top:8px}
+.lgrid h3{font-size:16px;margin:8px 0 4px}
+.stack{display:flex;height:30px;border-radius:9px;overflow:hidden;border:2px solid var(--ink);background:#F3EBDD}
+.seg{display:flex;align-items:center;justify-content:center;font:800 14px/1 inherit;color:#fff;min-width:22px}
+.seg.g,.dot.g{background:#1B6E3A}.seg.m,.dot.m{background:#2F6FA8}.seg.y,.dot.y{background:#8A5A00}.seg.r,.dot.r{background:#B3261E}.seg.n,.dot.n{background:#6B5A72}
+.legend{margin:4px 0 0;font-size:13px;color:var(--ink)}.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 2px}
+.seats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seat{border:2px solid var(--line);border-radius:10px;padding:6px 8px;font-size:14px}.seat b{font-size:15px}
+.seat.g{border-color:#1B6E3A;background:#EAF6EE}.seat.m{border-color:#2F6FA8;background:#EAF2FA}.seat.r{border-color:#B3261E;background:#FBECEA}
+.grow{display:grid;grid-template-columns:4.5em minmax(0,1fr) 3.2em;gap:6px;align-items:center;font-size:14px;margin:4px 0}
+.grow .track{display:block;height:16px;border-radius:6px;background:#F3EBDD;overflow:hidden}.grow .fill{display:block;height:100%;background:#2F6FA8}
+.lv-none{color:var(--mute);font-size:14px;margin:4px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{border:2px solid var(--line);border-radius:999px;padding:2px 10px;font-size:14px;background:#fff}
+#live:fullscreen{background:var(--bg);padding:2.5vw 3vw;overflow:auto;border:0;border-radius:0}
+#live:fullscreen .kpi b{font-size:clamp(34px,5vw,72px)}#live:fullscreen .kpi span{font-size:clamp(14px,1.4vw,22px)}
+#live:fullscreen h2{font-size:clamp(22px,2.4vw,38px)}#live:fullscreen h3{font-size:clamp(16px,1.5vw,24px)}#live:fullscreen .nm{display:none}
+#live:fullscreen .stack{height:clamp(30px,3vw,48px)}#live:fullscreen .seat,#live:fullscreen .legend,#live:fullscreen .grow,#live:fullscreen .chip{font-size:clamp(14px,1.2vw,20px)}
 @media print{.drop,.btn,.back,.msg{display:none!important}body{padding:0}.hi-rep{border:0}}
 </style>
 </head>
@@ -68,6 +94,10 @@ h2{font-size:21px;margin:0 0 6px}
   </ol>
   <p class="tip">資料存在你自己 Google 雲端硬碟的「Lunch Box Lab 收成果」資料夾，不含學生姓名；看全班要輸入老師密碼，換電腦也一樣輸入密碼就好。忘記密碼：到那個 Apps Script 專案的「專案設定 → 指令碼屬性」刪掉 PW_HASH，再回這一頁重新設定。</p>
  </details>
+</section>
+<section class="live" id="live" aria-labelledby="liveh">
+ <div class="lhead"><h2 id="liveh">全班即時統計</h2><span class="now" id="livenow" role="status"></span><button class="btn small" id="livefs" type="button">大螢幕顯示</button></div>
+ <div id="livebody"><p class="lv-none">還沒有收到成果。學生的 iPad 一交來，這裡就會出現全班的數字。</p></div>
 </section>
 <section class="auto" id="linebox" hidden>
  <h2>LINE 通知</h2>
@@ -121,11 +151,63 @@ const put=o=>db?new Promise(res=>{const q=st('readwrite').put(o);q.onsuccess=q.o
 const del=k=>db?new Promise(res=>{const q=st('readwrite').delete(k);q.onsuccess=q.onerror=()=>res();}):(mem.delete(k),Promise.resolve());
 const whoTxt=(w,dev)=>w==='T'?'老師的電腦':/^\d$/.test(w)?H.seatTxt(w):w?H.teamTxt(w):'iPad（'+String(dev||'').slice(0,4)+'）';
 const hm=iso=>{try{const d=new Date(iso);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}catch(e){return'';}};
+/* ---------- 全班即時統計（判讀規則和下面的形成性評量說明同一套） ---------- */
+const STAR=p=>p>=90?3:p>=60?2:p>=30?1:0;
+const pct=(a,b)=>b?Math.round(a*100/b)+'%':'—';
+function bar(parts,empty){const tot=parts.reduce((x,p)=>x+p.n,0);if(!tot)return '<p class="lv-none">'+esc(empty||'還沒有資料')+'</p>';
+  return '<div class="stack" role="img" aria-label="'+esc(parts.map(p=>p.label+' '+p.n).join('，'))+'">'+parts.filter(p=>p.n).map(p=>'<span class="seg '+p.c+'" style="flex:'+p.n+'">'+p.n+'</span>').join('')+'</div>'+
+    '<p class="legend">'+parts.map(p=>'<i class="dot '+p.c+'"></i>'+esc(p.label)+' '+p.n).join('　')+'</p>';}
+function liveHtml(use){
+  const takes=[];use.forEach(x=>(x.takes||[]).forEach(t=>takes.push(t)));
+  let low=0,mid=0,na=0;takes.forEach(t=>{const j=t.j1;if(!j)na++;else if(j.volumeOnly){j.heard?na++:low++;}else if(!j.heard||!j.complete)low++;else mid++;});
+  const sK=takes.filter(t=>t.j1&&t.j1.s),sOk=sK.filter(t=>t.j1.s==='ok').length;
+  const fixed=takes.filter(t=>t.j0&&t.j0.s==='wrong'&&t.j1&&t.j1.s==='ok').length;
+  const first=sK.filter(t=>t.j1.s==='ok'&&(t.j0?t.j0.s:(t.tries===1?t.j1.s:null))==='ok').length;
+  const still=sK.length-sOk,okOther=Math.max(0,sOk-fixed-first);
+  const pts=takes.filter(t=>typeof t.pts==='number'),avg=pts.length?(pts.reduce((a,t)=>a+STAR(t.pts),0)/pts.length):0;
+  const L=use.map(x=>x.lbl).filter(Boolean);
+  const sp=L.map(l=>l.speed||{}).sort((a,b)=>Object.values(b).reduce((x,y)=>x+(y.t||0),0)-Object.values(a).reduce((x,y)=>x+(y.t||0),0))[0]||{};
+  const seats=[1,2,3,4,5,6].map(n=>{const x=sp[n]||{ok:0,t:0};return {n,ok:x.ok||0,t:x.t||0};});
+  const spoke=seats.filter(x=>x.t).length,spOk=seats.reduce((a,x)=>a+x.ok,0),spT=seats.reduce((a,x)=>a+x.t,0);
+  const bx={},po={};L.forEach(l=>{Object.assign(bx,l.boxes||{});Object.assign(po,l.post||{});});
+  const cnt=o=>{const c={3:0,2:0,1:0};Object.values(o).forEach(v=>{if(c[v]!=null)c[v]++;});return c;};
+  const cb=cnt(bx),cp=cnt(po),upN=Object.keys(bx).filter(w=>po[w]&&po[w]>bx[w]).length;
+  const k=(big,lab,sub)=>'<div class="kpi"><b>'+big+'</b><span>'+esc(lab)+'</span>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</div>';
+  let h='<div class="kpis">'+
+    k(use.length+' 台','交來成果的裝置',use.map(x=>x.who==='這台'?'這台':x.who==='T'?'老師電腦':/^\d$/.test(x.who)?x.who+' 號':x.who?x.who+' 組':'iPad').join('、'))+
+    k(pct(mid,mid+low),'句子完整（錄音站）',(mid+low)?mid+'／'+(mid+low)+' 句':'')+
+    k(pct(sOk,sK.length),'加不加 s 正確',sK.length?sOk+'／'+sK.length+' 句'+(fixed?'，經提醒改對 '+fixed:''):'')+
+    k(spoke+'／6','Speed Round 開口',spT?'說對 '+spOk+'／'+spT+' 次':'')+
+    k(pts.length?'★ '+avg.toFixed(1):'—','平均星星（滿分 3）',pts.length?pts.length+' 句的平均':'')+
+    '</div><div class="lgrid">';
+  h+='<div><h3>目標三：說出 I want some ___.（錄音站）</h3>'+bar([{n:mid,label:'基礎：能自行說出完整句子',c:'m'},{n:low,label:'待加強',c:'r'},{n:na,label:'只能聽音量、無法判讀',c:'n'}],'還沒有錄音')+'</div>';
+  h+='<div><h3>目標二：加不加 s</h3>'+bar([{n:first,label:'第一次就說對',c:'g'},{n:okOther,label:'說對',c:'m'},{n:fixed,label:'經提醒改對',c:'y'},{n:still,label:'仍說錯',c:'r'}],'還沒有可判讀的句子')+'</div>';
+  h+='<div><h3>Speed Round：每一位（十秒內說出）</h3>'+(spT?'<div class="seats">'+seats.map(x=>{const c=!x.t?'':x.ok===x.t?'g':x.ok?'m':'r';
+      const nm=(H.nameOf&&H.nameOf(x.n))||'';return '<div class="seat '+c+'"><b>'+x.n+' 號</b>'+(nm?'<span class="nm"> '+esc(nm)+'</span>':'')+'<br>'+(x.t?'說對 '+x.ok+'／'+x.t:'還沒輪到')+'</div>';}).join('')+'</div>':'<p class="lv-none">還沒有開始 Speed Round</p>')+'</div>';
+  const groups=['A','B'].map(g=>{const T=takes.filter(t=>t.team===g),J=T.map(t=>t.j1).filter(j=>j&&!j.volumeOnly),c=J.filter(j=>j.heard&&j.complete).length,S=T.filter(t=>t.j1&&t.j1.s),so=S.filter(t=>t.j1.s==='ok').length;
+    return {g,n:T.length,c,J:J.length,so,S:S.length};}).filter(x=>x.n);
+  h+='<div><h3>兩組比一比（組間互學）</h3>'+(groups.length?groups.map(x=>{const a=x.J?Math.round(x.c*100/x.J):0,b=x.S?Math.round(x.so*100/x.S):0;
+      return '<div class="grow"><b>'+x.g+' 組</b><span class="track" role="img" aria-label="'+x.g+' 組句子完整 '+a+'%"><span class="fill" style="width:'+a+'%"></span></span><span>'+a+'%</span></div>'+
+        '<div class="grow"><span></span><span class="track" role="img" aria-label="'+x.g+' 組加不加 s 正確 '+b+'%"><span class="fill" style="width:'+b+'%;background:#1B6E3A"></span></span><span>'+b+'%</span></div>';}).join('')+
+      '<p class="legend"><i class="dot m"></i>句子完整　<i class="dot g"></i>加不加 s 正確（各組 '+groups.map(x=>x.g+' '+x.n+' 句').join('、')+'）</p>':'<p class="lv-none">兩組都還沒有錄音</p>')+'</div>';
+  if(Object.keys(bx).length)h+='<div><h3>目標一：自評（課前 → 下課前）</h3>'+bar([{n:cb[3],label:'課前 會了',c:'g'},{n:cb[2],label:'有點熟',c:'m'},{n:cb[1],label:'還不熟',c:'r'}])+(Object.keys(po).length?bar([{n:cp[3],label:'下課前 會了',c:'g'},{n:cp[2],label:'有點熟',c:'m'},{n:cp[1],label:'還不熟',c:'r'}])+'<p class="legend">進步的字：'+upN+' 個</p>':'<p class="lv-none">下課前還沒有再比一次</p>')+'</div>';
+  const need={};takes.forEach(t=>{const j=t.j1;if(!j)return;(j.miss||[]).forEach(w=>need['少了 '+w]=(need['少了 '+w]||0)+1);(j.sounds||[]).forEach(w=>need[w]=(need[w]||0)+1);if(j.s==='wrong'){const f=H.food(t.food),w=String(t.food||'')+(f.count?' 要加 s':' 不加 s');need[w]=(need[w]||0)+1;}});
+  const top=Object.entries(need).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  h+='<div><h3>全班要再練的地方</h3>'+(top.length?'<div class="chips">'+top.map(([w,n])=>'<span class="chip">'+esc(w)+(n>1?'（'+n+'）':'')+'</span>').join('')+'</div>':'<p class="lv-none">目前沒有電腦能確定要再練的地方</p>')+'</div>';
+  h+='</div><p class="legend" style="color:var(--mute)">數字只作形成性參考、不作成績；判讀限制同下方說明。大螢幕顯示時不顯示學生名字。</p>';
+  return h;
+}
+let liveUse=null;
+function paintLive(use){liveUse=use;const t=new Date();$('#livenow').innerHTML='<i aria-hidden="true"></i>即時更新・'+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')+':'+String(t.getSeconds()).padStart(2,'0');
+  $('#livebody').innerHTML=use.length?liveHtml(use):'<p class="lv-none">還沒有收到成果。學生的 iPad 一交來，這裡就會出現全班的數字。</p>';}
+async function collectUse(){const subs=(await all()).sort((a,b)=>String(a.who).localeCompare(String(b.who)));let here=null;try{here=await H.gather();here.who='這台';}catch(e){}
+  const use=subs.filter(s=>!here||s.dev!==here.dev);if(here&&(here.takes.length||here.lbl))use.push(here);return {subs,here,use};}
+async function refreshLive(){try{paintLive((await collectUse()).use);}catch(e){}}
+$('#livefs').onclick=()=>{const el=$('#live');try{if(document.fullscreenElement)document.exitFullscreen();else if(el.requestFullscreen)el.requestFullscreen();}catch(e){}};
+document.addEventListener('fullscreenchange',()=>{$('#livefs').textContent=document.fullscreenElement?'離開大螢幕':'大螢幕顯示';});
 async function render(){
-  const subs=(await all()).sort((a,b)=>String(a.who).localeCompare(String(b.who)));
-  let here=null;try{here=await H.gather();here.who='這台';}catch(e){}
-  const use=subs.filter(s=>!here||s.dev!==here.dev);
-  if(here&&(here.takes.length||here.lbl))use.push(here);
+  const {subs,here,use}=await collectUse();
+  paintLive(use);
   $('#subs').innerHTML=subs.map(s=>'<div class="sub"><div><b>'+esc(whoTxt(s.who,s.dev))+'</b><br><small>'+(s.src==='auto'?'自動交出 ':'檔案交出 ')+esc(hm(s.at))+'・錄音 '+(s.takes||[]).length+' 句</small></div><button class="btn plain small" data-del="'+esc(s.dev)+'" type="button" aria-label="移除 '+esc(whoTxt(s.who,s.dev))+' 的資料">移除</button></div>').join('')+
     (here&&(here.takes.length||here.lbl)?'<div class="sub"><div><b>這台裝置</b><br><small>自動算進去・錄音 '+here.takes.length+' 句</small></div></div>':'');
   $('#subs').querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{await del(b.dataset.del);render();});
@@ -223,7 +305,7 @@ $('#asave').onclick=async()=>{const u=$('#aurl').value.trim();
     if((j.v||1)<2){ast('bad','收集程式是舊版：請按「複製程式碼」，把 Apps Script 裡的程式整份換掉，再「部署 → 管理部署作業 → 編輯 → 新版本」。');return;}}catch(e){ast('bad','連不到這個網址：請確認部署時「誰可以存取」選「所有人」。');return;}
   gateOn=false;poll();};
 $('#acopy').onclick=async()=>{try{const t=await (await fetch('collect-server.gs')).text();await navigator.clipboard.writeText(t);$('#acopy').textContent='已複製 ✓';}catch(e){window.open('collect-server.gs','_blank');}};
-openDb().then(async d=>{db=d;(await all()).forEach(x=>{if(x.src==='auto')seen[x.dev]=x.at;});render();poll();setInterval(poll,10000);});
+openDb().then(async d=>{db=d;(await all()).forEach(x=>{if(x.src==='auto')seen[x.dev]=x.at;});render();poll();setInterval(poll,10000);setInterval(()=>{if(!document.hidden)refreshLive();},10000);});
 })();
 </script>
 </body>

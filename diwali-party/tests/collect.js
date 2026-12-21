@@ -123,6 +123,8 @@ async function serve(route) {
   G.ctx.LINE_QUIET_MIN = 0; G.ctx.LINE_GAP_MIN = 0;
   await q.waitForTimeout(11000);
   ok(await q.locator('#out audio').count() === 2, 'a new recording reaches the teacher page by itself');
+  ok(await q.locator('#live .kpi').count() === 5 && /錄音站/.test(await q.textContent('#livebody')) && /即時更新/.test(await q.textContent('#livenow')), 'the live class statistics show at the top: ' + (await q.textContent('#live .kpi')));
+  ok(/句子完整/.test(await q.textContent('#live')) && !/NaN|undefined/.test(await q.textContent('#live')), 'the live statistics have no broken numbers');
   const dg = G.pushes.filter(x => /收到新成果/.test(x.text));
   ok(dg.length === 1 && /A 組：錄音 2 句/.test(dg[0].text) && /collect\.html/.test(dg[0].text), 'after a quiet spell one digest is sent: ' + (dg[0] && dg[0].text));
   ok(dg[0] && !/王|陳|林/.test(dg[0].text) && !/data:audio|base64/.test(dg[0].text), 'the digest has no names and no audio');
