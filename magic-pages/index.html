@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Magic Pages">
 <title>Magic Pages @ Tucheng 土城魔法書城</title>
 <link rel="icon" href="assets/icon.svg">
-<link rel="stylesheet" href="assets/base.css?v=1207a">
+<link rel="stylesheet" href="assets/base.css?v=1221a">
 <style>
 .hero { position: relative; height: 100vh; min-height: 560px; overflow: hidden; }
 #stage { position: absolute; z-index: 1; touch-action: pan-y; }
@@ -61,7 +61,7 @@ dialog .row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 1
     <span class="kick">SUMMER CAMP · 15 DAYS</span>
     <h1>Magic <em>Pages</em></h1>
     <h2>土城魔法書城</h2>
-    <p>跨領域英語創作與數位出版課程<br>十五天，全班一起出版一本自己的英語電子繪本。</p>
+    <p>跨領域英語創作與數位出版課程<br>十五天，每一組寫一本 8 頁的魔法書，全班一起出版一本自己的英語電子繪本。</p>
     <div class="cta">
       <a class="btn pink" href="#map">🗺️ 開始上課</a>
       <a class="btn sun" href="play.html">🎮 遊戲樂園</a>
@@ -76,20 +76,21 @@ dialog .row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 1
   <section><h3><span class="en">Our Team</span>四位老師，一本書</h3><div class="team" id="team"></div>
     <p style="margin:14px 0 0;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="setBtn" style="font-size:16px">⚙️ 老師設定（在這台裝置顯示姓名）</button></p></section>
   <section><h3><span class="en">Toolbox</span>老師的工具箱</h3><div class="links">
-    <a class="lk card" href="plan.html"><span class="emoji">📘</span><span><b>完整教案</b><span>理念、SDGs、課綱對應、60 節流程、評量</span></span></a>
+    <a class="lk card" href="plan.html"><span class="emoji">📘</span><span><b>完整教案</b><span>理念、QPP 設計架構、SDGs、課綱、60 節流程、評量、教材清單</span></span></a>
+    <a class="lk card" href="play.html?g=book"><span class="emoji">📖</span><span><b>示範魔法書</b><span>Are You a Fish?：一個魔法句、一個轉折、每頁一條小魚</span></span></a>
     <a class="lk card" href="class.html?d=1"><span class="emoji">🖥️</span><span><b>每日上課簡報</b><span>每天 23 頁，含計時器與 QR Code</span></span></a>
-    <a class="lk card" href="play.html"><span class="emoji">🎮</span><span><b>iPad 小遊戲</b><span>八種遊戲 × 六組單字</span></span></a>
-    <a class="lk card" href="sheets.html"><span class="emoji">📝</span><span><b>學習單</b><span>故事公式單、分鏡單、自評表，可直接列印</span></span></a>
+    <a class="lk card" href="play.html"><span class="emoji">🎮</span><span><b>iPad 小遊戲</b><span>十一種遊戲：六組單字＋示範書</span></span></a>
+    <a class="lk card" href="sheets.html"><span class="emoji">📝</span><span><b>學習單</b><span>魔法句單、8 頁分鏡單、四顆星互評卡等九張，可直接列印</span></span></a>
   </div></section>
 </main>
 <footer>© 2026 imacipadtw-lang　保留一切權利<br><a href="credits.html">聲音與程式授權</a></footer>
 <dialog id="dlg"><h4>老師設定</h4><p>姓名只存在這台裝置的瀏覽器裡，不會上傳，也不會出現在別人的畫面上。留空就只顯示角色。</p><form method="dialog" id="frm"></form></dialog>
 
-<script src="assets/voices.js?v=1207a"></script>
-<script src="assets/data.js?v=1207a"></script>
-<script src="assets/common.js?v=1207a"></script>
+<script src="assets/voices.js?v=1221a"></script>
+<script src="assets/data.js?v=1221a"></script>
+<script src="assets/common.js?v=1221a"></script>
 <script type="module">
-import { createStage } from './assets/stage3d.js?v=1207a';
+import { createStage } from './assets/stage3d.js?v=1221a';
 const MP = window.MP, U = window.MPU, $ = (s) => document.querySelector(s);
 let stage = null; try { stage = createStage($('#stage'), { pose: 'cover' }); stage.onLumi = () => U.sfx('magic'); } catch (e) { $('#stage').style.display = 'none'; }
 function fitPose() { if (stage) stage.setPose(innerWidth < 760 ? 'center' : 'cover'); } addEventListener('resize', fitPose); fitPose();

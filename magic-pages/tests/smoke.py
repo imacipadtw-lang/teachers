@@ -31,6 +31,10 @@ def data_checks():
     ok(all(n == 4 for n in r['per']), '每天 4 節')
     ok(r['bad'] == [], '每節 4 步、合計 40 分鐘：%s' % r['bad'])
     ok(r['count'] == {'EN': 21, 'ART': 21, 'PUB': 12, 'CODE': 6}, '配課節數 21／21／12／6：%s' % r['count'])
+    js2 = "global.window={};require('%s');const M=window.MP;const W=new Set(Object.values(M.SETS).flatMap(s=>s.words.map(w=>w.w)));const mat=M.MAT.filter(m=>m.cat==='mat').reduce((a,m)=>a+m.sum,0);console.log(JSON.stringify({pages:M.BOOK.pages.length,miss:M.BOOK.words.filter(w=>!W.has(w)),mat:mat,cap:M.MATCAP,stars:M.QPP.stars.length,pats:M.QPAT.filter(p=>!M.SETS[p.set]).length}))" % os.path.join(HERE, '..', 'assets', 'data.js').replace('\\', '/')
+    q = json.loads(subprocess.run(['node', '-e', js2], capture_output=True, text=True).stdout)
+    ok(q['pages'] == 8, '示範書 8 頁'); ok(q['miss'] == [], '示範書的字都在單字組裡：%s' % q['miss'])
+    ok(q['mat'] <= q['cap'], '教學材料費 %s 不超過上限 %s' % (q['mat'], q['cap'])); ok(q['stars'] == 4 and q['pats'] == 0, 'QPP 四大指標與魔法句選單')
 
 
 def main():
@@ -65,7 +69,7 @@ def main():
         # 遊戲
         def play(q):
             g = page(); g.goto('%s/play.html%s' % (BASE, q)); g.wait_for_timeout(500); return g
-        g = play(''); ok(g.locator('.setrow').count() == 6 and g.locator('.sp').count() == 4, '遊戲樂園：6 組單字＋4 個特別遊戲'); g.close()
+        g = play(''); ok(g.locator('.setrow').count() == 6 and g.locator('.sp').count() == 7, '遊戲樂園：6 組單字＋7 個特別遊戲'); g.close()
         g = play('?g=cards&s=s2')
         for _ in range(8): g.click('.flip'); g.wait_for_timeout(60); g.click('#nx'); g.wait_for_timeout(60)
         ok(g.locator('.end').count() == 1, '單字卡可以玩到結束'); g.close()
@@ -86,7 +90,9 @@ def main():
                 g.wait_for_timeout(1050)
             ok(g.locator('.end').count() == 1, '%s可以玩到結束' % name); g.close()
         g = play('?g=build')
-        g.evaluate('''async () => { const sleep = (m) => new Promise(r => setTimeout(r, m)); for (const q of window.MP.SENT.slice(0, 8)) { for (const t of q.en.split(' ')) { const b = [...document.querySelectorAll('#tl .tile')].find(x => x.textContent === t); b.click(); await sleep(30); } await sleep(1600); } }''')
+        g.evaluate('''async () => { const sleep = (m) => new Promise(r => setTimeout(r, m)); const Q = window.MP.SENT.slice(0, 8);
+            for (let i = 0; i < Q.length; i++) { for (const t of Q[i].en.split(' ')) { const b = [...document.querySelectorAll('#tl .tile')].find(x => x.textContent === t); b.click(); await sleep(30); }
+              for (let w = 0; w < 100; w++) { await sleep(100); const r = document.querySelector('.round'); if (document.querySelector('.end') || (Q[i + 1] && r && r.textContent === Q[i + 1].zh)) break; } } }''')
         g.wait_for_timeout(8000 if g.locator('.end').count() == 0 else 0)
         ok(g.locator('.end').count() == 1, '句子積木可以玩到結束'); g.close()
         g = play('?g=sdg')
@@ -95,7 +101,21 @@ def main():
             n = g.evaluate('(en) => window.MP.SDGQ.find(q => q.en === en).ok', en); g.click('.so[data-n="%d"]' % n); g.wait_for_timeout(2500)
         ok(g.locator('.end').count() == 1, 'SDG 任務分類可以玩到結束'); g.close()
         g = play('?g=story'); g.click('#go'); g.wait_for_timeout(3200)
-        ok(g.locator('#out p').count() == 5, '故事轉盤轉出五句故事'); g.close()
+        ok(g.locator('#out p').count() == 8, '魔法書轉盤轉出 8 頁骨架'); g.close()
+        g = play('?g=book')
+        for _ in range(8): g.click('#nx'); g.wait_for_timeout(80)
+        ok(g.locator('.end').count() == 1, '魔法書共讀可以翻到結束'); g.close()
+        g = play('?g=book'); g.click('.bk-it.hid'); g.wait_for_timeout(300)
+        ok(g.locator('.bk-it.hid.found').count() == 1, '魔法書共讀：點小魚會被找到'); g.close()
+        g = play('?g=order')
+        for n in range(1, 9): g.click('.oc[data-p="%d"]' % n); g.wait_for_timeout(120)
+        g.wait_for_timeout(1600); ok(g.locator('.end').count() == 1, '故事排排站可以排到結束'); g.close()
+        g = play('?g=pair')
+        for _ in range(7):
+            g.wait_for_selector('.po'); t = g.locator('.pairq').inner_text().replace('\n', ' ').strip()
+            n = g.evaluate("(t) => window.MP.BOOK.pages.find(p => p.lines.map(l => l[1]).join(' ') === t).p", t)
+            g.click('.po[data-p="%d"]' % n); g.wait_for_timeout(1150)
+        ok(g.locator('.end').count() == 1, '句子配圖可以玩到結束'); g.close()
         g = play('?g=voice&s=s3'); g.click('#mic'); g.wait_for_timeout(700)
         for _ in range(8):
             if g.locator('.end').count(): break
@@ -109,7 +129,8 @@ def main():
         pg.goto(BASE + '/plan.html'); pg.wait_for_timeout(500)
         ok(pg.locator('section.day').count() == 15 and pg.locator('.pd').count() == 60, '教案：15 天、60 節')
         plan = pg.inner_text('body'); ok('60' in pg.inner_text('#cnt'), '教案：節數合計 60')
-        pg.goto(BASE + '/sheets.html'); ok(pg.locator('.pg').count() == 7, '學習單 7 張')
+        ok(pg.locator('#bkRows tr').count() == 8 and pg.locator('#matT table').count() == 3, '教案：示範書 8 頁、教材清單三類')
+        pg.goto(BASE + '/sheets.html'); ok(pg.locator('.pg').count() == 9, '學習單 9 張'); ok(pg.evaluate("[...document.querySelectorAll('.pg')].every(e => e.offsetHeight <= 1125)"), '學習單每張都在一頁 A4 內')
         pg.goto(BASE + '/credits.html'); ok(pg.locator('#t tbody tr').count() == 48, '授權頁列出 48 個單字的錄音')
         pg.close()
         ok(errs == [], '頁面錯誤：%s' % errs[:5])

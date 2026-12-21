@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Magic Pages 上課簡報</title>
 <link rel="icon" href="assets/icon.svg">
-<link rel="stylesheet" href="assets/base.css?v=1207a">
+<link rel="stylesheet" href="assets/base.css?v=1221a">
 <style>
 html, body { overflow: hidden; }
 #stage { z-index: 5; pointer-events: none; }
@@ -88,7 +88,33 @@ html, body { overflow: hidden; }
 .wd .emoji { font-size: 84px; animation: floaty 3s ease-in-out infinite; }
 .wd:nth-child(2n) .emoji { animation-delay: -1.2s; }
 .wd b { font: 700 40px 'Fredoka'; } .wd small { font-size: 24px; color: var(--sub); font-weight: 700; }
-.recipe { display: grid; gap: 12px; flex: 1; }
+.bkv { display: flex; gap: 26px; flex: 1; min-height: 0; align-items: stretch; }
+.bkv-scene { width: 640px; flex: none; align-self: flex-start; cursor: default; }
+.bkv-side { flex: 1; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.bkv-no { font: 700 26px 'Fredoka'; color: var(--sub); }
+.bkv-no b { color: var(--blue); font-size: 34px; }
+.bkv .bk-lines { font-size: 34px; }
+.bkv .bk-ln { padding: 10px 16px; }
+.bkv-hide { flex: 1; display: grid; place-items: center; background: #f1f6ff; border-radius: 26px; font-size: 30px; font-weight: 700; color: var(--sub); text-align: center; padding: 16px; }
+.bkv-find { background: #fff7d6; border-radius: 22px; padding: 12px 16px; font-size: 26px; font-weight: 700; }
+.bkv-btns { margin-top: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.bkv-btns button { background: #fff; border-radius: 20px; box-shadow: 0 5px 0 #d5e2f2; font-size: 23px; font-weight: 700; padding: 12px 4px; white-space: nowrap; }
+.bkv-btns button.on { background: var(--sun); box-shadow: 0 5px 0 #e0a92e; }
+.bkv-btns .bkn { font: 700 40px 'Fredoka'; color: #fff; background: var(--blue); box-shadow: 0 5px 0 #3f6bd6; }
+.qg { display: grid; gap: 16px; flex: 1; min-height: 0; }
+.qg.c2 { grid-template-columns: 1fr 1fr; } .qg.c3 { grid-template-columns: repeat(3, 1fr); } .qg.c4 { grid-template-columns: repeat(4, 1fr); }
+.qc { background: #fff; border-radius: 26px; box-shadow: 0 6px 0 #d5e2f2; padding: 18px 22px; display: flex; flex-direction: column; gap: 6px; text-align: left; border-top: 10px solid var(--c, #5b8cff); }
+.qc .emoji { font-size: 52px; line-height: 1; } .qc b { font-size: 34px; } .qc i { font: 500 24px 'Fredoka'; font-style: normal; color: var(--sub); }
+.qc span { font-size: 26px; font-weight: 700; line-height: 1.35; } .qc small { font: 700 23px 'Fredoka'; color: #3f5d99; margin-top: auto; }
+.qc .qh { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; } .qc .qh .emoji { font-size: 44px; } .qc .qh i { margin-left: auto; font-size: 22px; }
+.qg.c3 .qc { justify-content: center; gap: 12px; padding: 22px 24px; } .qg.c3 .qc .emoji { font-size: 96px; } .qg.c3 .qc b { font-size: 44px; } .qg.c3 .qc span { font-size: 30px; }
+.qg.c3 .qc small { margin-top: 10px; font-size: 27px; background: #f1f6ff; border-radius: 16px; padding: 12px 14px; line-height: 1.35; }
+.qg.c2 .qc span { font-size: 25px; } .qg.c2 .qc small { font-size: 20px; }
+.qg.c4 .qc { padding: 12px 14px; } .qg.c4 .qc .emoji { font-size: 42px; } .qg.c4 .qc b { font-size: 28px; } .qg.c4 .qc span { font-size: 22px; }
+.qc .pn { font: 700 24px 'Fredoka'; color: #fff; background: var(--c, #5b8cff); border-radius: 12px; padding: 2px 12px; align-self: flex-start; }
+.qpat { display: grid; gap: 10px; flex: 1; }
+.qp { display: grid; grid-template-columns: 64px 230px 1fr; align-items: center; gap: 10px; background: #fff; border-radius: 22px; padding: 6px 18px; box-shadow: 0 5px 0 #d5e2f2; text-align: left; }
+.qp .emoji { font-size: 44px; } .qp i { font-style: normal; font-size: 27px; font-weight: 700; color: var(--sub); } .qp span { font: 700 31px/1.2 'Fredoka'; } .qp span small { display: block; font: 700 19px var(--font); color: var(--sub); }
 .rc { display: grid; grid-template-columns: 70px 74px 190px 1fr; align-items: center; background: #fff; border-radius: 22px; padding: 6px 20px; box-shadow: 0 5px 0 #d5e2f2; text-align: left; }
 .rc b { font: 700 40px 'Fredoka'; color: #fff; width: 56px; height: 56px; border-radius: 18px; display: grid; place-items: center; }
 .rc .emoji { font-size: 46px; } .rc i { font-style: normal; font-size: 30px; font-weight: 700; color: var(--sub); } .rc span { font: 700 37px 'Fredoka'; }
@@ -164,11 +190,13 @@ html, body { overflow: hidden; }
 <aside id="notes"><button class="x" aria-label="關閉">×</button><div id="notesBody"></div></aside>
 
 <script src="vendor/qrcode.js"></script>
-<script src="assets/voices.js?v=1207a"></script>
-<script src="assets/data.js?v=1207a"></script>
-<script src="assets/common.js?v=1207a"></script>
+<script src="assets/voices.js?v=1221a"></script>
+<script src="assets/data.js?v=1221a"></script>
+<script src="assets/common.js?v=1221a"></script>
+<script src="assets/clips.js?v=1221a"></script>
+<script src="assets/book.js?v=1221a"></script>
 <script type="module">
-import { createStage } from './assets/stage3d.js?v=1207a';
+import { createStage } from './assets/stage3d.js?v=1221a';
 const MP = window.MP, U = window.MPU, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const qs = new URLSearchParams(location.search);
 const dn = Math.max(1, Math.min(15, +qs.get('d') || 1)), day = MP.DAYS[dn - 1], phase = MP.PHASES[day.phase];
@@ -191,6 +219,42 @@ const fill = (s) => esc(s).replace(/_{3}/g, '<u style="text-decoration:none;bord
 function qrCard(code) {
   const a = code.split(':'), g = MP.GAMES[a[0]], set = a[1] && MP.SETS[a[1]];
   return `<button class="qr card" data-qr="${esc(MP.gameUrl(code))}" data-name="${esc(g.zh)}"><div class="code"></div><div class="tx"><b><span class="emoji">${g.e}</span> ${g.zh}</b><span class="en">${g.en}${set ? ' · ' + set.name : ''}</span></div><ol>${g.how.map((h, i) => `<li>${i + 1}. ${h}</li>`).join('')}</ol></button>`;
+}
+/* QPP 卡片 */
+const QC = ['#ff7f9c', '#ffa63d', '#5b8cff', '#22b8a0', '#b07bff'];
+function qppHtml(k) {
+  const Q = MP.QPP;
+  if (k === 'stars') return `<div class="qg c2">${Q.stars.map((r, i) => `<div class="qc" style="--c:${QC[i]}"><div class="qh"><span class="emoji">${r.e}</span><b>${r.zh}</b><i>${r.en}</i></div><span>${esc(r.kid)}</span><small>${esc(r.t)}</small></div>`).join('')}</div>`;
+  if (k === 'pages') return `<div class="qg c4">${Q.pages.map((r, i) => `<div class="qc" style="--c:${i === 0 ? '#ffa63d' : i === 6 ? '#ff7f9c' : i === 7 ? '#b07bff' : '#5b8cff'}"><span class="pn">${r.p}</span><span class="emoji">${r.e}</span><b>${r.zh}</b><span>${esc(r.kid)}</span></div>`).join('')}</div>`;
+  if (k === 'twist' || k === 'q3') { const L = Q[k === 'twist' ? 'twists' : 'q3']; return `<div class="qg c3">${L.map((r, i) => `<button class="qc" data-say="${esc(r.ex.replace(/（.*?）/g, '').split('：').pop().split(' — ')[0])}" style="--c:${QC[i]}"><span class="emoji">${r.e}</span><b>${r.zh}</b><span>${esc(r.kid)}</span><small>${esc(r.ex)}</small></button>`).join('')}</div>`; }
+  if (k === 'pat') return `<div class="qpat">${MP.QPAT.map((r) => `<button class="qp" data-say="${esc(r.ex.join(' '))}"><span class="emoji">${r.e}</span><i>${r.zh}</i><span>${fill([r.q, r.a].filter(Boolean).join(' / '))}<small>${esc(r.tip)}</small></span></button>`).join('')}</div>`;
+  return '';
+}
+/* 示範書檢視器：翻頁、只看圖、找小魚 */
+function bkPaint(v) {
+  const B = MP.BOOK, n = +v.dataset.pg, pg = B.pages[n - 1], mode = v.dataset.mode, found = v.dataset.found ? v.dataset.found.split(',').filter(Boolean) : [];
+  const show = mode !== 'pic' || v.dataset.peek === String(n);
+  const side = mode === 'find'
+    ? `<div class="bkv-find">🔍 小魚躲在哪裡？點點看！　找到 ${found.length}／8</div>${found.includes(String(n)) ? `<div class="bkv-find" style="background:#dff7e6">${esc(pg.hide)}</div>` : ''}`
+    : (pg.kind === 'cover' ? `<div class="bkv-hide" style="font-family:Fredoka;font-size:44px;color:#2b3f6b">${esc(B.title)}</div>` : show ? MPB.lines(pg) : `<div class="bkv-hide">👀 看圖說說看：這一頁在說什麼？</div>`);
+  v.innerHTML = `<div class="bkv-scene">${MPB.scene(pg, { find: mode === 'find', num: true })}</div>
+    <div class="bkv-side"><div class="bkv-no">Page <b>${n}</b> / 8${pg.kind === 'twist' ? '　😮' : ''}</div>${side}
+    <div class="bkv-btns"><button class="bkn" data-bk="prev" aria-label="上一頁">‹</button><button data-bk="play">🔊 聽</button><button class="bkn" data-bk="next" aria-label="下一頁">›</button>
+    <button data-bk="pic" class="${mode === 'pic' ? 'on' : ''}">👀 只看圖</button><button data-bk="read" class="${mode === 'read' ? 'on' : ''}">📖 有字</button><button data-bk="find" class="${mode === 'find' ? 'on' : ''}">🔍 找小魚</button></div></div>`;
+  if (found.includes(String(n))) { const h = v.querySelector('.bk-it.hid'); if (h) h.classList.add('found'); }
+  MPB.fit(v);
+}
+async function bkPlay(v) { const pg = MP.BOOK.pages[+v.dataset.pg - 1]; for (const t of (pg.kind === 'cover' ? [MP.BOOK.title] : pg.lines.map((l) => l[1]))) { await U.say(t); } }
+function bkClick(e, v) {
+  const b = e.target.closest('[data-bk]'), hid = e.target.closest('.bk-it.hid'), n = +v.dataset.pg;
+  if (b) {
+    const k = b.dataset.bk;
+    if (k === 'prev' || k === 'next') { v.dataset.pg = Math.max(1, Math.min(8, n + (k === 'next' ? 1 : -1))); v.dataset.peek = ''; U.sfx('flip'); S.hop(); bkPaint(v); if (+v.dataset.pg === 7 && k === 'next') { U.sfx('magic'); } return; }
+    if (k === 'play') { v.dataset.peek = String(n); bkPaint(v); bkPlay(v); return; }
+    v.dataset.mode = k; v.dataset.peek = ''; U.sfx('pop'); bkPaint(v); return;
+  }
+  if (hid && v.dataset.mode === 'find') { const f = new Set(v.dataset.found.split(',').filter(Boolean)); if (!f.has(String(n))) { f.add(String(n)); v.dataset.found = [...f].join(','); U.sfx('ding'); S.cheer(); const r = hid.getBoundingClientRect(); U.confetti(r.left + r.width / 2, r.top + r.height / 2, 12); bkPaint(v); } return; }
+  if (v.dataset.mode === 'pic' && e.target.closest('.bkv-hide')) { v.dataset.peek = String(n); bkPaint(v); }
 }
 function render(sl) {
   if (sl.t === 'cover') return `<section class="s cover"><div class="box">
@@ -215,11 +279,12 @@ function render(sl) {
     <div class="flow">${p.steps.map((s) => { const k = MP.KIND[s.k]; return `<span class="chip" style="background:${k.c}">${k.e} ${k.zh}<small>${s.m}′</small></span>`; }).join('<i>➜</i>')}</div></section>`;
   if (sl.t === 'step') {
     const s = p.steps[sl.j], k = MP.KIND[s.k], x = s.x, games = [x.g, x.g2].filter(Boolean);
-    const tight = !!(x.w || x.recipe || x.sdg);
+    const tight = !!(x.w || x.sdg || x.book || x.qpp);
     let body = `<span class="deco emoji">${k.e}</span><p class="kid">${esc(s.kid)}</p>`;
     const say = x.pat || x.en; if (say) body += `<button class="say en" data-say="${esc(say)}">${fill(say)}</button>`;
     if (x.w) body += `<div class="words">${MP.SETS[x.w].words.map((w) => `<button class="wd" data-w="${w.w}"><span class="emoji">${w.e}</span><b>${w.w}</b><small>${w.zh}</small></button>`).join('')}</div>`;
-    if (x.recipe) body += `<div class="recipe">${MP.RECIPE.map((r) => `<button class="rc" data-a="${esc(r.en)}" data-b="${esc(r.ex)}" data-s="${x.recipe === 2 ? 'b' : 'a'}"><b style="background:${['#ff7f9c', '#ffa63d', '#5b8cff', '#22b8a0', '#b07bff'][r.p - 1]}">${r.p}</b><span class="emoji">${r.e}</span><i>${r.zh}</i><span>${fill(x.recipe === 2 ? r.ex : r.en)}</span></button>`).join('')}</div>`;
+    if (x.book) body += `<div class="bkv" data-mode="${x.book}" data-pg="${x.at || 1}" data-found=""></div>`;
+    if (x.qpp) body += qppHtml(x.qpp);
     if (x.sdg) body += `<div class="sdgrid">${MP.SDG.map((g) => `<button class="sg" data-n="${g.n}" data-c="${g.color}"><b>${g.n}</b><span class="emoji">${g.e}</span><span>${g.zh}</span><small>${g.kid}</small></button>`).join('')}<button class="sg all" data-all="1">✨<br>全部點亮</button></div>`;
     if (games.length && !tight) body += `<div class="how3">${MP.GAMES[games[0].split(':')[0]].how.map((h, i) => `<span><b>${i + 1}</b>${h}</span>`).join('')}</div>`;
     if (x.mic) body += `<div class="micbox"><button class="micbtn" aria-label="聲音魔法">🎤</button><div class="meter"><i></i><span class="emoji">✨</span></div></div>`;
@@ -251,7 +316,8 @@ function show(i, dir) {
   $('#frame').innerHTML = render(sl); history.replaceState(null, '', '#' + cur);
   $$('.qr .code').forEach((c) => U.qr(c, U.abs(c.parentElement.dataset.qr)));
   const games = sl.t === 'step' ? [day.periods[sl.i].steps[sl.j].x.g, day.periods[sl.i].steps[sl.j].x.g2].filter(Boolean).length : 0;
-  const xx = sl.t === 'step' ? day.periods[sl.i].steps[sl.j].x : {}, tightS = !!(xx.w || xx.recipe || xx.sdg);
+  const xx = sl.t === 'step' ? day.periods[sl.i].steps[sl.j].x : {}, tightS = !!(xx.w || xx.sdg || xx.book || xx.qpp);
+  $$('.bkv').forEach(bkPaint);
   S.setPose(sl.t === 'cover' ? 'cover' : sl.t === 'exit' ? 'cheer' : sl.t === 'map' ? 'low' : games ? (games > 1 ? 'sideQR2' : 'sideQR') : sl.t === 'step' && !tightS ? 'plain' : 'side');
   if (sl.t === 'exit') setTimeout(() => S.cheer(), 500); else S.hop();
   if (sl.t === 'step') { const x = day.periods[sl.i].steps[sl.j].x; if (x.w) U.preload(MP.SETS[x.w].words.map((w) => w.w)); }
@@ -268,6 +334,9 @@ function notes() {
     h += `<h3>第 ${sl.i + 1} 節　${esc(p.zh)}（${esc(U.tname(p.t, true))}）</h3><p>${p.goals.map(esc).join('；')}</p>
       <h3>流程</h3><table>${p.steps.map((s, j) => `<tr class="${sl.t === 'step' && sl.j === j ? 'cur' : ''}"><td>${s.m}′ ${MP.KIND[s.k].zh}<br>${esc(s.n)}</td><td>${esc(s.how)}</td></tr>`).join('')}</table>
       <h3>評量</h3><p>${esc(p.assess)}</p><h3>教材教具</h3><p>${esc(p.mat)}</p>`;
+    const sx = sl.t === 'step' ? p.steps[sl.j].x : {};
+    if (sx.book) h += `<h3>示範書 ${esc(MP.BOOK.title)}：每頁的小祕密與三層提問</h3><table>${MP.BOOK.pages.map((g) => `<tr><td>第 ${g.p} 頁</td><td>${g.lines.length ? esc(g.lines.map((l) => l[1]).join(' ')) + '<br>' : ''}🔍 ${esc(g.hide)}<br>👉 ${esc(g.q3[0])}　🔤 ${esc(g.q3[1])}　💬 ${esc(g.q3[2])}</td></tr>`).join('')}</table>`;
+    if (sx.qpp) h += `<h3>QPP 四大指標（檢核時問自己）</h3><table>${MP.QPP.stars.map((r) => `<tr><td>${r.e} ${esc(r.zh)}</td><td>${esc(r.t)}：${esc(r.q)}</td></tr>`).join('')}</table>`;
   } else {
     h += `<h3>今天的四節課</h3><table>${day.periods.map((p, i) => `<tr><td>第 ${i + 1} 節<br>${MP.camp.times[i]}</td><td><b>${esc(p.zh)}</b>（${esc(U.tname(p.t, true))}）${p.outdoor ? '・含戶外活動' : ''}<br>${p.goals.map(esc).join('；')}</td></tr>`).join('')}</table>
       <h3>今天完成</h3><p>${esc(day.out)}</p><h3>對應的永續發展目標</h3><p>${day.sdg.map((n) => 'SDG ' + n + ' ' + MP.SDG[n - 1].zh).join('、')}</p>`;
@@ -293,13 +362,14 @@ document.addEventListener('pointerdown', (e) => {
 let skip = false;
 $('#deck').addEventListener('click', (e) => {
   if (skip) { skip = false; return; }
-  const t = e.target, b = t.closest('button,a');
+  const t = e.target, bv = t.closest('.bkv');
+  if (bv) { if (!t.closest('.bk-ln')) return bkClick(e, bv); }
+  const b = t.closest('button,a');
   if (!b) { show(cur + 1); return; }
   if (b.dataset.go) return show(+b.dataset.go);
   if (b.classList.contains('timer')) return toggleTimer(b);
   if (b.dataset.w) { b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 220); S.hop(); return U.say(b.dataset.w); }
   if (b.dataset.say) { U.sfx('pop'); return U.say(b.dataset.say.replace(/_{3}/g, '')); }
-  if (b.classList.contains('rc')) { const a = b.dataset.s === 'a'; b.dataset.s = a ? 'b' : 'a'; b.lastElementChild.innerHTML = fill(a ? b.dataset.b : b.dataset.a); U.sfx('flip'); return; }
   if (b.dataset.all) { $$('.sg[data-c]').forEach((g, i) => setTimeout(() => { g.classList.add('on'); g.style.background = g.dataset.c; }, i * 90)); U.sfx('win'); S.cheer(); return; }
   if (b.classList.contains('sg')) { const on = b.classList.toggle('on'); b.style.background = on ? b.dataset.c : ''; U.sfx(on ? 'ding' : 'flip'); if (on) S.hop(); return; }
   if (b.classList.contains('micbtn')) return toggleMic(b);

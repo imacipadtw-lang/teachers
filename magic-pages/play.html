@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Magic Games 遊戲樂園｜Magic Pages</title>
 <link rel="icon" href="assets/icon.svg">
-<link rel="stylesheet" href="assets/base.css?v=1207a">
+<link rel="stylesheet" href="assets/base.css?v=1221a">
 <style>
 #stage { z-index: 5; pointer-events: none; }
 #app { position: relative; z-index: 2; max-width: 1000px; margin: 0 auto; padding: 14px 16px 110px; min-height: 100vh; display: flex; flex-direction: column; gap: 14px; }
@@ -91,6 +91,21 @@
 .reel.spin .emoji { animation: reel .12s linear infinite; } @keyframes reel { from { transform: translateY(-14px); } to { transform: translateY(14px); } }
 .storyout { width: 100%; display: grid; gap: 8px; } .storyout p { margin: 0; background: #f4f8ff; border-radius: 18px; padding: 10px 16px; font: 700 clamp(20px, 3.2vw, 30px) 'Fredoka'; display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; } .storyout p i { font-style: normal; font-size: .62em; color: var(--sub); font-family: var(--font); }
 
+/* 示範書、排排站、句子配圖 */
+.bkwrap { width: min(760px, 100%, calc((100vh - 470px) * 4 / 3)); }
+@media (min-aspect-ratio: 5/4) { .bkb { display: grid; grid-template-columns: auto minmax(260px, 1fr); align-items: center; gap: 18px; } .bkb .bkwrap { grid-row: span 3; width: min(680px, calc((100vh - 240px) * 4 / 3), 62vw); } .bkb .bk-lines { width: 100%; } }
+.bkb .bk-lines { font-size: clamp(22px, 3.6vw, 34px); width: min(760px, 100%); } .bkb .navrow .spk { flex: none; }
+.ordgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; width: min(900px, 100%, calc((100vh - 300px) * 2.6)); }
+.oc { position: relative; border-radius: 18px; padding: 0; background: none; box-shadow: 0 6px 0 rgba(0, 0, 0, .14); transition: transform .15s; }
+.oc:active { transform: scale(.97); } .oc.no { animation: shake .4s; }
+.oc .tag { position: absolute; left: 8px; top: 8px; z-index: 9; width: 44px; height: 44px; border-radius: 50%; background: var(--green); color: #fff; font: 700 26px 'Fredoka'; display: grid; place-items: center; box-shadow: 0 3px 0 #2a9b54; }
+.oc.done { opacity: .55; }
+.pairq { font: 700 clamp(26px, 5vw, 46px) 'Fredoka'; text-align: center; background: #fff7d6; border-radius: 22px; padding: 10px 22px; }
+.pairopts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: min(760px, 100%, calc((100vh - 400px) * 1.33)); }
+@media (min-aspect-ratio: 5/4) { .pairopts { grid-template-columns: repeat(4, 1fr); width: min(1000px, 100%); } }
+.po { padding: 0; border-radius: 18px; background: none; box-shadow: 0 6px 0 rgba(0, 0, 0, .14); }
+.po.ok { outline: 8px solid var(--green); animation: pop .4s; } .po.no { opacity: .35; animation: shake .4s; }
+
 /* 結束畫面 */
 .end { text-align: center; } .end .st { font-size: clamp(60px, 12vw, 110px); letter-spacing: 8px; } .end .st span { display: inline-block; animation: pop .5s both; } .end .st span:nth-child(2) { animation-delay: .15s; } .end .st span:nth-child(3) { animation-delay: .3s; }
 .end h2 { font: 700 clamp(40px, 8vw, 72px) 'Fredoka'; margin: 6px 0; color: #2b3f6b; }
@@ -101,11 +116,13 @@
 <body>
 <div id="app"></div>
 <canvas id="stage" aria-hidden="true"></canvas>
-<script src="assets/voices.js?v=1207a"></script>
-<script src="assets/data.js?v=1207a"></script>
-<script src="assets/common.js?v=1207a"></script>
+<script src="assets/voices.js?v=1221a"></script>
+<script src="assets/data.js?v=1221a"></script>
+<script src="assets/common.js?v=1221a"></script>
+<script src="assets/clips.js?v=1221a"></script>
+<script src="assets/book.js?v=1221a"></script>
 <script type="module">
-import { createStage } from './assets/stage3d.js?v=1207a';
+import { createStage } from './assets/stage3d.js?v=1221a';
 const MP = window.MP, U = window.MPU, app = document.getElementById('app'), $ = (s, r = app) => r.querySelector(s), $$ = (s, r = app) => [...r.querySelectorAll(s)];
 const qs = new URLSearchParams(location.search), G = qs.get('g'), SK = qs.get('s') || 's1';
 let stage = null; try { stage = createStage(document.getElementById('stage'), { pose: 'play', maxDpr: 2 }); } catch (e) { document.getElementById('stage').style.display = 'none'; }
@@ -130,7 +147,7 @@ function hub() {
   document.title = 'Magic Games 遊戲樂園｜Magic Pages';
   const wg = ['cards', 'match', 'listen', 'voice'];
   app.innerHTML = `<div class="top"><a class="home" href="index.html" aria-label="回首頁">📖</a><h1>Magic Games<small style="font-family:var(--font)">遊戲樂園</small></h1><span class="stars">⭐ ${U.stars()}</span></div>
-    <div class="specials">${['story', 'build', 'sdg', 'quiz'].map((g) => `<a class="sp card" href="${MP.gameUrl(g === 'quiz' ? 'quiz:all' : g)}"><span class="emoji">${MP.GAMES[g].e}</span><span><b>${MP.GAMES[g].zh}</b><span>${MP.GAMES[g].en}</span></span></a>`).join('')}</div>
+    <div class="specials">${['book', 'order', 'pair', 'story', 'build', 'sdg', 'quiz'].map((g) => `<a class="sp card" href="${MP.gameUrl(g === 'quiz' ? 'quiz:all' : g)}"><span class="emoji">${MP.GAMES[g].e}</span><span><b>${MP.GAMES[g].zh}</b><span>${MP.GAMES[g].en}</span></span></a>`).join('')}</div>
     <div class="hub">${Object.keys(MP.SETS).map((k) => { const s = MP.SETS[k]; return `<div class="setrow card"><div><h3>${s.name}</h3><p>${s.zh}・${s.pat.replace(/_{3}/g, '＿＿')}</p><div class="em emoji">${s.words.map((w) => w.e).join(' ')}</div></div><div class="gbtns">${wg.map((g) => `<a class="gb" href="${MP.gameUrl(g + ':' + k)}"><span class="emoji">${MP.GAMES[g].e}</span>${{ cards: '單字卡', match: '配對', listen: '聽音', voice: '說說看' }[g]}</a>`).join('')}</div></div>`; }).join('')}</div>`;
 }
 
@@ -241,29 +258,93 @@ function voice() {
   draw();
 }
 
-/* ── 故事轉盤 ── */
+/* ── 魔法書共讀：翻頁、點句子聽、找小魚 ── */
+function book() {
+  const B = MP.BOOK; let n = 1; const found = new Set();
+  const draw = () => {
+    const pg = B.pages[n - 1];
+    app.innerHTML = top('book', B.title) + prog(8, n - 1) + `<div class="board card bkb"><div class="bkwrap">${MPB.scene(pg, { find: true, num: true })}</div>
+      ${pg.kind === 'cover' ? `<div class="big" style="font-size:clamp(30px,6vw,56px)">${U.esc(B.title)}</div>` : MPB.lines(pg)}
+      <div class="round zh">${found.has(n) ? '✅ ' + U.esc(pg.hide) : '🔍 小魚躲在哪裡？點點看'}</div>
+      <div class="navrow"><button class="btn" id="pv">‹</button><button class="spk sm" id="sp" aria-label="聽這一頁">🔊</button><button class="btn sun" id="nx">${n === 8 ? '✓' : '›'}</button></div></div>`;
+    MPB.fit(app);
+    const h = $('.bk-it.hid'); if (found.has(n) && h) h.classList.add('found');
+    if (h) h.onclick = () => { if (found.has(n)) return; found.add(n); good(h); draw(); };
+    $$('.bk-ln').forEach((b) => (b.onclick = () => { U.say(b.dataset.say); S.hop(); }));
+    $('#sp').onclick = async () => { for (const t of (pg.kind === 'cover' ? [B.title] : pg.lines.map((l) => l[1]))) await U.say(t); };
+    $('#pv').onclick = () => { n = Math.max(1, n - 1); U.sfx('flip'); draw(); };
+    $('#nx').onclick = () => { if (n === 8) return end('book', found.size >= 7 ? 3 : found.size >= 4 ? 2 : 1, book); n++; U.sfx('flip'); if (n === 7) U.sfx('magic'); draw(); };
+  };
+  draw();
+}
+
+/* ── 故事排排站：八張圖照順序點（拆解分析：故事重組） ── */
+function order() {
+  const P = U.shuffle(MP.BOOK.pages.slice()); let want = 1, miss = 0;
+  app.innerHTML = top('order', MP.BOOK.title) + `<div class="round">照故事順序，從第 1 頁點到第 8 頁　<span class="en">Miss: <b id="ms">0</b></span></div>
+    <div class="board" style="padding:6px"><div class="ordgrid">${P.map((pg) => `<button class="oc" data-p="${pg.p}" aria-label="圖卡">${MPB.scene(pg)}</button>`).join('')}</div></div>`;
+  MPB.fit(app);
+  $$('.oc').forEach((b) => (b.onclick = async () => {
+    if (b.classList.contains('done')) return;
+    if (+b.dataset.p === want) {
+      b.classList.add('done'); b.insertAdjacentHTML('beforeend', `<span class="tag">${want}</span>`); good(b); U.say(MPB.text(MP.BOOK.pages[want - 1]));
+      if (++want > 8) { await sleep(1300); end('order', miss <= 1 ? 3 : miss <= 4 ? 2 : 1, order); }
+    } else { miss++; $('#ms').textContent = miss; b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); bad(); }
+  }));
+}
+
+/* ── 句子配圖：讀句子，四張圖選一張（單憑猜約 1/4） ── */
+function pair() {
+  const all = MP.BOOK.pages.filter((p) => p.kind !== 'cover'), Q = U.shuffle(all.slice()); let i = 0, score = 0;
+  const draw = () => {
+    const q = Q[i], opts = U.shuffle([q].concat(U.shuffle(all.filter((x) => x.p !== q.p)).slice(0, 3))); let first = true;
+    app.innerHTML = top('pair', '四選一') + prog(Q.length, i) + `<div class="board card"><div class="pairq">${q.lines.map((l) => U.esc(l[1])).join('<br>')}</div>
+      <button class="spk sm" id="sp" aria-label="聽一聽">🔊</button><div class="pairopts">${opts.map((o) => `<button class="po" data-p="${o.p}" aria-label="選項">${MPB.scene(o)}</button>`).join('')}</div></div>`;
+    MPB.fit(app);
+    $('#sp').onclick = async () => { for (const l of q.lines) await U.say(l[1]); };
+    $$('.po').forEach((b) => (b.onclick = async () => {
+      if (+b.dataset.p === q.p) { b.classList.add('ok'); good(b); if (first) score++; $$('.po').forEach((x) => (x.onclick = null)); await sleep(950); if (++i >= Q.length) return end('pair', score >= 6 ? 3 : score >= 4 ? 2 : 1, pair); draw(); }
+      else { first = false; b.classList.add('no'); b.onclick = null; bad(); }
+    }));
+  };
+  draw();
+}
+
+/* ── 魔法書轉盤：英雄＋地點＋魔法句＋轉折 → 一本 8 頁小書的骨架 ── */
 function story() {
-  const R = MP.SPIN, keys = ['hero', 'place', 'prob', 'feel'], lab = { hero: '英雄 Hero', place: '地點 Place', prob: '問題 Problem', feel: '心情 Feeling' };
+  const R = MP.SPIN, PAT = MP.QPAT.map((p) => [p.k, p.zh, p.e]), TW = MP.QPP.twists.map((t) => [t.k, t.zh, t.e]);
+  const REELS = { hero: R.hero, place: R.place, pat: PAT, tw: TW }, keys = ['hero', 'place', 'pat', 'tw'], lab = { hero: '英雄 Hero', place: '地點 Place', pat: '魔法句 Sentence', tw: '轉折 Twist' };
+  const art = (w) => (/^[aeiou]/.test(w) ? 'an ' : 'a ') + w;
+  const pick = (arr, n, not) => U.shuffle(arr.filter((x) => x !== not)).slice(0, n);
+  function pages(v) {
+    const h = v.hero[0], pl = v.place[0], k = v.pat[0]; let L = [], last = 'Can you help?';
+    if (k === 'are') { const t = pick(R.hero.map((x) => x[0]), 1, h)[0]; L = ['bag', 'bottle', 'light', 'bike', 'bus'].map((w) => `Are you ${art(t)}? — No, I am ${art(w)}.`); }
+    else if (k === 'see') { L = pick(R.hero.map((x) => x[0]), 5, h).map((w) => `What do you see? — I see ${art(w)}.`); last = 'What do you see?'; }
+    else if (k === 'feel') { L = pick(R.feel.map((x) => x[0]), 4, 'sad').concat(['happy']).map((w) => `How do you feel? — I feel ${w}.`); last = 'How do you feel?'; }
+    else if (k === 'oh') { L = R.prob.map((x) => `Oh no! ${x[0]} in the ${pl}!`); }
+    else { L = MP.PHRASES.slice(0, 5).map((x) => `Let's ${x.en}! — OK!`); last = 'What can you do?'; }
+    const tw = MP.QPP.twists.find((t) => t.k === v.tw[0]);
+    return [['1', `封面：${art(h)} in the ${pl}`, `英雄：${v.hero[1]}，地點：${v.place[1]}`]].concat(L.map((l, i) => [String(i + 2), l, i === 4 ? '為轉折鋪路' : '換一個老朋友單字'])).concat([['7', `${tw.e} ${tw.zh}`, tw.kid + '（不用新句型）'], ['8', last, '留一個問題給讀者']]);
+  }
   let val = {}, n = 0;
   app.innerHTML = top('story') + `<div class="board card" style="justify-content:flex-start"><div class="reels">${keys.map((k) => `<div class="reel" id="r_${k}"><small>${lab[k]}</small><span class="emoji">❔</span><b>&nbsp;</b><i>&nbsp;</i></div>`).join('')}</div>
-    <div class="navrow"><button class="btn pink" id="go" style="font-size:28px">🎰 Spin!</button><button class="spk sm" id="rd" aria-label="聽故事" style="visibility:hidden">🔊</button></div><div class="storyout" id="out"></div></div>`;
-  const set = (k, v) => { const el = $('#r_' + k); el.querySelector('.emoji').textContent = v[2]; el.querySelector('b').textContent = v[0]; el.querySelector('i').textContent = v[1]; };
+    <div class="navrow"><button class="btn pink" id="go" style="font-size:28px">🎰 Spin!</button><button class="spk sm" id="rd" aria-label="聽骨架" style="visibility:hidden">🔊</button></div><div class="storyout" id="out"></div></div>`;
+  const set = (k, v) => { const el = $('#r_' + k); el.querySelector('.emoji').textContent = v[2]; el.querySelector('b').textContent = k === 'pat' || k === 'tw' ? v[1] : v[0]; el.querySelector('i').textContent = k === 'pat' || k === 'tw' ? '' : v[1]; };
   $('#go').onclick = async () => {
     const go = $('#go'); go.disabled = true; $('#out').innerHTML = ''; $('#rd').style.visibility = 'hidden';
     keys.forEach((k) => $('#r_' + k).classList.add('spin'));
-    const iv = setInterval(() => { keys.forEach((k) => { if ($('#r_' + k).classList.contains('spin')) set(k, R[k][Math.floor(Math.random() * R[k].length)]); }); U.sfx('tick'); }, 90);
-    for (const k of keys) { await sleep(520); val[k] = R[k][Math.floor(Math.random() * R[k].length)]; $('#r_' + k).classList.remove('spin'); set(k, val[k]); U.sfx('pop'); }
+    const iv = setInterval(() => { keys.forEach((k) => { if ($('#r_' + k).classList.contains('spin')) set(k, REELS[k][Math.floor(Math.random() * REELS[k].length)]); }); U.sfx('tick'); }, 90);
+    for (const k of keys) { await sleep(520); val[k] = REELS[k][Math.floor(Math.random() * REELS[k].length)]; $('#r_' + k).classList.remove('spin'); set(k, val[k]); U.sfx('pop'); }
     clearInterval(iv); S.cheer(); U.sfx('magic');
-    const h = val.hero, p = val.place, q = val.prob, f = val.feel, an = /^[aeiou]/.test(h[0]) ? 'an' : 'a';
-    const L = [[`Hello! I am ${an} ${h[0]}. I live in the ${p[0]}.`, `我是${h[1]}，我住在${p[1]}。`], [`Oh no! ${q[0]} in the ${p[0]}!`, `糟了！${p[1]}裡有${q[1]}！`], [`I feel ${f[0]}.`, `我覺得${f[1]}。`], [`We can help! Let's ${q[3]}.`, `我們可以幫忙！一起${q[4]}。`], [`Hooray! The ${p[0]} is clean. I am happy!`, `太棒了！${p[1]}變乾淨了，我好開心！`]];
-    $('#out').innerHTML = L.map((l, i) => `<p><span>${i + 1}. ${U.esc(l[0])}</span><i>${l[1]}</i></p>`).join('');
-    $('#rd').style.visibility = 'visible'; $('#rd').onclick = async () => { for (const l of L) await U.say(l[0]); };
+    const L = pages(val);
+    $('#out').innerHTML = L.map((l) => `<p><span>${l[0]}. ${U.esc(l[1])}</span><i>${U.esc(l[2])}</i></p>`).join('');
+    $('#rd').style.visibility = 'visible'; $('#rd').onclick = async () => { for (const l of L.slice(1, 6)) await U.say(l[1].replace(' — ', ' ')); await U.say(L[7][1]); };
     go.disabled = false; if (++n === 3) { U.stars(2); $('#stn').textContent = U.stars(); }
   };
 }
 
 if (!G || !MP.GAMES[G]) hub();
-else { document.title = MP.GAMES[G].zh + '｜Magic Pages'; ({ cards, match, listen: () => listen('listen'), quiz: () => listen('quiz'), build, sdg, voice, story })[G](); }
+else { document.title = MP.GAMES[G].zh + '｜Magic Pages'; ({ cards, match, listen: () => listen('listen'), quiz: () => listen('quiz'), build, sdg, voice, story, book, order, pair })[G](); }
 window.__play = { end };
 </script>
 </body>
