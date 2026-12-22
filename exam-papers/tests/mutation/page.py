@@ -84,6 +84,25 @@ m('選檔視窗開著就登出，之後選的檔案照樣送出', ("  pendingPic
 m('重新整理時，後端沒有說是哪位老師也進入', ("if (res && res.ok && res.me) enter(res); else { forget(); $('pw').focus(); }", "if (res && res.me) enter(res); else if (res && res.ok) enter(res); else { forget(); $('pw').focus(); }"))
 m('回到選姓名時不清個人密碼欄', ("$('whoErr').textContent = msg || '';\n  $('mine1').value = ''; $('mine2').value = '';\n  step('who');", "$('whoErr').textContent = msg || '';\n  step('who');"))
 
+# 登入頁的校徽與校徽旁邊的一句話（config.js 的 notice）
+m('校徽旁的一句話：用 innerHTML 放進網頁', ("$('loginSay').textContent = SAY;", "$('loginSay').innerHTML = SAY;"))
+m('校徽旁的一句話：不限長度', (".replace(/^ | $/g, '').slice(0, 80);", ".replace(/^ | $/g, '');"))
+m('校徽旁的一句話：空的也顯示對話框', ("if (SAY){ $('loginSay').textContent = SAY; $('loginSay').hidden = false; }", "{ $('loginSay').textContent = SAY; $('loginSay').hidden = false; }"))
+m('校徽旁的一句話：不整理空白', ("String(CFG.notice == null ? '' : CFG.notice).replace(/\\s+/g, ' ').replace(/^ | $/g, '')", "String(CFG.notice == null ? '' : CFG.notice)"))
+m('校徽旁的一句話：不是文字時顯示成 null', ("String(CFG.notice == null ? '' : CFG.notice)", "String(CFG.notice)"))
+m('校徽旁的一句話：有設定也不顯示', ("$('loginSay').hidden = false; }", "}"))
+m('校徽旁的一句話：排到校徽下面', (".say{grid-column:2;grid-row:1;", ".say{grid-column:1/-1;grid-row:2;"))
+m('校徽：圖章還留著', ('    <div class="mast">\n', '    <div class="seal" aria-hidden="true">試卷<br>密件</div>\n    <div class="mast">\n'))
+m('校徽：報讀軟體會讀到（不是裝飾）', ('<div class="crest" id="crest" aria-hidden="true">', '<div class="crest" id="crest">'))
+m('校徽：減少動態效果時仍然會動', ("  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;\n", ""))
+m('校徽：登入以後還跟著游標動', ("if (e.pointerType === 'touch' || $('login').hidden) return;", "if (e.pointerType === 'touch') return;"))
+m('校徽：手指滑動也會傾斜', ("if (e.pointerType === 'touch' || $('login').hidden) return;", "if ($('login').hidden) return;"))
+m('校徽：傾斜沒有上限', ("nx = Math.max(-1, Math.min(1, x)); ny = Math.max(-1, Math.min(1, y));", "nx = x; ny = y;"))
+m('校徽：傾斜方向相反', ("aim((e.clientX - r.left - r.width / 2) / 220,", "aim(-(e.clientX - r.left - r.width / 2) / 220,"))
+m('校徽：滑鼠離開網頁不回正', ("  document.documentElement.addEventListener('pointerleave', function(){ aim(0, 0); });\n", ""))
+m('校徽：點了不轉', ("  c.addEventListener('click', function(){ tilt.classList.add('spin'); });\n", ""))
+m('校徽：轉完不恢復', ("if (e.target === tilt) tilt.classList.remove('spin');", ""))
+
 def run(args):
     i, name, pairs, slot = args
     s = page

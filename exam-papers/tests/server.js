@@ -11,7 +11,8 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 
 function start(ports) {
   ports = Object.assign({ site: 8801, api: 8802, echo: 8803 }, ports || {});
-  const S = { be: null, apiMode: 'ok', config: 'ok', idle: null, away: null, swap: null, cache: false, log: [], pending: {}, hung: [], held: [] };   // idle＝測試「一段時間沒有操作自動登出」時用的分鐘數；away＝「離開多久就不沿用登入」的分鐘數
+  const S = { be: null, apiMode: 'ok', config: 'ok', idle: null, away: null, notice: '請於 1/5 繳交期末試卷', swap: null, cache: false, log: [], pending: {}, hung: [], held: [] };   // idle＝測試「一段時間沒有操作自動登出」時用的分鐘數；away＝「離開多久就不沿用登入」的分鐘數
+  // notice＝登入頁校徽旁邊的那一句話（config.js 的 notice）：測試一律用這裡給的，不跟著正式設定變；null＝這一項不是文字
   // swap＝首頁改成回這一段網頁（真的瀏覽器測試用它看：分頁被還原以後，分頁的暫存裡有什麼）；cache＝不加 no-store（瀏覽器才會把畫面留著給「上一頁」用）
   S.reset = function (opt, seed) {
     S.be = makeBackend(opt || {});
@@ -29,7 +30,7 @@ function start(ports) {
       const api = S.config === 'empty' ? '' : S.config === 'bad' ? 'https://example.com/exec' : 'http://127.0.0.1:' + ports.api + '/exec';
       res.setHeader('Content-Type', TYPES['.js']);
       if (S.config === 'missing') { res.statusCode = 404; return res.end('nf'); }
-      const src = fs.readFileSync(path.join(ROOT, 'config.js'), 'utf8').replace(/apiUrl:\s*"[^"]*"/, 'apiUrl: ' + JSON.stringify(api)).replace(/schoolName:\s*"[^"]*"/, 'schoolName: "測試國民小學", timeoutMs: 2500' + (S.idle == null ? '' : ', idleMinutes: ' + Number(S.idle)) + (S.away == null ? '' : ', awayMinutes: ' + Number(S.away)));
+      const src = fs.readFileSync(path.join(ROOT, 'config.js'), 'utf8').replace(/apiUrl:\s*"[^"]*"/, 'apiUrl: ' + JSON.stringify(api)).replace(/schoolName:\s*"[^"]*"/, 'schoolName: "測試國民小學", timeoutMs: 2500' + (S.idle == null ? '' : ', idleMinutes: ' + Number(S.idle)) + (S.away == null ? '' : ', awayMinutes: ' + Number(S.away))).replace(/notice:\s*"(?:[^"\\]|\\.)*"/, () => 'notice: ' + JSON.stringify(S.notice));
       return res.end(src);
     }
     if (p === 'index.html' && S.swap != null) { res.setHeader('Content-Type', TYPES['.html']); res.setHeader('Cache-Control', 'no-store'); return res.end(S.swap); }

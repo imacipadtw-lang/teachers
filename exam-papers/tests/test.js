@@ -21,7 +21,7 @@ const STEP1 = '▶共用密碼 ·選姓名 ·個人密碼';
 
 async function open(opt) {
   opt = opt || {};
-  const ctx = await browser.newContext({ viewport: opt.viewport || { width: 1280, height: 900 }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
+  const ctx = await browser.newContext({ viewport: opt.viewport || { width: 1280, height: 900 }, deviceScaleFactor: 1, reducedMotion: opt.motion ? 'no-preference' : 'reduce' });      // motion＝不要「減少動態效果」（測校徽的動畫時用）
   const page = await ctx.newPage();
   page.errors = []; page.posts = []; page.bodies = [];
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR|ERR_/.test(m.text())) page.errors.push(m.text()); });
@@ -92,6 +92,7 @@ async function drop(page, cardText, files) {
 }
 const rowText = (page, key) => page.evaluate(k => { const e = document.querySelector(`[data-key="${k}"]`); return e ? e.closest('li').textContent : null; }, key);
 const cards = (page, grid) => page.$$eval(`#${grid} .paper h3`, hs => hs.map(h => h.textContent.replace(/\s/g, '')).join());
+const frames = page => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));   // 等兩個畫面更新（排在下一個畫面才做的事都做完了）
 const group = async (name, fn) => { console.log('• ' + name); try { await fn(); } catch (e) { check(name + '（執行中斷）', false, String(e && e.stack || e).split('\n').slice(0, 14).join(' | ')); } };
 
 (async () => {
@@ -108,6 +109,93 @@ const group = async (name, fn) => { console.log('• ' + name); try { await fn()
       await page.done();
     }
     S.config = 'ok';
+  });
+
+  await group('登入頁：校徽與校徽旁邊的一句話', async () => {
+    const SAY0 = S.notice;
+    const say = page => page.evaluate(() => { const e = document.getElementById('loginSay'); return { hidden: e.hidden, shown: !!e.offsetParent, text: e.textContent, kids: e.children.length }; });
+    const withSay = async (v, opt) => { S.notice = v; return open(opt); };
+    let page = await open();
+    const c = await page.evaluate(() => {
+      const c = document.getElementById('crest'), r = c.getBoundingClientRect(), gate = document.querySelector('.gate').getBoundingClientRect(), h = document.querySelector('#login h1').getBoundingClientRect();
+      return {
+        seal: !!document.querySelector('.seal'), stamp: [...document.querySelectorAll('#login *')].some(e => e.textContent.replace(/\s/g, '') === '試卷密件'),
+        hidden: c.getAttribute('aria-hidden'), faces: c.querySelectorAll('svg.crest-front, svg.crest-back').length, layers: c.querySelectorAll('.crest-coin > i').length,
+        missing: ['.cr-far', '.cr-mid', '.cr-near', '.cr-pop', '.cr-gloss'].filter(s => !c.querySelector('.crest-front ' + s)), glyphs: document.querySelectorAll('#crT path').length,
+        w: Math.round(r.width), h: Math.round(r.height), inside: r.left >= gate.left && r.right <= gate.right && r.top >= gate.top, above: r.bottom <= h.top + 1,
+        focusable: c.querySelectorAll('a[href], button, input, select, textarea, [tabindex]').length,
+        twice: [...document.querySelectorAll('[id]')].map(e => e.id).filter((id, i, a) => a.indexOf(id) !== i),
+        still: getComputedStyle(c.querySelector('.crest-coin')).animationName
+      };
+    });
+    check('原本的「試卷密件」圖章已經拿掉', !c.seal && !c.stamp, c);
+    check('換成校徽：正面、背面各一張圖，中間七層厚度；山、校舍、「土城」兩個字、葉子、反光都在', c.faces === 2 && c.layers === 7 && c.missing.length === 0 && c.glyphs === 2, c);
+    check('校徽在登入框裡、標題上方，寬高一樣、100px 以上', c.inside && c.above && c.w >= 100 && c.w === c.h, c);
+    check('校徽是裝飾：報讀軟體略過，裡面沒有鍵盤會停留的東西；網頁上沒有重複的 id', c.hidden === 'true' && c.focusable === 0 && c.twice.length === 0, c);
+    await page.mouse.move(900, 600); await page.mouse.move(200, 200); await page.click('#crest'); await frames(page);
+    check('系統設定「減少動態效果」時：校徽不擺動、不跟著游標傾斜、點了也不轉', c.still === 'none' && await page.$eval('#crest', e => e.style.getPropertyValue('--tx') === '' && !e.querySelector('.crest-tilt').classList.contains('spin')), c.still);
+    await page.done();
+
+    const RAW = '請於 1/5 繳交 $& $1 \\n <b>測試</b> <img src=x onerror="window.__x=1">';      // 錢字號、反斜線、標記都要原樣顯示
+    page = await withSay(RAW);
+    let s = await say(page);
+    check('校徽旁邊的一句話：照 config.js 的 notice 顯示', !s.hidden && s.shown && s.text === RAW, s);
+    check('只當成文字，不會變成網頁標記、也不會執行', s.kids === 0 && await page.evaluate(() => window.__x === undefined && !document.querySelector('#loginSay b, #loginSay img')), s);
+    const place = p => p.evaluate(() => {
+      const b = q => document.querySelector(q).getBoundingClientRect(), g = b('.gate'), c = b('#crest'), y = b('#loginSay'), h = b('#login h1');
+      return { over: document.documentElement.scrollWidth - window.innerWidth, crest: c.left >= g.left && c.right <= g.right, beside: y.left >= c.right - 16 && y.right <= g.right - 8 && y.width > 60, above: y.bottom <= h.top + 1 && c.bottom <= h.top + 1 };
+    });
+    let at = await place(page);
+    check('那一句話在校徽右邊、標題上方，沒有超出登入框', at.over === 0 && at.crest && at.beside && at.above, at);
+    await page.done();
+    for (const [label, v] of [['空字串', ''], ['只有空白', '  \n '], ['不是文字（null）', null]]) {
+      page = await withSay(v); s = await say(page);
+      check(`沒有這一句話（${label}）：不顯示對話框`, s.hidden && !s.shown && s.text === '', s);
+      await page.done();
+    }
+    page = await withSay('  請於 1/5\n  繳交   期末試卷  '); s = await say(page);
+    check('前後的空白拿掉，中間的換行與連續空白變成一個空白', s.text === '請於 1/5 繳交 期末試卷', s);
+    await page.done();
+    page = await withSay('公告'.repeat(100), { viewport: { width: 320, height: 760 } }); s = await say(page); at = await place(page);
+    check('太長的只顯示前 80 個字；最窄的手機（320px）也不會左右捲動、不超出登入框', s.text === '公告'.repeat(40) && at.over === 0 && at.crest && at.beside && at.above, { n: s.text.length, at });
+    await page.done();
+    for (const w of [390, 320]) {
+      page = await withSay(SAY0, { viewport: { width: w, height: 760 } }); at = await place(page);
+      check(`手機寬度 ${w}px：校徽與那一句話左右並排，都在登入框裡，不會左右捲動`, at.over === 0 && at.crest && at.beside && at.above, at);
+      await page.done();
+    }
+    S.config = 'empty'; page = await withSay(SAY0); s = await say(page);
+    check('系統準備中的時候，那一句話和「系統準備中」都看得到', !s.hidden && s.text === SAY0 && await page.$eval('#loginNotice', e => !e.hidden && e.textContent.includes('系統準備中')), s);
+    await page.done(); S.config = 'ok';
+
+    /* 動畫與互動（這一段不設「減少動態效果」） */
+    S.reset(); S.notice = SAY0;
+    const mv = await open({ motion: true });
+    const vars = () => mv.$eval('#crest', e => [e.style.getPropertyValue('--tx'), e.style.getPropertyValue('--ty')].map(Number));
+    const mid = await mv.$eval('#crest', e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+    check('平常會慢慢擺動、浮動', await mv.$eval('.crest-coin', e => getComputedStyle(e).animationName.replace(/\s/g, '') === 'crSway,crFloat'));
+    await mv.mouse.move(mid.x + 110, mid.y + 55); await frames(mv);
+    let v = await vars();
+    check('滑鼠移到校徽右下方：校徽往那邊傾斜（越遠越斜）', Math.abs(v[0] - 0.5) < 0.02 && Math.abs(v[1] - 0.25) < 0.02, v);
+    await mv.mouse.move(4, 4); await frames(mv); v = await vars();
+    check('滑鼠移到左上角：往另一邊傾斜，而且有上限', v[0] === -1 && v[1] < 0 && v[1] >= -1, v);
+    await mv.mouse.move(mid.x, 896); await frames(mv); v = await vars();
+    check('上下方向也有上限', Math.abs(v[0]) < 0.02 && v[1] === 1, v);
+    await mv.evaluate(() => document.documentElement.dispatchEvent(new PointerEvent('pointerleave'))); await frames(mv); v = await vars();
+    check('滑鼠離開網頁：校徽回正', v[0] === 0 && v[1] === 0, v);
+    await mv.evaluate(({ x, y }) => document.dispatchEvent(new PointerEvent('pointermove', { pointerType: 'touch', clientX: x + 200, clientY: y + 200, bubbles: true })), mid); await frames(mv); v = await vars();
+    check('用手指滑動畫面不會讓校徽傾斜', v[0] === 0 && v[1] === 0, v);
+    await mv.click('#crest');
+    check('點一下校徽：開始轉一圈', await mv.$eval('.crest-tilt', e => e.classList.contains('spin') && getComputedStyle(e).animationName === 'crSpin'));
+    await mv.waitForFunction(() => !document.querySelector('.crest-tilt').classList.contains('spin'), null, { timeout: 5000 });
+    await mv.click('#crest');
+    check('轉完會恢復，可以再點一次', await mv.$eval('.crest-tilt', e => e.classList.contains('spin')));
+    await signIn(mv, '王曉明'); await frames(mv);
+    const was = (await vars()).join();
+    await mv.mouse.move(900, 700); await mv.mouse.move(300, 300); await frames(mv);
+    check('登入以後（登入頁已經收起來）校徽不再跟著游標動', (await vars()).join() === was, was);
+    await mv.done();
+    S.notice = SAY0;
   });
 
   await group('登入第一步：全校共用的密碼', async () => {
@@ -852,6 +940,8 @@ const group = async (name, fn) => { console.log('• ' + name); try { await fn()
     const words = ['完成度', '逾期', '請勿', '務必', '必須', '不得', '嚴禁', '排名', '名次', '落後', '最慢', '尚未完成的老師', '催', '禁止', '不可以', '違規', '警告'];
     check('畫面上沒有比較或命令口氣的用語（含登入的每一步與錯誤訊息）', all.length > 2000 && words.every(w => !all.includes(w)), words.filter(w => all.includes(w)));
     check('網頁原始碼裡的文字也沒有', words.every(w => !src.includes(w)), words.filter(w => src.includes(w)));
+    const realSay = (fs.readFileSync(path.join(__dirname, '..', 'config.js'), 'utf8').match(/^\s*notice:\s*"((?:[^"\\]|\\.)*)"/m) || [])[1] || '';
+    check('config.js 裡校徽旁邊的那一句話也沒有', words.every(w => !realSay.includes(w)), realSay);
     const gs = fs.readFileSync(path.join(__dirname, '..', 'apps-script', 'Code.gs'), 'utf8');
     const said = (gs.match(/error: '[^']*'/g) || []).concat(gs.match(/return '(?:個人密碼|這組密碼)[^']*'/g) || []).join('\n');
     check('後端回給老師看的訊息也沒有', said.length > 200 && words.every(w => !said.includes(w)), words.filter(w => said.includes(w)));

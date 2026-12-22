@@ -43,8 +43,40 @@ button{cursor:pointer}
 #login{min-height:100vh;display:grid;place-items:center;padding:24px}
 .gate{width:min(440px,100%);background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:30px 32px 22px;position:relative;overflow:hidden}
 .gate::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:linear-gradient(90deg,var(--ink) 0 72%,var(--seal) 72% 100%)}
-.seal{width:64px;height:64px;border-radius:14px;border:3px solid var(--seal);color:var(--seal);display:grid;place-items:center;
-  font-family:var(--serif);font-weight:900;font-size:19px;line-height:1.05;text-align:center;transform:rotate(-4deg);margin-bottom:14px}
+/* 校徽＋標題。校徽是一枚立體徽章：正面、背面各一張圖，中間七層金色圓片當厚度；.crest 管透視，.crest-tilt 跟著游標傾斜（點一下轉一圈），.crest-coin 自己慢慢擺動、浮動 */
+.mast{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-items:center}
+.mast h1,.mast .sub{grid-column:1/-1}
+.crest{--tx:0;--ty:0;grid-column:1;grid-row:1;position:relative;width:124px;height:124px;margin:-10px 0 4px -10px;perspective:560px;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.crest-shadow{position:absolute;left:25%;right:25%;bottom:0;height:9px;border-radius:50%;background:radial-gradient(closest-side,rgba(28,42,68,.24),rgba(28,42,68,0));animation:crShade 5.6s ease-in-out infinite}
+.crest-tilt,.crest-coin{position:absolute;left:0;top:0;width:100%;height:100%;transform-style:preserve-3d}
+.crest-tilt{transform:rotateX(calc(var(--ty)*-16deg)) rotateY(calc(var(--tx)*20deg));transition:transform .28s ease-out}
+.crest-tilt.spin{animation:crSpin 1.25s cubic-bezier(.45,0,.2,1.28) 1}
+.crest-coin{animation:crSway 7.5s ease-in-out infinite,crFloat 5.6s ease-in-out infinite}
+.crest-coin>*{position:absolute;left:0;top:0;width:100%;height:100%}
+.crest-coin>svg{display:block;overflow:visible;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.crest-front{transform:translateZ(4px)}
+.crest-back{transform:rotateY(180deg) translateZ(4px)}
+.crest-coin>i{left:8.333%;top:8.333%;width:83.334%;height:83.334%;border-radius:50%;background:linear-gradient(100deg,#b0750e,#f1c455 42%,#d89c26 62%,#a66c09)}
+.crest-coin>i:nth-of-type(1){transform:translateZ(-3px)}.crest-coin>i:nth-of-type(2){transform:translateZ(-2px)}.crest-coin>i:nth-of-type(3){transform:translateZ(-1px)}.crest-coin>i:nth-of-type(4){transform:translateZ(0)}
+.crest-coin>i:nth-of-type(5){transform:translateZ(1px)}.crest-coin>i:nth-of-type(6){transform:translateZ(2px)}.crest-coin>i:nth-of-type(7){transform:translateZ(3px)}
+.cr-far,.cr-mid,.cr-near,.cr-pop,.cr-gloss{transition:transform .28s ease-out}
+.cr-far{transform:translate(calc(var(--tx)*-1.8px),calc(var(--ty)*-1.3px))}
+.cr-mid{transform:translate(calc(var(--tx)*.9px),calc(var(--ty)*.6px))}
+.cr-near{transform:translate(calc(var(--tx)*2.2px),calc(var(--ty)*1.5px))}
+.cr-pop{transform:translate(calc(var(--tx)*3.4px),calc(var(--ty)*2.4px))}
+.cr-gloss{transform:translate(calc(var(--tx)*-7px),calc(var(--ty)*-6px))}
+.cr-star{transform-box:fill-box;transform-origin:center;animation:crTwinkle 3s ease-in-out infinite}
+.cr-star.s2{animation-delay:-1.5s}.cr-star.s3{animation-delay:-.8s}
+@keyframes crSway{0%,100%{transform:rotateY(-11deg) rotateX(3deg)}50%{transform:rotateY(11deg) rotateX(-3deg)}}
+@keyframes crFloat{0%,100%{translate:0 0}50%{translate:0 -5px}}
+@keyframes crShade{0%,100%{transform:scale(1)}50%{transform:scale(.8)}}
+@keyframes crSpin{from{transform:rotateX(calc(var(--ty)*-16deg)) rotateY(calc(var(--tx)*20deg))}to{transform:rotateX(calc(var(--ty)*-16deg)) rotateY(calc(var(--tx)*20deg + 360deg))}}
+@keyframes crTwinkle{0%,100%{transform:scale(1)}50%{transform:scale(.35) rotate(45deg)}}
+@media (prefers-reduced-motion:reduce){.crest{cursor:default}}
+/* 校徽旁邊的一句話（config.js 的 notice，例如繳交日期）：一個小對話框 */
+.say{grid-column:2;grid-row:1;justify-self:start;position:relative;margin:0 0 10px 2px;padding:9px 14px;border-radius:14px;background:#fff6d8;border:1.5px solid #efd58c;color:var(--ink);
+  font-weight:700;font-size:.95rem;line-height:1.45;box-shadow:0 2px 0 rgba(197,133,22,.16);text-wrap:balance;overflow-wrap:anywhere}
+.say::before{content:"";position:absolute;left:-7.5px;top:50%;width:12px;height:12px;margin-top:-6px;background:#fff6d8;border-left:1.5px solid #efd58c;border-bottom:1.5px solid #efd58c;border-radius:0 0 0 3px;transform:rotate(45deg)}
 .gate h1{font-family:var(--serif);font-weight:900;font-size:1.6rem;margin:0 0 4px;letter-spacing:.02em}
 .gate .sub{color:var(--muted);font-size:.95rem;margin:0 0 16px}
 .field label{display:block;font-weight:700;font-size:.9rem;margin-bottom:6px}
@@ -207,6 +239,7 @@ dialog::backdrop{background:rgba(28,42,68,.5)}
   .grid,.people{grid-template-columns:1fr}
   .gate{padding:30px 22px 22px}.top .in{padding:14px 16px}main{padding:16px 14px 32px}footer{padding:0 14px 40px}
   .strip .in{padding:10px 16px}.rules{padding-right:16px}.steps{font-size:.74rem;gap:4px}
+  .crest{width:108px;height:108px;margin:-9px 0 4px -9px}.say{font-size:.9rem;padding:8px 12px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{.top .who,.tabs,#toast,.pf,.btn,.tick{display:none!important}body{background:#fff}}
@@ -218,9 +251,20 @@ dialog::backdrop{background:rgba(28,42,68,.5)}
 <!-- ===================== 登入畫面 ===================== -->
 <main id="login">
   <div class="gate">
-    <div class="seal" aria-hidden="true">試卷<br>密件</div>
-    <h1>定期評量試卷繳交</h1>
-    <p class="sub" id="loginSub">教務組</p>
+    <div class="mast">
+      <!-- 新版校徽（裝飾）：圓形徽章，山、校舍、葉子是重新畫的向量圖；「土城」兩個字的外框取自開放授權字型（出處與授權寫在 README）。會浮動、跟著游標傾斜，點一下轉一圈 -->
+      <div class="crest" id="crest" aria-hidden="true">
+        <span class="crest-shadow"></span>
+        <div class="crest-tilt"><div class="crest-coin">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          <svg class="crest-back" viewBox="0 0 144 144" xmlns="http://www.w3.org/2000/svg" focusable="false"><defs><radialGradient id="crBk" cx=".4" cy=".34" r=".75"><stop offset="0" stop-color="#fffdf2"/><stop offset="1" stop-color="#f3e3b6"/></radialGradient></defs><circle cx="72" cy="72" r="60" fill="url(#crRim)"/><path d="M18.9 51.6 A56.8 56.8 0 0 1 96 20.5" fill="none" stroke="#fffbe6" stroke-width="2.4" stroke-linecap="round" opacity=".9"/><circle cx="72" cy="72" r="53.8" fill="#a56c0b"/><circle cx="72" cy="72" r="53" fill="url(#crBk)"/><circle cx="72" cy="72" r="46" fill="none" stroke="#e3c377" stroke-width="1.2" stroke-dasharray=".1 5.2" stroke-linecap="round"/><path d="M0 -11.5 C2.6 -17.4 14 -16.6 14 -6.2 C14 3.4 3.6 9.6 -1.6 16 C-5.4 9 -13.8 3.6 -13.6 -5.8 C-13.4 -15.6 -2.4 -17.2 0 -11.5 Z" transform="translate(73.6 74.6) scale(2.05)" fill="#16330f" opacity=".16"/><g transform="translate(72 72) scale(2.05)"><path d="M0 -11.5 C2.6 -17.4 14 -16.6 14 -6.2 C14 3.4 3.6 9.6 -1.6 16 C-5.4 9 -13.8 3.6 -13.6 -5.8 C-13.4 -15.6 -2.4 -17.2 0 -11.5 Z" fill="url(#crLeaf)" stroke="#2c7f3c" stroke-width=".5" stroke-linejoin="round"/><path d="M0 -10.5 Q-.2 3 -1.5 15 M-.1 -6.5 Q3.5 -10.5 8 -11.2 M-.3 -1.6 Q5 -5.4 10.6 -5.6 M-.6 3.2 Q4 -.2 8.6 .4 M-.1 -6.5 Q-3.6 -10.6 -8 -11 M-.3 -1.6 Q-5.2 -5.2 -10.6 -4.8 M-.6 3.2 Q-4.6 0 -8.6 1.2 M-.9 8 Q-3.4 6 -5.6 6.4 M-.9 8 Q1.6 6 4.4 6.2" fill="none" stroke="#f1fde3" stroke-width=".8" stroke-linecap="round"/><ellipse cx="-7.4" cy="-9.4" rx="3.2" ry="1.5" transform="rotate(-38 -7.4 -9.4)" fill="#fff" opacity=".5"/></g><circle cx="72" cy="72" r="53" fill="url(#crVig)"/></svg>
+          <svg class="crest-front" viewBox="0 0 144 144" xmlns="http://www.w3.org/2000/svg" focusable="false"><defs><linearGradient id="crRim" x1=".12" y1=".08" x2=".88" y2=".95"><stop offset="0" stop-color="#fff3c2"/><stop offset=".3" stop-color="#f9cd58"/><stop offset=".68" stop-color="#e3a52c"/><stop offset="1" stop-color="#c38213"/></linearGradient><linearGradient id="crSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9bd8fa"/><stop offset="1" stop-color="#e8f7ff"/></linearGradient><linearGradient id="crLand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fef8e6"/><stop offset="1" stop-color="#f0dfb8"/></linearGradient><linearGradient id="crLeaf" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#9be27a"/><stop offset=".55" stop-color="#5dbf55"/><stop offset="1" stop-color="#379347"/></linearGradient><linearGradient id="crRoof" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a65c34"/><stop offset="1" stop-color="#7c4124"/></linearGradient><radialGradient id="crVig" cx=".5" cy=".5" r=".5"><stop offset=".82" stop-color="#4a3204" stop-opacity="0"/><stop offset="1" stop-color="#4a3204" stop-opacity=".2"/></radialGradient><clipPath id="crClip"><circle cx="72" cy="72" r="53"/></clipPath><g id="crT"><path transform="translate(0 0)" d="M61 -4Q61 -46 114 -46H463V-436H158Q104 -436 104 -479Q104 -522 158 -522H463V-759Q463 -810 508 -810Q551 -810 551 -759V-522H866Q919 -522 919 -479Q919 -436 866 -436H551V-46H909Q963 -46 963 -4Q963 39 909 39H114Q61 39 61 -4Z"/><path transform="translate(984 0)" d="M502 47Q502 25 547 -1Q642 -56 709 -135Q663 -282 654 -570H473Q437 -570 437 -539L439 -440H540Q617 -440 617 -362Q617 -139 589 -91Q562 -44 478 -44Q437 -44 437 -87Q437 -120 481 -123Q520 -126 527 -141Q540 -166 544 -330Q545 -363 514 -363H439Q439 -206 418 -128Q395 -41 345 15Q294 73 263 73Q222 73 222 30Q222 13 266 -26Q316 -71 341 -138Q364 -199 362 -399V-560Q362 -652 451 -652H651L649 -762Q648 -815 691 -815Q720 -815 727 -793Q731 -781 731 -652H915Q965 -652 965 -611Q965 -570 915 -570H732Q737 -331 764 -216Q821 -323 861 -450Q870 -481 892 -481Q937 -481 937 -445Q937 -418 888 -303Q840 -191 793 -124Q844 -13 876 -13Q896 -13 899 -106Q901 -160 932 -160Q969 -160 969 -118Q969 90 889 90Q821 90 741 -58Q693 -7 634 39Q565 91 542 91Q502 91 502 47ZM55 -103Q55 -139 105 -152L179 -173V-500H106Q58 -500 58 -539Q58 -579 106 -579H179V-765Q179 -810 218 -810Q258 -810 258 -765V-579H300Q349 -579 349 -539Q349 -500 300 -500H258V-200Q295 -213 298 -213Q339 -213 339 -174Q339 -148 316 -137Q292 -126 156 -77L109 -62L97 -60Q55 -60 55 -103ZM807 -716 790 -735Q775 -753 775 -765Q775 -798 813 -798Q832 -798 868 -757Q897 -725 897 -711Q897 -676 855 -676Q837 -676 807 -716Z"/></g></defs><circle cx="72" cy="72" r="60" fill="url(#crRim)"/><path d="M18.9 51.6 A56.8 56.8 0 0 1 96 20.5" fill="none" stroke="#fffbe6" stroke-width="2.4" stroke-linecap="round" opacity=".9"/><path d="M127.4 92.6 A58.6 58.6 0 0 1 51 126.7" fill="none" stroke="#9a6206" stroke-width="1.8" stroke-linecap="round" opacity=".4"/><circle cx="72" cy="72" r="53.8" fill="#a56c0b"/><g clip-path="url(#crClip)"><rect x="15" y="15" width="114" height="72" fill="url(#crSky)"/><g class="cr-far"><g fill="#fff" opacity=".9"><ellipse cx="103" cy="31" rx="7.5" ry="3.4"/><ellipse cx="98.5" cy="29" rx="4.2" ry="3.2"/><ellipse cx="106" cy="28.6" rx="3.4" ry="2.6"/><ellipse cx="33" cy="30.5" rx="5.2" ry="2.4"/><ellipse cx="30.4" cy="29" rx="3" ry="2.2"/></g><path d="M17 82 L31.94 48.38 Q33 46 33.82 48.47 L45 82 Z" fill="#e3bd84"/><path d="M32.79 47.43 Q33 46.26 33.82 48.47 L45 82 L35.16 82 Z" fill="#cfa467"/><path d="M29.14 54.68 L31.94 48.38 Q33 46 33.82 48.47 L36 55.01 Q34.91 57.61 33.81 54.41 Q32.57 58.21 31.41 54.61 Q30.24 57.41 29.14 54.68 Z" fill="#fff"/><path d="M29 82 L45.11 37.94 Q46 35.5 46.8 37.97 L61 82 Z" fill="#fff"/><path d="M45.82 36.93 Q46 35.76 46.8 37.97 L61 82 L48.7 82 Z" fill="#dbe9f4"/><path d="M43 82 L62.15 26.96 Q63 24.5 63.89 26.94 L84 82 Z" fill="#e3bd84"/><path d="M62.83 25.93 Q63 24.76 63.89 26.94 L84 82 L66.78 82 Z" fill="#cfa467"/><path d="M59.88 33.47 L62.15 26.96 Q63 24.5 63.89 26.94 L66.26 33.42 Q65.24 36.07 64.22 32.87 Q63.07 36.67 61.98 33.07 Q60.9 35.87 59.88 33.47 Z" fill="#fff"/><path d="M62 82 L79.93 42.37 Q81 40 81.93 42.43 L97 82 Z" fill="#fff"/><path d="M80.79 41.43 Q81 40.26 81.93 42.43 L97 82 L83.88 82 Z" fill="#dbe9f4"/><path d="M78 82 L93.97 44.89 Q95 42.5 95.92 44.93 L110 82 Z" fill="#e3bd84"/><path d="M94.79 43.93 Q95 42.76 95.92 44.93 L110 82 L97.7 82 Z" fill="#cfa467"/><path d="M91.24 51.23 L93.97 44.89 Q95 42.5 95.92 44.93 L98.37 51.38 Q97.23 53.98 96.09 50.78 Q94.81 54.58 93.6 50.98 Q92.38 53.78 91.24 51.23 Z" fill="#fff"/></g><path d="M15 79.5 Q72 73.5 129 79.5 V130 H15 Z" fill="url(#crLand)"/><path d="M15 79.5 Q72 73.5 129 79.5" fill="none" stroke="#fff" stroke-width="1.2" opacity=".8"/><g class="cr-mid"><path d="M41 85.5 C58 84.5 86 86.5 112 91.5 C88 93.5 60 91 41 85.5 Z" fill="#c9a16d"/><path d="M52 86.4 C66 86.2 88 87.8 106 90.6" fill="none" stroke="#e6c898" stroke-width=".9" stroke-linecap="round"/><ellipse cx="66" cy="80.6" rx="28" ry="2.8" fill="#7a5a1e" opacity=".2"/><path d="M46.5 80 V64 L66 46.5 L85.5 64 V80 Z" fill="#fff"/><path d="M73 52.8 L85.5 64 V80 H73 Z" fill="#e8eef5"/><path d="M46.5 64.5 L66 47 L85.5 64.5 V68 L66 50.8 L46.5 68 Z" fill="#cfd9e4" opacity=".75"/><rect x="61.6" y="33.6" width="8.8" height="10.5" rx="1.3" fill="#c6583e"/><rect x="66.6" y="33.6" width="3.8" height="10.5" rx="1.3" fill="#a8452f"/><circle cx="65.4" cy="39" r="1.5" fill="#ffe9a6"/><path d="M58.8 35.4 L66 29.4 L73.2 35.4" fill="none" stroke="url(#crRoof)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M40.5 67.4 L66 44.4 L91.5 67.4" fill="none" stroke="url(#crRoof)" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M41.6 64.6 L65 43.6" fill="none" stroke="#d08a55" stroke-width="1.3" stroke-linecap="round"/><circle cx="66" cy="58.2" r="3.6" fill="#8fd2f7" stroke="#8a4a2a" stroke-width="1.3"/><path d="M63.9 57.4 A2.3 2.3 0 0 1 66.4 55.9" fill="none" stroke="#fff" stroke-width=".9" stroke-linecap="round"/><path d="M61.8 80 V72.4 a4.2 4.2 0 0 1 8.4 0 V80 Z" fill="#cf6a40"/><path d="M66 68.3 a4.2 4.2 0 0 1 4.2 4.1 V80 H66 Z" fill="#b65632"/><circle cx="68.4" cy="75.4" r=".75" fill="#ffe9a6"/><rect x="50" y="68.6" width="6.8" height="6.6" rx="1.4" fill="#8fd2f7" stroke="#8a4a2a" stroke-width="1.2"/><rect x="75.2" y="68.6" width="6.8" height="6.6" rx="1.4" fill="#8fd2f7" stroke="#8a4a2a" stroke-width="1.2"/><path d="M51.4 71 L53.2 69.9 M76.6 71 L78.4 69.9" stroke="#fff" stroke-width=".9" stroke-linecap="round"/></g><g class="cr-near"><use href="#crT" transform="translate(37.98 110.4) scale(0.02832)" fill="#fff9ea" stroke="#fff9ea" stroke-width="85" stroke-linejoin="round"/><use href="#crT" transform="translate(38.48 113) scale(0.02832)" fill="#8f1d18"/><use href="#crT" transform="translate(38.28 112) scale(0.02832)" fill="#a3251d"/><use href="#crT" transform="translate(38.13 111.2) scale(0.02832)" fill="#b52c22"/><use href="#crT" transform="translate(37.98 110.4) scale(0.02832)" fill="#e2453a"/></g><circle cx="72" cy="72" r="53" fill="url(#crVig)"/><g class="cr-gloss"><ellipse cx="52" cy="42" rx="34" ry="18" transform="rotate(-33 52 42)" fill="#fff" opacity=".1"/><path d="M27.1 60 A46.5 46.5 0 0 1 52.4 29.9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/></g></g><g class="cr-pop"><path d="M0 -11.5 C2.6 -17.4 14 -16.6 14 -6.2 C14 3.4 3.6 9.6 -1.6 16 C-5.4 9 -13.8 3.6 -13.6 -5.8 C-13.4 -15.6 -2.4 -17.2 0 -11.5 Z" transform="translate(1.3 2.4) translate(119 75.5) rotate(-7) scale(1.06)" fill="#16330f" opacity=".24"/><g transform="translate(119 75.5) rotate(-7) scale(1.06)"><path d="M0 -11.5 C2.6 -17.4 14 -16.6 14 -6.2 C14 3.4 3.6 9.6 -1.6 16 C-5.4 9 -13.8 3.6 -13.6 -5.8 C-13.4 -15.6 -2.4 -17.2 0 -11.5 Z" fill="url(#crLeaf)" stroke="#2c7f3c" stroke-width=".8" stroke-linejoin="round"/><path d="M0 -10.5 Q-.2 3 -1.5 15" fill="none" stroke="#f1fde3" stroke-width="1" stroke-linecap="round"/><path d="M-.1 -6.5 Q3.5 -10.5 8 -11.2 M-.3 -1.6 Q5 -5.4 10.6 -5.6 M-.6 3.2 Q4 -.2 8.6 .4 M-.1 -6.5 Q-3.6 -10.6 -8 -11 M-.3 -1.6 Q-5.2 -5.2 -10.6 -4.8 M-.6 3.2 Q-4.6 0 -8.6 1.2 M-.9 8 Q-3.4 6 -5.6 6.4 M-.9 8 Q1.6 6 4.4 6.2" fill="none" stroke="#f1fde3" stroke-width=".75" stroke-linecap="round" opacity=".92"/><ellipse cx="-7.4" cy="-9.4" rx="3.2" ry="1.5" transform="rotate(-38 -7.4 -9.4)" fill="#fff" opacity=".5"/></g></g><g transform="translate(128.5 22.5) scale(1.15)"><path class="cr-star" d="M0 -5 Q.7 -.7 5 0 Q.7 .7 0 5 Q-.7 .7 -5 0 Q-.7 -.7 0 -5Z" fill="#f6c443"/></g><g transform="translate(16.5 121) scale(.8)"><path class="cr-star s2" d="M0 -5 Q.7 -.7 5 0 Q.7 .7 0 5 Q-.7 .7 -5 0 Q-.7 -.7 0 -5Z" fill="#f6c443"/></g><g transform="translate(137 37) scale(.45)"><path class="cr-star s3" d="M0 -5 Q.7 -.7 5 0 Q.7 .7 0 5 Q-.7 .7 -5 0 Q-.7 -.7 0 -5Z" fill="#f9d877"/></g></svg>
+        </div></div>
+      </div>
+      <h1>定期評量試卷繳交</h1>
+      <p class="sub" id="loginSub">教務組</p>
+      <p class="say" id="loginSay" hidden></p>
+    </div>
     <ol class="steps" aria-label="登入步驟">
       <li id="st-pw" aria-current="step"><i aria-hidden="true">1</i><span>共用密碼</span><span class="sr"></span></li>
       <li id="st-who"><i aria-hidden="true">2</i><span>選姓名</span><span class="sr"></span></li>
@@ -361,7 +405,7 @@ dialog::backdrop{background:rgba(28,42,68,.5)}
 <script>
 window.__examBoot = function(){
 'use strict';
-var APP_VERSION = '2026.12.22b';
+var APP_VERSION = '2026.12.22c';
 var CFG = window.EXAM_CONFIG || {};
 var $ = function(id){ return document.getElementById(id); };
 var GRADE = ['', '一','二','三','四','五','六'];
@@ -413,6 +457,24 @@ function slotName(s){ return s.label + (s.hard ? '（紙本）' : ''); }
 /* ---------- 登入：共用密碼 → 選姓名 → 個人密碼 ---------- */
 $('loginSub').textContent = [CFG.schoolName, CFG.unitName || '教務組'].filter(Boolean).join('・');
 $('loginVer').textContent = '版本 ' + APP_VERSION;
+/* 校徽旁邊的一句話：config.js 的 notice（公開的文字，例如繳交日期）。只當文字顯示，最多 80 個字 */
+var SAY = String(CFG.notice == null ? '' : CFG.notice).replace(/\s+/g, ' ').replace(/^ | $/g, '').slice(0, 80);
+if (SAY){ $('loginSay').textContent = SAY; $('loginSay').hidden = false; }
+/* 校徽（純裝飾）：滑鼠在登入頁移動時跟著微微傾斜，點一下轉一圈。系統設定「減少動態效果」時都不動 */
+(function(){
+  var c = $('crest'), tilt = c.querySelector('.crest-tilt'), raf = 0, nx = 0, ny = 0;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function paint(){ raf = 0; c.style.setProperty('--tx', nx.toFixed(3)); c.style.setProperty('--ty', ny.toFixed(3)); }
+  function aim(x, y){ nx = Math.max(-1, Math.min(1, x)); ny = Math.max(-1, Math.min(1, y)); if (!raf) raf = requestAnimationFrame(paint); }
+  document.addEventListener('pointermove', function(e){
+    if (e.pointerType === 'touch' || $('login').hidden) return;
+    var r = c.getBoundingClientRect();
+    aim((e.clientX - r.left - r.width / 2) / 220, (e.clientY - r.top - r.height / 2) / 220);
+  }, { passive:true });
+  document.documentElement.addEventListener('pointerleave', function(){ aim(0, 0); });
+  c.addEventListener('click', function(){ tilt.classList.add('spin'); });
+  tilt.addEventListener('animationend', function(e){ if (e.target === tilt) tilt.classList.remove('spin'); });
+})();
 if (!API){
   var raw = String(CFG.apiUrl || '').replace(/\s/g, '');
   $('loginNotice').textContent = raw ? '網站設定裡的後端網址格式不對，請通知教務組。' : '系統準備中，教務組設定完成後就可以登入。';
