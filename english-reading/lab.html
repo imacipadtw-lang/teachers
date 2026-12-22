@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>朗讀教練實驗室（老師用）｜A Friend in Need</title>
+<style>
+:root{--ink:#3B2A20;--bg:#FFF8EC;--line:#F0E2CC;--pri:#FF8A3D;--muted:#8A7A6B;--pur:#8B6FE8;--green:#2F8A4C}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",Arial,sans-serif;line-height:1.65}
+.l-wrap{max-width:900px;margin:0 auto;padding:16px 14px 60px}
+h1{font-size:23px;margin:6px 0}h2{font-size:19px;margin:26px 0 8px;border-left:6px solid var(--pur);padding-left:10px}
+p{margin:6px 0}.l-muted{color:var(--muted);font-size:14px}
+a{color:#2F6FA8}
+.l-card{background:#fff;border:3px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{border-bottom:2px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}th{background:#FFF1DE}
+td.l-num{font-weight:800;white-space:nowrap}.l-up{color:var(--green)}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:8px 14px;font-weight:800;background:var(--pri);color:#fff}
+button.l-g{background:#fff;color:var(--ink);border:3px solid var(--line)}
+button.l-on{outline:4px solid var(--pur)}
+.l-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.l-en{font-size:18px;font-weight:700}
+.l-score{font-size:19px;line-height:2}
+.l-score b{color:#D2691E;text-decoration:underline;text-underline-offset:4px}.l-score strong{color:#D62F45;text-decoration:underline double;text-underline-offset:4px}
+.l-score i{font-style:normal;color:#4BA3E3;font-weight:800;margin:0 3px}.l-score u{text-decoration:none;color:#8B6FE8;font-weight:800;font-size:.8em}
+.l-tag{display:inline-block;background:#F3EEFF;border-radius:8px;padding:0 8px;font-size:13px;color:#5B3FC4;margin-right:6px}
+.l-res{display:none}.l-shown .l-res{display:block}
+audio{width:100%;margin-top:4px}
+@media print{button,audio,.l-noprint{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="l-wrap">
+<p class="l-noprint"><a href="theater.html">← 回故事劇場</a>　<a href="./">特訓營首頁</a></p>
+<h1>🦉 朗讀教練實驗室（老師用）</h1>
+<p class="l-muted">這一頁給老師看：虛擬朗讀教練是怎麼做出來的、量到什麼、還有一個可以「盲聽」的比較。學生不需要看這一頁。</p>
+
+<h2>一、做法</h2>
+<div class="l-card">
+<p>① 先分析故事，寫成「朗讀譜」：每一句的情緒、速度，哪個字要重讀、哪裡要停、句尾語調往上或往下。</p>
+<p>② 用聲學量測檢查原本的示範朗讀有沒有照著朗讀譜（停頓、重音、語調、速度）。</p>
+<p>③ <b>不重新錄音</b>：只在「沒有做到」的地方，用後製調整同一段聲音（拉長、加停頓、調整音高與音量），做成「教練加強版」。慢速版也是同一段聲音放慢、不改音高。</p>
+<p>④ 每一句處理完，都要讓兩套語音辨識聽過、一個字都不差才採用；不通過就放棄那一句的調整。</p>
+<p>⑤ 再量一次，並請老師盲聽。<b>耳朵的判斷比數字重要</b>：下面的數字只代表「有沒有照規則」，不代表好不好聽。</p>
+<p class="l-muted">規則來自文本分析與一般英語朗讀原則，不是分析得獎選手的錄音得來的。聲音是合成語音，不是真人錄音。學生在故事劇場聽到的「正常版」是原版，「教練加強版」只放在這一頁。</p>
+</div>
+
+<h2>二、量測結果（原版 → 教練加強版）</h2>
+<div class="l-card"><table id="met"></table><p class="l-muted" id="metnote"></p></div>
+
+<h2>三、盲聽比較</h2>
+<p>每一句有 A、B 兩個版本（一個是原版、一個是加強版，順序是隨機的）。聽完選比較好的那一個，全部選完再按「看結果」。</p>
+<div id="ab"></div>
+<div class="l-row l-noprint"><button id="reveal">看結果</button><span id="tally" style="font-weight:800"></span></div>
+
+<h2>四、整篇聽</h2>
+<div class="l-card" id="full"></div>
+
+<h2>五、朗讀譜（可以列印）</h2>
+<p class="l-muted"><b style="color:#D2691E">底線</b>＝重音　<strong style="color:#D62F45">雙底線</strong>＝最重的字　<span style="color:#4BA3E3;font-weight:800">｜</span>＝停一下　<span style="color:#4BA3E3;font-weight:800">‖</span>＝停久一點　<span style="color:#8B6FE8;font-weight:800">↗ ↘</span>＝語調上揚／下降</p>
+<div class="l-card l-score" id="score"></div>
+</div>
+<script src="lab-data.js"></script>
+<script>
+"use strict";
+const L = window.LAB, $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+const player = new Audio();
+function play(src, btn) { document.querySelectorAll("button.l-on").forEach(b => b.classList.remove("l-on")); player.src = src; player.play(); if (btn) { btn.classList.add("l-on"); player.onended = () => btn.classList.remove("l-on"); } }
+$("#met").innerHTML = `<tr><th>檢查項目</th><th>原版</th><th>教練加強版</th><th>說明</th></tr>` + L.metrics.map(m => `<tr><td>${m.name}</td><td class="l-num">${m.before}</td><td class="l-num${m.up ? " l-up" : ""}">${m.after}</td><td class="l-muted">${m.note}</td></tr>`).join("");
+$("#metnote").textContent = L.note;
+const choice = {};
+$("#ab").innerHTML = L.items.map((it, i) => `<div class="l-card" data-i="${i}"><div class="l-en">${it.n}. ${esc(it.en)}</div>
+<div class="l-row"><button data-p="x">▶ 聽 A</button><button data-p="y">▶ 聽 B</button><span class="l-muted">哪個比較好？</span>
+<button class="l-g" data-c="x">A</button><button class="l-g" data-c="y">B</button><button class="l-g" data-c="same">差不多</button></div>
+<div class="l-res l-muted"></div></div>`).join("");
+$("#ab").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return; const card = b.closest(".l-card"), i = +card.dataset.i, it = L.items[i];
+  if (b.dataset.p) play(it[b.dataset.p], b);
+  if (b.dataset.c) { choice[i] = b.dataset.c; card.querySelectorAll("[data-c]").forEach(x => x.style.background = x === b ? "#E9E0FF" : "#fff"); }
+};
+$("#reveal").onclick = () => {
+  let better = 0, worse = 0, same = 0, none = 0;
+  L.items.forEach((it, i) => {
+    const coach = atob(it.k), c = choice[i], card = document.querySelector(`#ab [data-i="${i}"]`); card.classList.add("l-shown");
+    if (!c) none++; else if (c === "same") same++; else if (c === coach) better++; else worse++;
+    card.querySelector(".l-res").innerHTML = `加強版是 <b>${coach === "x" ? "A" : "B"}</b>。這一句做了：${it.notes.map(n => `<span class="l-tag">${esc(n)}</span>`).join("")}`;
+  });
+  $("#tally").textContent = `加強版比較好 ${better} 句｜原版比較好 ${worse} 句｜差不多 ${same} 句` + (none ? `｜還沒選 ${none} 句` : "");
+};
+$("#full").innerHTML = L.full.map(f => `<p><b>${f.name}</b>（${f.len}）<span class="l-muted">　${f.note}</span><audio controls preload="none" src="${f.src}"></audio></p>`).join("");
+const line = tok => tok.map(t => t.length === 1 ? `<i>${t[0] === 2 ? "‖" : "｜"}</i>` : (t[1] === 2 ? `<strong>${esc(t[0])}</strong>` : t[1] ? `<b>${esc(t[0])}</b>` : esc(t[0])) + (t[2] ? `<u>${t[2]}</u>` : "")).join(" ");
+$("#score").innerHTML = `<p style="text-align:center;font-weight:800">${line(L.title)}</p>` + L.paras.map(p => `<p>${p.map(s => line(s.tok) + ` <span class="l-tag">${s.tip}</span>`).join("<br>")}</p>`).join("");
+</script>
+</body>
+</html>

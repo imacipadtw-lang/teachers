@@ -27,6 +27,11 @@ header.top h1{font-size:22px;margin:0;flex:1;line-height:1.25}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,#FFC94D,#FF8A3D);border-radius:99px}
 .hero{background:linear-gradient(135deg,#FFE3B8,#FFD0DA);border-radius:24px;padding:16px 18px;margin-bottom:16px;font-size:16px;line-height:1.6}
 .hero b{font-size:20px}
+.thbanner{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#E9E0FF,#CFE9FF);border:4px solid #fff;box-shadow:0 6px 0 var(--line);border-radius:24px;padding:10px 14px;margin-bottom:16px;text-decoration:none;color:var(--ink);font-size:15px;line-height:1.5}
+.thbanner b{font-size:19px}
+.thbanner .thpic{width:74px;flex:none}.thbanner .thpic svg{display:block;width:100%;height:auto}
+.thbanner .thtxt{flex:1}
+.thbanner .thgo{flex:none;width:52px;height:52px;border-radius:50%;background:#8B6FE8;color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 0 #6F52D6}
 .steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .steps span{background:#fff;border-radius:12px;padding:4px 10px;font-size:14px;font-weight:700}
 .paramap{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
@@ -175,11 +180,13 @@ function render(){
   if(st.view==="picgame") return picGame();
 }
 
+function theaterCount(){ try{ const r=(JSON.parse(localStorage.getItem("readTrainer.theater")||"{}"))[2]; if(!r) return ""; const sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0); const n=sum(r.watch)+(r.quest||0)+sum(r.shadow)+sum(r.dub); return n?`<br><span class="pcnt">✔ 已經練習 ${n} 次</span>`:""; }catch(e){ return ""; } }
 function home(){
   app.innerHTML = `
   <header class="top"><h1>🎤 英語朗讀小選手｜聽力特訓營</h1></header>
   <div class="hero"><b>先把故事「聽熟」，再開口唸！</b><br>每一段都有 6 個小關卡，照順序闖關最有效：
     <div class="steps"><span>👂 先聽</span><span>🎯 聽句選句</span><span>✏️ 聽音填空</span><span>🧩 聽完排序</span><span>🦜 跟讀</span><span>🎤 唸給我聽（打分數）</span></div></div>
+  <a class="thbanner" href="theater.html"><span class="thpic">${drawCoach()}</span><span class="thtxt"><b>🎬 新！故事劇場：A Friend in Need</b><br>看動畫故事（🐢 慢速／🐇 正常）→ 邊看邊闖關 → 跟教練唸 → 自己幫動畫配音${theaterCount()}</span><span class="thgo">▶</span></a>
   <div class="cards">${S.map((s,i)=>`
     <button class="scard ${s.ready?"":"lock"}" onclick="go({view:'story',story:${i}})">
       <div class="pic">${drawScene(s.no+"-cover")}</div>
@@ -199,6 +206,7 @@ function story(){
     <button class="btn blue" id="bf" onclick="play('${s.full}',{btn:this})">🎧 全篇聽一次</button>
     <button class="btn ghost" onclick="stop()">⏹ 停</button>
     <button class="btn green" onclick="go({view:'picgame'})">🖼️ 大挑戰：聽句選圖</button>
+    ${s.no==2?`<a class="btn" style="background:#8B6FE8;box-shadow:0 5px 0 #6F52D6;text-decoration:none" href="theater.html">🎬 故事劇場</a>`:""}
   </div>
   <div class="hint">👇 點一段開始練習。每段 6 個小圖示，練完一關亮一個，下面會寫已經練了幾次。</div>
   <div class="paramap">${s.paragraphs.map((p,i)=>`

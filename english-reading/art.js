@@ -251,11 +251,25 @@
   const photo = (x, y, k = 1, r = 0) => `<g transform="translate(${x},${y}) rotate(${r}) scale(${k})"><rect x="-34" y="-28" width="68" height="56" rx="4" fill="#fff" stroke="${C.ink}" stroke-width="3"/><rect x="-26" y="-20" width="52" height="34" fill="#BFE6FF"/><path d="M-26,14 l18,-16 l14,10 l12,-8 l8,14z" fill="#7CC06A"/><circle cx="14" cy="-10" r="5" fill="#FFD95A"/></g>`;
   const rock = (x, y, k = 1) => g(`<path d="M-80,0 q-6,-50 40,-60 q50,-14 90,20 q20,26 10,40z" fill="#B7BCC4" stroke="${C.ink}" stroke-width="4"/><path d="M-40,-40 q20,-10 40,-4" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/>`, x, y, k);
   const leaves0 = (x, y) => `<g transform="translate(${x},${y})">${[[-40, 0, -20, "#F2A541"], [-10, -6, 30, "#E8735A"], [22, 2, -40, "#F7C948"], [46, -4, 20, "#9ED46B"], [6, 8, 70, "#F2A541"]].map(([a, b, r, c]) => `<ellipse cx="${a}" cy="${b}" rx="22" ry="11" fill="${c}" stroke="${C.ink}" stroke-width="2.5" transform="rotate(${r} ${a} ${b})"/>`).join("")}</g>`;
-  const leaves = (...a) => anim("twinkle2", leaves0(...a));
+  const leaves = (...a) => anim("twinkle", leaves0(...a));
   const gift = (x, y, k = 1) => g(`<rect x="-30" y="-50" width="60" height="50" rx="5" fill="#7CC8F5" stroke="${C.ink}" stroke-width="3.5"/><rect x="-36" y="-62" width="72" height="16" rx="4" fill="#4BA3E3" stroke="${C.ink}" stroke-width="3.5"/><rect x="-6" y="-62" width="12" height="62" fill="#FF6B8B"/><path d="M0,-62 q-24,-24 -26,-4z M0,-62 q24,-24 26,-4z" fill="#FF6B8B" stroke="${C.ink}" stroke-width="3"/>`, x, y, k);
   const rainbow = () => `<path d="M120,300 a280,240 0 0 1 560,0" fill="none" stroke="#FF8A8A" stroke-width="16"/><path d="M136,300 a264,226 0 0 1 528,0" fill="none" stroke="#FFC46B" stroke-width="16"/><path d="M152,300 a248,212 0 0 1 496,0" fill="none" stroke="#FFF07A" stroke-width="16"/><path d="M168,300 a232,198 0 0 1 464,0" fill="none" stroke="#8FD88F" stroke-width="16"/><path d="M184,300 a216,184 0 0 1 432,0" fill="none" stroke="#7CC8F5" stroke-width="16"/>`;
   const room = () => `<rect width="800" height="450" fill="#FFF1DC"/><rect y="330" width="800" height="120" fill="#E7C49A"/><path d="M0,330 h800" stroke="${C.ink}" stroke-width="3"/><g transform="translate(600,70)"><rect x="-80" y="0" width="160" height="120" rx="8" fill="#BFE6FF" stroke="${C.ink}" stroke-width="4"/><path d="M0,0 v120 M-80,60 h160" stroke="${C.ink}" stroke-width="3"/>${cloud(-20, 40, 0.4)}</g>`;
   const LILY = { hair: "#6B4226", dress: "#FF8FB1", bow: "#FF6B8B" }, ANNA = { hair: "#F2B33D", dress: "#7CC8F5", pig: true };
+
+  // ---------- extra props for the sentence-by-sentence storyboard (story 2 theater) ----------
+  const txt = (x, y, s, size = 30, fill = "#7A869A") => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="800" fill="${fill}" font-family="Arial Rounded MT Bold,Arial,sans-serif">${s}</text>`;
+  const zoom = (inner, cx, cy, k) => `<rect width="800" height="450" fill="${C.grass}"/>` + g(inner, 400 - cx * k, 225 - cy * k, k);
+  const hammer = (x, y, k = 1) => g(anim("hammer", `<rect x="-5" y="-70" width="10" height="70" rx="4" fill="#B9783A" stroke="${C.ink}" stroke-width="3"/><rect x="-26" y="-92" width="52" height="28" rx="6" fill="#9AA3AF" stroke="${C.ink}" stroke-width="3.5"/>`, 0), x, y, k);
+  const warn = (x, y, k = 1) => g(anim("pop", `<path d="M0,-70 L62,40 H-62Z" fill="#FFD43B" stroke="${C.ink}" stroke-width="6" stroke-linejoin="round"/><rect x="-6" y="-34" width="12" height="42" rx="6" fill="${C.ink}"/><circle cx="0" cy="24" r="7" fill="${C.ink}"/>`, 0), x, y, k);
+  const bulb = (x, y, k = 1) => g(anim("twinkle", `<circle cx="0" cy="0" r="30" fill="#FFE066" stroke="#F2B21B" stroke-width="5"/><rect x="-13" y="26" width="26" height="18" rx="5" fill="#9AA3AF" stroke="${C.ink}" stroke-width="3"/><path d="M-8,-4 q8,-14 16,0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>${[0, 45, 90, 135, 180].map(a => `<rect x="-3" y="-56" width="6" height="14" rx="3" fill="#FFC93C" transform="rotate(${a - 90})"/>`).join("")}`, 0), x, y, k);
+  const xmark = (x, y, k = 1) => g(anim("pop", `<path d="M-28,-28 L28,28 M28,-28 L-28,28" stroke="#E5484D" stroke-width="14" stroke-linecap="round"/>`, 0), x, y, k);
+  const ribbon = (s, w = 300) => `<g transform="translate(24,20)"><rect width="${w}" height="52" rx="16" fill="#FFF7E6" stroke="${C.ink}" stroke-width="3.5"/>${txt(w / 2, 36, s, 26, C.ink)}</g>`;
+  const leafBoat = (x, y) => `<g transform="translate(${x},${y})">${anim("rush", `<ellipse cx="0" cy="0" rx="26" ry="11" fill="#7CC06A" stroke="${C.ink}" stroke-width="3" transform="rotate(20)"/><path d="M-20,-7 L20,7" stroke="#3F8F3A" stroke-width="3"/>`, 0)}</g>`;
+  const whoosh = (x, y) => `<g transform="translate(${x},${y})" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".95">${[0, 1, 2].map(i => anim("flow fast", `<path d="M${i * 22},${i * 30} q30,-14 60,0 t60,0"/>`, i * 0.25)).join("")}</g>`;
+  const dust = (x, y) => `<g transform="translate(${x},${y})" fill="#E9DFCF" stroke="${C.ink}" stroke-width="2.5">${anim("twinkle", `<circle cx="0" cy="0" r="12"/><circle cx="20" cy="-8" r="9"/><circle cx="36" cy="2" r="7"/>`, 0)}</g>`;
+  const lookLine = (x1, y1, x2, y2) => `<path d="M${x1},${y1} L${x2},${y2}" stroke="${C.ink}" stroke-width="3.5" stroke-dasharray="4 12" stroke-linecap="round" opacity=".6"/>`;
+  const tied = (x, y, k = 1) => g(`<circle cx="0" cy="0" r="92" fill="#fff" stroke="${C.ink}" stroke-width="4"/>${log(0, -22, 140, 0)}${log(0, 20, 140, 0)}<path d="M-34,-44 q14,44 0,88 M-18,-44 q14,44 0,88 M26,-44 q14,44 0,88 M42,-44 q14,44 0,88" stroke="#3F8F3A" stroke-width="7" fill="none" stroke-linecap="round"/><ellipse cx="4" cy="-52" rx="13" ry="7" fill="#6CC060" stroke="#3F8F3A" stroke-width="2.5" transform="rotate(-25 4 -52)"/>`, x, y, k);
 
   const SCENES = {
     // ---------- Story 1: The Little Wooden Bird ----------
@@ -297,6 +311,36 @@
     "2-9": () => base("forest") + tree(110, 320) + tree(680, 310, 0.95) + bush(520, 360) + `<g transform="translate(560,400)"><path d="M0,0 l10,-24 l10,24z" fill="#9AA3AF" stroke="${C.ink}" stroke-width="3"/></g>` + g(bear("hurt", { sit: true, hurt: true }), 360, 430, 0.95) + bubble(530, 180, "Ouch!", 140),
     "2-10": () => base("forest") + sun(90, 80) + tree(700, 320, 0.85) + g(bear("smile", { sit: true, hurt: true }), 230, 430, 0.85) + g(rabbit("happy"), 470, 420, 0.9) + g(fox("happy"), 600, 425, 0.9) + basket(410, 430, 0.95) + heart(330, 150, 1) + heart(380, 120, 0.7),
     "2-11": () => base("forest") + sun(700, 80) + `<path d="M120,300 a280,240 0 0 1 560,0" fill="none" stroke="#FF8A8A" stroke-width="16"/><path d="M136,300 a264,226 0 0 1 528,0" fill="none" stroke="#FFC46B" stroke-width="16"/><path d="M152,300 a248,212 0 0 1 496,0" fill="none" stroke="#FFF07A" stroke-width="16"/><path d="M168,300 a232,198 0 0 1 464,0" fill="none" stroke="#8FD88F" stroke-width="16"/><path d="M184,300 a216,184 0 0 1 432,0" fill="none" stroke="#7CC8F5" stroke-width="16"/>` + g(rabbit("happy", { arms: "up" }), 270, 425, 0.95) + g(bear("happy", { arms: "hug" }), 400, 430, 0.95) + g(fox("happy", { arms: "up" }), 530, 425, 0.95) + heart(400, 110, 1.5) + spark(220, 160) + spark(590, 160),
+    // ---------- Story 2 storyboard: one frame for each sentence (used by the theater) ----------
+    "2s-01": () => base("forest") + sun(700, 80) + tree(110, 330) + tree(640, 320, 0.9) + tree(330, 300, 0.7) + bush(540, 345) + flower(200, 385) + flower(560, 400, "#B48CF2") + flower(300, 410, "#FFD95A") + g(bear("happy", { arms: "wave" }), 400, 425, 1) + spark(250, 150) + spark(570, 180, 0.8),
+    "2s-02": () => base("forest") + tree(700, 325, 0.9) + bush(110, 350) + g(bear("smile", { arms: "up" }), 290, 430, 1.08) + spark(170, 190, 0.9) + spark(410, 190, 0.9) + txt(290, 70, "big &amp; strong", 34, "#E07A1F") + thinkCloud(560, 170, txt(20, 6, "friends?", 30)),
+    "2s-03": () => SCENES["2-1"](),
+    "2s-04": () => base("river") + bridge("broken") + sun(110, 90) + tree(730, 320, 0.8) + g(bear("smile"), 140, 430, 0.85) + bubble(215, 170, "Oh!", 96) + g(rabbit("worried"), 660, 415, 0.85),
+    "2s-05": () => base("river") + bridge("broken") + g(rabbit("sad"), 400, 448, 1.9) + sweat(545, 205) + sweat(250, 215) + txt(610, 150, "sniff…", 34),
+    "2s-06": () => SCENES["2-3"](),
+    "2s-07": () => base("river") + bridge("broken") + house(690, 318, 0.72) + heart(690, 180, 0.9) + g(rabbit("sad"), 170, 420, 1) + thinkCloud(270, 140, house(20, 26, 0.4)) + xmark(432, 312, 1.1),
+    "2s-08": () => zoom(base("river") + bridge("broken"), 430, 330, 1.85) + `<path d="M378,118 l22,34 l-26,14 l28,38" stroke="${C.ink}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` + txt(430, 92, "Broken!", 50, "#C8414E") + spark(520, 150, 0.9),
+    "2s-09": () => base("river") + bridge("broken") + tree(730, 320, 0.8) + g(rabbit("worried"), 80, 420, 0.7) + g(bear("worried"), 210, 430, 0.95) + lookLine(262, 262, 420, 330) + bubble(300, 150, "Hmm…", 140),
+    "2s-10": () => zoom(base("riverFast"), 435, 330, 1.75) + whoosh(250, 200) + whoosh(420, 290) + leafBoat(380, 250) + txt(400, 90, "Whoosh!", 54, "#1C7ED6"),
+    "2s-11": () => base("riverFast") + bridge("broken") + warn(430, 245, 1.15) + g(bear("worried"), 80, 430, 0.7) + g(rabbit("worried"), 205, 420, 0.95) + bubble(250, 205, "Oh no!", 150),
+    "2s-12": () => base("river") + bridge("broken") + g(rabbit("smile"), 95, 420, 0.7) + g(bear("happy", { arms: "up" }), 235, 430, 0.95) + bulb(235, 150, 1.05) + bubble(560, 150, "I will help!", 230),
+    "2s-13": () => base("river") + bridge("broken") + tree(95, 335, 1.05) + log(170, 404, 110, 6) + log(150, 384, 96, -5) + anim("carry", g(bear("smile", { arms: "up" }) + log(0, -270, 170, -4) + log(0, -238, 150, 3), 215, 430, 0.8), 0),
+    "2s-14": () => base("river") + bridge("broken") + log(432, 338, 150, 0) + g(bear("smile", { arms: "wave" }), 205, 430, 0.85) + hammer(282, 292, 0.95) + txt(400, 268, "Bang!", 38, "#E07A1F") + spark(350, 300, 0.7) + log(640, 415, 110, 8),
+    "2s-15": () => SCENES["2-5"](),
+    "2s-16": () => base("river") + bridge("broken") + log(432, 338, 150, 0) + g(bear("tired", { sweat: true }), 160, 430, 0.85) + `<g class="inR">` + g(fox("happy", { arms: "up" }), 650, 430, 0.98) + bubble(640, 195, "Hi!", 96) + `</g>`,
+    "2s-17": () => SCENES["2-6"](),
+    "2s-18": () => base("river") + bridge("fixed") + g(bear("happy"), 130, 430, 0.75) + g(fox("happy", { arms: "up" }) + vine(-58, -40, 0.6), 665, 430, 0.9) + vine(520, 332, 0.8) + vine(345, 336, 0.75) + tied(400, 150, 1),
+    "2s-19": () => base("river") + bridge("fixed") + sun(700, 80) + g(bear("happy", { arms: "up" }), 150, 430, 0.85) + g(fox("happy", { arms: "up" }), 665, 430, 0.9) + txt(430, 205, "Ta-da!", 54, "#E07A1F") + spark(330, 285) + spark(535, 285) + spark(430, 130, 1.3),
+    "2s-20": () => base("river") + bridge("fixed") + house(705, 318, 0.72) + heart(705, 178, 0.9) + g(bear("happy", { arms: "wave" }), 105, 432, 0.68) + g(fox("happy"), 215, 434, 0.66) + `<g class="walkx">` + g(rabbit("smile"), 400, 334, 0.72) + `</g>`,
+    "2s-21": () => base("river") + bridge("fixed") + house(705, 318, 0.72) + g(bear("happy"), 110, 432, 0.72) + g(fox("happy"), 235, 434, 0.72) + g(rabbit("happy", { arms: "up" }), 612, 425, 1.02) + bubble(560, 150, "Thank you!", 220) + heart(690, 150, 0.8),
+    "2s-22": () => base("forest") + sun(700, 80) + g(bear("happy", { arms: "up" }), 400, 478, 1.4) + heart(215, 150, 1.4) + heart(590, 190, 1.1) + heart(640, 300, 0.8) + spark(160, 270, 0.9),
+    "2s-23": () => SCENES["2-8"](),
+    "2s-24": () => SCENES["2-9"]() + ribbon("A few days later…", 290),
+    "2s-25": () => base("forest") + house(690, 322, 0.72) + tree(90, 320, 0.9) + `<path d="M395,395 Q520,340 640,322" stroke="${C.ink}" stroke-width="4" stroke-dasharray="5 13" fill="none" stroke-linecap="round" opacity=".65"/>` + xmark(520, 352, 0.8) + g(bear("sad", { sit: true, hurt: true }), 290, 432, 0.95) + basket(470, 436, 0.62),
+    "2s-26": () => base("forest") + tree(95, 320, 0.9) + g(bear("smile", { sit: true, hurt: true }), 215, 432, 0.85) + `<g class="inR">` + dust(700, 425) + g(rabbit("happy", { arms: "up" }), 490, 422, 0.95) + g(fox("happy", { arms: "up" }), 625, 428, 0.92) + bubble(560, 150, "We can help!", 250) + `</g>`,
+    "2s-27": () => SCENES["2-10"](),
+    "2s-28": () => base("forest") + sun(700, 80) + g(rabbit("happy"), 190, 430, 0.92) + g(fox("happy"), 615, 432, 0.92) + g(bear("happy", { sit: true, hurt: true, arms: "up" }), 400, 445, 1.2) + heart(300, 120, 1.1) + heart(505, 110, 1.3) + heart(400, 70, 0.9),
+    "2s-29": () => SCENES["2-11"](),
     // ---------- covers for the other two stories ----------
     "1-cover": () => base("forest") + sun(700, 80) + tree(120, 330) + tree(680, 320, 0.8) + flower(260, 410) + flower(540, 410, "#B48CF2") +
       g(`<ellipse cx="0" cy="0" rx="62" ry="44" fill="#D9A06A" stroke="${C.ink}" stroke-width="4"/><path d="M-10,-6 q40,-40 70,-6 q-30,20 -70,6z" fill="#B97A45" stroke="${C.ink}" stroke-width="4"/><circle cx="-38" cy="-40" r="34" fill="#D9A06A" stroke="${C.ink}" stroke-width="4"/><path d="M-70,-44 l-24,8 l24,8z" fill="#F7B733" stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"/><circle cx="-46" cy="-48" r="6" fill="${C.ink}"/><circle cx="-44" cy="-50" r="2.2" fill="#fff"/><ellipse cx="-30" cy="-30" rx="7" ry="4.5" fill="#FF9AA8"/><path d="M50,-10 l38,-20 l-6,26z" fill="#B97A45" stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"/><path d="M-6,44 v22 M14,44 v22" stroke="${C.ink}" stroke-width="5" stroke-linecap="round"/>`, 400, 300, 1.2) +
@@ -353,14 +397,59 @@
 @keyframes swing{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
 @keyframes pop{0%,100%{transform:scale(1)}50%{transform:scale(1.06) translateY(-4px)}}
 @keyframes flow{from{transform:translateX(-14px);opacity:.2}50%{opacity:1}to{transform:translateX(18px);opacity:.2}}
+.hammer{transform-origin:50% 100%;animation-name:hammer;animation-duration:.45s;animation-direction:alternate}
+.rush{animation-name:rush;animation-duration:1.3s;animation-timing-function:linear}
+.carry{transform-origin:50% 100%;animation-name:carry;animation-duration:2.6s;animation-direction:alternate}
+.walkx{animation:walkx 6.5s linear infinite}
+.inR{animation:inR 1.3s cubic-bezier(.2,.8,.3,1) both}
+@keyframes hammer{from{transform:rotate(-28deg)}to{transform:rotate(26deg)}}
+@keyframes rush{from{transform:translate(-90px,-50px)}to{transform:translate(110px,70px)}}
+@keyframes carry{from{transform:translateX(0) rotate(-1deg)}to{transform:translateX(46px) rotate(1deg)}}
+@keyframes walkx{0%{transform:translateX(-95px)}80%,100%{transform:translateX(150px)}}
+@keyframes inR{from{transform:translateX(260px)}to{transform:none}}
+.coach .cbeak-l{transform:translateY(calc(var(--m,0) * 1.5px))}
+.coach .cmouth{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(calc(.2 + var(--m,0) * .22))}
+.coach .cear{opacity:0;transition:opacity .2s}
+.coach.listen .cear{opacity:1;animation:earpulse .9s ease-in-out infinite}
+.coach .cbody{transform-box:fill-box;transform-origin:50% 100%;animation:bob 2.6s ease-in-out infinite}
+.coach.cheer .cbody{animation:hop 1s ease-in-out infinite}
+.coach .cwing{transform-box:fill-box;transition:transform .25s}
+.coach.cheer .cwing.l{transform-origin:100% 0;transform:rotate(55deg)}
+.coach.cheer .cwing.r{transform-origin:0 0;transform:rotate(-55deg)}
+.coach.listen .cwing.r{transform-origin:0 0;transform:rotate(-70deg) translateY(-8px)}
+@keyframes earpulse{50%{opacity:.35}}
 .pbtn .an{animation-play-state:paused}
-@media (prefers-reduced-motion:reduce){.an{animation:none!important}}`;
+@media (prefers-reduced-motion:reduce){.an,.walkx,.inR,.coach .cbody{animation:none!important}}`;
     document.head.appendChild(st);
   })();
   window.SCENE_GROUP = {
     "1-1": "a", "1-2": "b", "1-3": "b", "1-4": "c", "1-5": "d", "1-6": "d", "1-7": "e", "1-8": "f", "1-9": "f", "1-10": "f",
     "2-1": "a", "2-2": "b", "2-3": "b", "2-4": "b", "2-5": "c", "2-6": "d", "2-7": "e", "2-8": "f", "2-11": "f", "2-9": "g", "2-10": "h",
     "3-1": "a", "3-2": "b", "3-3": "b", "3-4": "b", "3-5": "c", "3-6": "c", "3-7": "d", "3-8": "d", "3-9": "d", "3-10": "e", "3-11": "f", "3-12": "f", "3-13": "f",
+  };
+  // ---------- virtual reading coach (original owl character with a headset; beak follows the narration) ----------
+  window.drawCoach = function () {
+    const P = "#8B6FE8", P2 = "#6F52D6", B = "#F1EAFF";
+    return `<svg class="coach" viewBox="0 0 200 210" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<ellipse cx="100" cy="200" rx="62" ry="8" fill="#000" opacity=".13"/>
+<g class="cbody">
+<path class="cwing l" d="M38,112 q-26,34 -6,70 q26,-18 26,-52z" fill="${P2}" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/>
+<path class="cwing r" d="M162,112 q26,34 6,70 q-26,-18 -26,-52z" fill="${P2}" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/>
+<path d="M44,58 l-8,-34 l34,18z M156,58 l8,-34 l-34,18z" fill="${P}" stroke="${C.ink}" stroke-width="4" stroke-linejoin="round"/>
+<ellipse cx="100" cy="118" rx="66" ry="78" fill="${P}" stroke="${C.ink}" stroke-width="4"/>
+<ellipse cx="100" cy="146" rx="40" ry="44" fill="${B}"/>
+<path d="M82,150 q6,8 12,0 M106,150 q6,8 12,0 M94,168 q6,8 12,0" stroke="${P}" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<circle cx="72" cy="92" r="28" fill="#fff" stroke="${C.ink}" stroke-width="4"/><circle cx="128" cy="92" r="28" fill="#fff" stroke="${C.ink}" stroke-width="4"/>
+<g class="an blink" style="animation-delay:-1.3s"><circle cx="76" cy="94" r="12" fill="${C.ink}"/><circle cx="124" cy="94" r="12" fill="${C.ink}"/><circle cx="80" cy="89" r="4.5" fill="#fff"/><circle cx="128" cy="89" r="4.5" fill="#fff"/></g>
+<ellipse cx="52" cy="122" rx="10" ry="6" fill="#FF9AA8" opacity=".8"/><ellipse cx="148" cy="122" rx="10" ry="6" fill="#FF9AA8" opacity=".8"/>
+<ellipse class="cmouth" cx="100" cy="124" rx="9" ry="7" fill="#7A2E3B"/>
+<path class="cbeak-l" d="M88,122 h24 l-12,13z" fill="#F29D1D" stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M86,112 h28 l-14,15z" fill="#FFC93C" stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M36,84 a64,64 0 0 1 128,0" fill="none" stroke="${C.ink}" stroke-width="7" stroke-linecap="round"/>
+<rect x="24" y="78" width="18" height="34" rx="8" fill="#FF8A3D" stroke="${C.ink}" stroke-width="4"/><rect x="158" y="78" width="18" height="34" rx="8" fill="#FF8A3D" stroke="${C.ink}" stroke-width="4"/>
+<path d="M33,110 q4,34 44,30" fill="none" stroke="${C.ink}" stroke-width="5" stroke-linecap="round"/><circle cx="80" cy="139" r="7" fill="#FF8A3D" stroke="${C.ink}" stroke-width="3.5"/>
+<g class="cear" fill="none" stroke="#FF8A3D" stroke-width="5" stroke-linecap="round"><path d="M184,80 q10,15 0,30"/><path d="M193,70 q18,25 0,50"/></g>
+</g></svg>`;
   };
   window.drawScene = function (id) {
     const f = SCENES[id];
