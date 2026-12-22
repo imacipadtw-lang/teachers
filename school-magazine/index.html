@@ -89,7 +89,17 @@ button{font:inherit;cursor:pointer}
 .rules .go{margin-left:auto;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--g1);color:var(--g7);font-weight:900;transition:transform .25s,background .25s}
 .rules:hover .go{transform:translateX(4px);background:var(--g2)}
 .gbox .rl{display:inline-block;margin-top:14px;font-size:14px;color:var(--g7);font-weight:700;text-decoration:none;border-bottom:1px dashed var(--g4)}
-@media (prefers-reduced-motion:reduce){.rules,.rules .doc,.rules .go,.rules .doc::before{transition:none}.rules .stamp{animation:none}}
+.rules.cloud[hidden]{display:none}
+.rules.cloud{background:linear-gradient(135deg,#f3f8ff,#fff 60%)}
+.rules.cloud .stamp{background:#3d7bc4;box-shadow:0 3px 8px rgba(61,123,196,.35)}
+.rules .fold{width:50px;height:40px;flex:none;position:relative;margin-top:8px;background:#7fb0e6;border-radius:3px 6px 6px 6px;
+  box-shadow:inset 0 -12px 0 rgba(40,90,150,.18);transition:transform .25s}
+.rules .fold::before{content:"";position:absolute;top:-8px;left:0;width:22px;height:10px;background:#5f97d6;border-radius:5px 7px 0 0}
+.rules .fold::after{content:"⬇";position:absolute;inset:6px 0 0;display:grid;place-items:center;color:#fff;font-size:17px;font-weight:900}
+.rules.cloud:hover .fold{transform:translateY(-3px) rotate(4deg)}
+.rules.cloud .t b{color:#2a5d99}
+.rules.cloud .go{background:#e3eefb;color:#2a5d99}
+@media (prefers-reduced-motion:reduce){.rules,.rules .doc,.rules .go,.rules .doc::before,.rules .fold{transition:none}.rules .stamp{animation:none}}
 
 /* ---------- layout ---------- */
 main{margin-top:-86px;position:relative;z-index:2;padding-bottom:40px}
@@ -402,6 +412,12 @@ footer{text-align:center;color:var(--ink2);font-size:13px;padding:10px 0 34px}
       <span class="t"><b>徵稿辦法</b><small>各版內容・字數・張數・檔名規則<br>一份看懂，可下載列印</small></span>
       <span class="go" aria-hidden="true">→</span>
     </a>
+    <a class="rules cloud" id="cloud-link" href="#" target="_blank" rel="noopener" hidden>
+      <span class="stamp">廠商用</span>
+      <span class="fold" aria-hidden="true"></span>
+      <span class="t"><b>雲端檔案・一次下載</b><small>依版面分好資料夾、檔名標好班級<br>資料夾按右鍵「下載」打包成 zip</small></span>
+      <span class="go" aria-hidden="true">→</span>
+    </a>
     </div>
   </div>
   <svg class="mtn" viewBox="0 0 1200 150" preserveAspectRatio="none" aria-hidden="true">
@@ -604,10 +620,10 @@ function post(body){
 }
 var api = {
   status: function(){
-    if (!LIVE){ fillTeachers(MOCK_T); return Promise.resolve(mock); }
+    if (!LIVE){ fillTeachers(MOCK_T); showCloud('https://drive.google.com/drive/my-drive'); return Promise.resolve(mock); }
     return fetch(GAS_URL + '?action=status&pass=' + encodeURIComponent(PASS))
       .then(function(r){ return r.json(); })
-      .then(function(j){ if (!j.ok) throw new Error(j.error); if (j.teachers) fillTeachers(j.teachers); return j.status; });
+      .then(function(j){ if (!j.ok) throw new Error(j.error); if (j.teachers) fillTeachers(j.teachers); if (j.folder) showCloud(j.folder); return j.status; });
   },
   list: function(meta){
     if (!LIVE) return Promise.resolve((mockF[meta.unit+'|'+meta.item] || []).slice().reverse());
@@ -1592,6 +1608,13 @@ function celebrate(t, u, it, n){
 }
 $('m-ok').onclick = function(){ $('modal').classList.remove('show'); };
 
+
+/* ===== 雲端檔案（登入後才拿到網址，網址不寫在網頁原始碼裡） ===== */
+function showCloud(url){
+  if (!/^https:\/\/drive\.google\.com\//.test(url || '')) return;
+  var a = $('cloud-link'); if (!a) return;
+  a.href = url; a.hidden = false;
+}
 
 /* ===== 密碼 ===== */
 function unlock(p, silent){
