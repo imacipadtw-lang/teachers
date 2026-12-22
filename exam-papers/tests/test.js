@@ -3,7 +3,7 @@
 const path = require('path'), fs = require('fs');
 const { chromium } = require('playwright');
 const { start } = require('./server.js');
-const { PASSWORD } = require('./harness.js');
+const { PASSWORD, pwFor } = require('./harness.js');
 
 let pass = 0, fail = 0; const failed = [];
 function check(name, cond, detail) {
@@ -14,31 +14,65 @@ function check(name, cond, detail) {
 const S = start({ site: 8801, api: 8802, echo: 8803 });
 let browser;
 const allErrors = [];
+const NAMES = ['王曉明', '李大華', '陳小美', '林志豪', '張雅婷', '黃建國'];      // 假名單上的六位老師
+const NAME_RE = new RegExp(NAMES.join('|'));
+const TABS = ['設定', '命審題名單', '進度總表', '繳交紀錄', '印製備註', '老師登入'];
+const STEP1 = '▶共用密碼 ·選姓名 ·個人密碼';
 
 async function open(opt) {
   opt = opt || {};
   const ctx = await browser.newContext({ viewport: opt.viewport || { width: 1280, height: 900 }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
   const page = await ctx.newPage();
-  page.errors = [];
+  page.errors = []; page.posts = []; page.bodies = [];
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR|ERR_/.test(m.text())) page.errors.push(m.text()); });
   page.on('pageerror', e => page.errors.push('PAGEERROR ' + e.message));
+  page.on('request', r => { if (r.method() === 'POST') page.posts.push(r.postData() || ''); });               // 網頁送出去的每一個請求
+  page.on('response', r => { if (/\/macros\/echo/.test(r.url())) r.text().then(t => page.bodies.push(t), () => { }); });   // 後端回給網頁的每一份資料
   page.done = async () => { allErrors.push(...page.errors); await ctx.close(); };
   await page.goto(S.url);
   await page.waitForFunction(() => document.getElementById('loginVer').textContent !== '');
   return page;
 }
+/* 第一步：全校共用的密碼 */
 async function login(page, pw) {
   await page.fill('#pw', pw === undefined ? PASSWORD : pw);
   await page.click('#loginBtn');
 }
-async function enterAs(name, opt) {
-  const page = await open(opt);
-  await login(page);
-  await page.waitForSelector('#whoDlg[open]');
+/* 第二步：點選姓名 */
+async function pick(page, name) {
+  await page.waitForSelector('#whoStep:not([hidden])');
   await page.click(`#names button:has-text("${name}")`);
-  await page.waitForSelector('#whoDlg:not([open])', { state: 'attached' });
-  return page;
+  await page.waitForSelector('#mineForm:not([hidden])');
 }
+/* 第三步：個人密碼（畫面是「設定」時兩格都填），送出後等到有結果 */
+async function typeMine(page, pw, again) {
+  await page.fill('#mine1', pw);
+  if (await page.isVisible('#mine2')) await page.fill('#mine2', again === undefined ? pw : again);
+  await page.click('#mineBtn');
+  await page.waitForFunction(() => { const g = id => document.getElementById(id); return !g('app').hidden || g('mineForm').hidden || !g('mineBtn').disabled; }, null, { timeout: 9000 });
+}
+async function signIn(page, name, pw) {
+  await login(page); await pick(page, name);
+  await typeMine(page, pw === undefined ? pwFor(name) : pw);
+  await page.waitForSelector('#app:not([hidden])');
+}
+async function enterAs(name, opt) { const page = await open(opt); await signIn(page, name); return page; }
+const steps = page => page.$$eval('.steps li', ls => ls.map(l => (l.getAttribute('aria-current') ? '▶' : l.classList.contains('done') ? '✓' : '·') + l.querySelector('span').textContent).join(' '));
+const mineForm = page => page.evaluate(() => {
+  const g = id => document.getElementById(id);
+  return { title: g('mineTitle').textContent, lead: g('mineLead').textContent, label: g('mine1Label').textContent, two: !g('mine2Box').hidden, btn: g('mineBtn').textContent, ac: g('mine1').getAttribute('autocomplete'), user: g('mineUser').value, hint: g('mineHint').textContent, err: g('mineErr').textContent, focus: document.activeElement.id };
+});
+const kept = page => page.evaluate(() => ({ s: Object.assign({}, sessionStorage), l: Object.assign({}, localStorage), cookie: document.cookie }));
+const empty = page => page.evaluate(() => ['authorGrid', 'reviewGrid', 'people', 'matrix', 'matrixHead', 'names', 'whoName', 'mineTitle'].every(id => document.getElementById(id).textContent === '') && document.getElementById('toast').hidden);
+const calls = fn => S.log.filter(l => l.fn === fn).length;
+const pickLeft = page => page.evaluate(() => { const f = document.getElementById('filePick'); return f.files.length + '|' + f.value; });   // 隱藏的選檔欄位裡留著幾個檔案｜檔名
+const acct = name => S.be.sheet('老師登入').find(r => r[0] === name) || [];
+const allCells = () => TABS.map(t => JSON.stringify(S.be.sheet(t) || [])).join('\n');
+async function bodies(page, from) {            // 等回覆都讀完，再回傳（from＝從第幾份開始）
+  for (let i = 0; i < 40 && page.bodies.length < page.posts.length; i++) await page.waitForTimeout(25);
+  return page.bodies.slice(from || 0);
+}
+const resetPw = name => { S.be.env.promptAnswer = { button: 'OK', text: name }; S.be.ctx.resetTeacherPassword(); };
 const toastText = page => page.evaluate(() => { const t = document.getElementById('toast'); return t.hidden ? '' : t.textContent; });
 async function waitToast(page, re) {
   await page.waitForFunction(src => { const t = document.getElementById('toast'); return !t.hidden && new RegExp(src).test(t.textContent); }, re.source, { timeout: 8000 });
@@ -57,6 +91,7 @@ async function drop(page, cardText, files) {
   }, { cardText, files });
 }
 const rowText = (page, key) => page.evaluate(k => { const e = document.querySelector(`[data-key="${k}"]`); return e ? e.closest('li').textContent : null; }, key);
+const cards = (page, grid) => page.$$eval(`#${grid} .paper h3`, hs => hs.map(h => h.textContent.replace(/\s/g, '')).join());
 const group = async (name, fn) => { console.log('• ' + name); try { await fn(); } catch (e) { check(name + '（執行中斷）', false, String(e && e.stack || e).split('\n').slice(0, 14).join(' | ')); } };
 
 (async () => {
@@ -75,55 +110,223 @@ const group = async (name, fn) => { console.log('• ' + name); try { await fn()
     S.config = 'ok';
   });
 
-  await group('登入', async () => {
+  await group('登入第一步：全校共用的密碼', async () => {
     S.reset();
     const page = await open();
     check('登入頁顯示學校與版本', /測試國民小學・教務組/.test(await page.textContent('#loginSub')) && /版本 \d{4}\.\d{2}\.\d{2}/.test(await page.textContent('#loginVer')));
-    check('登入頁沒有任何老師姓名', !/王曉明|李大華|陳小美|林志豪|張雅婷|黃建國/.test(await page.content()));
+    check('登入頁沒有任何老師姓名', !NAME_RE.test(await page.content()));
+    check('標示三個步驟，現在在第一步', await steps(page) === STEP1, await steps(page));
     await login(page, 'wrong');
     await page.waitForFunction(() => document.getElementById('loginErr').textContent !== '');
-    check('密碼錯誤有說明', /密碼不正確/.test(await page.textContent('#loginErr')) && await page.isVisible('#login'));
+    check('共用密碼錯誤有說明，停在第一步', /密碼不正確/.test(await page.textContent('#loginErr')) && await page.isVisible('#loginForm') && !(await page.isVisible('#whoStep')) && !(await page.isVisible('#app')));
     await page.click('#pwToggle');
     check('可以顯示密碼', await page.getAttribute('#pw', 'type') === 'text' && await page.textContent('#pwToggle') === '隱藏');
     S.log.length = 0;
-    await login(page, 'ＴＥＳＴ １２３４');
-    await page.waitForSelector('#whoDlg[open]');
-    check('全形、沒有連接號的密碼也能登入', await page.isVisible('#app'));
+    await page.fill('#pw', 'ＴＥＳＴ １２３４'); await page.press('#pw', 'Enter');
+    await page.waitForSelector('#whoStep:not([hidden])');
+    check('全形、沒有連接號的共用密碼也能通過（按 Enter 送出），進到「選姓名」', await steps(page) === '✓共用密碼 ▶選姓名 ·個人密碼' && !(await page.isVisible('#loginForm')), await steps(page));
+    check('已完成的步驟有文字說明（不是只靠顏色）', await page.$eval('#st-pw .sr', e => e.textContent) === '（已完成）' && await page.$eval('#st-who .sr', e => e.textContent) === '');
+    check('只通過共用密碼：還看不到任何繳交畫面', !(await page.isVisible('#app')) && await page.evaluate(() => ['authorGrid', 'reviewGrid', 'people', 'matrix'].every(id => document.getElementById(id).textContent === '')));
+    const k = await kept(page);
+    check('只通過共用密碼：瀏覽器還沒有存任何登入憑證', Object.keys(k.s).length === 0 && Object.keys(k.l).length === 0 && k.cookie === '', k);
+    const got = (await bodies(page)).pop() || '';
+    check('只通過共用密碼：後端只給姓名與份數，沒有命審題對照、繳交狀態與登入憑證', /"names"/.test(got) && /"lobby"/.test(got) && !/"config"|"status"|"papers"|"token"|"files"|"notes"/.test(got), got.slice(0, 300));
+    check('共用密碼送出後，欄位清空並改回不顯示', await page.inputValue('#pw') === '' && await page.getAttribute('#pw', 'type') === 'password' && await page.textContent('#pwToggle') === '顯示');
     const post = S.log.find(l => l.method === 'POST'), get = S.log.find(l => l.method === 'GET');
     check('用 text/plain 的 POST（不需要預檢請求）', post && /^text\/plain/.test(post.type) && post.origin === 'http://127.0.0.1:8801' && !S.log.some(l => l.method === 'OPTIONS'), S.log);
     check('像 Google 一樣轉址到另一個網域後拿到結果', !!get && get.origin === 'null', S.log);
     check('密碼不在網址裡', S.log.every(l => !/test|1234/i.test(l.url)), S.log.map(l => l.url));
     const names = await page.$$eval('#names button', bs => bs.map(b => b.firstChild.textContent));
-    check('列出名單上的六位老師（照名單順序）', names.join() === '王曉明,李大華,陳小美,林志豪,張雅婷,黃建國', names);
+    check('列出名單上的六位老師（照名單順序）', names.join() === NAMES.join(), names);
     check('每位老師下面寫命題、審題幾份', (await page.textContent('#names button:has-text("陳小美")')).replace(/\s/g, '') === '陳小美命題2份審題1份');
-    await page.keyboard.press('Escape');
-    check('還沒選老師時不能用 Esc 關掉', await page.isVisible('#whoDlg[open]'));
+    check('焦點移到「請問您是哪一位老師？」', await page.evaluate(() => document.activeElement.id) === 'whoTitle' && await page.textContent('#whoTitle') === '請問您是哪一位老師？');
+    await page.click('#whoCancel');
+    check('「取消，回到第一步」：回到共用密碼，畫面上不留姓名', await steps(page) === STEP1 && await page.isVisible('#loginForm') && !NAME_RE.test(await page.content()) && await page.evaluate(() => document.activeElement.id) === 'pw');
+    await login(page); await page.waitForSelector('#whoStep:not([hidden])');
+    await page.reload(); await page.waitForFunction(() => document.getElementById('loginVer').textContent !== '');
+    check('在「選姓名」重新整理：回到第一步，要再輸入共用密碼', await page.isVisible('#loginForm') && !(await page.isVisible('#whoStep')) && !(await page.isVisible('#app')) && !NAME_RE.test(await page.content()));
+    await page.done();
+  });
+
+  await group('第一次使用：設定個人密碼', async () => {
+    S.reset();
+    const page = await open();
+    await login(page); await pick(page, '陳小美');
+    let f = await mineForm(page);
+    check('還沒有個人密碼的姓名：請老師設定（輸入兩次）', f.title === '陳小美 老師' && f.two && f.btn === '設定並進入' && f.label === '設定個人密碼' && /還沒有個人密碼/.test(f.lead) && /至少 6 個字/.test(f.hint) && /其他人就不能用您的名字登入/.test(f.hint), f);
+    check('第三步的標示與焦點', await steps(page) === '✓共用密碼 ✓選姓名 ▶個人密碼' && f.focus === 'mine1' && f.ac === 'new-password' && f.user === '陳小美', [await steps(page), f.focus, f.ac, f.user]);
+    S.log.length = 0;
+    await typeMine(page, 'abc-246810', 'abc-246811');
+    f = await mineForm(page);
+    check('兩次輸入不一樣：先提醒，不送出', /兩次輸入的不一樣/.test(f.err) && calls('enter') === 0 && f.focus === 'mine2', [f.err, calls('enter'), f.focus]);
+    await typeMine(page, 'ab12');
+    check('太短：說明至少 6 個字，沒有設定進去', /個人密碼至少 6 個字/.test((await mineForm(page)).err) && acct('陳小美')[1] === '尚未設定' && !(await page.isVisible('#app')), [(await mineForm(page)).err, acct('陳小美')]);
+    await typeMine(page, '123456');
+    check('容易被猜到的密碼：建議換一組', /比較容易被猜到/.test((await mineForm(page)).err) && acct('陳小美')[1] === '尚未設定', (await mineForm(page)).err);
+    await typeMine(page, 'test-1234');
+    check('和全校共用的密碼一樣：建議換一組', /和全校共用的密碼太接近/.test((await mineForm(page)).err) && acct('陳小美')[1] === '尚未設定', (await mineForm(page)).err);
+    await page.click('#mineToggle');
+    check('「顯示」同時顯示兩格', await page.getAttribute('#mine1', 'type') === 'text' && await page.getAttribute('#mine2', 'type') === 'text' && await page.textContent('#mineToggle') === '隱藏' && await page.getAttribute('#mineToggle', 'aria-pressed') === 'true');
+    await page.fill('#mine1', 'half-typed-97');
+    await page.click('#mineBack');
+    check('「重新選擇姓名」回到第二步，密碼清空並改回不顯示', await steps(page) === '✓共用密碼 ▶選姓名 ·個人密碼' && await page.inputValue('#mine1') === '' && await page.inputValue('#mine2') === '' && await page.getAttribute('#mine1', 'type') === 'password' && await page.evaluate(() => document.activeElement.id) === 'whoTitle');
     await page.click('#names button:has-text("陳小美")');
-    check('上方顯示目前的老師', /陳小美 老師（切換）/.test(await page.textContent('#whoBtn')));
-    const store = await page.evaluate(() => ({ s: Object.assign({}, sessionStorage), l: Object.assign({}, localStorage), cookie: document.cookie }));
-    check('瀏覽器只記登入憑證與選的老師，不記密碼', Object.keys(store.s).sort().join() === 'me,tk' && Object.keys(store.l).length === 0 && store.cookie === '' && !/1234/.test(store.s.tk.split('.')[1] || ''), store);
+    await page.fill('#mine1', pwFor('陳小美')); await page.fill('#mine2', pwFor('陳小美')); await page.press('#mine2', 'Enter');
+    await page.waitForSelector('#app:not([hidden])');
+    check('設定成功後直接進入「我的繳交」', await page.textContent('#whoName') === '陳小美 老師' && await cards(page, 'authorGrid') === '三年級英語文,五年級英語文' && !(await page.isVisible('#login')), [await page.textContent('#whoName'), await cards(page, 'authorGrid')]);
+    check('焦點移到「我的繳交」分頁', await page.evaluate(() => document.activeElement.id) === 'tab-mine');
+    const top = await page.evaluate(() => ({ tag: document.getElementById('whoName').tagName, btns: [...document.querySelectorAll('header.top button')].map(b => b.textContent), all: document.getElementById('app').textContent, old: !!document.getElementById('whoBtn') || !!document.getElementById('whoDlg') }));
+    check('上方只有姓名與「登出」，沒有切換老師的按鈕', top.tag === 'SPAN' && top.btns.join() === '登出' && !/切換|選擇老師/.test(top.all) && !top.old, top);
+    const k = await kept(page);
+    check('瀏覽器只記登入憑證與兩個時間（網頁還開著、最近一次操作），不記密碼、不記是哪位老師', Object.keys(k.s).sort().join() === 'alive,seen,tk' && /^\d{13}$/.test(k.s.seen) && Math.abs(Date.now() - Number(k.s.seen)) < 8000 && /^\d{13}$/.test(k.s.alive) && Math.abs(Date.now() - Number(k.s.alive)) < 8000 && Object.keys(k.l).length === 0 && k.cookie === '' && /^T:\d{10,16}:[^:]+:[\w+/=-]{20,}$/.test(k.s.tk) && !k.s.tk.includes(pwFor('陳小美')) && !k.s.tk.includes('2468'), k);
+    check('登入後密碼欄位都是空的', await page.inputValue('#mine1') === '' && await page.inputValue('#mine2') === '' && await page.inputValue('#pw') === '');
+    check('登入後，收起來的登入區塊裡不留「選姓名」的清單', await page.$eval('#names', e => e.children.length === 0 && e.textContent === ''), await page.$eval('#names', e => e.textContent));
+    const row = acct('陳小美');
+    check('試算表「老師登入」只記「已設定」與時間，整份試算表找不到個人密碼', row[1] === '已設定' && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(row[2]) && !allCells().includes(pwFor('陳小美')) && acct('王曉明')[1] === '尚未設定', row);
     check('頁面標題與抬頭', /第2次定期評量 試卷繳交/.test(await page.title()) && /測試國民小學　115學年度第1學期/.test(await page.textContent('#hSchool')) && (await page.textContent('.brand h1')) === '第2次定期評量（期末評量）試卷繳交');
     check('期限與評量日', /1\/5（二）/.test(await page.textContent('#sDeadline')) && /1\/12（二） – 1\/13（三）/.test(await page.textContent('#sExam')) && /還有 \d+ 天|今天|期限已過 \d+ 天/.test(await page.textContent('#sLeft')));
     check('預覽模式的提示平常不出現', !(await page.isVisible('#demoBar')));
     await page.done();
   });
 
+  await group('之後登入要輸入個人密碼，別人進不了我的帳號', async () => {
+    S.reset(); S.be.as('陳小美'); S.be.as('王曉明');                 // 這兩位已經設定過個人密碼
+    const page = await open();
+    await login(page); await pick(page, '陳小美');
+    let f = await mineForm(page);
+    check('設定過的姓名：只要輸入個人密碼（一格）', f.title === '陳小美 老師' && !f.two && f.btn === '進入' && f.label === '個人密碼' && f.ac === 'current-password' && /請教務組重設/.test(f.hint) && !(await page.isVisible('#mine2')), f);
+    const from = (await bodies(page)).length;
+    await typeMine(page, pwFor('王曉明'));                          // 別的老師拿自己的密碼來試
+    f = await mineForm(page);
+    check('用別人的密碼進不去：說明密碼不正確，停在同一步', /個人密碼不正確/.test(f.err) && !(await page.isVisible('#app')) && await page.isVisible('#mineForm') && f.focus === 'mine1', f);
+    const k = await kept(page), got = (await bodies(page, from)).join('\n');
+    check('沒有進去：瀏覽器沒有登入憑證，後端也沒有回任何繳交資料', Object.keys(k.s).length === 0 && !/"token"|"config"|"status"|"papers"/.test(got) && /個人密碼不正確/.test(got), [k, got.slice(0, 200)]);
+    await typeMine(page, pwFor('陳小美'));
+    await page.waitForSelector('#app:not([hidden])');
+    check('本人的密碼可以進入', await page.textContent('#whoName') === '陳小美 老師');
+    await page.click('#logoutBtn');
+    const html = await page.content();
+    check('登出後：回到第一步，畫面上沒有留下任何老師姓名與試卷', await page.isVisible('#loginForm') && await steps(page) === STEP1 && !NAME_RE.test(html) && await empty(page) && Object.keys((await kept(page)).s).length === 0, (html.match(NAME_RE) || [])[0]);
+    const from2 = (await bodies(page)).length;
+    await signIn(page, '王曉明');
+    const mine = (await bodies(page, from2)).join('\n');
+    check('同一台電腦換另一位老師登入：只列出他自己的試卷', await page.textContent('#whoName') === '王曉明 老師' && await cards(page, 'authorGrid') === '一年級國語文,一年級數學' && /"me":"王曉明"/.test(mine), [await page.textContent('#whoName'), await cards(page, 'authorGrid')]);
+    await page.done();
+
+    // 畫面停在「設定」的時候，本人已經在別的裝置設定好了
+    S.reset();
+    const slow = await open();
+    await login(slow); await pick(slow, '林志豪');
+    S.be.as('林志豪');
+    await typeMine(slow, 'other-9753');
+    f = await mineForm(slow);
+    check('這個姓名已經被設定：不會蓋掉，畫面改成請他輸入個人密碼', /已經設定過個人密碼/.test(f.err) && /請教務組重設/.test(f.err) && !f.two && f.btn === '進入' && !(await slow.isVisible('#app')), f);
+    check('原本設定的個人密碼仍然有效，後來那一組沒有用', S.be.enter('林志豪').ok === true && S.be.enter('林志豪', { password: 'other-9753' }).ok === false);
+    await slow.done();
+
+    // 連續輸入錯誤：這個姓名先暫停，其他老師不受影響
+    S.reset(); S.be.as('張雅婷'); S.be.as('黃建國');
+    const p3 = await open();
+    await login(p3); await pick(p3, '張雅婷');
+    for (let i = 0; i < 5; i++) await typeMine(p3, 'guess-' + i + '-xyz');
+    check('前五次都說明密碼不正確', /個人密碼不正確/.test((await mineForm(p3)).err) && calls('enter') === 5, [(await mineForm(p3)).err, calls('enter')]);
+    await typeMine(p3, pwFor('張雅婷'));
+    check('錯了五次：這個姓名先暫停 10 分鐘，這時連正確的密碼也進不去', /先暫停 10 分鐘/.test((await mineForm(p3)).err) && !(await p3.isVisible('#app')), (await mineForm(p3)).err);
+    await p3.click('#mineBack'); await p3.click('#names button:has-text("黃建國")');
+    await typeMine(p3, pwFor('黃建國'));
+    await p3.waitForSelector('#app:not([hidden])');
+    check('其他老師不受影響', await p3.textContent('#whoName') === '黃建國 老師');
+    await p3.done();
+
+    // 教務組重設個人密碼
+    S.reset();
+    const p4 = await enterAs('李大華');
+    resetPw('李大華');
+    await p4.click('#tab-all');
+    await p4.waitForSelector('#login:not([hidden])');
+    check('教務組重設後：原本登入中的畫面回到登入頁並說明', /登入已逾時或已失效/.test(await p4.textContent('#loginErr')) && !(await p4.isVisible('#app')) && await p4.evaluate(() => sessionStorage.getItem('tk')) === null && acct('李大華')[1] === '尚未設定', [await p4.textContent('#loginErr'), acct('李大華')]);
+    await login(p4); await pick(p4, '李大華');
+    check('重設後：請老師重新設定一組', (await mineForm(p4)).two && (await mineForm(p4)).btn === '設定並進入');
+    await typeMine(p4, 'new-pass-8642');
+    await p4.waitForSelector('#app:not([hidden])');
+    check('重設後：舊的個人密碼不能用，新的可以', S.be.enter('李大華').ok === false && S.be.enter('李大華', { password: 'new-pass-8642' }).ok === true && await p4.textContent('#whoName') === '李大華 老師');
+    await p4.done();
+    const p5 = await open();
+    await login(p5); await pick(p5, '李大華');                       // 畫面停在「輸入個人密碼」
+    resetPw('李大華');                                               // 這時教務組重設
+    await typeMine(p5, 'new-pass-8642');
+    f = await mineForm(p5);
+    check('畫面停在輸入時被重設：說明原因，改成請他設定新的', /目前沒有個人密碼/.test(f.err) && f.two && f.btn === '設定並進入' && !(await p5.isVisible('#app')), f);
+    await p5.done();
+
+    // 名單改了、等太久
+    S.reset();
+    const p6 = await open();
+    await login(p6); await pick(p6, '黃建國');
+    S.be.env.type(S.be.book(), '命審題名單', [['五', '自然科學', '張雅婷', '', ''], ['', '', '', '', ''], ['', '', '', '', '']], 7);   // 黃建國不在名單上了
+    await typeMine(p6, pwFor('黃建國'));
+    await p6.waitForSelector('#whoStep:not([hidden])');
+    const left = await p6.$$eval('#names button', bs => bs.map(b => b.firstChild.textContent));
+    check('選的姓名已經不在名單上：回到選姓名並說明，名單換成新的', /名單上沒有這個姓名/.test(await p6.textContent('#whoErr')) && !left.includes('黃建國') && left.includes('張雅婷') && !S.be.sheet('老師登入').some(r => r[0] === '黃建國' && r[1] === '已設定'), [await p6.textContent('#whoErr'), left]);
+    await p6.click('#names button:has-text("王曉明")');
+    S.be.env.props.TOKEN_SECRET = 'rotated';                         // 第一步拿到的通行證失效（等於等太久）
+    await typeMine(p6, pwFor('王曉明'));
+    await p6.waitForSelector('#loginForm:not([hidden])');
+    check('選姓名的時間過了：回到第一步並說明', /登入已逾時或已失效/.test(await p6.textContent('#loginErr')) && await steps(p6) === STEP1 && !NAME_RE.test(await p6.content()), await p6.textContent('#loginErr'));
+    await p6.done();
+
+    // 後端還是舊版（只有共用密碼那一版）：不會把人放進去
+    S.reset();
+    const p7 = await open();
+    await p7.route('**/exec', r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ ok: true, token: 'old', config: { papers: [] }, status: {} }) }));
+    await login(p7);
+    await p7.waitForFunction(() => document.getElementById('loginErr').textContent !== '');
+    check('後端是舊版時：說明要請教務組更新，不會進入', /後端程式的版本比較舊/.test(await p7.textContent('#loginErr')) && !(await p7.isVisible('#app')) && await p7.isVisible('#loginForm') && Object.keys((await kept(p7)).s).length === 0, await p7.textContent('#loginErr'));
+    await p7.evaluate(() => { sessionStorage.setItem('tk', 'old-session'); for (const k of ['alive', 'seen']) sessionStorage.setItem(k, String(Date.now())); });    // 分頁裡留著舊的登入紀錄（時間是剛剛的，所以會去問後端）
+    const askedOld = p7.posts.length;
+    await p7.reload();
+    await p7.waitForFunction(() => document.getElementById('loginVer').textContent !== '' && (sessionStorage.getItem('tk') === null || !document.getElementById('app').hidden));
+    check('後端是舊版時：重新整理也不會進入（後端沒有說是哪位老師），舊的登入紀錄被清掉', !(await p7.isVisible('#app')) && await p7.isVisible('#loginForm') && Object.keys((await kept(p7)).s).length === 0 && await empty(p7) && p7.posts.length === askedOld + 1 && /"fn":"status"/.test(p7.posts[p7.posts.length - 1]), [await kept(p7), p7.posts.length - askedOld]);
+    await p7.done();
+
+    // 驗證還沒回來時又送了一次：只算一次（不會多算一次錯誤，也不會重複設定）
+    S.reset();
+    const p8 = await open();
+    await login(p8); await pick(p8, '王曉明');
+    S.apiMode = 'slow';
+    const before = calls('enter');
+    await p8.fill('#mine1', pwFor('王曉明')); await p8.fill('#mine2', pwFor('王曉明'));
+    await p8.click('#mineBtn');
+    await p8.waitForFunction(() => document.getElementById('mineBtn').disabled);
+    await p8.evaluate(() => { const f = document.getElementById('mineForm'); for (let i = 0; i < 2; i++) f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
+    await p8.waitForTimeout(400);
+    const sent = calls('enter') - before;
+    const busy = await p8.evaluate(() => ({ btn: document.getElementById('mineBtn').textContent, back: document.getElementById('mineBack').disabled }));
+    S.release();
+    await p8.waitForSelector('#app:not([hidden])');
+    check('驗證還沒回來時又送了一次：只送出一次；等候時按鈕停用並寫「設定中…」', sent === 1 && busy.btn === '設定中…' && busy.back === true && await p8.textContent('#whoName') === '王曉明 老師' && acct('王曉明')[1] === '已設定', [sent, busy]);
+    await p8.done();
+  });
+
   await group('我的繳交：電子檔上傳', async () => {
     S.reset();
     const page = await enterAs('陳小美');
-    const cards = await page.$$eval('#authorGrid .paper h3', hs => hs.map(h => h.textContent.replace(/\s/g, '')));
-    check('列出我命題的兩份試卷', cards.join() === '三年級英語文,五年級英語文', cards);
-    check('列出我審題的一份試卷', (await page.$$eval('#reviewGrid .paper h3', hs => hs.map(h => h.textContent.replace(/\s/g, '')))).join() === '三年級社會');
+    check('列出我命題的兩份試卷', await cards(page, 'authorGrid') === '三年級英語文,五年級英語文', await cards(page, 'authorGrid'));
+    check('列出我審題的一份試卷', await cards(page, 'reviewGrid') === '三年級社會');
     const rows = await page.$$eval('#authorGrid .paper:first-child .slot', ls => ls.map(l => ({ name: l.querySelector('b').firstChild.textContent, hard: l.classList.contains('hard'), btn: !!l.querySelector('button'), cb: !!l.querySelector('input[type=checkbox]') })));
     check('英語文有六個項目', rows.map(r => r.name).join() === '試卷,解答,命題自我檢核表,審題表,聽力音檔,其他附件', rows);
     check('命題自我檢核表、審題表只有打勾，沒有上傳按鈕', rows.filter(r => r.hard).map(r => r.name).join() === '命題自我檢核表,審題表' && rows.filter(r => r.hard).every(r => r.cb && !r.btn) && rows.filter(r => !r.hard).every(r => r.btn && !r.cb), rows);
-    check('審題的卡片只有審題表', (await page.$$eval('#reviewGrid .paper .slot b', bs => bs.map(b => b.firstChild.textContent))).join() === '審題表');
+    const rv = await page.evaluate(() => { const c = document.querySelector('#reviewGrid .paper'); return { slots: [...c.querySelectorAll('.slot b')].map(b => b.firstChild.textContent).join(), btns: c.querySelectorAll('button').length, note: !!c.querySelector('form.note') }; });
+    check('審題的卡片只有審題表可以打勾，沒有上傳按鈕與印製備註', rv.slots === '審題表' && rv.btns === 0 && !rv.note, rv);
 
+    S.log.length = 0;
     await choose(page, '三年級英語文 試卷：選擇檔案', '三年級英語期末試卷.docx');
     check('上傳成功的提示', /已收到 三年級英語文「試卷」（第 1 版）/.test(await waitToast(page, /已收到/)));
     let t = await rowText(page, 'g3-英語文|paper');
-    check('顯示檔名、時間與版次', /三年級英語期末試卷\.docx/.test(t) && /\d{1,2}\/\d{1,2} \d{2}:\d{2}　第 1 版/.test(t) && /重新上傳/.test(t), t);
+    check('顯示檔名、時間與版次', /三年級英語期末試卷\.docx/.test(t) && /\d{1,2}\/\d{1,2} \d{2}:\d{2}　第 1 版/.test(t) && /重新上傳/.test(t) && !/老師上傳/.test(t), t);
     check('上傳完焦點回到同一個按鈕', await page.evaluate(() => document.activeElement.getAttribute('data-key')) === 'g3-英語文|paper');
+    check('網頁送出的上傳請求沒有帶老師姓名（是誰由後端依登入憑證決定）', S.log.filter(l => l.fn === 'upload').map(l => l.keys).join() === 'b64,name,paperId,slot' && !page.posts.some(p => /"teacher"/.test(p)), S.log.filter(l => l.fn === 'upload'));
+    check('上傳之後，選好的檔案不留在選檔欄位裡（同一台電腦換人使用時拿不到上一位的試卷）', await pickLeft(page) === '0|', await pickLeft(page));
     await choose(page, '三年級英語文 試卷：重新上傳', '三年級英語期末試卷_修正.docx');
     await waitToast(page, /第 2 版/);
     t = await rowText(page, 'g3-英語文|paper');
@@ -131,14 +334,30 @@ const group = async (name, fn) => { console.log('• ' + name); try { await fn()
     check('兩個版本都存進教務組的資料夾', S.be.env.drive.files.length === 2 && S.be.env.drive.files.every(f => f.path.startsWith('測試收件資料夾/三年級/三年級_英語文_試卷_陳小美_v')), S.be.env.drive.files.map(f => f.path));
     check('送到後端的內容和原檔一樣', Buffer.from(S.be.env.drive.files[0].bytes.map(b => b & 255)).toString('utf8') === '假的內容 三年級英語期末試卷.docx');
     await choose(page, '三年級英語文 解答：選擇檔案', 'virus.exe');
-    check('不能上傳的檔案類型有說明', /這種檔案目前收不了/.test(await waitToast(page, /收不了/)) && S.be.env.drive.files.length === 2);
+    check('收不了的檔案類型有說明', /這種檔案目前收不了/.test(await waitToast(page, /收不了/)) && S.be.env.drive.files.length === 2);
+    check('收不了的檔案也不留在選檔欄位裡', await pickLeft(page) === '0|', await pickLeft(page));
     await choose(page, '三年級英語文 解答：選擇檔案', 'empty.docx', '');
     check('空檔案有說明', /空的檔案/.test(await waitToast(page, /空的/)) && S.be.env.drive.files.length === 2);
     await choose(page, '三年級英語文 聽力音檔：選擇檔案', '聽力.mp3');
     await waitToast(page, /聽力音檔/);
     check('我的命題：選交項目不算在必交數量裡', /已交 1 \/ 8 項/.test(await page.textContent('#myCount')), await page.textContent('#myCount'));
     check('頁面上沒有任何下載或開啟檔案的連結', (await page.$$('#app a')).length === 0 && !/drive\.google|https?:\/\//.test(await page.evaluate(() => document.getElementById('app').innerHTML)));
+    check('後端回給網頁的資料裡沒有任何檔案連結', !(await bodies(page)).some(b => /https?:\/\/|drive\.google|"url"|"link"/i.test(b)));
+    await page.click('#logoutBtn'); await page.waitForSelector('#loginForm:not([hidden])');
+    check('登出後，選檔欄位裡沒有檔案', await pickLeft(page) === '0|', await pickLeft(page));
     await page.done();
+
+    // 選檔視窗還開著就登出、換另一位老師登入：之後才選的檔案不會用下一位老師的身分送出
+    S.reset();
+    const q = await enterAs('陳小美');
+    const [held] = await Promise.all([q.waitForEvent('filechooser'), q.click('button[aria-label="三年級英語文 試卷：選擇檔案"]')]);
+    await q.click('#logoutBtn'); await q.waitForSelector('#loginForm:not([hidden])');
+    await signIn(q, '王曉明');
+    const sentBefore = calls('upload');
+    await held.setFiles({ name: '上一位老師選的試卷.docx', mimeType: 'application/octet-stream', buffer: Buffer.from('上一位老師的試卷內容') });
+    await q.waitForTimeout(500);
+    check('選檔視窗還開著就換人登入：之後選的檔案不會送出，也不留在欄位裡', calls('upload') === sentBefore && S.be.env.drive.files.length === 0 && await toastText(q) === '' && await pickLeft(q) === '0|' && await q.textContent('#whoName') === '王曉明 老師', [calls('upload') - sentBefore, await toastText(q), await pickLeft(q)]);
+    await q.done();
   });
 
   await group('我的繳交：紙本打勾', async () => {
@@ -146,13 +365,14 @@ const group = async (name, fn) => { console.log('• ' + name); try { await fn()
     const page = await enterAs('陳小美');
     const cb = 'input[aria-label="三年級英語文 命題自我檢核表：已放桌上"]';
     check('還沒打勾時的說明', /放到教務組桌上後，在右邊打勾（不用上傳）/.test(await rowText(page, 'g3-英語文|check')));
+    S.log.length = 0;
     await page.check(cb);
     check('打勾後的提示', /已記下：三年級英語文「命題自我檢核表」放在教務組桌上/.test(await waitToast(page, /已記下/)));
     let t = await rowText(page, 'g3-英語文|check');
     check('顯示已放教務組桌上與時間', /已放教務組桌上/.test(t) && /\d{1,2}\/\d{1,2} \d{2}:\d{2}/.test(t) && !/老師勾選/.test(t), t);
     check('勾選狀態保留、焦點還在同一格', await page.isChecked(cb) && await page.evaluate(() => document.activeElement.getAttribute('data-key')) === 'g3-英語文|check');
     check('打勾不會上傳任何檔案', S.be.env.drive.files.length === 0);
-    check('後端記下紙本', S.be.sheet('繳交紀錄')[1][7] === '（紙本）已放教務組桌上' && S.be.sheet('繳交紀錄')[1][6] === '陳小美');
+    check('後端記下紙本，記的是登入的那位老師', S.be.sheet('繳交紀錄')[1][7] === '（紙本）已放教務組桌上' && S.be.sheet('繳交紀錄')[1][6] === '陳小美' && S.log.filter(l => l.fn === 'mark').map(l => l.keys).join() === 'done,paperId,slot', [S.be.sheet('繳交紀錄')[1], S.log.filter(l => l.fn === 'mark')]);
     await page.uncheck(cb);
     await waitToast(page, /已取消/);
     check('可以取消打勾', !(await page.isChecked(cb)) && /放到教務組桌上後/.test(await rowText(page, 'g3-英語文|check')));
@@ -177,30 +397,35 @@ const group = async (name, fn) => { console.log('• ' + name); try { await fn()
     await rv.uncheck('input[aria-label="三年級英語文 審題表：已放桌上"]'); await waitToast(rv, /已取消/);
     await rv.check('input[aria-label="三年級英語文 審題表：已放桌上"]'); await waitToast(rv, /已記下/);
     check('審題老師自己勾：不寫別人勾選', !/老師勾選/.test(await rowText(rv, 'g3-英語文|review')));
+    const seen = (await bodies(rv)).join('\n');
+    check('審題老師拿不到命題老師的檔名（a.docx、b.pdf）', !/a\.docx|b\.pdf/.test(seen) && !/a\.docx|b\.pdf/.test(await rv.content()), (seen.match(/.{30}(a\.docx|b\.pdf).{10}/) || [])[0]);
     await rv.done();
   });
 
-  await group('繳交進度：每位老師都看得到', async () => {
+  await group('繳交進度：每位老師都看得到，但看不到別人的檔名與備註', async () => {
     S.reset();
     const page = await enterAs('王曉明');
     await page.click('#tab-all');
     check('標題是「繳交進度」', await page.textContent('#p-all h2') === '繳交進度' && await page.textContent('#tab-all') === '繳交進度');
     const people = () => page.$$eval('#people .person', ps => ps.map(p => ({ name: p.querySelector('header b').textContent, me: !!p.querySelector('.me'), st: p.querySelector('.st').textContent, todo: [...p.querySelectorAll('.todo li')].map(l => l.textContent.replace(/\s+/g, ' ').trim()) })));
     let ps = await people();
-    check('六位老師照名單順序列出', ps.map(p => p.name).join() === '王曉明 老師,李大華 老師,陳小美 老師,林志豪 老師,張雅婷 老師,黃建國 老師', ps.map(p => p.name));
+    check('六位老師照名單順序列出', ps.map(p => p.name).join() === NAMES.map(n => n + ' 老師').join(), ps.map(p => p.name));
     check('自己那一張有「我」', ps.filter(p => p.me).map(p => p.name).join() === '王曉明 老師');
     check('狀態只有「已交齊」或「尚待繳交」', ps.every(p => p.st === '尚待繳交' || p.st === '已交齊'), ps.map(p => p.st));
     check('列出還沒交的項目（命題在前、審題在後）', ps[0].todo.join('|') === '命題一年級國語文試卷、解答、命題自我檢核表（紙本）、審題表（紙本）|命題一年級數學試卷、解答、命題自我檢核表（紙本）、審題表（紙本）|審題二年級國語文審題表（紙本）', ps[0].todo);
     const txt = await page.textContent('#people');
     check('每位老師那一區沒有分數、比例或百分比', !/\d+\s*\/\s*\d+|%|％/.test(txt), (txt.match(/\d+\s*\/\s*\d+|%/) || [])[0]);
-    // 王曉明把自己的都交齊
+    check('說明寫清楚：別人只看得到交了沒有', /只列出各個項目交了沒有/.test(await page.textContent('#p-all .lead')) && /檔名與印製備註只有命題老師本人和教務組看得到/.test(await page.textContent('#p-all .lead')));
+    // 王曉明把自己的都交齊，再寫一則印製備註
     await page.click('#tab-mine');
     for (const paper of ['一年級國語文', '一年級數學']) {
-      await choose(page, `${paper} 試卷：選擇檔案`, paper + '試卷.docx'); await waitToast(page, new RegExp(paper + '「試卷」'));
-      await choose(page, `${paper} 解答：選擇檔案`, paper + '解答.pdf'); await waitToast(page, new RegExp(paper + '「解答」'));
+      await choose(page, `${paper} 試卷：選擇檔案`, paper + '機密試卷.docx'); await waitToast(page, new RegExp(paper + '「試卷」'));
+      await choose(page, `${paper} 解答：選擇檔案`, paper + '機密解答.pdf'); await waitToast(page, new RegExp(paper + '「解答」'));
       await page.check(`input[aria-label="${paper} 命題自我檢核表：已放桌上"]`); await waitToast(page, new RegExp(paper + '「命題自我檢核表」'));
       await page.check(`input[aria-label="${paper} 審題表：已放桌上"]`); await waitToast(page, new RegExp(paper + '「審題表」'));
     }
+    await page.fill('input[aria-label="一年級國語文 印製備註"]', '彩色列印三十份');
+    await page.click('button[aria-label="儲存 一年級國語文 的印製備註"]'); await waitToast(page, /備註已經送給教務組/);
     await page.check('input[aria-label="二年級國語文 審題表：已放桌上"]'); await waitToast(page, /二年級國語文「審題表」/);
     await page.click('#tab-all');
     await page.waitForFunction(() => document.querySelector('#people .person .st').textContent === '已交齊');
@@ -217,21 +442,31 @@ const group = async (name, fn) => { console.log('• ' + name); try { await fn()
     check('有「更新」按鈕與更新時間', /更新於 \d{1,2}:\d{2}/.test(await page.textContent('#updAt')) && await page.isEnabled('#refreshBtn'));
     await page.done();
 
-    // 另一位老師登入：看到一樣的進度
+    // 另一位老師登入：進度一樣看得到，但拿不到別人的檔名、時間、備註
     const other = await enterAs('黃建國');
     await other.click('#tab-all');
+    await other.waitForFunction(() => document.querySelectorAll('#people .person').length === 6);
     const o = await other.$$eval('#people .person', ps => ps.map(p => p.querySelector('header b').textContent + ':' + p.querySelector('.st').textContent));
     check('別的老師登入也看得到誰交齊、誰還有項目', o[0] === '王曉明 老師:已交齊' && o.slice(1).every(x => /尚待繳交$/.test(x)), o);
+    const oc = await other.$eval('#matrix tr:first-child td', td => ({ full: td.classList.contains('full'), on: td.querySelectorAll('.pips i.on').length }));
+    check('別的老師的一覽表同樣顯示交齊', oc.full && oc.on === 4 && await other.textContent('#sAll') === '9 / 32 項', oc);
+    await other.click('#refreshBtn'); await other.waitForFunction(() => !document.getElementById('refreshBtn').disabled);
+    const got = (await bodies(other)).join('\n'), dom = await other.content();
+    check('別的老師拿到的資料裡：沒有別人的檔名、上傳時間、版次與印製備註', !/機密試卷|機密解答|彩色列印三十份/.test(got) && !/"at":|"by":|"size":|"v":/.test(got) && /"g1-國語文":\{"paper":\{"on":true\},"answer":\{"on":true\},"check":\{"on":true\},"review":\{"on":true\}\}/.test(got), (got.match(/.{40}("at"|"by"|"size"|"v"|機密|彩色).{40}/) || [got.slice(0, 400)])[0]);
+    check('別的老師的畫面原始碼裡也找不到', !/機密試卷|機密解答|彩色列印三十份/.test(dom));
     // 教務組在試算表改了名單：按「更新」就看到
     S.be.env.type(S.be.book(), '命審題名單', [['四', '國語文', '黃建國', '王曉明', '無']], 10);
     await other.click('#refreshBtn');
     await other.waitForFunction(() => document.querySelectorAll('#matrix tr').length === 6);
     await other.click('#tab-mine');
-    check('名單更新後出現新的試卷', (await other.$$eval('#authorGrid .paper h3', hs => hs.map(h => h.textContent.replace(/\s/g, '')))).includes('四年級國語文'));
-    // 名單裡拿掉目前選的老師：請他重新選
+    check('名單更新後出現新的試卷', (await cards(other, 'authorGrid')).split(',').includes('四年級國語文'));
+    // 名單裡拿掉目前登入的老師：這個登入就失效了
     S.be.env.type(S.be.book(), '命審題名單', [['五', '自然科學', '張雅婷', '', ''], ['', '', '', '', ''], ['', '', '', '', ''], ['', '', '', '', '']], 7);
-    await other.click('#tab-all'); await other.waitForSelector('#whoDlg[open]');
-    check('原本選的名字不在名單上時，請老師重新選', !(await other.$$eval('#names button', bs => bs.map(b => b.firstChild.textContent))).includes('黃建國'));
+    await other.click('#tab-all');
+    await other.waitForSelector('#login:not([hidden])');
+    check('登入的老師已經不在名單上：回到登入頁並說明', /登入已逾時或已失效/.test(await other.textContent('#loginErr')) && !(await other.isVisible('#app')) && await other.evaluate(() => sessionStorage.getItem('tk')) === null);
+    await login(other); await other.waitForSelector('#whoStep:not([hidden])');
+    check('重新登入時，名單上已經沒有這位老師', !(await other.$$eval('#names button', bs => bs.map(b => b.firstChild.textContent))).includes('黃建國'));
     await other.done();
   });
 
@@ -261,20 +496,29 @@ const group = async (name, fn) => { console.log('• ' + name); try { await fn()
     await page.click('#pickSkip');
     await page.waitForSelector('#pickDlg:not([open])', { state: 'attached' });
     check('可以先不上傳', S.be.env.drive.files.length === n);
+    // 選到一半登出：視窗關掉，剩下的檔案不再處理
+    await drop(page, '五年級英語文', [{ name: 'later.pdf' }, { name: '五英解答_新版.pdf' }]);
+    await page.waitForSelector('#pickDlg[open]');
+    await page.evaluate(() => document.getElementById('logoutBtn').click());
+    await page.waitForSelector('#login:not([hidden])');
+    await page.waitForTimeout(300);
+    check('選到一半登出：視窗關掉，後面的檔案沒有上傳', !(await page.evaluate(() => document.getElementById('pickDlg').open)) && S.be.env.drive.files.length === n && await page.textContent('#pickName') === '');
+    check('選到一半登出：等著歸類的檔案不留在網頁裡（視窗的按鈕不再連著那些檔案）', await page.evaluate(() => document.getElementById('pickSkip').onclick === null && document.getElementById('pickDlg').oncancel === null && document.getElementById('pickChoices').children.length === 0));
     await page.done();
   });
 
   await group('印製備註、重新整理、登出', async () => {
     S.reset();
     const page = await enterAs('陳小美');
+    S.log.length = 0;
     await page.fill('input[aria-label="三年級英語文 印製備註"]', '=1+1 需彩色');
     await page.click('button[aria-label="儲存 三年級英語文 的印製備註"]');
     check('備註存好的提示', /備註已經送給教務組/.test(await waitToast(page, /備註/)));
-    check('試算表裡是文字', S.be.sheet('印製備註')[1][4] === '=1+1 需彩色' && S.be.env.parseLog.every(p => p.sheet === '進度總表'));
+    check('試算表裡是文字，記的是登入的那位老師', S.be.sheet('印製備註')[1][4] === '=1+1 需彩色' && S.be.sheet('印製備註')[1][3] === '陳小美' && S.be.env.parseLog.every(p => p.sheet === '進度總表') && S.log.filter(l => l.fn === 'note').map(l => l.keys).join() === 'paperId,text', S.be.sheet('印製備註')[1]);
     await page.check('input[aria-label="三年級英語文 命題自我檢核表：已放桌上"]'); await waitToast(page, /已記下/);
     await page.reload();
     await page.waitForSelector('#authorGrid .paper');
-    check('重新整理不用再打密碼，老師與資料都在', /陳小美 老師/.test(await page.textContent('#whoBtn')) && await page.inputValue('input[aria-label="三年級英語文 印製備註"]') === '=1+1 需彩色' && await page.isChecked('input[aria-label="三年級英語文 命題自我檢核表：已放桌上"]'));
+    check('重新整理不用再打密碼，老師與資料都在', await page.textContent('#whoName') === '陳小美 老師' && await page.inputValue('input[aria-label="三年級英語文 印製備註"]') === '=1+1 需彩色' && await page.isChecked('input[aria-label="三年級英語文 命題自我檢核表：已放桌上"]') && !(await page.isVisible('#login')));
     // 正在打備註時，背景更新不會把字洗掉
     await page.fill('input[aria-label="五年級英語文 印製備註"]', '打到一半');
     await page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); });
@@ -310,24 +554,162 @@ const group = async (name, fn) => { console.log('• ' + name); try { await fn()
     check('End 鍵到最後一個分頁', await page.getAttribute('#tab-rules', 'aria-selected') === 'true' && await page.isVisible('#p-rules'));
     const rules = await page.textContent('#p-rules');
     check('繳交說明的內容', /命題自我檢核紀錄表、審題表是紙本/.test(rules) && /1\/5（二），也就是評量日的一週前/.test(rules) && /測試國民小學115學年度第1學期第2次學習定期評量（　）領域試卷/.test(rules) && /A3 雙面一張/.test(rules) && /上限 20 MB/.test(rules), rules);
-    // 切換老師
-    await page.click('#whoBtn'); await page.waitForSelector('#whoDlg[open]');
-    await page.click('#names button:has-text("張雅婷")');
-    await page.click('#tab-mine');
-    check('切換老師後列出他的試卷', (await page.$$eval('#authorGrid .paper h3', hs => hs.map(h => h.textContent.replace(/\s/g, '')))).join() === '五年級自然科學');
+    check('繳交說明寫出登入方式、誰來繳交、別人看得到什麼', /個人密碼在第一次使用時自己設定（至少 6 個字）/.test(rules) && /忘記的話可以請教務組重設/.test(rules) && /電子檔、命題自我檢核表與印製備註由命題老師處理；審題表由命題或審題老師其中一位打勾即可/.test(rules) && /其他老師只看得到各個項目交了沒有，看不到檔名與內容/.test(rules) && /超過 30 分鐘沒有操作，系統也會自動登出/.test(rules) && /用完先按「登出」再關掉分頁，瀏覽器詢問要不要儲存密碼時選「不儲存」，會比較安心/.test(rules), rules);
+    // 登出，換另一位老師用同一台電腦
+    await page.click('#logoutBtn');
+    let html = await page.content();
+    check('登出後回到登入頁第一步，密碼欄是空的', await page.isVisible('#loginForm') && !(await page.isVisible('#app')) && await page.inputValue('#pw') === '' && await page.evaluate(() => sessionStorage.getItem('tk')) === null && await page.evaluate(() => document.activeElement.id) === 'pw');
+    check('登出後畫面上沒有留下老師姓名、試卷、檔名與備註', !NAME_RE.test(html) && !/需彩色|打到一半|慢慢傳/.test(html) && await empty(page) && await page.title() === '定期評量試卷繳交', (html.match(/.{20}(需彩色|打到一半|慢慢傳).{20}/) || [])[0]);
+    await page.reload(); await page.waitForFunction(() => document.getElementById('loginVer').textContent !== '');
+    check('登出後重新整理仍在登入頁', await page.isVisible('#login') && !(await page.isVisible('#app')));
+    const from = (await bodies(page)).length;
+    await signIn(page, '張雅婷');
+    html = await page.content();
+    const got = (await bodies(page, from)).join('\n');
+    check('換另一位老師登入：只列出他的試卷，拿不到上一位老師的檔名與備註', await page.textContent('#whoName') === '張雅婷 老師' && await cards(page, 'authorGrid') === '五年級自然科學' && await cards(page, 'reviewGrid') === '五年級英語文,六年級數學' && !/需彩色|打到一半|慢慢傳/.test(html) && !/需彩色|打到一半|慢慢傳/.test(got), [await cards(page, 'authorGrid'), await cards(page, 'reviewGrid'), (got.match(/.{20}(需彩色|打到一半|慢慢傳).{20}/) || [])[0]]);
+    check('上一位老師打到一半沒存的備註不會跑到這一位', await page.inputValue('input[aria-label="五年級自然科學 印製備註"]') === '');
     // 登入逾時
     S.be.env.props.TOKEN_SECRET = 'rotated';
     await page.click('input[aria-label="五年級自然科學 命題自我檢核表：已放桌上"]');
     await page.waitForSelector('#login:not([hidden])');
     check('登入逾時回到登入頁並說明', /登入已逾時/.test(await page.textContent('#loginErr')) && !(await page.isVisible('#app')) && await page.evaluate(() => sessionStorage.getItem('tk')) === null);
-    await login(page);
-    await page.waitForSelector('#authorGrid .paper');
-    check('重新登入後還記得選的老師', /張雅婷 老師/.test(await page.textContent('#whoBtn')));
-    await page.click('#logoutBtn');
-    check('登出後回到登入頁，密碼欄是空的', await page.isVisible('#login') && await page.inputValue('#pw') === '' && await page.evaluate(() => sessionStorage.getItem('tk')) === null);
-    await page.reload(); await page.waitForFunction(() => document.getElementById('loginVer').textContent !== '');
-    check('登出後重新整理仍在登入頁', await page.isVisible('#login') && !(await page.isVisible('#app')));
+    await signIn(page, '張雅婷');
+    check('重新登入後回到自己的頁面', await page.textContent('#whoName') === '張雅婷 老師' && await cards(page, 'authorGrid') === '五年級自然科學');
+    // 自己拼出來的登入憑證：重新整理時失效就回登入頁，不會卡住
+    await page.evaluate(() => { sessionStorage.setItem('tk', 'T:9999999999999:' + encodeURIComponent('陳小美') + ':AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='); for (const k of ['alive', 'seen']) sessionStorage.setItem(k, String(Date.now())); });
+    const askedForged = calls('status');
+    await page.reload(); await page.waitForFunction(() => document.getElementById('loginVer').textContent !== '' && !document.getElementById('loginBtn').disabled && sessionStorage.getItem('tk') === null);
+    check('自己拼出來的登入憑證沒有用：後端不認，停在登入頁，分頁裡的紀錄清掉', await page.isVisible('#loginForm') && !(await page.isVisible('#app')) && Object.keys((await kept(page)).s).length === 0 && calls('status') === askedForged + 1 && !NAME_RE.test(await page.content()), [await kept(page), calls('status') - askedForged]);
     await page.done();
+  });
+
+  /* 模擬瀏覽器的「重新開啟已關閉的分頁」「啟動時還原上次的分頁」：分頁裡的暫存（含登入憑證）原樣回來，只是時間已經過了。
+     做法：重新載入時，在網頁自己的程式執行之前，把暫存裡記的時間往前撥（真的瀏覽器另外試過，見 README）。
+     shift.alive＝網頁最後一次記「還開著」是幾毫秒前；shift.seen＝最後一次操作是幾毫秒前；null＝這個時間沒有記到；負數＝時間在未來 */
+  const comeBack = async (page, shift) => {
+    await page.addInitScript(sh => {
+      if (window.__shifted || sessionStorage.getItem('tk') === null) return;
+      window.__shifted = true;
+      for (const k of ['alive', 'seen']) {
+        if (sh[k] === null) sessionStorage.removeItem(k); else if (sh[k] !== undefined) sessionStorage.setItem(k, String(Date.now() - sh[k]));
+      }
+    }, shift);
+    await page.reload();
+    await page.waitForFunction(() => { const g = id => document.getElementById(id); return g('loginVer').textContent !== '' && (!g('app').hidden || (!g('loginBtn').disabled && sessionStorage.getItem('tk') === null)); });
+  };
+  const AWAY_RE = /這個分頁關閉或離開了一段時間，系統已經先登出/;
+  const out = async page => await page.isVisible('#loginForm') && !(await page.isVisible('#app')) && await steps(page) === STEP1 && Object.keys((await kept(page)).s).length === 0 && await empty(page) && !NAME_RE.test(await page.content());
+  const ss = (page, k) => page.evaluate(k => sessionStorage.getItem(k), k);
+  const afterIdle = async () => {
+    await group('分頁關掉一段時間後又開回來', async () => {
+      S.reset();
+      const a = await enterAs('陳小美');
+      await choose(a, '三年級英語文 試卷：選擇檔案', '機密試卷.docx'); await waitToast(a, /已收到/);
+      const asked = calls('status');
+      await comeBack(a, { alive: 61000 });
+      check('關掉超過一分鐘才開回來：要重新登入並說明，畫面與分頁裡都不留上一位老師的資料，也沒有再向後端要資料', await out(a) && AWAY_RE.test(await a.textContent('#loginErr')) && !/機密試卷/.test(await a.content()) && calls('status') === asked, [await a.textContent('#loginErr'), await kept(a), calls('status') - asked]);
+      await signIn(a, '陳小美');
+      check('重新登入就可以繼續，之前交的檔案還在', await a.textContent('#whoName') === '陳小美 老師' && /機密試卷\.docx/.test(await rowText(a, 'g3-英語文|paper') || ''));
+      await a.done();
+
+      const b = await enterAs('王曉明');
+      const a0 = Number(await ss(b, 'alive')), s0 = Number(await ss(b, 'seen'));
+      await b.waitForTimeout(5600);                                // 完全不碰網頁
+      const a1 = Number(await ss(b, 'alive')), s1 = Number(await ss(b, 'seen'));
+      check('登入中沒有操作：每隔幾秒記一次「網頁還開著」；「最近一次操作」的時間不動', a1 > a0 && Math.abs(Date.now() - a1) < 5600 && s1 === s0, [a0, a1, s0, s1]);
+      await b.mouse.move(300, 300); await b.mouse.move(320, 330);
+      const s2 = Number(await ss(b, 'seen'));
+      check('有操作時，「最近一次操作」的時間跟著更新', s2 > s1 && Math.abs(Date.now() - s2) < 3000, [s1, s2]);
+      const left = await b.evaluate(() => { sessionStorage.setItem('alive', '1'); window.dispatchEvent(new PageTransitionEvent('pagehide')); return Number(sessionStorage.getItem('alive')); });
+      check('離開網頁（重新整理、換到別的網址）前再記一次', Math.abs(Date.now() - left) < 5000, left);
+      await b.evaluate(() => { sessionStorage.setItem('alive', String(Date.now() - 30000)); window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); });
+      await b.waitForTimeout(150);
+      check('按「上一頁」回到瀏覽器留著的畫面、離開不到一分鐘：還在登入狀態，時間從現在接著記', await b.isVisible('#app') && await b.textContent('#whoName') === '王曉明 老師' && Math.abs(Date.now() - Number(await ss(b, 'alive'))) < 3000);
+      await b.evaluate(() => { sessionStorage.setItem('alive', String(Date.now() - 61000)); window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); });
+      await b.waitForSelector('#loginForm:not([hidden])');
+      check('按「上一頁」回到瀏覽器留著的畫面、離開超過一分鐘：登出並說明，畫面不留資料', await out(b) && AWAY_RE.test(await b.textContent('#loginErr')), [await b.textContent('#loginErr'), await kept(b)]);
+      await b.evaluate(() => { window.dispatchEvent(new PageTransitionEvent('pagehide')); window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); });
+      await b.waitForTimeout(5400);
+      check('已經登出：分頁裡不再記任何時間', await b.evaluate(() => sessionStorage.length) === 0, await kept(b));
+      await b.done();
+
+      const c = await enterAs('李大華');
+      await comeBack(c, { alive: 30000 });
+      check('一分鐘內開回來：不用再登入（所以共用的電腦用完要按「登出」）', await c.isVisible('#app') && await c.textContent('#whoName') === '李大華 老師' && Math.abs(Date.now() - Number(await ss(c, 'alive'))) < 8000, await kept(c));
+      await c.done();
+      const cases = [
+        ['林志豪', { alive: null }, '沒有記到「網頁還開著」的時間：不沿用登入'],
+        ['張雅婷', { seen: null }, '沒有記到「最近一次操作」的時間：不沿用登入'],
+        ['黃建國', { alive: 2000, seen: 31 * 60000 }, '距離上一次操作超過 30 分鐘：不沿用登入'],
+        ['林志豪', { alive: -10 * 60000 }, '「網頁還開著」的時間在未來（不合理）：不沿用登入'],
+        ['張雅婷', { seen: -31 * 60000 }, '「最近一次操作」的時間在未來（不合理）：不沿用登入'],
+      ];
+      for (const [name, sh, title] of cases) {
+        const p = await enterAs(name);
+        await comeBack(p, sh);
+        check(title, await out(p) && AWAY_RE.test(await p.textContent('#loginErr')), [await p.textContent('#loginErr'), await kept(p)]);
+        await p.done();
+      }
+      const d = await enterAs('黃建國');
+      await comeBack(d, { alive: 2000, seen: 29 * 60000 });
+      const sd = Number(await ss(d, 'seen'));
+      check('距離上一次操作不到 30 分鐘：不用再登入，時間從現在重新算', await d.isVisible('#app') && await d.textContent('#whoName') === '黃建國 老師' && Math.abs(Date.now() - sd) < 8000, sd);
+      await d.done();
+
+      S.away = 0;                                                  // config.js 寫 awayMinutes: 0＝不看網頁關掉多久
+      try {
+        const e = await enterAs('張雅婷');
+        await comeBack(e, { alive: null, seen: 10 * 60000 });
+        check('awayMinutes 設成 0：關掉 10 分鐘再開回來也不用重新登入（仍然看上一次操作的時間）', await e.isVisible('#app') && await e.textContent('#whoName') === '張雅婷 老師');
+        await e.done();
+      } finally { S.away = null; }
+      S.idle = 0;                                                  // config.js 寫 idleMinutes: 0＝不自動登出
+      try {
+        const f = await enterAs('黃建國');
+        await comeBack(f, { alive: 2000, seen: null });
+        check('idleMinutes 設成 0：不看上一次操作的時間', await f.isVisible('#app') && await f.textContent('#whoName') === '黃建國 老師');
+        await f.done();
+        const g = await open(); await signIn(g, '黃建國');
+        await comeBack(g, { alive: 61000 });
+        check('idleMinutes 設成 0：關掉超過一分鐘才開回來，仍然要重新登入', await out(g) && AWAY_RE.test(await g.textContent('#loginErr')));
+        await g.done();
+      } finally { S.idle = null; }
+    });
+  };
+
+  await group('一段時間沒有操作會自動登出', async () => {
+    S.reset(); S.idle = 0.025;                                       // 測試時縮短成 1.5 秒
+    try {
+      const page = await enterAs('陳小美');
+      for (let i = 0; i < 8; i++) { await page.keyboard.press('Shift'); await page.waitForTimeout(300); }
+      check('還在操作時不會被登出', await page.isVisible('#app') && await page.evaluate(() => sessionStorage.getItem('tk')) !== null);
+      await page.waitForSelector('#login:not([hidden])', { timeout: 7000 });
+      check('沒有操作一段時間：自動登出並說明，畫面不留資料', /一段時間沒有操作，系統已經先登出/.test(await page.textContent('#loginErr')) && await page.evaluate(() => sessionStorage.getItem('tk')) === null && !(await page.isVisible('#app')) && !NAME_RE.test(await page.content()) && await empty(page), await page.textContent('#loginErr'));
+      await login(page); await page.waitForSelector('#whoStep:not([hidden])');
+      await page.waitForSelector('#loginForm:not([hidden])', { timeout: 7000 });
+      check('停在「選姓名」一段時間：回到第一步，畫面上不留姓名', /畫面已經回到第一步/.test(await page.textContent('#loginErr')) && await steps(page) === STEP1 && !NAME_RE.test(await page.content()), await page.textContent('#loginErr'));
+      await login(page); await pick(page, '李大華');
+      await page.fill('#mine1', 'half-typed-9753'); await page.fill('#mine2', 'half-typed-9753');
+      await page.waitForSelector('#loginForm:not([hidden])', { timeout: 7000 });
+      const left = await page.evaluate(() => ['pw', 'mine1', 'mine2', 'mineUser'].map(id => document.getElementById(id).value).join('|'));
+      check('個人密碼打到一半就離開：回到第一步，欄位裡不留打到一半的密碼與選的姓名', /畫面已經回到第一步/.test(await page.textContent('#loginErr')) && left === '|||' && await steps(page) === STEP1 && await empty(page) && !NAME_RE.test(await page.content()) && acct('李大華')[1] === '尚未設定', left);
+      await signIn(page, '陳小美');
+      check('重新登入就可以繼續', await page.textContent('#whoName') === '陳小美 老師');
+      // 上傳到一半不會被登出
+      S.apiMode = 'slow';
+      await choose(page, '三年級英語文 試卷：選擇檔案', '大檔案.docx');
+      await page.waitForFunction(() => /上傳中/.test(document.querySelector('[data-key="g3-英語文|paper"]').closest('li').textContent));
+      await page.waitForTimeout(2600);
+      check('檔案上傳到一半不會被登出', await page.isVisible('#app') && /上傳中/.test(await rowText(page, 'g3-英語文|paper') || ''));
+      S.release();
+      check('上傳完成時還在登入狀態，看得到結果', /已收到 三年級英語文「試卷」/.test(await waitToast(page, /已收到 三年級英語文「試卷」/)) && await page.isVisible('#app'));
+      await page.done();
+    } finally { S.idle = null; S.apiMode = 'ok'; }
+    await afterIdle();
+    const p2 = await enterAs('王曉明');                              // 平常的設定：30 分鐘
+    await p2.click('#tab-rules');
+    check('平常是 30 分鐘，寫在繳交說明裡；共用的電腦用完先登出、不儲存密碼也寫在裡面', /超過 30 分鐘沒有操作/.test(await p2.textContent('#p-rules')) && await p2.isVisible('#rIdleBox') && /在多人共用的電腦上，用完先按「登出」再關掉分頁，瀏覽器詢問要不要儲存密碼時選「不儲存」/.test(await p2.textContent('#p-rules')));
+    await p2.done();
   });
 
   await group('後端沒有回應或出錯時', async () => {
@@ -337,19 +719,28 @@ const group = async (name, fn) => { console.log('• ' + name); try { await fn()
       S.apiMode = mode;
       await login(page);
       await page.waitForFunction(src => new RegExp(src).test(document.getElementById('loginErr').textContent), re.source, { timeout: 9000 });
-      check(`${mode}：登入頁說明原因，按鈕可以再按`, re.test(await page.textContent('#loginErr')) && await page.isEnabled('#loginBtn') && await page.textContent('#loginBtn') === '登入', await page.textContent('#loginErr'));
+      check(`${mode}：登入頁說明原因，按鈕可以再按`, re.test(await page.textContent('#loginErr')) && await page.isEnabled('#loginBtn') && await page.textContent('#loginBtn') === '下一步' && await page.isVisible('#loginForm'), await page.textContent('#loginErr'));
       if (mode === 'hang') S.unhang();
     }
     S.apiMode = 'ok';
-    await login(page); await page.waitForSelector('#whoDlg[open]');
-    await page.click('#names button:has-text("陳小美")');
+    await login(page); await pick(page, '陳小美');
+    for (const [mode, re] of [['down', /連不上伺服器/], ['500', /伺服器沒有正常回應（500）/]]) {
+      S.apiMode = mode;
+      await typeMine(page, pwFor('陳小美'));
+      const f = await mineForm(page);
+      check(`${mode}：設定個人密碼時說明原因，按鈕可以再按，停在同一步`, re.test(f.err) && await page.isEnabled('#mineBtn') && f.btn === '設定並進入' && await page.isVisible('#mineForm') && await page.isEnabled('#mineBack'), f);
+    }
+    S.apiMode = 'ok';
+    check('沒有送到後端的那幾次，個人密碼沒有被設定', acct('陳小美')[1] === '尚未設定', acct('陳小美'));
+    await typeMine(page, pwFor('陳小美'));
+    await page.waitForSelector('#app:not([hidden])');
     S.apiMode = 'down';
     await choose(page, '三年級英語文 試卷：選擇檔案', 'a.docx');
     check('上傳途中斷線：說明沒有成功，按鈕恢復', /上傳沒有成功：連不上伺服器/.test(await waitToast(page, /沒有成功/)) && await page.isEnabled('button[aria-label="三年級英語文 試卷：選擇檔案"]'));
     await page.click('input[aria-label="三年級英語文 審題表：已放桌上"]');
     check('打勾途中斷線：說明沒有存好，勾選回到原狀', /沒有存好/.test(await waitToast(page, /沒有存好/)) && !(await page.isChecked('input[aria-label="三年級英語文 審題表：已放桌上"]')));
     await page.click('#tab-all'); await page.click('#refreshBtn');
-    check('更新失敗有說明', /進度沒有更新成功/.test(await waitToast(page, /進度沒有更新成功/)) && await page.isEnabled('#refreshBtn'));
+    check('更新失敗有說明，仍然留在登入狀態', /進度沒有更新成功/.test(await waitToast(page, /進度沒有更新成功/)) && await page.isEnabled('#refreshBtn') && await page.isVisible('#app'));
     S.apiMode = 'ok';
     await page.done();
 
@@ -358,51 +749,72 @@ const group = async (name, fn) => { console.log('• ' + name); try { await fn()
     for (let i = 0; i < 30; i++) S.be.login('nope' + i);
     await login(p2);
     await p2.waitForFunction(() => document.getElementById('loginErr').textContent !== '');
-    check('密碼錯太多次：說明暫停 10 分鐘', /登入先暫停 10 分鐘/.test(await p2.textContent('#loginErr')));
+    check('共用密碼錯太多次：說明暫停 10 分鐘', /登入先暫停 10 分鐘/.test(await p2.textContent('#loginErr')) && await p2.isVisible('#loginForm'));
     await p2.done();
   });
 
   await group('手機畫面', async () => {
     S.reset();
-    const page = await enterAs('陳小美', { viewport: { width: 390, height: 844 } });
+    const page = await open({ viewport: { width: 390, height: 844 } });
     const over = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    const oneLine = () => page.$$eval('.steps li', ls => new Set(ls.map(l => Math.round(l.getBoundingClientRect().top))).size === 1 && ls.every(l => l.scrollWidth <= l.clientWidth + 1));
+    check('登入第一步：不會左右捲動，三個步驟排成一行', await over() === 0 && await oneLine());
+    await login(page); await page.waitForSelector('#whoStep:not([hidden])');
+    check('選姓名：不會左右捲動，姓名按鈕都在畫面內而且夠大', await over() === 0 && await page.$$eval('#names button', bs => bs.every(b => b.getBoundingClientRect().right <= window.innerWidth && b.getBoundingClientRect().left >= 0 && b.getBoundingClientRect().height >= 44)));
+    await page.click('#names button:has-text("陳小美")');
+    check('設定個人密碼：不會左右捲動，按鈕夠大', await over() === 0 && await oneLine() && await page.$$eval('#mineForm button', bs => bs.every(b => b.getBoundingClientRect().height >= 40 && b.getBoundingClientRect().right <= window.innerWidth)));
+    await typeMine(page, pwFor('陳小美'));
+    await page.waitForSelector('#app:not([hidden])');
     check('我的繳交：不會左右捲動', await over() === 0);
+    check('上方的姓名與「登出」都在畫面內', await page.$eval('header.top .who', w => w.getBoundingClientRect().right <= window.innerWidth && w.getBoundingClientRect().left >= 0) && await page.isVisible('#logoutBtn') && await page.isVisible('#whoName'));
     const small = await page.$$eval('#app button, #app input[type=checkbox]', es => es.filter(e => e.offsetParent && e.type !== 'checkbox').map(e => ({ t: e.textContent.slice(0, 8), h: e.getBoundingClientRect().height })).filter(x => x.h < 32));
     check('按鈕高度至少 32px', small.length === 0, small);
     await page.click('#tab-all');
     check('繳交進度：不會左右捲動（一覽表在自己的框裡捲）', await over() === 0);
     await page.click('#tab-rules');
     check('繳交說明：不會左右捲動', await over() === 0);
-    await page.click('#whoBtn');
-    check('選老師的視窗不超出畫面', await page.$eval('#whoDlg', d => d.getBoundingClientRect().right <= window.innerWidth && d.getBoundingClientRect().left >= 0));
     await page.done();
   });
 
   await group('文字語氣', async () => {
-    S.reset();
-    const page = await enterAs('王曉明');
-    let all = await page.evaluate(() => document.body.innerText);
-    for (const t of ['all', 'rules']) { await page.click('#tab-' + t); all += await page.evaluate(() => document.body.innerText); }
-    await page.click('#logoutBtn'); all += await page.evaluate(() => document.body.innerText);
+    S.reset(); S.be.as('李大華');
+    const page = await open();
+    const seen = async () => page.evaluate(() => document.body.innerText);
+    let all = await seen();
+    await login(page, 'wrong'); await page.waitForFunction(() => document.getElementById('loginErr').textContent !== ''); all += await seen();
+    await login(page); await page.waitForSelector('#whoStep:not([hidden])'); all += await seen();
+    await page.click('#names button:has-text("李大華")'); await typeMine(page, 'wrong-guess-1'); all += await seen();
+    await page.click('#mineBack'); await page.click('#names button:has-text("王曉明")');
+    for (const pw of ['ab12', '123456', 'test-1234']) { await typeMine(page, pw); all += await seen(); }
+    await typeMine(page, pwFor('王曉明')); await page.waitForSelector('#app:not([hidden])'); all += await seen();
+    for (const t of ['all', 'rules']) { await page.click('#tab-' + t); all += await seen(); }
+    await page.click('#logoutBtn'); all += await seen();
     const src = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').replace(/<style>[\s\S]*?<\/style>/, '').replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/;\s+\/\/ .*$/gm, ';');
-    const words = ['完成度', '逾期', '請勿', '務必', '必須', '不得', '嚴禁', '排名', '名次', '落後', '最慢', '尚未完成的老師', '催'];
-    check('畫面上沒有比較或命令口氣的用語', words.every(w => !all.includes(w)), words.filter(w => all.includes(w)));
+    const words = ['完成度', '逾期', '請勿', '務必', '必須', '不得', '嚴禁', '排名', '名次', '落後', '最慢', '尚未完成的老師', '催', '禁止', '不可以', '違規', '警告'];
+    check('畫面上沒有比較或命令口氣的用語（含登入的每一步與錯誤訊息）', all.length > 2000 && words.every(w => !all.includes(w)), words.filter(w => all.includes(w)));
     check('網頁原始碼裡的文字也沒有', words.every(w => !src.includes(w)), words.filter(w => src.includes(w)));
+    const gs = fs.readFileSync(path.join(__dirname, '..', 'apps-script', 'Code.gs'), 'utf8');
+    const said = (gs.match(/error: '[^']*'/g) || []).concat(gs.match(/return '(?:個人密碼|這組密碼)[^']*'/g) || []).join('\n');
+    check('後端回給老師看的訊息也沒有', said.length > 200 && words.every(w => !said.includes(w)), words.filter(w => said.includes(w)));
     await page.done();
   });
 
   const axePath = [path.join(__dirname, 'node_modules/axe-core/axe.min.js'), path.join(process.env.NODE_PATH || '', 'axe-core/axe.min.js')].find(p => fs.existsSync(p));
   if (axePath) await group('無障礙（axe-core：WCAG 2.1 AA＋最佳實務）', async () => {
-    S.reset();
+    S.reset(); S.be.as('李大華');
     const run = async (page, label) => {
       await page.addScriptTag({ path: axePath });
       const r = await page.evaluate(async () => (await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] } })).violations.map(v => v.id + '：' + v.nodes.length + ' 處 ' + v.nodes[0].html.slice(0, 90)));
       check(label + '：0 項問題', r.length === 0, r);
     };
-    const lp = await open(); await run(lp, '登入頁');
-    await login(lp, 'wrong'); await lp.waitForFunction(() => document.getElementById('loginErr').textContent !== ''); await run(lp, '登入頁（有錯誤訊息）');
-    await login(lp); await lp.waitForSelector('#whoDlg[open]'); await run(lp, '選老師視窗');
-    await lp.click('#names button:has-text("陳小美")');
+    const lp = await open(); await run(lp, '登入第一步');
+    await login(lp, 'wrong'); await lp.waitForFunction(() => document.getElementById('loginErr').textContent !== ''); await run(lp, '登入第一步（有錯誤訊息）');
+    await login(lp); await lp.waitForSelector('#whoStep:not([hidden])'); await run(lp, '第二步：選姓名');
+    await lp.click('#names button:has-text("李大華")'); await run(lp, '第三步：輸入個人密碼');
+    await typeMine(lp, 'wrong-guess-1'); await run(lp, '第三步：輸入個人密碼（有錯誤訊息）');
+    await lp.click('#mineBack'); await lp.click('#names button:has-text("陳小美")'); await run(lp, '第三步：設定個人密碼');
+    await typeMine(lp, 'ab12'); await run(lp, '第三步：設定個人密碼（有錯誤訊息）');
+    await typeMine(lp, pwFor('陳小美')); await lp.waitForSelector('#app:not([hidden])');
     await choose(lp, '三年級英語文 試卷：選擇檔案', 'a.docx'); await waitToast(lp, /已收到/);
     await lp.check('input[aria-label="三年級英語文 命題自我檢核表：已放桌上"]'); await waitToast(lp, /已記下/);
     await run(lp, '我的繳交');
@@ -410,7 +822,11 @@ const group = async (name, fn) => { console.log('• ' + name); try { await fn()
     await lp.click('#tab-rules'); await run(lp, '繳交說明');
     await lp.done();
     S.config = 'empty'; const ep = await open(); await run(ep, '登入頁（系統準備中）'); await ep.done(); S.config = 'ok';
-    const mp = await enterAs('陳小美', { viewport: { width: 390, height: 844 } }); await run(mp, '手機：我的繳交'); await mp.click('#tab-all'); await run(mp, '手機：繳交進度'); await mp.done();
+    const mp = await open({ viewport: { width: 390, height: 844 } });
+    await login(mp); await mp.waitForSelector('#whoStep:not([hidden])'); await run(mp, '手機：選姓名');
+    await mp.click('#names button:has-text("陳小美")'); await run(mp, '手機：輸入個人密碼');
+    await typeMine(mp, pwFor('陳小美')); await mp.waitForSelector('#app:not([hidden])');
+    await run(mp, '手機：我的繳交'); await mp.click('#tab-all'); await run(mp, '手機：繳交進度'); await mp.done();
   });
   else console.log('（沒有安裝 axe-core，略過無障礙檢查：cd tests && npm i axe-core）');
 

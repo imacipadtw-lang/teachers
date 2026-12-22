@@ -5,6 +5,9 @@
  *
  * ・這支程式不含任何密碼與教師姓名。登入密碼、命審題名單都寫在試算表的
  *   「設定」「命審題名單」兩個分頁，改了立即生效，不用重新部署。
+ * ・登入分兩步：先輸入全校共用的密碼，再點選自己的姓名、輸入個人密碼（第一次使用時自己設定）。
+ *   後端只認登入憑證上的姓名，不採用網頁送來的姓名；每位老師只拿得到自己那幾份試卷的檔名與備註，
+ *   其他試卷只知道必交項目交了沒有。個人密碼不留存，試算表「老師登入」分頁只有無法還原的驗證碼。
  * ・老師上傳的檔案存進「部署者自己的雲端硬碟」的收件資料夾。
  *   繳交網頁沒有下載功能，回給網頁的資料也不含任何檔案連結。
  * ・命題自我檢核表、審題表是紙本：老師放到教務組桌上後在網頁打勾，不上傳檔案。
@@ -12,14 +15,18 @@
  *   改了這支程式要「部署 → 管理部署作業 → 編輯 → 新版本 → 部署」，存檔不等於部署。
  */
 
-var BACKEND_VER = '2026.12.21';
+var BACKEND_VER = '2026.12.22';
 var TZ = 'Asia/Taipei';
 
 /* 試算表分頁（名稱請勿更改） */
-var TAB = { CONFIG: '設定', ROSTER: '命審題名單', SUMMARY: '進度總表', LOG: '繳交紀錄', NOTE: '印製備註' };
+var TAB = { CONFIG: '設定', ROSTER: '命審題名單', SUMMARY: '進度總表', LOG: '繳交紀錄', NOTE: '印製備註', ACCT: '老師登入' };
 var LOG_HEAD = ['時間', '試卷代碼', '年級', '領域', '項目代碼', '項目', '繳交教師', '原始檔名', '存檔檔名', '大小', '版次', '檔案連結'];
 var NOTE_HEAD = ['試卷代碼', '年級', '領域', '填寫教師', '備註', '更新時間'];
 var ROSTER_HEAD = ['年級', '領域', '命題教師', '審題教師', '迴避情形'];
+var ACCT_HEAD = ['教師', '個人密碼', '設定時間', '系統用（不用修改）'];
+var ACCT_ON = '已設定';
+var ACCT_OFF = '尚未設定';
+var ACCT_TIP = '老師第一次登入時自己設定個人密碼；這裡看不到密碼，只看得到設定了沒有。老師忘記密碼時：選單「試卷繳交 → 重設老師的個人密碼」，他下次登入再設定一組。';
 
 /* 每份試卷的繳交項目。hard: true＝紙本（放教務組桌上後打勾，不上傳）；only＝只有領域名稱含這幾個字才有 */
 var SLOTS = [
@@ -50,13 +57,22 @@ var GRADE_NAME = ['', '一', '二', '三', '四', '五', '六'];
 var HARD_SIZE = '紙本';
 var MARK_ON = '（紙本）已放教務組桌上';
 var MARK_OFF = '（紙本）取消勾選';
-var MAX_FAILS = 30;          // 全校合計：10 分鐘內密碼錯這麼多次，登入先暫停 10 分鐘
+var MAX_FAILS = 30;          // 全校合計：10 分鐘內共同密碼錯這麼多次，登入先暫停 10 分鐘
+var MAX_NAME_FAILS = 5;      // 同一個姓名：10 分鐘內個人密碼錯這麼多次，這個姓名先暫停 10 分鐘（其他老師不受影響）
 var FAIL_SECONDS = 600;
+var LOBBY_MINUTES = 30;      // 輸入共同密碼之後，要在這段時間內選好姓名、輸入個人密碼
+var PW_MIN = 6;              // 個人密碼最少、最多幾個字
+var PW_MAX = 64;
+var PW_ROUNDS = 100;         // 個人密碼做成驗證碼時重複運算的次數
+var PW_KINDS = 4;            // 個人密碼至少要用到幾種不同的字
+var EASY_PW = ['password', 'password1', 'password123', 'passw0rd', 'qwerty', 'qwerty123', 'qwertyuiop', 'asdfgh', 'asdfghjkl', 'zxcvbn', 'zxcvbnm',
+  '1q2w3e', '1q2w3e4r', '1qaz2wsx', 'abc123', 'abc1234', 'abc12345', 'abcd1234', 'a123456', 'a1234567', 'a12345678', '123456a', '12345678a',
+  'aa123456', '1234567890', '123321', '5201314', '1314520', 'iloveyou', 'teacher', 'teacher123', 'admin123', 'welcome1'];
 var DEFAULT_FOLDER = '定期評量試卷（教務組收件・請勿分享）';
 var NEW_SHEET_NAME = '定期評量試卷繳交_資料表';
 
 var NOT_READY = { ok: false, error: '系統還在準備中，請通知教務組。' };
-var EXPIRED = { ok: false, expired: true, error: '登入已逾時，請重新輸入密碼。' };
+var EXPIRED = { ok: false, expired: true, error: '登入已逾時或已失效，請重新登入。' };
 var BUSY = { ok: false, error: '同一時間有其他老師正在繳交，請稍候幾秒再試一次。' };
 
 
@@ -64,6 +80,7 @@ var BUSY = { ok: false, error: '同一時間有其他老師正在繳交，請稍
 
 var API = {
   login:  function (a) { return apiLogin_(a[0]); },
+  enter:  function (a) { return apiEnter_(a[0], a[1]); },
   status: function (a) { return apiStatus_(a[0]); },
   upload: function (a) { return apiUpload_(a[0], a[1]); },
   mark:   function (a) { return apiMark_(a[0], a[1]); },
@@ -105,6 +122,7 @@ function onOpen() {
     .addItem('第一次設定／檢查設定', 'setup')
     .addItem('開啟收件資料夾', 'showFolder')
     .addItem('重新整理進度總表', 'refreshSummary')
+    .addItem('重設老師的個人密碼', 'resetTeacherPassword')
     .addSeparator()
     .addItem('開始新的一次評量（封存舊紀錄）', 'startNewExam')
     .addToUi();
@@ -119,6 +137,8 @@ function setup() {
   ensureTabs_(ss);
   secret_();
   var c = { ss: ss, cfg: readConfig_(ss), papers: readPapers_(ss) };
+  var acct = syncAccounts_(ss, c.papers);
+  clearPauses_(c.papers);
   var folder = folder_(c.cfg);
   rebuildSummary_(c, latest_(ss, true));
   var warn = checkConfig_(c);
@@ -128,7 +148,7 @@ function setup() {
     .concat(warn.map(function (w) { return '・' + w; }))
     .concat(space && !space.low ? ['雲端硬碟剩餘空間：約 ' + space.text] : [])
     .concat([
-      '名單：' + c.papers.length + ' 份試卷、' + teacherNames_(c.papers).length + ' 位老師',
+      '名單：' + c.papers.length + ' 份試卷、' + acct.total + ' 位老師（已經設定個人密碼 ' + acct.set + ' 位）',
       '收件資料夾：' + folder.getUrl(),
       '試算表：' + ss.getUrl()
     ]);
@@ -136,6 +156,15 @@ function setup() {
   Logger.log(msg);
   try { ss.toast(warn.length ? warn.join(' ') : '設定完成。名單 ' + c.papers.length + ' 份試卷。', '試卷繳交', 15); } catch (err) { }
   return msg;
+}
+
+/** 解除所有「密碼錯太多次，先暫停 10 分鐘」（共用密碼與每個姓名的個人密碼）。教務組執行「第一次設定／檢查設定」時會做。 */
+function clearPauses_(papers) {
+  try {
+    var cache = CacheService.getScriptCache();
+    cache.remove('fails');
+    teacherNames_(papers).forEach(function (n) { cache.remove(nameKey_(n)); });
+  } catch (err) { }
 }
 
 function showFolder() {
@@ -158,7 +187,7 @@ function refreshSummary() {
 function startNewExam() {
   var ui = SpreadsheetApp.getUi();
   var ans = ui.alert('開始新的一次評量',
-    '這次的「繳交紀錄」「印製備註」會改名封存（不會刪除），老師上傳的檔案也都留在原本的收件資料夾。\n\n' +
+    '這次的「繳交紀錄」「印製備註」會改名封存（不會刪除），老師上傳的檔案也都留在原本的收件資料夾。老師設定的個人密碼會保留。\n\n' +
     '接著請到「設定」分頁更新評量名稱、日期、收件資料夾名稱，並更新「命審題名單」。\n\n要繼續嗎？', ui.ButtonSet.YES_NO);
   if (ans !== ui.Button.YES) return;
   var ss = ss_(false);
@@ -180,14 +209,51 @@ function startNewExam() {
   ui.alert('已封存', '請到「設定」分頁更新評量名稱、日期與收件資料夾名稱，再更新「命審題名單」。\n\n改好後按選單「第一次設定／檢查設定」，新的收件資料夾就會建立。網址不變，不用重新部署。', ui.ButtonSet.OK);
 }
 
+/** 老師忘記個人密碼時：清掉他的設定，下次登入再設定一組。用舊密碼登入中的裝置會被登出。 */
+function resetTeacherPassword() {
+  var ui = SpreadsheetApp.getUi();
+  var ans = ui.prompt('重設老師的個人密碼',
+    '請輸入老師的姓名（和「' + TAB.ROSTER + '」分頁上的寫法一樣）。\n\n' +
+    '重設以後，這位老師下次登入時再設定一組個人密碼；用舊密碼登入中的裝置會被登出。已經繳交的檔案與紀錄都不受影響。', ui.ButtonSet.OK_CANCEL);
+  if (ans.getSelectedButton() !== ui.Button.OK) return;
+  var typed = clean_(ans.getResponseText());
+  if (!typed) return;
+  var ss = ss_(false);
+  var roster = teacherNames_(readPapers_(ss));
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  var name = typed, hit, known;
+  try {
+    var acct = readAccounts_(ss);
+    var has = function (n) { return !!acct['n:' + n] || roster.indexOf(n) >= 0; };
+    if (!has(name) && /老師$/.test(name)) name = name.replace(/\s*老師$/, '');   // 多打了「老師」兩個字
+    known = has(name);
+    hit = acct['n:' + name];
+    if (hit && hit.hash) saveAccount_(ss, name, hit.row, '');
+  } finally {
+    lock.releaseLock();
+  }
+  if (!known) {
+    ui.alert('找不到這位老師', '「' + TAB.ROSTER + '」和「' + TAB.ACCT + '」分頁裡都沒有「' + typed + '」。請確認姓名的寫法和名單上一樣。', ui.ButtonSet.OK);
+    return;
+  }
+  try { CacheService.getScriptCache().remove(nameKey_(name)); } catch (err) { }
+  if (!hit || !hit.hash) {
+    ui.alert('不需要重設', '「' + name + '」目前沒有設定個人密碼，下次登入時設定一組就可以了。', ui.ButtonSet.OK);
+    return;
+  }
+  ui.alert('已重設', '「' + name + '」老師下次登入時，會請他再設定一組個人密碼。', ui.ButtonSet.OK);
+}
+
 
 /* ============================== API ============================== */
 
 function apiLogin_(password) {
   var cache = CacheService.getScriptCache();
+  var locked = { ok: false, locked: true, error: '密碼輸入錯誤的次數較多，登入先暫停 10 分鐘。需要協助請洽教務組。' };
   var fails = Number(cache.get('fails') || 0);
   if (fails >= MAX_FAILS) {
-    return { ok: false, locked: true, error: '密碼輸入錯誤的次數較多，登入先暫停 10 分鐘。需要協助請洽教務組。' };
+    return locked;
   }
   var c = ctx_();
   if (!c) return NOT_READY;
@@ -195,10 +261,99 @@ function apiLogin_(password) {
   if (!want) return NOT_READY;
   var got = normPw_(String(password == null ? '' : password).slice(0, 200));
   if (!got || got !== want) {
-    cache.put('fails', String(fails + 1), FAIL_SECONDS);
-    return { ok: false, error: '密碼不正確，請再試一次。' };
+    // 錯誤次數一筆一筆累計（排隊）：同時送來很多組錯的密碼，也是一組一組算，不會少算。
+    // 只有密碼錯的時候才排隊；密碼正確的老師不用等。
+    var over = false;
+    var gate = LockService.getScriptLock();
+    var held = gate.tryLock(5000);               // 等不到（有人正在上傳大檔案）也照樣累計，不會因此放行
+    try {
+      var seen = Number(cache.get('fails') || 0);
+      if (seen >= MAX_FAILS) { over = true; } else { cache.put('fails', String(seen + 1), FAIL_SECONDS); }
+    } finally {
+      if (held) gate.releaseLock();
+    }
+    return over ? locked : { ok: false, error: '密碼不正確，請再試一次。' };
   }
-  return bundle_(c, latest_(c.ss, false), { token: makeToken_(c.cfg) });
+  return lobby_(c, { lobby: makeLobby_(c.cfg) });
+}
+
+/**
+ * 只通過共同密碼時拿得到的資料：老師姓名、各有幾份、是否已經設定個人密碼。
+ * 這裡沒有命審題對照，也沒有任何繳交狀態；那些要用個人密碼進入之後才有。
+ */
+function lobby_(c, extra) {
+  var acct = readAccounts_(c.ss);
+  var out = {
+    ok: true,
+    backend: BACKEND_VER,
+    names: teacherNames_(c.papers).map(function (n) {
+      return {
+        name: n,
+        set: !!(acct['n:' + n] && acct['n:' + n].hash),
+        author: c.papers.filter(function (p) { return p.author === n; }).length,
+        reviewer: c.papers.filter(function (p) { return p.reviewer === n && p.author !== n; }).length
+      };
+    })
+  };
+  if (extra) Object.keys(extra).forEach(function (k) { out[k] = extra[k]; });
+  return out;
+}
+
+/**
+ * 第二步：點選姓名、輸入個人密碼。req.create 為 true＝第一次使用，設定個人密碼。
+ * 成功才發給「這位老師」的登入憑證；之後每個動作都只認憑證上的姓名。
+ */
+function apiEnter_(lobby, req) {
+  var c = ctx_();
+  if (!c || !checkLobby_(lobby, c.cfg)) return EXPIRED;
+  req = req && typeof req === 'object' ? req : {};
+  var name = typeof req.name === 'string' ? clean_(req.name) : '';
+  if (!name || teacherNames_(c.papers).indexOf(name) < 0) return lobby_(c, { ok: false, error: '名單上沒有這個姓名，請重新選擇。' });
+  var pw = personalPw_(req.password);
+  var acct = readAccounts_(c.ss)['n:' + name];
+  var taken = { ok: false, taken: true, error: '這個姓名已經設定過個人密碼，直接輸入即可。如果不是您設定的，可以請教務組重設。' };
+
+  if (req.create === true) {
+    if (acct && acct.hash) return lobby_(c, taken);
+    var problem = pwProblem_(pw, c.cfg);
+    if (problem) return { ok: false, weak: true, error: problem };
+    var hash;
+    var lock = LockService.getScriptLock();
+    if (!lock.tryLock(25000)) return BUSY;
+    try {
+      var now = readAccounts_(c.ss)['n:' + name];              // 等候的這段時間，可能已經有人先設定了
+      if (now && now.hash) return lobby_(c, taken);
+      hash = packPw_(name, pw);
+      saveAccount_(c.ss, name, now ? now.row : 0, hash);
+    } finally {
+      lock.releaseLock();
+    }
+    c.me = name;
+    return bundle_(c, latest_(c.ss, false), { token: makeToken_(c.cfg, name, hash) });
+  }
+
+  if (!acct || !acct.hash) {
+    return lobby_(c, { ok: false, unset: true, error: '這個姓名目前沒有個人密碼（可能是教務組剛重設），設定一組新的就可以進入。' });
+  }
+  var cache = CacheService.getScriptCache();
+  var key = nameKey_(name);
+  var paused = { ok: false, locked: true, error: '這個姓名的個人密碼輸入錯誤的次數較多，先暫停 10 分鐘。需要協助請洽教務組。' };
+  if (Number(cache.get(key) || 0) >= MAX_NAME_FAILS) return paused;       // 已經暫停：不用排隊
+  // 個人密碼一次只核對一組（排隊）：同時送來很多組，錯誤次數也是一組一組累計，不會少算
+  var right = false;
+  var gate = LockService.getScriptLock();
+  if (!gate.tryLock(25000)) return BUSY;
+  try {
+    var fails = Number(cache.get(key) || 0);
+    if (fails >= MAX_NAME_FAILS) return paused;
+    right = !!pw && checkPw_(name, pw, acct.hash);
+    if (right) cache.remove(key); else cache.put(key, String(fails + 1), FAIL_SECONDS);
+  } finally {
+    gate.releaseLock();
+  }
+  if (!right) return { ok: false, error: '個人密碼不正確，請再試一次。忘記的話可以請教務組重設。' };
+  c.me = name;
+  return bundle_(c, latest_(c.ss, false), { token: makeToken_(c.cfg, name, acct.hash) });
 }
 
 function apiStatus_(token) {
@@ -207,7 +362,7 @@ function apiStatus_(token) {
   return bundle_(c, latest_(c.ss, false));
 }
 
-/** 上傳電子檔（試卷、解答、聽力音檔、其他附件）。重新上傳會保留舊版，版次自動加一。 */
+/** 上傳電子檔（試卷、解答、聽力音檔、其他附件）：只有這份試卷的命題老師可以。重新上傳會保留舊版，版次自動加一。 */
 function apiUpload_(token, req) {
   var c = auth_(token);
   if (!c) return EXPIRED;
@@ -217,8 +372,8 @@ function apiUpload_(token, req) {
   var slot = findSlot_(req.slot);
   if (!slot || !slotApplies_(slot, paper)) return { ok: false, error: '繳交項目不正確。' };
   if (slot.hard) return { ok: false, error: slot.label + '是紙本：放到教務組桌上後打勾即可，不用上傳。' };
-  var teacher = clean_(req.teacher);
-  if (!isMember_(paper, teacher)) return { ok: false, error: '這份試卷由命題、審題老師繳交。' };
+  var teacher = c.me;                                        // 憑證上的姓名；網頁送來的姓名一律不採用
+  if (!canUpload_(paper, teacher)) return { ok: false, error: '這份試卷的電子檔由命題老師上傳。' };
 
   var origName = fileSafe_(req.name);
   var dot = origName.lastIndexOf('.');
@@ -262,7 +417,7 @@ function apiUpload_(token, req) {
   }
 }
 
-/** 紙本項目（命題自我檢核表、審題表）：老師放到教務組桌上後打勾；可以取消。 */
+/** 紙本項目：老師放到教務組桌上後打勾；可以取消。命題自我檢核表由命題老師勾，審題表由命題或審題老師其中一位勾。 */
 function apiMark_(token, req) {
   var c = auth_(token);
   if (!c) return EXPIRED;
@@ -271,8 +426,10 @@ function apiMark_(token, req) {
   if (!paper) return { ok: false, error: '找不到這份試卷的設定，請重新整理頁面。' };
   var slot = findSlot_(req.slot);
   if (!slot || !slot.hard || !slotApplies_(slot, paper)) return { ok: false, error: '這個項目不是用打勾的方式繳交。' };
-  var teacher = clean_(req.teacher);
-  if (!isMember_(paper, teacher)) return { ok: false, error: '這份試卷由命題、審題老師打勾。' };
+  var teacher = c.me;
+  if (!canMark_(paper, slot, teacher)) {
+    return { ok: false, error: slot.id === 'review' ? '審題表由這份試卷的命題或審題老師打勾。' : slot.label + '由這份試卷的命題老師打勾。' };
+  }
   if (typeof req.done !== 'boolean') return { ok: false, error: '請求格式不正確。' };
 
   var lock = LockService.getScriptLock();
@@ -293,15 +450,15 @@ function apiMark_(token, req) {
   }
 }
 
-/** 給教務組的印製備註（例如：需彩色、特殊紙張、份數） */
+/** 給教務組的印製備註（例如：需彩色、特殊紙張、份數）：只有這份試卷的命題老師可以寫、看得到 */
 function apiNote_(token, req) {
   var c = auth_(token);
   if (!c) return EXPIRED;
   req = req && typeof req === 'object' ? req : {};
   var paper = findPaper_(c.papers, req.paperId);
   if (!paper) return { ok: false, error: '找不到這份試卷的設定，請重新整理頁面。' };
-  var teacher = clean_(req.teacher);
-  if (!isMember_(paper, teacher)) return { ok: false, error: '這份試卷由命題、審題老師填寫備註。' };
+  var teacher = c.me;
+  if (!canUpload_(paper, teacher)) return { ok: false, error: '印製備註由這份試卷的命題老師填寫。' };
   var text = clean_(req.text).slice(0, 300);
 
   var lock = LockService.getScriptLock();
@@ -322,7 +479,7 @@ function apiNote_(token, req) {
 }
 
 
-/* ============================== 登入憑證 ============================== */
+/* ============================== 登入憑證與個人密碼 ============================== */
 
 function secret_() {
   var props = PropertiesService.getScriptProperties();
@@ -330,25 +487,173 @@ function secret_() {
   if (!s) { s = Utilities.getUuid() + Utilities.getUuid(); props.setProperty('TOKEN_SECRET', s); }
   return s;
 }
-/** 簽章裡含密碼：教務組改了密碼，已經發出去的登入憑證就全部失效 */
+/** 簽章裡含共同密碼：教務組改了共同密碼，已經發出去的憑證就全部失效 */
 function sign_(text, cfg) {
   var key = secret_() + '|' + normPw_(cfg.password);
   return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(text, key, Utilities.Charset.UTF_8));
 }
-function makeToken_(cfg) {
+
+/** 第一步的憑證：只證明「知道共同密碼」，只能拿來選姓名、輸入個人密碼，不能讀寫任何繳交資料 */
+function makeLobby_(cfg) {
+  var exp = String(Date.now() + LOBBY_MINUTES * 60000);
+  return 'L:' + exp + ':' + sign_('L|' + exp, cfg);
+}
+function checkLobby_(token, cfg) {
+  if (typeof token !== 'string' || !normPw_(cfg.password)) return false;
+  var p = token.split(':');
+  if (p.length !== 3 || p[0] !== 'L' || !/^\d{10,16}$/.test(p[1])) return false;
+  if (Number(p[1]) < Date.now()) return false;
+  return sign_('L|' + p[1], cfg) === p[2];
+}
+
+/**
+ * 老師的登入憑證：到期時間、姓名、簽章。
+ * 簽章裡含這位老師個人密碼的驗證碼：教務組重設（或他重新設定）之後，舊憑證就失效。
+ */
+function makeToken_(cfg, name, hash) {
   var exp = String(Date.now() + cfg.hours * 3600000);
-  return exp + '.' + sign_(exp, cfg);
+  return 'T:' + exp + ':' + encodeURIComponent(name) + ':' + sign_('T|' + exp + '|' + name + '|' + hash, cfg);
 }
-function checkToken_(token, cfg) {
-  if (!normPw_(cfg.password)) return false;
-  var parts = String(token == null ? '' : token).split('.');
-  if (parts.length !== 2 || !/^\d{10,16}$/.test(parts[0])) return false;
-  if (Number(parts[0]) < Date.now()) return false;
-  return sign_(parts[0], cfg) === parts[1];
+/** 憑證有效：回傳上面的姓名；無效、過期、姓名已不在名單上、個人密碼已重設：回傳空字串 */
+function tokenName_(token, c) {
+  if (typeof token !== 'string' || !normPw_(c.cfg.password)) return '';
+  var p = token.split(':');
+  if (p.length !== 4 || p[0] !== 'T' || !/^\d{10,16}$/.test(p[1])) return '';
+  if (Number(p[1]) < Date.now()) return '';
+  var name = '';
+  try { name = decodeURIComponent(p[2]); } catch (err) { return ''; }
+  if (!name || teacherNames_(c.papers).indexOf(name) < 0) return '';
+  var acct = readAccounts_(c.ss)['n:' + name];
+  if (!acct || !acct.hash) return '';
+  return sign_('T|' + p[1] + '|' + name + '|' + acct.hash, c.cfg) === p[3] ? name : '';
 }
+/** 每個要登入才能做的動作都先經過這裡；c.me＝憑證上的老師姓名 */
 function auth_(token) {
   var c = ctx_();
-  return c && checkToken_(token, c.cfg) ? c : null;
+  if (!c) return null;
+  var me = tokenName_(token, c);
+  if (!me) return null;
+  c.me = me;
+  return c;
+}
+
+/** 個人密碼：全形英數轉成半形、去掉頭尾空白；大小寫有分別 */
+function personalPw_(v) {
+  return half_(typeof v === 'string' ? v.slice(0, 200) : '').replace(/^\s+|\s+$/g, '');
+}
+/** 設定個人密碼時的檢查；沒有問題回傳空字串 */
+function pwProblem_(pw, cfg) {
+  if (pw.length < PW_MIN) return '個人密碼至少 ' + PW_MIN + ' 個字。';
+  if (pw.length > PW_MAX) return '個人密碼最多 ' + PW_MAX + ' 個字。';
+  var mine = normPw_(pw), shared = normPw_(cfg.password);
+  if (mine && shared && (shared.indexOf(mine) >= 0 || mine.indexOf(shared) >= 0)) return '個人密碼和全校共用的密碼太接近，換一組比較安心。';
+  if (easyPw_(pw)) return '這組密碼比較容易被猜到（例如 123456，或只用兩三種字重複），換一組比較安心。';
+  return '';
+}
+/** 用到的字不到 4 種（888888、121212、aabbcc）、連號（123456、abcdef、654321）、最常見的幾組 */
+function easyPw_(pw) {
+  var low = pw.toLowerCase();
+  if (EASY_PW.indexOf(low) >= 0) return true;
+  var seen = {}, kinds = 0, up = true, down = true;
+  for (var i = 0; i < low.length; i++) {
+    var k = 'c' + low.charAt(i);
+    if (!seen[k]) { seen[k] = true; kinds++; }
+    if (i) {
+      var d = low.charCodeAt(i) - low.charCodeAt(i - 1);
+      if (d !== 1) up = false;
+      if (d !== -1) down = false;
+    }
+  }
+  return kinds < PW_KINDS || up || down;
+}
+
+/**
+ * 個人密碼不留存，只存「驗證碼」：v1$金鑰代號$隨機值$運算結果。
+ * 運算要用到指令碼屬性裡的 TOKEN_SECRET，所以只拿到試算表的人也無法反推密碼。
+ */
+function hashPw_(name, pw, salt) {
+  var key = secret_();
+  var h = salt + '|' + name + '|' + pw;
+  for (var i = 0; i < PW_ROUNDS; i++) {
+    h = Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(h, key, Utilities.Charset.UTF_8));
+  }
+  return h;
+}
+/** 金鑰代號：試算表被複製到別的專案（金鑰不同）時，舊的驗證碼認不得，就當成還沒設定 */
+function kid_() {
+  return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature('kid', secret_(), Utilities.Charset.UTF_8)).slice(0, 8);
+}
+function packPw_(name, pw) {
+  var salt = Utilities.getUuid().replace(/-/g, '');
+  return ['v1', kid_(), salt, hashPw_(name, pw, salt)].join('$');
+}
+function checkPw_(name, pw, stored) {
+  var p = String(stored).split('$');
+  return p.length === 4 && hashPw_(name, pw, p[2]) === p[3];
+}
+function nameKey_(name) { return ('pf|' + name).slice(0, 200); }
+
+/** 讀「老師登入」分頁 → { 'n:姓名': { row: 第幾列, hash: 驗證碼 } }。還沒設定、或不是這把金鑰做的，hash 是空字串；同一個姓名只認第一列 */
+function readAccounts_(ss) {
+  var out = {};
+  var sh = ss.getSheetByName(TAB.ACCT);
+  var n = sh ? sh.getLastRow() : 0;
+  if (n < 2) return out;
+  var kid = kid_();
+  grid_(sh, 2, n, ACCT_HEAD.length).forEach(function (r, i) {
+    var name = clean_(r[0]);
+    if (!name || out['n:' + name]) return;
+    var h = cell_(r[3]), p = h.split('$');
+    out['n:' + name] = { row: i + 2, hash: p.length === 4 && p[0] === 'v1' && p[1] === kid && p[2] && p[3] ? h : '' };
+  });
+  return out;
+}
+
+function acctSheet_(ss) {
+  var sh = ss.getSheetByName(TAB.ACCT);
+  if (!sh) {
+    sh = textSheet_(ss, TAB.ACCT, ACCT_HEAD);
+    sh.setColumnWidth(1, 130); sh.setColumnWidth(2, 110); sh.setColumnWidth(3, 170); sh.setColumnWidth(4, 220);
+    sh.getRange(1, 6).setValue(text_(ACCT_TIP));
+  }
+  if (sh.getMaxColumns() < ACCT_HEAD.length) sh.insertColumnsAfter(sh.getMaxColumns(), ACCT_HEAD.length - sh.getMaxColumns());
+  return sh;
+}
+/** 寫一位老師的那一列；hash 是空字串＝清掉（尚未設定）。row 是 0＝加在最後 */
+function saveAccount_(ss, name, row, hash) {
+  var sh = acctSheet_(ss);
+  var line = [name, hash ? ACCT_ON : ACCT_OFF, hash ? nowStr_(new Date()) : '', hash].map(text_);
+  if (row) sh.getRange(row, 1, 1, line.length).setValues([line]); else sh.appendRow(line);
+}
+/**
+ * 把名單上的老師補進「老師登入」分頁，並讓「個人密碼」那一欄和實際狀態一致
+ *（例如有人手動清掉驗證碼、或整份試算表是從別的專案複製來的）。不會刪除任何一列。
+ */
+function syncAccounts_(ss, papers) {
+  var sh = acctSheet_(ss);
+  var names = teacherNames_(papers);
+  var count = function (acct) { return names.filter(function (n) { return acct['n:' + n] && acct['n:' + n].hash; }).length; };
+  var lock = LockService.getScriptLock(), locked = false;
+  try { locked = lock.tryLock(15000); } catch (err) { }
+  if (!locked) return { total: names.length, set: count(readAccounts_(ss)) };   // 有老師正在繳交：這次先不整理，避免蓋掉他剛設定的密碼
+  try {
+    var acct = readAccounts_(ss);
+    var n = sh.getLastRow();
+    if (n > 1) {
+      grid_(sh, 2, n, ACCT_HEAD.length).forEach(function (r, i) {
+        var name = clean_(r[0]);
+        if (!name) return;
+        var a = acct['n:' + name];
+        var on = !!(a && a.row === i + 2 && a.hash);
+        if (on) { if (cell_(r[1]) !== ACCT_ON) sh.getRange(i + 2, 2).setValue(text_(ACCT_ON)); return; }
+        if (cell_(r[1]) !== ACCT_OFF || cell_(r[2]) || cell_(r[3])) sh.getRange(i + 2, 1, 1, ACCT_HEAD.length).setValues([[name, ACCT_OFF, '', ''].map(text_)]);
+      });
+    }
+    names.forEach(function (name) { if (!acct['n:' + name]) sh.appendRow([name, ACCT_OFF, '', ''].map(text_)); });
+    return { total: names.length, set: count(acct) };
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 
@@ -489,7 +794,9 @@ function findSlot_(id) {
   return null;
 }
 function slotApplies_(slot, paper) { return !slot.only || paper.subject.indexOf(slot.only) >= 0; }
-function isMember_(paper, teacher) { return !!teacher && (teacher === paper.author || teacher === paper.reviewer); }
+/** 電子檔與印製備註：只有命題老師。紙本打勾：命題老師；審題表另外開放給審題老師 */
+function canUpload_(paper, me) { return !!me && me === paper.author; }
+function canMark_(paper, slot, me) { return !!me && (me === paper.author || (slot.id === 'review' && me === paper.reviewer)); }
 
 
 /* ============================== 讀寫紀錄 ============================== */
@@ -534,18 +841,29 @@ function latest_(ss, withLinks) {
   return out;
 }
 
-/** 回給網頁的狀態：只列白名單欄位，沒有檔案連結、沒有雲端硬碟裡的檔名 */
-function publicStatus_(st) {
+/**
+ * 回給網頁的狀態：只列白名單欄位，沒有檔案連結、沒有雲端硬碟裡的檔名。依登入的老師（c.me）決定給多少：
+ *   自己命題的試卷：每個項目的檔名、大小、版次、時間，以及印製備註；
+ *   自己審題的試卷：只有「審題表」那一項的時間與勾選人；
+ *   其他：只有必交項目「交了沒有」（給「繳交進度」用），沒有檔名、時間、備註。
+ */
+function publicStatus_(st, c) {
   var out = { files: {}, notes: {} };
-  Object.keys(st.files).forEach(function (pid) {
-    var o = {};
-    Object.keys(st.files[pid]).forEach(function (sid) {
-      var e = st.files[pid][sid];
-      o[sid] = e.hard ? { hard: true, at: e.at, by: e.by } : { at: e.at, by: e.by, name: e.name, size: e.size, v: e.v };
-    });
-    out.files[pid] = o;
+  c.papers.forEach(function (p) {
+    var mine = p.author === c.me, rev = p.reviewer === c.me;
+    var f = st.files[p.id];
+    if (f) {
+      var o = {};
+      SLOTS.forEach(function (s) {
+        var e = f[s.id];
+        if (!e || !slotApplies_(s, p)) return;
+        if (mine || (rev && s.id === 'review')) o[s.id] = e.hard ? { hard: true, at: e.at, by: e.by } : { at: e.at, by: e.by, name: e.name, size: e.size, v: e.v };
+        else if (s.required) o[s.id] = { on: true };
+      });
+      if (Object.keys(o).length) out.files[p.id] = o;
+    }
+    if (mine && Object.prototype.hasOwnProperty.call(st.notes, p.id)) out.notes[p.id] = st.notes[p.id];
   });
-  Object.keys(st.notes).forEach(function (pid) { out.notes[pid] = st.notes[pid]; });
   return out;
 }
 
@@ -561,7 +879,7 @@ function publicConfig_(c) {
 }
 
 function bundle_(c, st, extra) {
-  var out = { ok: true, config: publicConfig_(c), status: publicStatus_(st) };
+  var out = { ok: true, me: c.me, config: publicConfig_(c), status: publicStatus_(st, c) };
   if (extra) Object.keys(extra).forEach(function (k) { out[k] = extra[k]; });
   return out;
 }
@@ -637,7 +955,7 @@ function ensureTabs_(ss) {
     cf.getRange(1, 1, cf.getMaxRows(), 3).setNumberFormat('@');
     var rows = [
       ['項目', '內容', '說明'],
-      ['登入密碼', '', '老師登入用的共同密碼。比對時不分全形半形，也不看空白和「-」。改了以後，已經登入的老師要重新登入。'],
+      ['登入密碼', '', '全校老師共用的密碼（登入的第一步；第二步是每位老師自己設定的個人密碼）。比對時不分全形半形，也不看空白和「-」。改了以後，已經登入的老師要重新登入。'],
       ['學校名稱', '', '顯示在網頁上方。'],
       ['學期', '', '例：115學年度第1學期'],
       ['評量名稱', '', '例：第2次定期評量（期末評量）'],
@@ -663,10 +981,11 @@ function ensureTabs_(ss) {
   if (!ss.getSheetByName(TAB.SUMMARY)) summarySheet_(ss);
   logSheet_(ss);
   noteSheet_(ss);
+  acctSheet_(ss);
   if (blank) { try { ss.deleteSheet(blank); } catch (err) { } }
 }
 function isOurTab_(name) {
-  return name === TAB.CONFIG || name === TAB.ROSTER || name === TAB.SUMMARY || name === TAB.LOG || name === TAB.NOTE;
+  return name === TAB.CONFIG || name === TAB.ROSTER || name === TAB.SUMMARY || name === TAB.LOG || name === TAB.NOTE || name === TAB.ACCT;
 }
 
 

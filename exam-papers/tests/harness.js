@@ -5,6 +5,8 @@ const makeGasEnv = require('./gas-mock.js');
 
 const CODE = path.join(__dirname, '..', 'apps-script', 'Code.gs');
 const PASSWORD = 'test-1234';
+// 測試用的個人密碼（每位假老師一組，照規則：6 個字以上、和共同密碼不相近）
+const pwFor = name => 'pw-' + name + '-2468';
 
 // 假的命審題名單
 const ROSTER = [
@@ -56,7 +58,23 @@ function makeBackend(opt) {
       return JSON.parse(out.getContent());
     },
     raw(body) { return JSON.parse(ctx.doPost({ postData: { contents: body } }).getContent()); },
-    login(pw) { return be.post('login', [pw === undefined ? PASSWORD : pw]); },
+    shared: PASSWORD,      // 這個後端的共同密碼（測試換了設定就改這裡）
+    login(pw) { return be.post('login', [pw === undefined ? be.shared : pw]); },
+    /* 第二步：點選姓名、輸入個人密碼。o.create＝第一次設定；o.lobby 沒給就先用共同密碼登入一次 */
+    enter(name, o) {
+      o = o || {};
+      const lobby = o.lobby !== undefined ? o.lobby : be.login(o.shared).lobby;
+      return be.post('enter', [lobby, { name, password: o.password !== undefined ? o.password : pwFor(name), create: !!o.create }]);
+    },
+    /* 取得這位老師的登入憑證（還沒有個人密碼就先替他設定測試用的那一組） */
+    as(name) {
+      const first = be.login();
+      if (!first.ok) throw new Error('共同密碼登入失敗：' + JSON.stringify(first));
+      const who = first.names.filter(n => n.name === name)[0];
+      const r = be.post('enter', [first.lobby, { name, password: pwFor(name), create: !(who && who.set) }]);
+      if (!r.ok) throw new Error('「' + name + '」登入失敗：' + JSON.stringify(r));
+      return r.token;
+    },
     sheet(name) { return env.dump(be.book(), name); }
   };
   return be;
@@ -64,4 +82,4 @@ function makeBackend(opt) {
 
 function b64(text) { return Buffer.from(text, 'utf8').toString('base64'); }
 
-module.exports = { makeBackend, PASSWORD, ROSTER, CONFIG, b64, CODE };
+module.exports = { makeBackend, PASSWORD, ROSTER, CONFIG, b64, CODE, pwFor };

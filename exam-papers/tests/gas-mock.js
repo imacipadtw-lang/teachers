@@ -107,8 +107,8 @@
   function makeGasEnv(opt) {
     opt = opt || {};
     var env = {
-      opt: opt, props: {}, cache: {}, skew: 0, parseLog: [], toasts: [], menus: [], alerts: [], dialogs: [], logs: [],
-      lockBusy: false, alertAnswer: 'YES', drive: { folders: {}, files: [], seq: 0, limit: 16106127360, used: 5368709120, full: false }, books: {}, active: null, created: []
+      opt: opt, props: {}, cache: {}, skew: 0, parseLog: [], toasts: [], menus: [], alerts: [], dialogs: [], logs: [], prompts: [],
+      lockBusy: false, alertAnswer: 'YES', promptAnswer: null, drive: { folders: {}, files: [], seq: 0, limit: 16106127360, used: 5368709120, full: false }, books: {}, active: null, created: []
     };
     var now = function () { return Date.now() + env.skew; };
     env.advance = function (ms) { env.skew += ms; };
@@ -312,8 +312,15 @@
 
     /* ---------- 介面（選單、對話框） ---------- */
     var ui = {
-      Button: { YES: 'YES', NO: 'NO', OK: 'OK' }, ButtonSet: { YES_NO: 'YES_NO', OK: 'OK' },
+      Button: { YES: 'YES', NO: 'NO', OK: 'OK', CANCEL: 'CANCEL', CLOSE: 'CLOSE' }, ButtonSet: { YES_NO: 'YES_NO', OK: 'OK', OK_CANCEL: 'OK_CANCEL' },
       alert: function (title, msg) { env.alerts.push({ title: title, msg: msg }); return env.alertAnswer; },
+      /* 輸入框：測試先設定 env.promptAnswer = { button: 'OK', text: '…' }；沒設定＝按了取消 */
+      prompt: function (title, msg, buttons) {
+        if (buttons !== 'OK_CANCEL') throw new Error('模擬環境只支援 ui.ButtonSet.OK_CANCEL 的輸入框');
+        var a = env.promptAnswer || { button: 'CANCEL', text: '' };
+        env.prompts.push({ title: title, msg: msg });
+        return { getSelectedButton: function () { return a.button; }, getResponseText: function () { return String(a.text); } };
+      },
       createMenu: function (name) {
         var m = { name: name, items: [] }; env.menus.push(m);
         var b = { addItem: function (t, f) { m.items.push([t, f]); return b; }, addSeparator: function () { return b; }, addToUi: function () { m.added = true; } };

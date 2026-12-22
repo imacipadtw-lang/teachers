@@ -2,7 +2,8 @@
 //（/exec 收到 POST 後像 Google 一樣轉址到另一個網域，再回傳 JSON）。
 // 後端是真的 apps-script/Code.gs，在 Node 裡用 gas-mock.js 模擬的 Google 服務執行；資料全部是假的。
 //
-// 直接執行可以在本機試用：node tests/server.js   → http://127.0.0.1:8801/ （密碼 test-1234）
+// 直接執行可以在本機試用：node tests/server.js   → http://127.0.0.1:8801/
+//（共用密碼 test-1234；個人密碼第一次登入時自己設定，重新啟動就全部清空）
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { makeBackend } = require('./harness.js');
 const ROOT = path.join(__dirname, '..');
@@ -10,7 +11,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 
 function start(ports) {
   ports = Object.assign({ site: 8801, api: 8802, echo: 8803 }, ports || {});
-  const S = { be: null, apiMode: 'ok', config: 'ok', log: [], pending: {}, hung: [], held: [] };
+  const S = { be: null, apiMode: 'ok', config: 'ok', idle: null, away: null, log: [], pending: {}, hung: [], held: [] };   // idle＝測試「一段時間沒有操作自動登出」時用的分鐘數；away＝「離開多久就不沿用登入」的分鐘數
   S.reset = function (opt, seed) {
     S.be = makeBackend(opt || {});
     if (seed !== false) { S.be.seed(); S.be.ctx.setup(); }
@@ -27,7 +28,7 @@ function start(ports) {
       const api = S.config === 'empty' ? '' : S.config === 'bad' ? 'https://example.com/exec' : 'http://127.0.0.1:' + ports.api + '/exec';
       res.setHeader('Content-Type', TYPES['.js']);
       if (S.config === 'missing') { res.statusCode = 404; return res.end('nf'); }
-      const src = fs.readFileSync(path.join(ROOT, 'config.js'), 'utf8').replace(/apiUrl:\s*"[^"]*"/, 'apiUrl: ' + JSON.stringify(api)).replace(/schoolName:\s*"[^"]*"/, 'schoolName: "測試國民小學", timeoutMs: 2500');
+      const src = fs.readFileSync(path.join(ROOT, 'config.js'), 'utf8').replace(/apiUrl:\s*"[^"]*"/, 'apiUrl: ' + JSON.stringify(api)).replace(/schoolName:\s*"[^"]*"/, 'schoolName: "測試國民小學", timeoutMs: 2500' + (S.idle == null ? '' : ', idleMinutes: ' + Number(S.idle)) + (S.away == null ? '' : ', awayMinutes: ' + Number(S.away)));
       return res.end(src);
     }
     const f = path.join(ROOT, p);
@@ -46,7 +47,9 @@ function start(ports) {
     req.on('data', c => chunks.push(c));
     req.on('end', () => {
       const body = Buffer.concat(chunks).toString('utf8');
-      S.log.push({ method: req.method, url: req.url, type: req.headers['content-type'], origin: req.headers.origin, bytes: body.length, fn: (body.match(/^\{"fn":"(\w+)"/) || [])[1] });
+      let keys = '';                                         // 第二個參數帶了哪些欄位（測試用來確認網頁沒有多送東西）
+      try { const a = JSON.parse(body).args[1]; if (a && typeof a === 'object') keys = Object.keys(a).sort().join(); } catch (e) { }
+      S.log.push({ method: req.method, url: req.url, type: req.headers['content-type'], origin: req.headers.origin, bytes: body.length, fn: (body.match(/^\{"fn":"(\w+)"/) || [])[1], keys });
       if (S.apiMode === 'hang') { S.hung.push(res); return; }
       if (S.apiMode === 'down') { req.socket.destroy(); return; }
       if (S.apiMode === '500') { res.statusCode = 500; return res.end('error'); }
@@ -88,5 +91,5 @@ function start(ports) {
 module.exports = { start };
 if (require.main === module) {
   const S = start();
-  S.ready.then(() => console.log('測試伺服器：' + S.url + '　（假資料，密碼 test-1234）'), e => { console.error('連接埠被占用：' + e.message); process.exit(1); });
+  S.ready.then(() => console.log('測試伺服器：' + S.url + '　（假資料，共用密碼 test-1234；個人密碼第一次登入時自己設定）'), e => { console.error('連接埠被占用：' + e.message); process.exit(1); });
 }
