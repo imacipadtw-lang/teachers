@@ -583,8 +583,11 @@ const group = async (name, fn) => { console.log('• ' + name); try { await fn()
     await page.done();
   });
 
-  /* 模擬瀏覽器的「重新開啟已關閉的分頁」「啟動時還原上次的分頁」：分頁裡的暫存（含登入憑證）原樣回來，只是時間已經過了。
-     做法：重新載入時，在網頁自己的程式執行之前，把暫存裡記的時間往前撥（真的瀏覽器另外試過，見 README）。
+  /* 分頁關掉以後又被開回來（瀏覽器的「重新開啟已關閉的分頁」「啟動時還原上次的分頁」）：分頁裡的暫存（含登入憑證）原樣回來。網頁有兩道檢查：
+     ① 載入方式：只有重新整理（reload）可以沿用。還原的分頁、按上一頁回來，瀏覽器回報的是 back_forward——這裡用「換到別的網址再按上一頁」做出同一種載入（awayAndBack）；
+        從別的網址再開進來是 navigate（awayAndOpen）。
+     ② 時間：重新載入時，在網頁自己的程式執行之前，把暫存裡記的時間往前撥（comeBack；這裡用的是重新整理，所以只會驗到 ②）。
+     真的把分頁、瀏覽器關掉再還原，另外用有畫面的瀏覽器試（tests/real-browser/restore.js，見 README）。
      shift.alive＝網頁最後一次記「還開著」是幾毫秒前；shift.seen＝最後一次操作是幾毫秒前；null＝這個時間沒有記到；負數＝時間在未來 */
   const comeBack = async (page, shift) => {
     await page.addInitScript(sh => {
@@ -597,11 +600,24 @@ const group = async (name, fn) => { console.log('• ' + name); try { await fn()
     await page.reload();
     await page.waitForFunction(() => { const g = id => document.getElementById(id); return g('loginVer').textContent !== '' && (!g('app').hidden || (!g('loginBtn').disabled && sessionStorage.getItem('tk') === null)); });
   };
-  const AWAY_RE = /這個分頁關閉或離開了一段時間，系統已經先登出/;
+  const AWAY_RE = /這個分頁關閉或離開過，系統已經先登出/;
+  const navType = page => page.evaluate(() => (performance.getEntriesByType('navigation')[0] || {}).type);
+  const settled = page => page.waitForFunction(() => { const g = id => document.getElementById(id); return !!g('loginVer') && g('loginVer').textContent !== '' && (!g('app').hidden || (!g('loginBtn').disabled && sessionStorage.getItem('tk') === null)); });
+  const awayAndBack = async page => {                              // 同一個分頁換到別的網址，再按「上一頁」回來（前後不到一秒）
+    await page.goto(S.url + 'config.js');
+    await page.goBack();
+    await settled(page);
+  };
+  const awayAndOpen = async page => {                              // 同一個分頁換到別的網址，再用網址開進來（前後不到一秒）
+    await page.goto(S.url + 'config.js');
+    await page.goto(S.url);
+    await settled(page);
+  };
+  const shown = (page, sel) => page.waitForSelector(sel, { timeout: 3000 }).catch(() => { });   // 等不到就往下，讓後面的檢查說明哪裡不對
   const out = async page => await page.isVisible('#loginForm') && !(await page.isVisible('#app')) && await steps(page) === STEP1 && Object.keys((await kept(page)).s).length === 0 && await empty(page) && !NAME_RE.test(await page.content());
   const ss = (page, k) => page.evaluate(k => sessionStorage.getItem(k), k);
   const afterIdle = async () => {
-    await group('分頁關掉一段時間後又開回來', async () => {
+    await group('分頁關掉以後又開回來', async () => {
       S.reset();
       const a = await enterAs('陳小美');
       await choose(a, '三年級英語文 試卷：選擇檔案', '機密試卷.docx'); await waitToast(a, /已收到/);
@@ -622,20 +638,51 @@ const group = async (name, fn) => { console.log('• ' + name); try { await fn()
       check('有操作時，「最近一次操作」的時間跟著更新', s2 > s1 && Math.abs(Date.now() - s2) < 3000, [s1, s2]);
       const left = await b.evaluate(() => { sessionStorage.setItem('alive', '1'); window.dispatchEvent(new PageTransitionEvent('pagehide')); return Number(sessionStorage.getItem('alive')); });
       check('離開網頁（重新整理、換到別的網址）前再記一次', Math.abs(Date.now() - left) < 5000, left);
-      await b.evaluate(() => { sessionStorage.setItem('alive', String(Date.now() - 30000)); window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); });
+      await b.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: false })));   // 一般的載入完成，不是「回到這一頁」
       await b.waitForTimeout(150);
-      check('按「上一頁」回到瀏覽器留著的畫面、離開不到一分鐘：還在登入狀態，時間從現在接著記', await b.isVisible('#app') && await b.textContent('#whoName') === '王曉明 老師' && Math.abs(Date.now() - Number(await ss(b, 'alive'))) < 3000);
-      await b.evaluate(() => { sessionStorage.setItem('alive', String(Date.now() - 61000)); window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); });
-      await b.waitForSelector('#loginForm:not([hidden])');
-      check('按「上一頁」回到瀏覽器留著的畫面、離開超過一分鐘：登出並說明，畫面不留資料', await out(b) && AWAY_RE.test(await b.textContent('#loginErr')), [await b.textContent('#loginErr'), await kept(b)]);
+      check('一般的載入完成：不受影響', await b.isVisible('#app') && await b.textContent('#whoName') === '王曉明 老師');
+      await b.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));    // 瀏覽器把畫面留著，按「上一頁」時原樣拿出來
+      await shown(b, '#loginForm:not([hidden])');
+      check('按「上一頁」回到瀏覽器留著的畫面（才離開一下子）：登出並說明，畫面不留資料', await out(b) && AWAY_RE.test(await b.textContent('#loginErr')), [await b.textContent('#loginErr'), await kept(b)]);
+      await signIn(b, '王曉明');
+      await b.click('#logoutBtn'); await b.waitForSelector('#loginForm:not([hidden])');
       await b.evaluate(() => { window.dispatchEvent(new PageTransitionEvent('pagehide')); window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); });
       await b.waitForTimeout(5400);
-      check('已經登出：分頁裡不再記任何時間', await b.evaluate(() => sessionStorage.length) === 0, await kept(b));
+      check('已經登出：分頁裡不再記任何時間，回到這一頁也不會跳出說明', await b.evaluate(() => sessionStorage.length) === 0 && await b.textContent('#loginErr') === '' && await steps(b) === STEP1, [await kept(b), await b.textContent('#loginErr')]);
       await b.done();
+
+      const h = await enterAs('林志豪');
+      const askedH = calls('status');
+      await awayAndBack(h);
+      check('換到別的網址再按「上一頁」回來（才離開一下子）：要重新登入並說明，沒有再向後端要資料', await navType(h) === 'back_forward' && await out(h) && AWAY_RE.test(await h.textContent('#loginErr')) && calls('status') === askedH, [await navType(h), await h.textContent('#loginErr'), await kept(h), calls('status') - askedH]);
+      await signIn(h, '林志豪');
+      await h.reload(); await h.waitForSelector('#app:not([hidden])');
+      check('重新登入後馬上重新整理：不用再登入', await navType(h) === 'reload' && await h.textContent('#whoName') === '林志豪 老師' && Object.keys((await kept(h)).s).sort().join() === 'alive,seen,tk', [await navType(h), await kept(h)]);
+      await h.done();
+
+      const k = await enterAs('張雅婷');
+      const askedK = calls('status');
+      await awayAndOpen(k);
+      check('換到別的網址，再用網址開進來（才離開一下子）：要重新登入並說明，沒有再向後端要資料', await navType(k) === 'navigate' && await out(k) && AWAY_RE.test(await k.textContent('#loginErr')) && calls('status') === askedK, [await navType(k), await k.textContent('#loginErr'), await kept(k), calls('status') - askedK]);
+      await k.done();
+
+      // 瀏覽器沒有回報這一次的載入方式（很舊的瀏覽器），或讀的時候出錯：不擋重新整理，照時間判斷
+      const old1 = await enterAs('黃建國');
+      await old1.addInitScript(() => { performance.getEntriesByType = () => []; });
+      await old1.reload(); await settled(old1);
+      check('瀏覽器沒有回報載入方式：重新整理不用再登入', await navType(old1) === undefined && await old1.isVisible('#app') && await old1.textContent('#whoName') === '黃建國 老師', [await navType(old1), await kept(old1)]);
+      await comeBack(old1, { alive: 61000 });
+      check('瀏覽器沒有回報載入方式：網頁停了超過一分鐘，仍然要重新登入', await out(old1) && AWAY_RE.test(await old1.textContent('#loginErr')), [await old1.textContent('#loginErr'), await kept(old1)]);
+      await old1.done();
+      const old2 = await enterAs('李大華');
+      await old2.addInitScript(() => { Object.defineProperty(performance, 'getEntriesByType', { value: undefined }); });
+      await old2.reload(); await settled(old2);
+      check('瀏覽器不能讀載入方式（讀的時候出錯）：重新整理不用再登入', await old2.evaluate(() => typeof performance.getEntriesByType) === 'undefined' && await old2.isVisible('#app') && await old2.textContent('#whoName') === '李大華 老師', await kept(old2));
+      await old2.done();
 
       const c = await enterAs('李大華');
       await comeBack(c, { alive: 30000 });
-      check('一分鐘內開回來：不用再登入（所以共用的電腦用完要按「登出」）', await c.isVisible('#app') && await c.textContent('#whoName') === '李大華 老師' && Math.abs(Date.now() - Number(await ss(c, 'alive'))) < 8000, await kept(c));
+      check('重新整理，網頁停了不到一分鐘：不用再登入', await navType(c) === 'reload' && await c.isVisible('#app') && await c.textContent('#whoName') === '李大華 老師' && Math.abs(Date.now() - Number(await ss(c, 'alive'))) < 8000, await kept(c));
       await c.done();
       const cases = [
         ['林志豪', { alive: null }, '沒有記到「網頁還開著」的時間：不沿用登入'],
@@ -656,12 +703,24 @@ const group = async (name, fn) => { console.log('• ' + name); try { await fn()
       check('距離上一次操作不到 30 分鐘：不用再登入，時間從現在重新算', await d.isVisible('#app') && await d.textContent('#whoName') === '黃建國 老師' && Math.abs(Date.now() - sd) < 8000, sd);
       await d.done();
 
-      S.away = 0;                                                  // config.js 寫 awayMinutes: 0＝不看網頁關掉多久
+      S.away = 0;                                                  // config.js 寫 awayMinutes: 0＝不檢查分頁是不是關掉過（只看上一次操作的時間）
       try {
         const e = await enterAs('張雅婷');
         await comeBack(e, { alive: null, seen: 10 * 60000 });
         check('awayMinutes 設成 0：關掉 10 分鐘再開回來也不用重新登入（仍然看上一次操作的時間）', await e.isVisible('#app') && await e.textContent('#whoName') === '張雅婷 老師');
         await e.done();
+        const e2 = await enterAs('李大華');
+        await awayAndBack(e2);
+        check('awayMinutes 設成 0：換到別的網址再按「上一頁」回來，不用重新登入', await navType(e2) === 'back_forward' && await e2.isVisible('#app') && await e2.textContent('#whoName') === '李大華 老師', [await navType(e2), await kept(e2)]);
+        await awayAndOpen(e2);
+        check('awayMinutes 設成 0：換到別的網址再用網址開進來，不用重新登入', await navType(e2) === 'navigate' && await e2.isVisible('#app') && await e2.textContent('#whoName') === '李大華 老師', [await navType(e2), await kept(e2)]);
+        await e2.evaluate(() => { sessionStorage.setItem('alive', '1'); window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); });
+        await e2.waitForTimeout(150);
+        check('awayMinutes 設成 0：回到瀏覽器留著的畫面，還在登入狀態，時間從現在接著記', await e2.isVisible('#app') && Math.abs(Date.now() - Number(await ss(e2, 'alive'))) < 3000, await kept(e2));
+        await e2.evaluate(() => { sessionStorage.setItem('seen', String(Date.now() - 31 * 60000)); window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); });
+        await shown(e2, '#loginForm:not([hidden])');
+        check('awayMinutes 設成 0：回到瀏覽器留著的畫面，距離上一次操作超過 30 分鐘就登出並說明', await out(e2) && AWAY_RE.test(await e2.textContent('#loginErr')), [await e2.textContent('#loginErr'), await kept(e2)]);
+        await e2.done();
       } finally { S.away = null; }
       S.idle = 0;                                                  // config.js 寫 idleMinutes: 0＝不自動登出
       try {

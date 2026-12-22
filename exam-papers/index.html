@@ -361,7 +361,7 @@ dialog::backdrop{background:rgba(28,42,68,.5)}
 <script>
 window.__examBoot = function(){
 'use strict';
-var APP_VERSION = '2026.12.22';
+var APP_VERSION = '2026.12.22b';
 var CFG = window.EXAM_CONFIG || {};
 var $ = function(id){ return document.getElementById(id); };
 var GRADE = ['', '一','二','三','四','五','六'];
@@ -545,14 +545,21 @@ $('logoutBtn').addEventListener('click', function(){ logout(''); });
 /* 一段時間沒有操作就自動登出（辦公室共用的電腦忘了登出時，下一位使用的人看不到上一位的資料） */
 var IDLE_MS = (function(){ var m = typeof CFG.idleMinutes === 'number' ? CFG.idleMinutes : NaN; return (isFinite(m) && m >= 0 ? m : 30) * 60000; })();   // config.js 的 idleMinutes：預設 30 分鐘，0＝不自動登出
 /* 分頁關掉以後又被開回來：瀏覽器的「重新開啟已關閉的分頁」、啟動時還原上次的分頁，都會把分頁裡的登入憑證一起帶回來。
-   所以登入中在分頁裡另外記兩個時間（只有時間）：alive＝網頁還開著（每 5 秒記一次）、seen＝最近一次操作。
-   重新載入時，網頁已經超過 awayMinutes 沒有在執行（關掉過，或被瀏覽器收起來），或距離上一次操作已經超過自動登出的時間，就不沿用原本的登入。
+   兩道檢查，任何一道成立就不沿用原本的登入（只有「重新整理」可以沿用）：
+   ① 載入方式：瀏覽器回報這一次載入是 reload（重新整理）才沿用；其他的都是「離開過這一頁才回來」——
+      還原的分頁、按上一頁／下一頁回來是 back_forward，從別的網址再開進來是 navigate（用真的 Chromium 試過）。
+   ② 時間：登入中在分頁裡另外記兩個時間（只有時間）——alive＝網頁還開著（每 5 秒記一次）、seen＝最近一次操作。
+      重新載入時，網頁已經超過 awayMinutes 沒有在執行（關掉過，或被瀏覽器收起來），或距離上一次操作已經超過自動登出的時間，就不沿用。
+      瀏覽器沒有回報載入方式、或把還原回報成重新整理時，靠這一道。
    不靠「關掉那一刻」才寫紀錄：整個瀏覽器被關掉、當機、斷電的時候，那一刻不一定寫得進去（用真的瀏覽器試過）。
-   config.js 的 awayMinutes：預設 1 分鐘，0＝不看這一項（只看上一次操作的時間） */
+   config.js 的 awayMinutes：預設 1 分鐘，0＝不檢查分頁是不是關掉過（①、②的 alive 都不看，只看上一次操作的時間） */
 var AWAY_MS = (function(){ var m = typeof CFG.awayMinutes === 'number' ? CFG.awayMinutes : NaN; return (isFinite(m) && m >= 0 ? m : 1) * 60000; })();
-var AWAY_MSG = '這個分頁關閉或離開了一段時間，系統已經先登出。重新登入就可以繼續。';
+var AWAY_MSG = '這個分頁關閉或離開過，系統已經先登出。重新登入就可以繼續。';
 var BEAT_MS = 5000;
 var lastAct = Date.now(), seenAt = 0;
+function cameBack(){                                // 這一次載入是不是「離開過才回來」（瀏覽器有回報載入方式，而且不是重新整理）
+  try{ var n = performance.getEntriesByType('navigation')[0]; return !!n && n.type !== 'reload'; }catch(e){ return false; }
+}
 function beat(){ if (state.token) store('alive', String(Date.now())); }      // 登入中：網頁還開著
 function touch(){                                   // 有操作：重新計時；登入中另外把時間記在這個分頁裡（最多一秒記一次）
   lastAct = Date.now();
@@ -566,9 +573,9 @@ function forget(){ state.token = null; store('tk', null); store('seen', null); s
 ['pointerdown','keydown','touchstart','wheel','mousemove','input'].forEach(function(t){ window.addEventListener(t, touch, { passive:true, capture:true }); });
 setInterval(beat, BEAT_MS);
 window.addEventListener('pagehide', beat);                                    // 重新整理、換到別的網址：離開前再記一次
-window.addEventListener('pageshow', function(ev){                             // 按「上一頁」回來，畫面是瀏覽器留著的那一份
-  if (!ev.persisted) return;
-  if (state.token && stale()) logout(AWAY_MSG); else beat();
+window.addEventListener('pageshow', function(ev){                             // 按「上一頁」回來，畫面是瀏覽器留著的那一份：一樣是「回到這一頁」
+  if (!ev.persisted || !state.token) return;
+  if (AWAY_MS > 0 || stale()) logout(AWAY_MSG); else beat();
 });
 function idleCheck(){
   if (!IDLE_MS || !(state.token || state.lobby)) return false;                       // 還在第一步：畫面上沒有任何資料
@@ -951,11 +958,11 @@ function refresh(quiet){
 }
 document.addEventListener('visibilitychange', function(){ if (!document.hidden && !idleCheck() && Date.now() - lastRefresh > 30000) refresh(true); });
 
-/* ---------- 啟動：同一個分頁馬上重新整理不必重打密碼 ---------- */
+/* ---------- 啟動：同一個分頁馬上重新整理不必重打密碼；還原的分頁、按上一頁回來、從別的網址再開進來都要重新登入 ---------- */
 (function boot(){
   store('me', null);      // 舊版留下的紀錄，已經不用：是哪一位老師由後端依登入憑證決定
   var tk = API ? store('tk') : null;
-  if (tk && stale()){ logout(AWAY_MSG); return; }      // 分頁關掉一段時間後才被開回來：不沿用原本的登入
+  if (tk && ((AWAY_MS > 0 && cameBack()) || stale())){ logout(AWAY_MSG); return; }      // 分頁關掉過、離開過才回來：不沿用原本的登入
   if (!tk){ if (API) $('pw').focus(); return; }
   state.token = tk; loginBusy(true, '載入中…');
   call('status', tk).then(function(res){

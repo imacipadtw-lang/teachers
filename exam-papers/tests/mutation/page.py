@@ -1,6 +1,6 @@
 # 變異測試（網頁）：故意把 index.html 改壞，一次改一處，確認 tests/test.js 真的會發現。
 # 每一種都應該「被發現」。出現「沒被發現」＝測試有漏洞，請補測試；「樣式不對」＝程式改過了，請把這裡的樣式一起更新。
-# 執行（在 exam-papers 資料夾）：python3 tests/mutation/page.py              全部（同時跑 3 個，約 20 分鐘）
+# 執行（在 exam-papers 資料夾）：python3 tests/mutation/page.py              全部（同時跑 3 個，約 1 小時）
 #                               python3 tests/mutation/page.py 登出 自動登出   只跑名稱含這些字的
 # 需要 Playwright（和 tests/run.sh 一樣）。會用到連接埠 8811–8833。
 # 不會改動倉庫裡的任何檔案：改壞的版本放在暫存資料夾，跑完就刪掉。
@@ -34,7 +34,16 @@ m('不會自動登出', ("if (IDLE_MS) setInterval(idleCheck,", "if (false) setI
 m('停在選姓名不會回第一步', ("if (!IDLE_MS || !(state.token || state.lobby)) return false;", "if (!IDLE_MS || !state.token) return false;"))
 m('上傳到一半也會被登出', ("if (state.noteBusy || state.mineBusy || Object.keys(state.busy).length){ lastAct = Date.now(); return false; }", ""))
 m('操作時不重新計時', ("window.addEventListener(t, touch, { passive:true, capture:true });", ""))
-m('分頁關掉很久再開回來仍沿用登入', ("  if (tk && stale()){ logout(AWAY_MSG); return; }", "  if (tk && stale()){ }"))
+m('分頁關掉過再開回來仍沿用登入', ("  if (tk && ((AWAY_MS > 0 && cameBack()) || stale())){ logout(AWAY_MSG); return; }", "  if (tk && ((AWAY_MS > 0 && cameBack()) || stale())){ }"))
+m('離開過才回來（還原的分頁、上一頁、從別的網址開進來）不檢查載入方式', ("  if (tk && ((AWAY_MS > 0 && cameBack()) || stale())){", "  if (tk && (stale())){"))
+m('重新整理時不看時間', ("  if (tk && ((AWAY_MS > 0 && cameBack()) || stale())){", "  if (tk && ((AWAY_MS > 0 && cameBack()))){"))
+m('awayMinutes 設 0 仍然檢查載入方式', ("  if (tk && ((AWAY_MS > 0 && cameBack()) || stale())){", "  if (tk && ((cameBack()) || stale())){"))
+m('載入方式一律當成沒有離開過', ("return !!n && n.type !== 'reload'; }catch(e){ return false; }", "return false; }catch(e){ return false; }"))
+m('重新整理也當成離開過才回來', ("return !!n && n.type !== 'reload'; }catch(e){ return false; }", "return !!n; }catch(e){ return false; }"))
+m('只擋還原的分頁與上一頁，從別的網址再開進來不擋', ("return !!n && n.type !== 'reload'; }catch(e){ return false; }", "return !!n && n.type === 'back_forward'; }catch(e){ return false; }"))
+m('只擋從別的網址再開進來，還原的分頁與上一頁不擋', ("return !!n && n.type !== 'reload'; }catch(e){ return false; }", "return !!n && n.type === 'navigate'; }catch(e){ return false; }"))
+m('瀏覽器沒有回報載入方式時一律當成離開過', ("return !!n && n.type !== 'reload'; }catch(e){ return false; }", "return !n || n.type !== 'reload'; }catch(e){ return false; }"))
+m('讀載入方式出錯時一律當成離開過', ("return !!n && n.type !== 'reload'; }catch(e){ return false; }", "return !!n && n.type !== 'reload'; }catch(e){ return true; }"))
 m('不記「網頁還開著」的時間', ("setInterval(beat, BEAT_MS);", ""))
 m('「網頁還開著」改成很久才記一次', ("var BEAT_MS = 5000;", "var BEAT_MS = 500000;"))
 m('離開網頁前不再記一次', ("window.addEventListener('pagehide', beat);", ""))
@@ -52,8 +61,12 @@ m('操作時不更新分頁裡記的時間', ("if (state.token && lastAct - seen
 m('登入時不記「最近一次操作」', ("state.pick = null; seenAt = 0; touch(); beat();", "state.pick = null; lastAct = Date.now(); beat();"))
 m('登入時不記「網頁還開著」', ("state.pick = null; seenAt = 0; touch(); beat();", "state.pick = null; seenAt = 0; touch();"))
 m('還沒登入也在分頁裡記「最近一次操作」', ("if (state.token && lastAct - seenAt >= 1000){", "if (lastAct - seenAt >= 1000){"))
-m('按上一頁回來不檢查', ("  if (state.token && stale()) logout(AWAY_MSG); else beat();", "  beat();"))
-m('按上一頁回來、沒有過期時不接著記時間', ("  if (state.token && stale()) logout(AWAY_MSG); else beat();", "  if (state.token && stale()) logout(AWAY_MSG);"))
+m('回到瀏覽器留著的畫面不檢查', ("  if (AWAY_MS > 0 || stale()) logout(AWAY_MSG); else beat();", "  beat();"))
+m('回到瀏覽器留著的畫面只看時間', ("  if (AWAY_MS > 0 || stale()) logout(AWAY_MSG); else beat();", "  if (stale()) logout(AWAY_MSG); else beat();"))
+m('awayMinutes 設 0 時回到留著的畫面不看上次操作', ("  if (AWAY_MS > 0 || stale()) logout(AWAY_MSG); else beat();", "  if (AWAY_MS > 0) logout(AWAY_MSG); else beat();"))
+m('回到留著的畫面、可以沿用時不接著記時間', ("  if (AWAY_MS > 0 || stale()) logout(AWAY_MSG); else beat();", "  if (AWAY_MS > 0 || stale()) logout(AWAY_MSG);"))
+m('已經登出的畫面被留著再回來也跳出說明', ("  if (!ev.persisted || !state.token) return;", "  if (!ev.persisted) return;"))
+m('一般的載入完成也當成回到這一頁', ("  if (!ev.persisted || !state.token) return;", "  if (!state.token) return;"))
 m('登出時不結束「這個檔案是哪一項？」', ("  if (askDone) askDone(null);", "  "))
 m('登出時只把「這個檔案是哪一項？」關掉，檔案還連著', ("  if (askDone) askDone(null);", "  if ($('pickDlg').open) $('pickDlg').close();"))
 m('進入後姓名清單留在畫面裡', ("$('pw').value = ''; $('mine1').value = ''; $('mine2').value = ''; $('names').textContent = ''; mask();", "$('pw').value = ''; $('mine1').value = ''; $('mine2').value = ''; mask();"))
