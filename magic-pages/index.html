@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Magic Pages">
 <title>Magic Pages @ Tucheng 土城魔法書城</title>
 <link rel="icon" href="assets/icon.svg">
-<link rel="stylesheet" href="assets/base.css?v=1221a">
+<link rel="stylesheet" href="assets/base.css?v=1223a">
 <style>
 .hero { position: relative; height: 100vh; min-height: 560px; overflow: hidden; }
 #stage { position: absolute; z-index: 1; touch-action: pan-y; }
@@ -86,11 +86,11 @@ dialog .row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 1
 <footer>© 2026 imacipadtw-lang　保留一切權利<br><a href="credits.html">聲音與程式授權</a></footer>
 <dialog id="dlg"><h4>老師設定</h4><p>姓名只存在這台裝置的瀏覽器裡，不會上傳，也不會出現在別人的畫面上。留空就只顯示角色。</p><form method="dialog" id="frm"></form></dialog>
 
-<script src="assets/voices.js?v=1221a"></script>
-<script src="assets/data.js?v=1221a"></script>
-<script src="assets/common.js?v=1221a"></script>
+<script src="assets/voices.js?v=1223a"></script>
+<script src="assets/data.js?v=1223a"></script>
+<script src="assets/common.js?v=1223a"></script>
 <script type="module">
-import { createStage } from './assets/stage3d.js?v=1221a';
+import { createStage } from './assets/stage3d.js?v=1223a';
 const MP = window.MP, U = window.MPU, $ = (s) => document.querySelector(s);
 let stage = null; try { stage = createStage($('#stage'), { pose: 'cover' }); stage.onLumi = () => U.sfx('magic'); } catch (e) { $('#stage').style.display = 'none'; }
 function fitPose() { if (stage) stage.setPose(innerWidth < 760 ? 'center' : 'cover'); } addEventListener('resize', fitPose); fitPose();

@@ -31,10 +31,12 @@ def data_checks():
     ok(all(n == 4 for n in r['per']), '每天 4 節')
     ok(r['bad'] == [], '每節 4 步、合計 40 分鐘：%s' % r['bad'])
     ok(r['count'] == {'EN': 21, 'ART': 21, 'PUB': 12, 'CODE': 6}, '配課節數 21／21／12／6：%s' % r['count'])
-    js2 = "global.window={};require('%s');const M=window.MP;const W=new Set(Object.values(M.SETS).flatMap(s=>s.words.map(w=>w.w)));const mat=M.MAT.filter(m=>m.cat==='mat').reduce((a,m)=>a+m.sum,0);console.log(JSON.stringify({pages:M.BOOK.pages.length,miss:M.BOOK.words.filter(w=>!W.has(w)),mat:mat,cap:M.MATCAP,stars:M.QPP.stars.length,pats:M.QPAT.filter(p=>!M.SETS[p.set]).length}))" % os.path.join(HERE, '..', 'assets', 'data.js').replace('\\', '/')
+    js2 = "global.window={};require('%s');const M=window.MP;const W=new Set(Object.values(M.SETS).flatMap(s=>s.words.map(w=>w.w)));const mat=M.MAT.filter(m=>m.cat==='mat').reduce((a,m)=>a+m.sum,0);console.log(JSON.stringify({pages:M.BOOK.pages.length,miss:M.BOOK.words.filter(w=>!W.has(w)),mat:mat,cap:M.MATCAP,stars:M.QPP.stars.length,pats:M.QPAT.filter(p=>!M.SETS[p.set]).length,sel:M.SEL.map(x=>x.zh).join('、'),selBad:M.DAYS.flatMap(d=>d.periods.flatMap(p=>p.sel.filter(k=>!M.selName(k)))).length,selLast:M.DAYS.every(d=>d.periods[3].sel.indexOf('aw')>=0),selStd:M.SEL.flatMap(x=>x.std).filter(c=>![].concat(M.STD.general,M.STD.core,M.STD.engPerf,M.STD.issue).some(y=>y.c===c)),hero:M.DAYS[10].periods[3].zh}))" % os.path.join(HERE, '..', 'assets', 'data.js').replace('\\', '/')
     q = json.loads(subprocess.run(['node', '-e', js2], capture_output=True, text=True).stdout)
     ok(q['pages'] == 8, '示範書 8 頁'); ok(q['miss'] == [], '示範書的字都在單字組裡：%s' % q['miss'])
     ok(q['mat'] <= q['cap'], '教學材料費 %s 不超過上限 %s' % (q['mat'], q['cap'])); ok(q['stars'] == 4 and q['pats'] == 0, 'QPP 四大指標與魔法句選單')
+    ok(q['sel'] == '自我覺察、自我管理、社會覺察、人際技巧、承擔決定', 'SEL 五大能力的名稱：%s' % q['sel']); ok(q['selBad'] == 0 and q['selLast'], '每節的 SEL 標記都對得上，每天最後一節有大拇指回顧')
+    ok(q['selStd'] == [], 'SEL 對應的課綱代碼都在 MP.STD（核對過原文）：%s' % q['selStd']); ok(q['hero'] == '讓英雄動起來', 'Day 11 第 4 節是讓英雄動起來')
 
 
 def main():
@@ -130,6 +132,8 @@ def main():
         ok(pg.locator('section.day').count() == 15 and pg.locator('.pd').count() == 60, '教案：15 天、60 節')
         plan = pg.inner_text('body'); ok('60' in pg.inner_text('#cnt'), '教案：節數合計 60')
         ok(pg.locator('#bkRows tr').count() == 8 and pg.locator('#matT table').count() == 3, '教案：示範書 8 頁、教材清單三類')
+        ok(pg.locator('#selT tr').count() == 5 and pg.locator('#selFig .sel1').count() == 5 and pg.locator('#selH tr').count() == 3, '教案：SEL 五大能力表、圖與三個小習慣')
+        ok(plan.count('SEL：') >= 15 and 'Durlak' in plan and 'CASEL' in plan and '教育部（2025b）' in plan, '教案：每天的評量欄有 SEL 標記，參考資料有 SEL 文獻')
         pg.goto(BASE + '/sheets.html'); ok(pg.locator('.pg').count() == 9, '學習單 9 張'); ok(pg.evaluate("[...document.querySelectorAll('.pg')].every(e => e.offsetHeight <= 1125)"), '學習單每張都在一頁 A4 內')
         pg.goto(BASE + '/credits.html'); ok(pg.locator('#t tbody tr').count() == 48, '授權頁列出 48 個單字的錄音')
         pg.close()

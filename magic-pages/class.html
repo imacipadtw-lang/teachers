@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Magic Pages 上課簡報</title>
 <link rel="icon" href="assets/icon.svg">
-<link rel="stylesheet" href="assets/base.css?v=1221a">
+<link rel="stylesheet" href="assets/base.css?v=1223a">
 <style>
 html, body { overflow: hidden; }
 #stage { z-index: 5; pointer-events: none; }
@@ -148,7 +148,7 @@ html, body { overflow: hidden; }
 .faces { position: absolute; left: 70px; top: 300px; display: flex; gap: 28px; }
 .face { width: 270px; height: 290px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; transition: transform .15s; }
 .face:active { transform: scale(.95); } .face.on { outline: 8px solid var(--sun); animation: pop .4s; }
-.face .emoji { font-size: 120px; } .face b { font: 700 40px 'Fredoka'; } .face i { font-style: normal; font-size: 26px; color: var(--sub); font-weight: 700; }
+.face .emoji { font-size: 120px; } .face .emoji.side { display: inline-block; transform: rotate(90deg); } .face b { font: 700 40px 'Fredoka'; } .face i { font-style: normal; font-size: 26px; color: var(--sub); font-weight: 700; }
 .exit .next { position: absolute; left: 60px; bottom: 170px; font-size: 30px; font-weight: 700; color: var(--sub); padding-left: 28px; }
 
 /* 操作鈕 */
@@ -190,13 +190,13 @@ html, body { overflow: hidden; }
 <aside id="notes"><button class="x" aria-label="關閉">×</button><div id="notesBody"></div></aside>
 
 <script src="vendor/qrcode.js"></script>
-<script src="assets/voices.js?v=1221a"></script>
-<script src="assets/data.js?v=1221a"></script>
-<script src="assets/common.js?v=1221a"></script>
-<script src="assets/clips.js?v=1221a"></script>
-<script src="assets/book.js?v=1221a"></script>
+<script src="assets/voices.js?v=1223a"></script>
+<script src="assets/data.js?v=1223a"></script>
+<script src="assets/common.js?v=1223a"></script>
+<script src="assets/clips.js?v=1223a"></script>
+<script src="assets/book.js?v=1223a"></script>
 <script type="module">
-import { createStage } from './assets/stage3d.js?v=1221a';
+import { createStage } from './assets/stage3d.js?v=1223a';
 const MP = window.MP, U = window.MPU, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const qs = new URLSearchParams(location.search);
 const dn = Math.max(1, Math.min(15, +qs.get('d') || 1)), day = MP.DAYS[dn - 1], phase = MP.PHASES[day.phase];
@@ -266,10 +266,10 @@ function render(sl) {
     const t = MP.T[p.t], go = slides.findIndex((x) => x.t === 'period' && x.i === i);
     return `<button class="isl card" data-go="${go}"><span class="no" style="background:${t.color}">${i + 1}</span><span class="time">${MP.camp.times[i]}</span><strong>${esc(p.zh)}</strong><em>${esc(p.en)}</em>${p.outdoor ? '<span class="chip od">🌳 戶外</span>' : ''}${tch(p.t)}</button>`;
   }).join('')}</div><div class="out card"><span class="emoji">🎒</span><span>今天完成：${esc(day.out)}</span></div></section>`;
-  if (sl.t === 'exit') { const nx = MP.DAYS[dn]; return `<section class="s exit"><h1>How was today?</h1><h2>今天的我</h2><div class="faces">
-    <button class="face card"><span class="emoji">😄</span><b>I did it!</b><i>我做到了</i></button>
-    <button class="face card"><span class="emoji">🙂</span><b>Almost!</b><i>快要會了</i></button>
-    <button class="face card"><span class="emoji">🤔</span><b>Help me!</b><i>還需要幫忙</i></button></div>
+  if (sl.t === 'exit') { const nx = MP.DAYS[dn]; return `<section class="s exit"><h1>How was today?</h1><h2>比比看：今天的我</h2><div class="faces">
+    <button class="face card"><span class="emoji">👍</span><b>I got it!</b><i>會了</i></button>
+    <button class="face card"><span class="emoji side">👍</span><b>Almost!</b><i>有點熟</i></button>
+    <button class="face card"><span class="emoji">👎</span><b>Not yet!</b><i>還不熟</i></button></div>
     <div class="next">${nx ? `下一次：Day ${nx.d}　${esc(nx.zh)} <span class="en">${esc(nx.en)}</span>` : '我們的書出版了。Thank you!'}</div>
     <div class="out card"><span class="emoji">🎒</span><span>今天完成：${esc(day.out)}</span></div></section>`; }
   const p = day.periods[sl.i], t = MP.T[p.t];
@@ -333,7 +333,7 @@ function notes() {
     const p = day.periods[sl.i];
     h += `<h3>第 ${sl.i + 1} 節　${esc(p.zh)}（${esc(U.tname(p.t, true))}）</h3><p>${p.goals.map(esc).join('；')}</p>
       <h3>流程</h3><table>${p.steps.map((s, j) => `<tr class="${sl.t === 'step' && sl.j === j ? 'cur' : ''}"><td>${s.m}′ ${MP.KIND[s.k].zh}<br>${esc(s.n)}</td><td>${esc(s.how)}</td></tr>`).join('')}</table>
-      <h3>評量</h3><p>${esc(p.assess)}</p><h3>教材教具</h3><p>${esc(p.mat)}</p>`;
+      <h3>評量</h3><p>${esc(p.assess)}</p>${p.sel.length ? `<p><b>SEL：</b>${p.sel.map(MP.selName).join('、')}</p>` : ''}<h3>教材教具</h3><p>${esc(p.mat)}</p>`;
     const sx = sl.t === 'step' ? p.steps[sl.j].x : {};
     if (sx.book) h += `<h3>示範書 ${esc(MP.BOOK.title)}：每頁的小祕密與三層提問</h3><table>${MP.BOOK.pages.map((g) => `<tr><td>第 ${g.p} 頁</td><td>${g.lines.length ? esc(g.lines.map((l) => l[1]).join(' ')) + '<br>' : ''}🔍 ${esc(g.hide)}<br>👉 ${esc(g.q3[0])}　🔤 ${esc(g.q3[1])}　💬 ${esc(g.q3[2])}</td></tr>`).join('')}</table>`;
     if (sx.qpp) h += `<h3>QPP 四大指標（檢核時問自己）</h3><table>${MP.QPP.stars.map((r) => `<tr><td>${r.e} ${esc(r.zh)}</td><td>${esc(r.t)}：${esc(r.q)}</td></tr>`).join('')}</table>`;
