@@ -2,7 +2,8 @@
    重複句型 I want some ___.，食物只用這一節課的 13 個字。三種讀法：
      聽故事：從頭到尾只聽和看，畫面沒有可以點的東西（故事途中的小遊戲會讓孩子分心，Takacs 等人 2015）。
      一起唸：食物的字先空著、故事停住；孩子說出整句，老師按「說完了」，食物才飛過來。
-     找一找：每頁藏一盞油燈；點角色再說一次；點大食物玩 Can you count it?
+     找一找：每頁藏一盞油燈；點角色再說一次；點大食物玩 Can you count it?；點藏在風景裡的食物，躲著的 Boxy 會說那一句。
+   每個角色有自己的聲音（VOICE）。
    3D 場景在 book3d.js；聲音在 book-voice/（示範語音）。這一頁打開時不寫入任何紀錄。 */
 (function () {
   'use strict';
@@ -14,20 +15,21 @@
   };
   const art = k => window.CHAR ? window.CHAR(F[k].c || k, { size: 120 }) : '';
   const PAGES = [
-    { say: 'too', cover: 1 }, { food: 'rice', who: 'mouse', zh: '老鼠', em: '🐭' }, { food: 'apple', who: 'monkey', zh: '猴子', em: '🐵' }, { food: 'fish', who: 'cat', zh: '貓', em: '🐱' },
-    { food: 'noodle', who: 'dog', zh: '狗', em: '🐶' }, { food: 'samosa', who: 'elephant', zh: '大象', em: '🐘' }, { say: 'too', who: 'boxy', em: '🍱' }, { end: 1, who: 'boxy', em: '🍱' }
+    { say: 'too', cover: 1 }, { food: 'rice', who: 'mouse', zh: '老鼠', em: '🏔️🐭' }, { food: 'apple', who: 'monkey', zh: '猴子', em: '🌴🐵' }, { food: 'fish', who: 'cat', zh: '貓', em: '🌊🐱' },
+    { food: 'noodle', who: 'dog', zh: '狗', em: '🚀🐶' }, { food: 'samosa', who: 'elephant', zh: '大象', em: '🏜️🐘' }, { say: 'too', who: 'boxy', em: '🍱' }, { end: 1, who: 'boxy', em: '🍱' }
   ];
   /* 三個層次的提問：指認、單字、句子 */
   const one = (zh, w, s) => [['指認', `請指給我看：${w} 在哪裡？`, '（用手指）'], ['單字', `${zh}拿的是什麼？`, w], ['句子', `${zh}怎麼說？`, s]];
+  const HIDE = (zh, w) => ['找一找', `風景裡還藏著哪一種食物？（${zh}）`, w];
   const ASK = [
     [['指認', '桌上有哪些食物？指一個你知道的。', 'rice, apples, fish, noodles, samosas'], ['猜一猜', '書名是「我也要一些！」你猜是誰說的？', '（自由猜，不公布答案）']],
-    one('老鼠', 'rice', 'I want some rice.').concat([['想一想', 'rice 數得出來嗎？要不要加 s？', 'No. rice']]),
-    one('猴子', 'apples', 'I want some apples.').concat([['想一想', 'apples 為什麼有 s？', 'Yes, I can count it. apples']]),
-    one('貓', 'fish', 'I want some fish.').concat([['找一找', '桌布下面是不是有什麼東西？', '（先不說破）']]),
-    one('狗', 'noodles', 'I want some noodles.').concat([['猜一猜', '桌子長得像什麼？', '（自由猜）']]),
-    one('大象', 'samosas', 'I want some samosas.').concat([['猜一猜', '桌上空了，桌子卻在動。接下來誰會說話？', '（停在這裡，留懸念）']]),
-    [['指認', '桌子其實是誰？指給我看。', 'Boxy'], ['句子', 'Boxy 怎麼說？', 'I want some, too!'], ['想一想', '大家都拿到食物了，Boxy 為什麼這樣說？', '（用中文說也可以）']],
-    [['句子', '你想給 Boxy 什麼？先說整句，再按食物。', 'I want some ___.'], ['想一想', '你選的食物數得出來嗎？要不要加 s？', 'cake／eggs'], ['留一題', '換你畫一頁：誰也來派對了？他要什麼？', 'I want some ___.']]
+    one('老鼠', 'rice', 'I want some rice.').concat([['想一想', '下的雪是什麼做的？數得出來嗎？要不要加 s？', 'No. rice'], HIDE('看天上的雲', 'cream')]),
+    one('猴子', 'apples', 'I want some apples.').concat([['想一想', 'apples 為什麼有 s？', 'Yes, I can count it. apples'], HIDE('看地上的蘑菇', 'hamburgers')]),
+    one('貓', 'fish', 'I want some fish.').concat([HIDE('看水母', 'cake'), ['猜一猜', '藏寶箱剛剛是不是偷看了我們一眼？', '（先不說破）']]),
+    one('狗', 'noodles', 'I want some noodles.').concat([HIDE('看月亮', 'dumplings'), ['猜一猜', '雪屋、樹叢、藏寶箱、太空艙，有哪裡一樣？', '（都有一雙眼睛，自由猜）']]),
+    one('大象', 'samosas', 'I want some samosas.').concat([HIDE('看太陽、飛毯、池塘、仙人掌', 'eggs, naan, curry, chicken'), ['猜一猜', '紅布下面的東西在動。接下來誰會說話？', '（停在這裡，留懸念）']]),
+    [['指認', '一路上躲著的是誰？指給我看。', 'Boxy'], ['句子', 'Boxy 怎麼說？', 'I want some, too!'], ['想一想', '大家都拿到食物了，Boxy 為什麼這樣說？', '（用中文說也可以）']],
+    [['句子', '你想給 Boxy 什麼？先說整句，再按食物。', 'I want some ___.'], ['想一想', '你選的食物數得出來嗎？要不要加 s？', 'cake／eggs'], ['留一題', '換你畫一頁：誰、在哪裡、要什麼？', 'I want some ___.']]
   ];
 
   let api = null, mode = 'listen', page = 0, open = false, ready = false, fed = 0, pick = null, bubWho = null, bubT = 0, sayN = 0;
@@ -35,13 +37,19 @@
 
   /* ---------- 聲音：只用一個播放器，iPad 按過「打開繪本」之後就都能播 ---------- */
   const V = new Audio(); V.preload = 'auto'; V.setAttribute('playsinline', '');
-  const blobs = {}, FILES = Object.keys(F).map(k => 's_' + k).concat(['too', 'some', 'diwali', 'count']);
+  /* 每句話是誰說的，和每個字開始的秒數（I / want / some / 食物） */
+  const VOICE = {
+    title: [0, 0.25, 0.48, 0.78], mouse_rice: [0.06, 0.25, 0.42, 0.67], monkey_apple: [0.03, 0.17, 0.49, 0.72], cat_fish: [0, 0.21, 0.54, 0.83], dog_noodle: [0.01, 0.28, 0.47, 0.75], elephant_samosa: [0, 0.27, 0.56, 0.78],
+    boxy_too: [0.08, 0.26, 0.53, 0.78], boxy_rice: [0.01, 0.16, 0.39, 0.67], boxy_cream: [0, 0.16, 0.41, 0.63], boxy_egg: [0, 0.13, 0.36, 0.6], boxy_hamburger: [0, 0.14, 0.39, 0.58], boxy_cake: [0, 0.15, 0.36, 0.56], boxy_apple: [0.01, 0.17, 0.41, 0.63], boxy_noodle: [0, 0.18, 0.43, 0.66],
+    boxy_fish: [0.01, 0.16, 0.41, 0.62], boxy_dumpling: [0.01, 0.18, 0.42, 0.67], boxy_chicken: [0, 0.19, 0.44, 0.67], boxy_naan: [0, 0.18, 0.42, 0.65], boxy_curry: [0, 0.15, 0.38, 0.64], boxy_samosa: [0, 0.16, 0.39, 0.58]
+  };
+  const ECHO = ['', 'cat', 'elephant', 'dog', 'cat', 'dog'];   /* 每一頁是誰嚇一跳說 Some?! */
+  const blobs = {}, FILES = Object.keys(VOICE).concat(['some_cat', 'some_dog', 'some_elephant', 'boxy_diwali', 'count']);
   const src = n => blobs[n] || 'book-voice/' + n + '.mp3';
   function preload() { FILES.forEach(n => fetch('book-voice/' + n + '.mp3').then(r => r.ok ? r.blob() : null).then(b => { if (b) blobs[n] = URL.createObjectURL(b); }).catch(() => { })); }
   let after = null, words = null;
-  const TIMES = { s: [0, 0.15, 0.36, 0.54], too: [0, 0.18, 0.42, 0.68] };   /* 每個字開始的秒數 */
   function play(n, o) {
-    o = o || {}; after = o.end || null; words = o.words ? (n === 'too' ? TIMES.too : TIMES.s) : null; log.push(n + (o.slow ? ':slow' : ''));
+    o = o || {}; after = o.end || null; words = o.words ? VOICE[n] : null; log.push(n + (o.slow ? ':slow' : ''));
     V.src = src(n); V.defaultPlaybackRate = V.playbackRate = o.slow ? 0.72 : 1; V.preservesPitch = V.webkitPreservesPitch = true;
     const p = V.play(); if (p) p.catch(() => { });
   }
@@ -83,7 +91,7 @@
   function sentence(slow, cb) {
     const P = PAGES[page], k = P.food || (P.end ? pick : null); sayN++; if (P.end && !k) return;
     text(false); if (P.who && api) api.talk(P.who); if (P.who && k) show(P.who, art(k), 1.9);
-    play(k ? 's_' + k : 'too', { words: 1, slow, end: cb });
+    play(P.food ? P.who + '_' + k : k ? 'boxy_' + k : P.cover ? 'title' : 'boxy_too', { words: 1, slow, end: cb });
   }
   function setReady(v) { ready = v; $('next').classList.toggle('nudge', v && page < 7 && mode !== 'find'); if (api) api.hint(v && mode === 'find' && !lit[page]); }
   const holding = () => mode === 'say' && page >= 1 && page <= 6;
@@ -98,7 +106,8 @@
     if (!open) return; const P = PAGES[page];
     if (n === 'title' || n === 'say') sentence(false);
     if (n === 'take') fx.whoosh(); if (n === 'grow') { fx.grow(); }
-    if (n === 'some') { fx.pop(3); play('some'); show(['', 'cat', 'elephant', 'elephant', 'elephant', 'dog'][page], 'Some?!', 1.5); }
+    if (n === 'some') { fx.pop(3); play('some_' + ECHO[page]); show(ECHO[page], 'Some?!', 1.5); }
+    if (n === 'peek') { fx.pop(0); fx.pop(5); }
     if (n === 'rumble') fx.rumble(); if (n === 'reveal') fx.reveal();
     if (n === 'ready') setReady(true);
   }
@@ -113,10 +122,11 @@
   /* 找一找 */
   function tap(o) {
     if (!open || mode !== 'find') return; const P = PAGES[page];
-    if (o.type === 'diya') { if (lit[page]) return; lit[page] = 1; api.light(page); fx.bell(); api.hint(false); diyas(); if (Object.keys(lit).length === 8) { api.party(); fx.boom(); play('diwali'); show(P.who || 'mouse', 'Happy Diwali!', 3); } return; }
+    if (o.type === 'diya') { if (lit[page]) return; lit[page] = 1; api.light(page); fx.bell(); api.hint(false); diyas(); if (Object.keys(lit).length === 8) { api.party(); fx.boom(); play('boxy_diwali'); show('boxy', 'Happy Diwali!', 3); } return; }
     if (!ready) return;
     if (o.type === 'food' && P.food) return count(P.food);
     if (o.type === 'who' || o.type === 'boxy') { api.bounce(o.id || 'boxy'); fx.pop(2); if ((o.id || 'boxy') === P.who) sentence(false); return; }
+    if (o.type === 'extra') { const k = o.id; hush(); $('count').hidden = true; size(); api.bounce('x_' + k); fx.pop(4); line(k); show('boxy', art(k), 2); play('boxy_' + k, { words: 1, end: () => text(false) }); return; }
     if (o.type === 'cloth') fx.pop(0);
   }
   function diyas() { const n = Object.keys(lit).length; $('diyas').innerHTML = PAGES.map((x, i) => `<i class="${lit[i] ? 'on' : ''}"></i>`).join(''); $('diyas').setAttribute('aria-label', '點亮的油燈 ' + n + ' 盞'); }
@@ -130,7 +140,7 @@
   }
 
   /* 第 8 頁：孩子說整句，選食物給 Boxy */
-  function feed(k, b) { pick = k; b.classList.add('used'); fed++; api.feed(k); fx.whoosh(); const n = fed; sentence(false, () => { fx.pop(4); if (n === 3) { api.party(); fx.boom(); play('diwali'); show('boxy', 'Happy Diwali!', 3); } }); }
+  function feed(k, b) { pick = k; b.classList.add('used'); fed++; api.feed(k); fx.whoosh(); const n = fed; sentence(false, () => { fx.pop(4); if (n === 3) { api.party(); fx.boom(); play('boxy_diwali'); show('boxy', 'Happy Diwali!', 3); } }); }
   $('tray').innerHTML = Object.keys(F).map(k => `<button type="button" data-f="${k}" aria-label="${F[k].say}">${art(k)}</button>`).join('');
   $('tray').onclick = e => { const b = e.target.closest('button'); if (b) feed(b.dataset.f, b); };
 
@@ -172,7 +182,7 @@
   $('go').onclick = () => {
     ac(); if (AC && AC.state === 'suspended') AC.resume();
     /* iPad：在按下的當下就讓播放器出聲一次，之後才能自己播 */
-    V.src = src('some'); V.muted = true; const u = V.play(); if (u) u.then(() => { V.pause(); V.muted = false; }).catch(() => { V.muted = false; }); else V.muted = false;
+    V.src = src('count'); V.muted = true; const u = V.play(); if (u) u.then(() => { V.pause(); V.muted = false; }).catch(() => { V.muted = false; }); else V.muted = false;
     $('go').disabled = true;
     boot.then(() => { open = true; document.body.classList.remove('closed'); $('start').hidden = true; api.goto(first, true); size(); $('next').focus({ preventScroll: true }); });
   };

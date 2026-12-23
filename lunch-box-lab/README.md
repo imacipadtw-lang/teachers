@@ -201,11 +201,13 @@ python3 /home/user/lunch-box-lab-src/build.py
 
 ## 立體繪本 I Want Some, Too!（`book.html`，115.12.23）
 
-8 頁的重複句型繪本，情境是 Ankita 的排燈節派對，句型只有 `I want some ___.`，食物只用這一節課的 13 個字；另加 `too`、`Some?!`、`Happy Diwali!`。不要加新單字、新句型。
+8 頁的重複句型繪本，情境是排燈節派對的食物大冒險，句型只有 `I want some ___.`，食物只用這一節課的 13 個字；另加 `too`、`Some?!`、`Happy Diwali!`。不要加新單字、新句型。
 
 - `book.html`／`book.css`／`book.js`：畫面、三種讀法、聲音。`book3d.js`：3D 場景（three.js r160，`vendor/three.module.min.js`，MIT）。沒有 WebGL 的裝置自動改用平面圖。不經過 `build.py`。
-- 三種讀法：**聽故事**（沒有可以點的東西，免得分心）、**一起唸**（故事停住、字先空著，說完整句按「說完了」食物才飛來）、**找一找**（每頁一盞油燈；點大食物玩 Can you count it?）。第 8 頁孩子說整句、選食物給 Boxy，三樣後放煙火。
+- 三種讀法：**聽故事**（沒有可以點的東西，免得分心）、**一起唸**（故事停住、字先空著，說完整句按「說完了」食物才飛來）、**找一找**（每頁一盞油燈；點大食物玩 Can you count it?；點藏在風景裡的食物，Boxy 會說那一句）。第 8 頁孩子說整句、選食物給 Boxy，三樣後放煙火。
 - 鍵盤：→／空白鍵、← 翻頁，1／2／3 換讀法，R 再聽一次，T 老師提問。網址可帶 `?p=頁數&m=listen|say|find`。
-- `book-voice/`：`s_<食物>.mp3`、`count.mp3` 取自 `diwali-party/voice/`；`too`、`some`、`diwali` 是另外錄的示範語音（合成語音），用 `pron/` 逐音檢查過。
+- 情境（115.12.23 管理者要求更多元、幽默）：1 院子 → 2 雪山（雪是米飯，老鼠一頭栽進飯裡、長出飯鬍子）→ 3 叢林（猴子盪藤蔓進來，頭上頂蘋果塔）→ 4 海底（魚變得比貓大，貓騎魚）→ 5 太空（狗狗戴麵條假髮翻跟斗）→ 6 沙漠（咖哩角龍捲風疊成金字塔）→ 7 回到院子，Boxy 揭曉 → 8 餵 Boxy。風景裡還藏著另外八種食物（cream 雲、hamburger 蘑菇、cake 水母、dumpling 月亮、egg 太陽、naan 飛毯、curry 池塘、chicken 仙人掌），13 個字都出現，好笑的地方都用畫面演，不加新英文。
+- Boxy 每一頁都換偽裝躲著（桌子、雪屋、樹叢、藏寶箱、太空艙、帳篷），偷看一眼。場景在 `book3d.js` 的「五個世界」（`makeWorld`、`ENV` 天空與光、`HIDE` 躲的地方、`DIS` 偽裝）。
+- `book-voice/`：每個角色一個聲音（老鼠、猴子、貓、狗、大象、Boxy、旁白共 7 個，都是合成語音），檔名 `<角色>_<食物>.mp3`；`some_*` 是別的角色嚇一跳；`count.mp3` 取自 `diwali-party/voice/`。每個字開始的秒數在 `book.js` 的 `VOICE`，換音檔要一起改。
 - 頁面打開不寫 localStorage。`sw.js` 把繪本另存成 `./book.html`，不會蓋掉離線首頁；繪本改檔名時 `BOOK` 清單要一起改。
 - 測試：`node tests/book.js [存畫面的資料夾]`（`run_all.sh` 有包含）。

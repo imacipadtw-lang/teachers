@@ -2,10 +2,10 @@
    Scope: this folder only.  To switch it off, replace this file with one that only unregisters itself.
    The opening film (welcome.mp4) is saved whole when this file is installed; a player asks for it in pieces (Range), so
    without a network the pieces are cut from the saved copy. */
-const C = 'lbl-shell-v3', FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './welcome.jpg', './welcome.mp4'];
+const C = 'lbl-shell-v4', FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './welcome.jpg', './welcome.mp4'];
 /* the picture book (book.html) is a page of its own: saved under its own name, so it never replaces the home page */
 const BOOK = ['./book.html', './book.css', './book.js', './book3d.js', './chars.js', './handin.js', './vendor/three.module.min.js', './vendor/qrcode.min.js',
-  ...['s_rice', 's_cream', 's_egg', 's_hamburger', 's_cake', 's_apple', 's_noodle', 's_fish', 's_dumpling', 's_chicken', 's_naan', 's_curry', 's_samosa', 'too', 'some', 'diwali', 'count'].map(n => './book-voice/' + n + '.mp3')];
+  ...['boxy_apple', 'boxy_cake', 'boxy_chicken', 'boxy_cream', 'boxy_curry', 'boxy_diwali', 'boxy_dumpling', 'boxy_egg', 'boxy_fish', 'boxy_hamburger', 'boxy_naan', 'boxy_noodle', 'boxy_rice', 'boxy_samosa', 'boxy_too', 'cat_fish', 'count', 'dog_noodle', 'elephant_samosa', 'monkey_apple', 'mouse_rice', 'some_cat', 'some_dog', 'some_elephant', 'title'].map(n => './book-voice/' + n + '.mp3')];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES).then(() => Promise.all(BOOK.map(f => c.add(f).catch(() => {}))))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('lbl-shell-') && k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 /* the two font addresses: a saved copy first (the same address always gives the same file), else the network.
