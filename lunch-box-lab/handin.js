@@ -108,7 +108,7 @@
     h += '<h3>一、要去哪裡（學習目標與規準）</h3><ul>' +
       '<li><b>目標三（應用）</b>說出 I want some ___.：待加強＝需跟隨全班才能說出；基礎＝看著句型提示能自行說出；精熟＝不看提示、十秒內說出，名詞形式正確。</li>' +
       '<li><b>目標二（了解）</b>加 s 的規則：待加強＝隨意選擇；基礎＝經提問 Can you count it? 後能改對；精熟＝能說出規則，第一次就說對。</li>' +
-      '<li><b>目標五（評鑑）</b>聽了另一組聆聽夥伴的回應後，能修正自己的句子。</li></ul>';
+      '<li><b>目標五（評鑑）</b>聽了另一組的回應後，能修正自己的句子。</li></ul>';
     if (!all.length) { h += '<p class="hi-empty">還沒有錄音資料。</p></section>'; return h; }
     /* 現在在哪裡 */
     const n = all.length;
@@ -142,7 +142,7 @@
     const snd = {}; all.forEach(t => [t.j0, t.j1].forEach(j => j && (j.sounds || []).forEach(x => { snd[x] = (snd[x] || 0) + 1; })));
     const topS = Object.entries(snd).sort((a, b) => b[1] - a[1]).slice(0, 4);
     if (topS.length) next.push('<b>最常被提醒的音</b>：' + topS.map(x => esc(x[0]) + '（' + x[1] + ' 次）').join('、') + '。暖身時用十秒示範與跟讀，請以教師聆聽確認。');
-    if (redo.length && !up.length) next.push('<b>重錄但分數沒有提高</b>：互評時請聆聽夥伴說出「哪一個字」要改，回饋要具體，修正才有方向。');
+    if (redo.length && !up.length) next.push('<b>重錄但分數沒有提高</b>：互評時請另一組說出「哪一個字」要改，回饋要具體，修正才有方向。');
     if (!lowT.length && !sStillWrong.length) next.push('<b>錄音站的句子都完整、名詞形式正確</b>：已有目標三「基礎」的證據；精熟（不看提示、十秒內）請以 Speed Round 與離場句確認，可延伸為兩樣食物：I want some rice and samosas.');
     h += '<h3>三、下一步（教學調整）</h3><ol>' + next.map(x => '<li>' + x + '</li>').join('') + '</ol>';
     h += '<p class="hi-note"><b>判讀限制：</b>電腦的分數只作形成性參考。較能相信的是：少字、說成別的食物、加不加 s、字尾 k／s／sh 沒說；r／l、m／n、母音不準可能抓不到，請以教師聆聽為準。錄音站畫面上有句型提示，所以只能作為目標三「基礎」的證據。</p>';

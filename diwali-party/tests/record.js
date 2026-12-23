@@ -3,7 +3,7 @@
  *   node diwali-party/tests/record.js
  * 用 Chromium 的假麥克風（一直有聲音）＋假的語音辨識（說什麼由 window.__say 決定）。
  * 這一支測的是「沒有逐音回饋」時的兩條退路（網址加 ?pa=0 關掉 ../pron/）；逐音回饋本身測 tests/record-pa.js。
- * 檢查：評分規則、選 A 組 → ＋ 選食物 → 錄音 → 星星與回饋 → 重錄（第一次／最後分數）→ Publish → 老師看結果；
+ * 檢查：評分規則、選 A 組 → ＋ 選食物 → 錄音 → 星星與回饋 → 重錄（第一次／最後分數）→ 播給另一組聽（同時算完成）→ 老師看結果；
  *       沒有語音辨識的瀏覽器改成只看音量；手機寬度不左右捲動。
  */
 const { chromium } = require('playwright');
@@ -62,15 +62,15 @@ function toneWav() {
   await p.evaluate(() => { window.__say = 'I want some rice'; });
   await p.click('.turn[data-slot="2"] [data-a=rec]'); await p.waitForTimeout(1000); await p.click('.turn[data-slot="2"] [data-a=rec]');
   await p.waitForSelector('.turn[data-slot="2"] .res.show', { timeout: 8000 });
-  await p.click('#pub');
-  ok(/已發布 ✓/.test(await p.textContent('#status')) && /6 顆星（滿分 6）/.test(await p.textContent('#status')), 'Publish 後狀態不對：' + await p.textContent('#status'));
+  await p.click('#playAll');
+  ok(/完成 ✓/.test(await p.textContent('#status')) && /6 顆星（滿分 6）/.test(await p.textContent('#status')), 'Publish 後狀態不對：' + await p.textContent('#status'));
   // 重新整理後資料還在
   await p.reload({ waitUntil: 'networkidle' });
   ok((await p.$$('.turn')).length === 2, '重新整理後兩位的錄音應該還在');
   // 老師看結果
   await p.goto(BASE + '/record.html?pa=0#teacher'); await p.waitForTimeout(500);
   const tv = await p.textContent('#tvbody');
-  ok(/80 分/.test(tv) && /100 分/.test(tv) && /A 組：已發布/.test(tv), '老師畫面應該有第一次 80、最後 100、已發布：' + tv.slice(0, 200));
+  ok(/80 分/.test(tv) && /100 分/.test(tv) && /A 組：完成/.test(tv), '老師畫面應該有第一次 80、最後 100、已發布：' + tv.slice(0, 200));
   ok((await p.$$('#tvbody .tbl tbody tr')).length === 2, '老師畫面應該有兩列');
   ok(errs.length === 0, '頁面錯誤：' + errs.join(' | '));
 

@@ -1,4 +1,4 @@
-// 上課簡報第 6 頁：三個角色的 3D 小人（roles3d.js）
+// 上課簡報第 6 頁：三個步驟（選、問、說）的 3D 小人（roles3d.js）
 // 會畫、只在第 6 頁畫、按一下轉一圈但不換頁、拖著轉也不換頁、減少動態時不自己轉
 // 用法：先在倉庫根目錄開 python3 -m http.server 8791，再 node diwali-party/tests/roles3d.js
 const { chromium } = require('playwright');
@@ -27,9 +27,9 @@ const st = p => p.evaluate(() => Object.assign({}, window.__roles3d));
     let s = await st(p);
     ok(s.ok === 3 && s.fail === 0, `三個角色都建好（ok ${s.ok}、fail ${s.fail}）`);
     const roles = await p.$$eval('.rfig', a => a.map(x => [x.dataset.role, x.getAttribute('aria-label'), x.classList.contains('gl')]));
-    ok(roles.map(r => r[0]).join() === 'chef,announcer,detective', '順序：主廚、菜單主播、數數偵探');
+    ok(roles.map(r => r[0]).join() === 'chef,detective,announcer', '順序：選、問、說');
     ok(roles.every(r => r[2]), '三個都換成 3D（不顯示備用圖示）');
-    ok(roles[0][1].includes('主廚') && roles[1][1].includes('菜單主播') && roles[2][1].includes('數數偵探'), '每個按鈕的名稱寫角色名');
+    ok(roles[0][1].includes('選') && roles[1][1].includes('問') && roles[2][1].includes('說'), '每個按鈕的名稱寫步驟');
     ok(s.frames === 0, '角色卡還沒出現時不畫（frames 0）');
     for (let i = 0; i < 3; i++) { await p.keyboard.press('ArrowRight'); await p.waitForTimeout(350); }
     const f1 = (await st(p)).frames;

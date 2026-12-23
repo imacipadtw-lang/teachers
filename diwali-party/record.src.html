@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Noto+Sans+TC:wght@700;900&display=swap" media="print" onload="this.media='all'">
 <style>
-/* 組間互學錄音站：小組一台 iPad。畫面帶入這一組在 Party Menu 選的三樣食物（沒有就按 ＋ 選）→ 按麥克風說 I want some ___. → 按停止 → 電腦打星星 → 全組說完按 Publish。
+/* 組間互學錄音站：小組一台 iPad。畫面帶入這一組在 Party Menu 選的三樣食物（沒有就按 ＋ 選）→ 按麥克風說 I want some ___. → 按停止 → 電腦打星星 → 全組說完按「播給另一組聽」（同時就算發布，不用另外按）。
    錄音存在這台 iPad（IndexedDB）；老師設好自動收集網址時，會由 ../lunch-box-lab/handin.js 自動交到老師自己的 Apps Script（collect-server.gs）。
    評分：../pron/ 的發音回饋引擎在這台 iPad 上逐個音比對（哪一個字、哪一個音不清楚、沒說出來、聽起來像哪個音）；
    引擎載入不了時退回瀏覽器內建的英語語音辨識，再不行只檢查有沒有說完整，畫面會寫出來。 */
@@ -143,7 +143,7 @@ td.iss{min-width:220px}td.iss b{color:#C22B10}td.iss u{color:#A65F00;text-decora
   <li class="hw1"><svg viewBox="0 0 120 96" aria-hidden="true"><rect x="47" y="10" width="26" height="44" rx="13" fill="#C9C3DD" stroke="#24190A" stroke-width="4"/><path d="M37 40 Q37 62 60 62 Q83 62 83 40 M60 62 V78 M46 80 H74" fill="none" stroke="#24190A" stroke-width="4" stroke-linecap="round"/><path class="wv" d="M24 22 Q16 34 24 46 M96 22 Q104 34 96 46" fill="none" stroke="#FFC531" stroke-width="5" stroke-linecap="round"/></svg>
    <b>① 錄</b><span><em class="ga">A 組</em>每人錄一句<br><i>I want some ___.</i></span></li>
   <li class="hw2"><svg viewBox="0 0 120 96" aria-hidden="true"><g transform="translate(26 40)"><circle r="22" fill="#FFC531" stroke="#24190A" stroke-width="4"/><circle cx="-7" cy="-3" r="2.8" fill="#24190A"/><circle cx="7" cy="-3" r="2.8" fill="#24190A"/><path d="M-7 7 Q0 13 7 7" fill="none" stroke="#24190A" stroke-width="3" stroke-linecap="round"/><text y="44" text-anchor="middle" font-size="20" font-weight="900" fill="#FFF7E6">A 組</text></g><g transform="translate(94 40)"><circle r="22" fill="#C9C3DD" stroke="#24190A" stroke-width="4"/><circle cx="-7" cy="-3" r="2.8" fill="#24190A"/><circle cx="7" cy="-3" r="2.8" fill="#24190A"/><path d="M-7 7 Q0 13 7 7" fill="none" stroke="#24190A" stroke-width="3" stroke-linecap="round"/><text y="44" text-anchor="middle" font-size="20" font-weight="900" fill="#FFF7E6">B 組</text></g><path class="ar" d="M52 40 H70 M62 31 L71 40 L62 49" fill="none" stroke="#5FE6D2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-   <b>② 換人聽</b><span>播給 <em class="gb">B 組</em>的<br><i>聆聽夥伴</i>聽<br>（和你同一個角色）</span></li>
+   <b>② 播給另一組</b><span><em class="gb">B 組</em>三個人<br>一起聽</span></li>
   <li class="hw3"><svg viewBox="0 0 120 96" aria-hidden="true"><g class="tu" transform="translate(28 14)"><path d="M26 28 L30 10 Q31 4 37 6 Q42 8 41 15 L39 26 H52 Q58 26 57 32 L54 50 Q53 56 47 56 H26 Z" fill="#FFD9A8" stroke="#24190A" stroke-width="4" stroke-linejoin="round"/><rect x="7" y="27" width="15" height="30" rx="4" fill="#7C6BF2" stroke="#24190A" stroke-width="4"/></g></svg>
    <b>③ 比大拇指</b><span>對了👍 說<br><i>Yummy! I like your ___.</i><br>不確定就問<br><i>Can you count it?</i></span></li>
   <li class="hw4"><svg viewBox="0 0 120 96" aria-hidden="true"><g class="rt"><path d="M60 18 A30 30 0 1 1 31 52" fill="none" stroke="#FF8AC0" stroke-width="7" stroke-linecap="round"/><path d="M60 6 L74 18 L60 30 Z" fill="#FF8AC0"/></g></svg>
@@ -166,8 +166,7 @@ td.iss{min-width:220px}td.iss b{color:#C22B10}td.iss u{color:#A65F00;text-decora
 </main>
 
 <div class="bar" id="bar">
- <button class="btn" id="playAll">▶ 播放全組</button>
- <button class="btn pub" id="pub">Publish 發布</button>
+ <button class="btn pub" id="playAll">▶ 播給另一組聽</button>
  <button class="btn send" id="send" hidden>📤 傳給老師</button>
  <div class="status" id="status" role="status"></div>
 </div>
@@ -336,7 +335,7 @@ async function load(){takes=await DB.all();
   render();}
 
 function modeText(){const ps=paState();
- return ps==='ready'?'電腦會聽你的發音，告訴你哪裡要再練。':ps==='loading'?'發音回饋準備中… '+Math.round((Pron.state.progress||0)*100)+'%（第一次開要等一下，可以先選食物）':SR?'電腦會聽你說的英語，給你星星。':'這台機器不能辨識英語：電腦只檢查有沒有說完整，老師會再聽。';}
+ return ps==='ready'?'🤖 AI 會聽你的發音，告訴你哪裡要再練。':ps==='loading'?'發音回饋準備中… '+Math.round((Pron.state.progress||0)*100)+'%（第一次開要等一下，可以先選食物）':SR?'電腦會聽你說的英語，給你星星。':'這台機器不能辨識英語：電腦只檢查有沒有說完整，老師會再聽。';}
 function render(){
  $('#tA').setAttribute('aria-pressed',String(team==='A'));$('#tB').setAttribute('aria-pressed',String(team==='B'));
  $('#mode').textContent=modeText();
@@ -344,16 +343,16 @@ function render(){
  if(!team){$('#hint').innerHTML='先按 <b>A 組</b> 或 <b>B 組</b>。';$('#add').disabled=true;$('#bar').hidden=true;return;}
  $('#bar').hidden=false;
  const list=mine();
- $('#hint').innerHTML=list.length?'一人按一個 <b>🎤</b> 說 → 按 <b>■ 停止</b> → 看星星。三個人都說完，按 <b>Publish 發布</b>。':'按 <b>＋</b> 選食物 → 按 <b>🎤</b> 說 → 按 <b>■ 停止</b> → 看星星。三個人都說完，按 <b>Publish 發布</b>。';
+ $('#hint').innerHTML=list.length?'一人按一個 <b>🎤</b> 說 → 按 <b>■ 停止</b> → 看星星。三個人都說完，按 <b>▶ 播給另一組聽</b>。':'按 <b>＋</b> 選食物 → 按 <b>🎤</b> 說 → 按 <b>■ 停止</b> → 看星星。三個人都說完，按 <b>▶ 播給另一組聽</b>。';
  list.forEach(t=>box.append(card(t)));
  $('#add').disabled=list.length>=MAX_TURNS||!!busy;
  $('#add span').textContent=list.length>=MAX_TURNS?'三個人都選好了':'下一位：選一樣食物';
  const p=pubInfo(),done=list.filter(t=>t.blob);
- $('#playAll').disabled=!done.length||!!busy;$('#pub').disabled=!done.length||!!busy;
+ $('#playAll').disabled=!done.length||!!busy;
  const sd=$('#send');if(sd)sd.hidden=!(p&&p.ok&&window.LBLHandin);
- if(p&&p.ok)$('#status').innerHTML='<b>已發布 ✓</b> '+esc(p.at)+'　全組 '+p.stars+' 顆星（滿分 '+p.max+'）';
- else if(p&&!p.ok)$('#status').textContent='改過了，要再按一次 Publish 發布。';
- else $('#status').textContent=done.length?'全組說完，按 Publish 發布。':'';
+ if(p&&p.ok)$('#status').innerHTML='<b>完成 ✓</b> '+esc(p.at)+'　全組 '+p.stars+' 顆星（滿分 '+p.max+'）';
+ else if(p&&!p.ok)$('#status').textContent='改好了，再播一次給另一組聽。';
+ else $('#status').textContent=done.length?'全組說完，按「播給另一組聽」。':'';
 }
 function card(t){
  const f=BY[t.food],d=document.createElement('section');d.className='turn';d.dataset.slot=t.slot;
@@ -455,10 +454,11 @@ $('#grid').onclick=async e=>{const b=e.target.closest('[data-f]');if(!b)return;p
  const used=mine().map(t=>t.slot);let slot=1;while(used.includes(slot))slot++;
  const t={key:team+'-'+slot,team,slot,food:b.dataset.f,tries:0,first:null,blob:null,stars:0,pts:0};
  takes=takes.filter(x=>x.key!==t.key);takes.push(t);await DB.put(t).catch(()=>{});unpublish();render();play('voice/w_'+t.food+'.mp3');};
-$('#playAll').onclick=async()=>{for(const t of mine())if(t.blob)await playBlob(t.blob);};
-$('#pub').onclick=()=>{const list=mine().filter(t=>t.blob);if(!list.length)return;
+/* 播給另一組聽＝這一組完成了：同時記下總星數、把成果交給老師，學生不用再按一個「發布」 */
+$('#playAll').onclick=async()=>{const list=mine().filter(t=>t.blob);if(!list.length)return;publish(list);for(const t of list)await playBlob(t.blob);};
+function publish(list){
  const now=new Date(),at=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
- LS.set('dp.rec.pub.'+team,{ok:true,at,stars:list.reduce((a,t)=>a+t.stars,0),max:list.length*3,n:list.length});render();play('voice/c17.mp3');if(window.LBLHandin)LBLHandin.sync(true);};
+ LS.set('dp.rec.pub.'+team,{ok:true,at,stars:list.reduce((a,t)=>a+t.stars,0),max:list.length*3,n:list.length});render();if(window.LBLHandin)LBLHandin.sync(true);}
 
 /* ---------- 老師看結果（#teacher） ---------- */
 function tvIssues(pa,f){if(!pa)return '';if(!pa.ok)return '沒有聲音或太短';if(pa.mismatch)return '整句對不上（沒聽清楚）';
@@ -478,7 +478,7 @@ function teacher(){
  const cnt={};rows.forEach(t=>{if(t.mode!=='pa')return;[t.pa0,t.tries>1?t.pa:null].forEach(pa=>{paIssues(pa,BY[t.food]).forEach(x=>{if(x.ph==null)return;const w=pa.words[x.w],k=w.text+' 的 '+(w.phones[x.p].g||x.ph);cnt[k]=(cnt[k]||0)+1;});});});
  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,5);
  if(top.length)h+='<p>這台 iPad 最常被提醒的音：'+top.map(x=>esc(x[0])+'（'+x[1]+' 次）').join('、')+'</p>';
- ['A','B'].forEach(x=>{const p=LS.get('dp.rec.pub.'+x,null);if(p)h+='<p>'+x+' 組：'+(p.ok?'已發布 '+esc(p.at)+'，'+p.stars+'／'+p.max+' 顆星':'發布後又改過，還沒重新發布')+'</p>';});
+ ['A','B'].forEach(x=>{const p=LS.get('dp.rec.pub.'+x,null);if(p)h+='<p>'+x+' 組：'+(p.ok?'完成 '+esc(p.at)+'，'+p.stars+'／'+p.max+' 顆星':'播放後又改過，還沒再播一次')+'</p>';});
  /* 形成性評量的說明（和收成果頁同一套規準，handin.js） */
  if(window.LBLHandin){const H=window.LBLHandin;if(!document.getElementById('hi-rep-css')){const st=document.createElement('style');st.id='hi-rep-css';st.textContent=H.CSS+'.hi-rep td.lv.low{color:#B3261E}.hi-rep td.lv.mid,.hi-rep .hi-up{color:#1B6E3A}.hi-rep a{color:#FFC83D}';document.head.append(st);}
   h+=H.report([{takes:rows.map(t=>({team:t.team,slot:t.slot,food:t.food,tries:t.tries,first:t.first,pts:t.pts,mode:t.mode,j0:H.judge(t,0),j1:H.judge(t,1)}))}])+'<p>全班各組的成果：請各組按「📤 傳給老師」，再到 <a href="collect.html">收成果（形成性評量）</a> 一起看。</p>';}

@@ -16,7 +16,7 @@
 | `voice/<id>.mp3` | 73 句的 ElevenLabs 語音（Emma - Bright Kids Educator，`eleven_multilingual_v2`）。**合成語音，不是真人錄音**，畫面與文件都要這樣寫 |
 | `make_voice.py` | 語音流程：`plan` 分批並印出要錄的文字、`cut` 把錄好的批次切回每一句 |
 | `kids.html` | 學生入口：只有 1 Wordwall、2 Party Menu、3 錄音站 三個大按鈕；Wordwall 連結預設是老師的指派作業連結，也可以從網址 `#w=…` 讀（入口頁「老師設定」產生 QR） |
-| `record.src.html` → `record.html` | 組間互學錄音站（115.12.7 取代 Padlet，管理者：學生不太會用 Padlet）：一組一台 iPad，按 A／B 組 → ＋ 選食物 → 🎤 說 I want some ___. → ■ 停止 → 電腦用 `../pron/` 的發音回饋引擎在這台 iPad 上逐音評分（I／want／some 各 10／15／15、食物 40×清楚比例、加不加 s 20；3 顆星 90 分以上；有紅字最多 89 分。引擎載入不了才退回瀏覽器內建的語音辨識；做法與準確度見 `pron/README.md`），少了 s 會播 Can you count it?；全組說完按 Publish 發布、「播放全組」給另一組聽。錄音只存在那台 iPad 的 IndexedDB，不上傳；不能辨識時改成只看有沒有說完整（畫面寫出來）。`record.html#teacher` 老師看每人第一次／最後分數、錄了幾次、重播。改原始檔後跑 `python3 build.py`；測試 `node diwali-party/tests/record.js`（假麥克風＋假語音辨識）。**沒有在真的 iPad 上試過**，課前一定要每台試錄一次 |
+| `record.src.html` → `record.html` | 組間互學錄音站（115.12.7 取代 Padlet，管理者：學生不太會用 Padlet）：一組一台 iPad，按 A／B 組 → ＋ 選食物 → 🎤 說 I want some ___. → ■ 停止 → 電腦用 `../pron/` 的發音回饋引擎在這台 iPad 上逐音評分（I／want／some 各 10／15／15、食物 40×清楚比例、加不加 s 20；3 顆星 90 分以上；有紅字最多 89 分。引擎載入不了才退回瀏覽器內建的語音辨識；做法與準確度見 `pron/README.md`），少了 s 會播 Can you count it?；全組說完按「▶ 播給另一組聽」（同時算完成，115.12.23 起沒有另外的 Publish 按鈕）。錄音只存在那台 iPad 的 IndexedDB，不上傳；不能辨識時改成只看有沒有說完整（畫面寫出來）。`record.html#teacher` 老師看每人第一次／最後分數、錄了幾次、重播。改原始檔後跑 `python3 build.py`；測試 `node diwali-party/tests/record.js`（假麥克風＋假語音辨識）。**沒有在真的 iPad 上試過**，課前一定要每台試錄一次 |
 | `plan.html` | 教案（115.12.4 重寫；12.7 互學改錄音站；上方有「列印教案」，`plan.html#print` 直接跳出列印，Lunch Box Lab 首頁的「列印教案」就是連到這裡；列印時可填授課教師姓名，只存在那台電腦）：基本資料、設計理念、學生分析、課綱對應、學習目標、數位工具、教學活動（中師／外師／學生分欄）、評量、差異化、觀課焦點與兩張觀課表對照、課前準備。用第一人稱、平常的口氣寫；條文逐條對過教育部課綱原文。公開版不放老師姓名；有姓名的正式版在老師自己的 Claude 文件裡，兩邊內容要一起改 |
 | `nantou/` | 南投縣主題式教學設計教案格式（公版）的 Word 產生器：`make_nantou.js`＋`nantou_content.json`（`DP_DESIGNER=姓名 NODE_PATH=$(npm root -g) node make_nantou.js 輸出.docx`；產出的檔有老師姓名，不進倉庫）。`check_refs.py` 核對引用與參考文獻（文獻清單逐字、每筆都有引用、每個引用都有文獻；加 `--fetch` 向 Crossref 查 DOI 的卷期頁碼，並到教育部網站下載《中小學數位教學指引 3.0 版》確認第 26、33 頁的引句）：`python3 diwali-party/nantou/check_refs.py --fetch diwali-party/plan.html diwali-party/download/*.docx`，改文獻先改裡面的 `REFS`。`check_indicators.py` 下載官方課綱文件，逐字核對教案引用的每一條指標（`python3 diwali-party/nantou/check_indicators.py --fetch diwali-party/plan.html`），改指標後必跑 |
 | `padlet.html` | Padlet 組間互學看板的設計與建立步驟（115.12.11）：建好的樣子示意＋8 步、每格文字可一鍵複製。組間互學目前用錄音站，這是備案 |
@@ -35,7 +35,7 @@
 - `B` 鍵或右下角 👀：整個畫面換成 Eyes on me!（班級經營用，計時不停）。換頁時有一道斜向色帶掃過。
 - 動畫只放在開場、遊戲與結尾；學生作業的頁面只有步驟與計時器（Mayer 的一致性原則）。尊重 `prefers-reduced-motion`。
 - 不放任何學生姓名（公開倉庫），只用座號與組別。
-- 第 6 頁（組內共學）三張角色卡的左上角是會轉的 3D 小人（`roles3d.js`，115.12.21）：🍳 主廚（高帽子、平底鍋上跳著 samosa）、🎤 菜單主播（包包頭、麥克風、菜單、聲波）、🔍 數數偵探（獵鹿帽、披風、放大鏡、頭上繞著 1 2 3）。全部用 three.js 的基本形狀當場組出來，沒有用別人的圖或模型。自己慢慢轉；按一下轉一圈；可以拖著轉；按角色、拖角色都不會換頁。只在第 6 頁、角色卡出現後才畫，離開那一頁或簡報裡開著遊戲時就停；系統設成減少動態時不自己轉；沒有 WebGL 時顯示原本的圖示。three.js r160（MIT，`vendor/three.module.min.js`，授權在 `vendor/three-LICENSE.txt`）。測試 `node diwali-party/tests/roles3d.js`。
+- 第 6 頁（組內共學）三張步驟卡（① 選 → ② 問 → ③ 說，115.12.23 起不設角色，三人輪流、每人步驟相同；小人只是步驟的圖）的左上角是會轉的 3D 小人（`roles3d.js`，115.12.21）：🍳 主廚（高帽子、平底鍋上跳著 samosa）、🎤 菜單主播（包包頭、麥克風、菜單、聲波）、🔍 數數偵探（獵鹿帽、披風、放大鏡、頭上繞著 1 2 3）。全部用 three.js 的基本形狀當場組出來，沒有用別人的圖或模型。自己慢慢轉；按一下轉一圈；可以拖著轉；按角色、拖角色都不會換頁。只在第 6 頁、角色卡出現後才畫，離開那一頁或簡報裡開著遊戲時就停；系統設成減少動態時不自己轉；沒有 WebGL 時顯示原本的圖示。three.js r160（MIT，`vendor/three.module.min.js`，授權在 `vendor/three-LICENSE.txt`）。測試 `node diwali-party/tests/roles3d.js`。
 
 ## 上課語言
 115.12.13 起，教案、簡報、腳本與畫面都不談教學語言的安排。全英語備用腳本 `script-en.html`（72 句音檔）保留在倉庫裡，但不再從任何頁面連結。

@@ -74,7 +74,7 @@ const setLab = (p, fn) => p.evaluate(src => { const s = JSON.parse(localStorage.
 
   /* 當天：B 組選菜單 → 去錄音站 */
   const hud = await doMenu(p, 'B', ['apple', 'rice', 'samosa'], ['I want some apples.', 'I want some rice.', 'I want some samosas.']);
-  ok(hud.includes('主廚點') && hud.includes('數數偵探'), 'Party Menu 寫主廚點、數數偵探先問');
+  ok(/第 \d 位點/.test(hud) && hud.includes('一起問') && !/主廚|偵探|主播/.test(hud), 'Party Menu 寫輪到第幾位點、大家一起問，沒有角色');
   ok((await p.textContent('.view')).includes('第一次就選對：3/3'), '菜單頁有第一次答對數');
   ok(await p.$('#pm-rec') !== null && !(await p.textContent('.view')).includes('唸給另一組聽'), '菜單頁的下一步是錄音站');
   await p.reload(); await p.waitForTimeout(600);
@@ -84,7 +84,7 @@ const setLab = (p, fn) => p.evaluate(src => { const s = JSON.parse(localStorage.
   let c = await cards(p);
   ok(c.length === 3 && /apples/.test(c[0]) && /rice/.test(c[1]) && /samosas/.test(c[2]), '錄音站帶入這一組的三樣食物（舊卡片換掉）：' + c.map(x => x.slice(0, 24)).join(' | '));
   ok(await p.getAttribute('#tB', 'aria-pressed') === 'true', '組別跟著剛選菜單的那一組（原本記的是 A）');
-  ok(!(await p.textContent('#status')).includes('已發布'), '舊的「已發布」不留著');
+  ok(!(await p.textContent('#status')).includes('完成 ✓'), '舊的「完成」不留著');
   ok((await p.textContent('#hint')).includes('一人按一個'), '提示：一人按一個麥克風');
   await p.click('#tA'); await p.waitForTimeout(300); c = await cards(p);
   ok(c.length === 1 && /cake/.test(c[0]), 'A 組的卡片沒有被 B 組的菜單動到');
