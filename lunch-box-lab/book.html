@@ -26,10 +26,17 @@
   <div class="tools">
     <button type="button" class="b" id="ask-b" aria-expanded="false" aria-controls="ask">老師提問</button>
     <button type="button" class="b" id="qr-b" aria-expanded="false" aria-controls="qr">QR</button>
+    <button type="button" class="b ico" id="tour" aria-pressed="false" aria-label="自己轉一圈">🔄</button>
+    <button type="button" class="b ico" id="snd" aria-label="背景聲：開">🔊</button>
     <button type="button" class="b ico" id="full" aria-label="全螢幕" hidden>⛶</button>
   </div>
 </header>
 
+<div class="clues" id="clues" hidden role="group" aria-label="這一頁要找的三樣東西"></div>
+<div class="toast" id="toast" hidden role="status"></div>
+<div class="hand" id="hand" hidden aria-hidden="true"></div>
+<button type="button" class="spinb l" id="rl" aria-label="把書往左轉">↺</button>
+<button type="button" class="spinb r" id="rr" aria-label="把書往右轉">↻</button>
 <aside class="card" id="ask" hidden aria-label="老師提問"></aside>
 <aside class="card qr" id="qr" hidden aria-label="用平板開這本書"><div id="qr-img"></div><p>用平板掃，打開同一本書</p></aside>
 

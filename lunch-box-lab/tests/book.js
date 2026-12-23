@@ -1,14 +1,16 @@
 /* 立體繪本 book.html（115.12.23）
  *   node book.js [圖檔資料夾]      （自己開一個小網站，不用先開伺服器；給了資料夾就存畫面）
  * 1. 三種讀法、8 頁走完：每頁的句子、聲音檔、事件順序都對，用字只在這一節課的 13 個字內。
- * 2. 聽故事沒有可以點的東西；一起唸會停住等孩子說；找一找的油燈和 Can you count it? 判斷正確。
- * 3. 一頁一個畫面：四種大小不捲動、上下兩條不重疊、句子不超出。
+ * 2. 聽故事沒有可以點的東西；一起唸會停住等孩子說；找一找：點食物、風景、動物都問 Can you count it?，
+ *    每頁三個線索（1 個／3 個／數不出來）找得到、找齊了燈才亮；書可以轉一整圈，擋在鏡頭前的高東西會壓平；小手會示範。
+ * 3. 一頁一個畫面：筆電、iPad 橫放和直放、手機、1080p 到 4K 的大螢幕都不捲動、上下兩條不重疊、句子不超出；大螢幕整體放大。
  * 4. 打開和看完都不寫 localStorage；沒有 3D 的裝置改用平面圖也走得完。 */
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const DIR = path.resolve(__dirname, '..'), OUT = process.argv[2];
 let bad = 0; const check = (c, m) => { if (!c) { bad++; console.log('FAIL', m); } else console.log('ok  ', m); };
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.mp3': 'audio/mpeg', '.png': 'image/png' };
+const BOOK_T = k => /^[1-5](rice|mountain|tree|snowman|grass|butterfly|sand|rock|seaweed|star|flag|samosa3|egg1|egg3|hamburger1|chicken|dumpling1|dumpling3|apple1|apple3|samosa1)$/.test(k);
 const COUNT = { rice: 0, apple: 1, fish: 0, noodle: 1, samosa: 1 }, SENT = ['I want some, too!', 'I want some rice.', 'I want some apples.', 'I want some fish.', 'I want some noodles.', 'I want some samosas.', 'I want some, too!'];
 
 (async () => {
@@ -38,41 +40,77 @@ const COUNT = { rice: 0, apple: 1, fish: 0, noodle: 1, samosa: 1 }, SENT = ['I w
   for (let i = 1; i <= 6; i++) {
     await p.evaluate(() => { BOOK.log.length = 0; turn(1); step(1.2); });
     check(await p.evaluate(() => BOOK.page) === i && await sent(p) === SENT[i], `第 ${i + 1} 頁：${SENT[i]}`);
-    await p.evaluate(() => step(1.4)); await shot(p, 'l' + i + 'a'); await p.evaluate(() => step(6)); const log = await p.evaluate(() => BOOK.log.join());
-    check(log === ['', 'mouse_rice,some_cat', 'monkey_apple,some_elephant', 'cat_fish,some_dog', 'dog_noodle,some_cat', 'elephant_samosa,some_dog', 'boxy_too'][i] && await p.evaluate(() => BOOK.ready), `第 ${i + 1} 頁：聲音 ${log}`); await shot(p, 'l' + i);
+    await p.evaluate(() => step(1.4)); await shot(p, 'l' + i + 'a'); await p.evaluate(() => step(8.5)); const log = await p.evaluate(() => BOOK.log.join());
+    check(log === ['', 'mouse_rice,some_cat,mouse_yummy', 'monkey_apple,some_elephant,monkey_count', 'cat_fish,some_dog,cat_help', 'dog_noodle,some_cat,dog_like', 'elephant_samosa,some_dog,elephant_yummy,all_uhoh', 'boxy_too,mouse_boxy'][i] && await p.evaluate(() => BOOK.ready), `第 ${i + 1} 頁：聲音 ${log}`); await shot(p, 'l' + i);
   }
-  await p.evaluate(() => { BOOK.go(-1); step(8); BOOK.log.length = 0; BOOK.tap({ type: 'food' }); BOOK.tap({ type: 'who', id: 'elephant' }); BOOK.tap({ type: 'diya' }); });
+  check(await p.evaluate(() => BOOK.callLog.join()) === 'mouse,monkey,cat,dog,elephant' && await p.evaluate(() => BOOK.amb) === 'court', '每個動物出場叫一聲；背景聲跟著場景換');
+  await p.evaluate(() => { BOOK.go(-1); step(11); BOOK.log.length = 0; BOOK.tap({ type: 'food' }); BOOK.tap({ type: 'who', id: 'elephant' }); BOOK.tap({ type: 'diya' }); });
   check(await p.evaluate(() => BOOK.log.length === 0 && !Object.keys(BOOK.lit).length && document.querySelector('#count').hidden), '聽故事：畫面沒有可以點的東西');
   await p.click('#slow'); check(await p.evaluate(() => BOOK.V.playbackRate < 0.8 && BOOK.V.preservesPitch), '慢慢聽：放慢、音高不變');
   /* 結尾：餵 Boxy */
   await p.evaluate(() => { turn(1); step(2); turn(1); step(3); BOOK.log.length = 0; });
   check((await sent(p)).trim() === 'I want some' && await p.$$eval('#tray button', x => x.length) === 13, '第 8 頁：句子留空，13 種食物'); await shot(p, 'l7');
   for (const [k, s] of [['cake', 'cake'], ['egg', 'eggs'], ['curry', 'curry']]) { await p.click(`#tray [data-f="${k}"]`); check(await sent(p) === `I want some ${s}.`, '餵 Boxy：' + s); await p.evaluate(() => { step(0.4); BOOK.V.dispatchEvent(new Event('ended')); }); }
-  check(await p.evaluate(() => BOOK.log.join()) === 'boxy_cake,boxy_egg,boxy_curry,boxy_diwali', '餵三樣 → Happy Diwali!'); await p.evaluate(() => step(0.9)); await shot(p, 'l7party');
+  check(await p.evaluate(() => BOOK.log.join()) === 'boxy_cake,boxy_yummy,boxy_egg,boxy_yummy,boxy_curry,boxy_diwali', '餵 Boxy：Yummy!，三樣 → Happy Diwali!'); await p.evaluate(() => step(0.9)); await shot(p, 'l7party');
   /* 一起唸 */
   await p.click('[data-mode=say]'); await p.evaluate(() => { for (let i = 0; i < 6; i++) { BOOK.go(-1); step(2); } step(9); BOOK.log.length = 0; });
   check(await p.evaluate(() => BOOK.page === 1 && !BOOK.ready && !document.querySelector('#reveal').hidden && document.querySelector('#again').hidden) && !/rice/.test(await sent(p)), '一起唸：停住等孩子說，字先空著'); await shot(p, 's1');
   await p.click('#reveal'); await p.evaluate(() => step(4.6)); check(await sent(p) === SENT[1] && await p.evaluate(() => BOOK.log.join()) === 'mouse_rice,some_cat', '一起唸：說完才出現食物和聲音');
   /* 找一找 */
   await p.click('[data-mode=find]'); await p.evaluate(() => { BOOK.go(-1); step(4); });
+  /* 在畫面上找得到這樣東西的點有幾個（yaw＝把書轉到哪裡） */
+  const seen = (id, yaw) => p.evaluate(([id, yaw]) => { const S = BOOK.api.S; S.yaw = yaw; S.yawTo = null; S.tour = 0; step(0.6); BOOK.api.render(); const c = document.querySelector('canvas').getBoundingClientRect(); let n = 0; for (let x = 8; x < c.width; x += 10) for (let y = 50; y < c.height - 150; y += 8) { const h = BOOK.api.pick(c.left + x, c.top + y); if (h && h.id === id && document.elementFromPoint(c.left + x, c.top + y).tagName === 'CANVAS') n++; } return n; }, [id, yaw]);
+  const answer = async (o, yes) => { await p.evaluate(o => BOOK.tap(o), o); await p.click(`#count [data-y="${yes ? 0 : 1}"]`); const wrong = await p.$('#count .rule') === null; await p.click(`#count [data-y="${yes ? 1 : 0}"]`); return [wrong, await p.textContent('#count .rule')]; };
+  const BACKS = ['egg3', 'hamburger1', 'dumpling3', 'apple3', 'samosa1'];
   for (let i = 0; i < 8; i++) {
     const food = Object.keys(COUNT)[i - 1];
-    const d = await p.evaluate(() => { step(9); BOOK.api.render(); const a = BOOK.api.diyaAt(), h = BOOK.api.pick(a.x, a.y), t = document.elementFromPoint(a.x, a.y); return [h && h.type, t && t.tagName]; }); check(d[0] === 'diya' && d[1] === 'CANVAS', `第 ${i + 1} 頁的油燈點得到 ${d}`); if (i === 2) await shot(p, 'f2');
-    if (food) { await p.evaluate(() => BOOK.tap({ type: 'food' })); const y = COUNT[food]; await p.click(`#count [data-y="${1 - y}"]`); check(await p.$('#count .rule') === null, food + '：答錯可以再想'); await p.click(`#count [data-y="${y}"]`); const r = await p.textContent('#count .rule'); check(y ? /\+ s = .*s$/.test(r) : /👎/.test(r), food + '：' + r); if (i === 2) { await shot(p, 'f2c'); check((await fit(p)).length === 0, '數一數的列不重疊'); } }
-    const hid = [[], ['cream'], ['hamburger'], ['cake'], ['dumpling'], ['egg', 'naan', 'curry', 'chicken'], [], []][i];
-    for (const k of hid) { const r = await p.evaluate(k => { BOOK.log.length = 0; const c = document.querySelector('canvas').getBoundingClientRect(); let n = 0; for (let x = 8; x < c.width; x += 12) for (let y = 60; y < 460; y += 10) { const h = BOOK.api.pick(c.left + x, c.top + y); if (h && h.id === k && document.elementFromPoint(c.left + x, c.top + y).tagName === 'CANVAS') n++; } BOOK.tap({ type: 'extra', id: k }); return [n, BOOK.log.join(), document.querySelector('#sent').textContent]; }, k); check(r[0] >= 4 && r[1] === 'boxy_' + k && new RegExp(k).test(r[2]), `藏在風景裡的 ${k} 點得到、Boxy 說那一句（${r[0]} 點）`); }
-    await p.evaluate(() => { BOOK.tap({ type: 'diya' }); if (BOOK.page < 7) turn(1); });
+    const d = await p.evaluate(() => { step(11); BOOK.api.render(); const a = BOOK.api.diyaAt(), h = BOOK.api.pick(a.x, a.y), t = document.elementFromPoint(a.x, a.y); return [h && h.type, t && t.tagName]; }); check(d[0] === 'diya' && d[1] === 'CANVAS', `第 ${i + 1} 頁的油燈點得到 ${d}`); if (i === 2) await shot(p, 'f2');
+    if (food) { const y = COUNT[food], r = await answer({ type: 'food' }, y); check(r[0] && (y ? /\+ s = .*s$/.test(r[1]) : /👎 some /.test(r[1])), food + '：答錯可以再想；' + r[1]); if (i === 2) { await shot(p, 'f2c'); check((await fit(p)).length === 0, '數一數的列不重疊'); } }
+    const cl = await p.evaluate(() => BOOK.CLUES[BOOK.page] || null);
+    if (cl) {
+      check(await p.$$eval('#clues .clue', x => x.length) === 3 && await p.evaluate(() => { BOOK.tap({ type: 'diya' }); return !BOOK.lit[BOOK.page] && !document.querySelector('#toast').hidden; }), `第 ${i + 1} 頁：三個線索；還沒找齊，燈點不亮`);
+      for (const [id, n, k] of cl) {
+        const back = BACKS.includes(id), f = await seen(id, 0), bk = back ? await seen(id, Math.PI) : 0; if (back && OUT) await shot(p, 'back' + i);
+        check(back ? f === 0 && bk >= 3 : f >= 3, `線索 ${id}：${back ? `正面看不到（${f}），轉到後面看得到（${bk} 點）` : `正面點得到（${f} 點）`}`);
+        const type = await p.evaluate(id => (BOOK.api.things[BOOK.page] || {})[id] ? 'thing' : 'extra', id), r = await answer({ type, id }, n > 0), w = await p.evaluate(k => BOOK.F[k].say, k);
+        check(r[0] && (n === 1 ? r[1] === '👍 1 ' + w.slice(0, -1) : n === 3 ? r[1] === '👍 3 ' + w : r[1] === '👎 some ' + w), `線索 ${id}：${r[1]}`);
+      }
+      await p.evaluate(() => { BOOK.api.S.yaw = 0; step(0.3); }); await p.waitForTimeout(1100);
+      check(await p.evaluate(() => !!BOOK.lit[BOOK.page] && document.querySelectorAll('#clues .clue.on').length === 3), `第 ${i + 1} 頁：三個線索找齊，燈亮了`);
+    } else await p.evaluate(() => BOOK.tap({ type: 'diya' }));
+    if (i === 1) {   /* 風景和動物也可以點 */
+      let r = await answer({ type: 'thing', id: 'tree' }, true); check(r[1] === '👍 5 trees', '點樹：' + r[1]); await p.evaluate(() => step(0.5)); await shot(p, 'count5');
+      r = await answer({ type: 'thing', id: 'mountain' }, true); check(r[1] === '👍 6 mountains', '點山：' + r[1]);
+      r = await answer({ type: 'thing', id: 'rice' }, false); check(r[1] === '👎 some rice', '點雪地（是米飯）：' + r[1]); await p.evaluate(() => step(0.5)); await shot(p, 'countno');
+      r = await answer({ type: 'who', id: 'cat' }, true); check(r[1] === '👍 1 cat' && await p.evaluate(() => BOOK.callLog.slice(-1)[0]) === 'cat', '點貓：' + r[1] + '，貓叫一聲');
+      const names = await p.evaluate(() => { const o = {}; for (const pg in BOOK.api.things) for (const id in BOOK.api.things[pg]) o[pg + id] = BOOK.api.things[pg][id].length; return o; });
+      check(names['1mountain'] === 6 && names['1tree'] === 5 && names['1snowman'] === 1 && names['2tree'] === 5 && names['2butterfly'] === 4 && names['3rock'] === 3 && names['3star'] === 3 && names['3seaweed'] === 11 && names['4rock'] === 3 && names['4flag'] === 1 && names['5samosa3'] === 3 && Object.keys(names).every(k => BOOK_T(k)), '每樣東西的名字和數量都對 ' + JSON.stringify(names));
+      /* 小手示範 */
+      const c = await p.evaluate(() => { document.querySelector('#count').hidden = true; step(3); BOOK.api.render(); const c = BOOK.cue(); return c && [c.x > 40 && c.x < innerWidth - 40 && c.y > 40 && c.y < innerHeight - 100, !document.querySelector('#hand').hidden, c.type]; }); check(c && c[0] && c[1], '小手會找一樣點得到的東西示範 ' + c); await shot(p, 'hand');
+      await p.mouse.move(600, 300); await p.mouse.down(); await p.mouse.up(); check(await p.$eval('#hand', e => e.hidden), '一碰畫面，小手就躲起來');
+      /* 轉一整圈 */
+      const y = await p.evaluate(() => { const A = BOOK.api, o = []; A.turn(1); step(1.5); o.push(A.yaw); A.turn(1); A.turn(1); A.turn(1); step(2); o.push(A.yaw, Math.max(...A.folds.map(f => f.k))); A.tour(); step(9); o.push(A.yaw); step(4); o.push(A.yaw, Math.max(...A.folds.map(f => f.k))); return o; });
+      check(Math.abs(y[0] - Math.PI / 4) < 0.02 && Math.abs(Math.abs(y[1]) - Math.PI) < 0.02 && y[2] > 0.95 && Math.abs(Math.abs(y[3]) - Math.PI) < 0.05 && Math.abs(Math.abs(y[4]) - Math.PI) < 0.05, '找一找：可以轉一整圈、停在轉到的地方，擋住鏡頭的高東西壓平 ' + y.map(v => v.toFixed(2)));
+      await shot(p, 'yawback'); await p.evaluate(() => { BOOK.api.S.yaw = Math.PI / 2; step(1); }); await shot(p, 'yawside');
+      check(await p.evaluate(() => { BOOK.api.front(); step(2); return Math.abs(BOOK.api.yaw) < 0.02 && Math.max(...BOOK.api.folds.map(f => f.k)) < 0.02; }), '回到正面，風景都站回來');
+    }
+    await p.evaluate(() => { if (BOOK.page < 7) turn(1); });
   }
   check(await p.evaluate(() => Object.keys(BOOK.lit).length === 8 && BOOK.log.includes('boxy_diwali')), '8 盞燈都亮 → Happy Diwali!');
+  await p.click('[data-mode=listen]'); check(await p.evaluate(() => { const A = BOOK.api; step(3); A.S.yaw = 2; A.S.idle = 0; step(1); const a = A.yaw; step(9); return a > 1 && Math.abs(A.yaw) < 0.05 && document.querySelector('#clues').hidden; }), '聽故事：轉了以後會自己回到正面，沒有線索列'); await p.click('[data-mode=find]');
   await p.keyboard.press('t'); check(await p.$eval('#ask', e => !e.hidden && e.querySelectorAll('li').length >= 3), '按 T 打開老師提問'); await shot(p, 'ask');
   await p.click('#qr-b'); check(await p.$eval('#qr', e => !e.hidden && !!e.querySelector('img,canvas')) && await p.$eval('#ask', e => e.hidden), 'QR 打開、提問收起'); await p.keyboard.press('Escape');
   check(await p.$('.hi-fab') !== null, '有交給老師'); check(await p.evaluate(() => Object.keys(localStorage).join()) === '', '沒有寫入紀錄');
   await p.close();
 
-  /* 大小 */
-  for (const [w, h] of [[1288, 622], [1288, 558], [1180, 820], [1024, 690], [1920, 940], [390, 760]]) {
+  /* 大小：筆電、簡報裡、iPad 橫放和直放、手機、大螢幕 */
+  for (const [w, h] of [[1288, 622], [1288, 558], [1180, 820], [1024, 768], [1024, 690], [820, 1180], [390, 760], [1920, 940], [1920, 1080], [2560, 1440], [3840, 2160]]) {
     p = await load(w, h, '?p=6&m=say'); await p.click('#go'); await p.waitForFunction(() => document.querySelector('#start').hidden); await p.evaluate(() => step(4)); const a = await fit(p); await p.click('#reveal'); await p.evaluate(() => step(3)); await shot(p, `z${w}x${h}`);
-    const c = await fit(p); await p.click('[data-mode=find]'); const f = await fit(p); await p.evaluate(() => { step(9); turn(1); step(3); turn(1); step(3); }); const e = await fit(p); await shot(p, `z${w}x${h}_8`); check(!a.length && !c.length && !e.length && !f.length, `${w}×${h} 一個畫面 ${[a, c, f, e].join(' / ')}`); await p.close();
+    const c = await fit(p); await p.click('[data-mode=find]'); const f = await fit(p); await p.evaluate(() => { step(9); turn(1); step(3); turn(1); step(3); }); const e = await fit(p); await shot(p, `z${w}x${h}_8`);
+    await p.evaluate(() => { BOOK.api.goto(1, true); step(11); BOOK.tap({ type: 'thing', id: 'tree' }); }); const g = await fit(p), k = await p.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), q = r('#clues'), t = r('#top'), m = r('#panel'), b = r('#rl'), u = +getComputedStyle(document.documentElement).getPropertyValue('--u'); return [q.top >= t.bottom - 2 && q.right <= innerWidth + 1 && q.bottom < m.top && b.width >= 40, u, r('#next').height, r('#sent').height]; }); await shot(p, `z${w}x${h}_f`);
+    check(!a.length && !c.length && !e.length && !f.length && !g.length && k[0], `${w}×${h} 一個畫面 ${[a, c, f, e, g].join(' / ')} ${k}`);
+    if (w >= 1900) check(k[1] > 1.25 && k[2] >= 72 * k[1] - 2 && k[3] >= 60, `${w}×${h} 大螢幕整體放大 ${k[1]} 倍，翻頁鍵 ${Math.round(k[2])}px、句子 ${Math.round(k[3])}px`); else check(k[1] === 1, `${w}×${h} 不放大`);
+    await p.close();
   }
 
   /* 沒有 3D */
