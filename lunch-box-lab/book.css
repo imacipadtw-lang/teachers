@@ -1,0 +1,85 @@
+/* 立體繪本 I Want Some, Too!：整頁一個畫面，不捲動。上面一條工具列，下面一條字幕，中間是 3D 立體書 */
+:root{color-scheme:dark;--ink:#2C0C3A;--paper:#FFF7E6;--gold:#FFC83D;--food:#B4231F;--s:#0B6B5B;--night:#3A1650;
+ --f:"Baloo 2","Noto Sans TC","PingFang TC",system-ui,sans-serif;--z:"Noto Sans TC","PingFang TC",system-ui,sans-serif;
+ --sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--night);color:var(--paper);font:700 17px/1.4 var(--z);-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#stage{position:fixed;inset:0}
+#stage canvas{display:block;width:100%!important;height:100%!important;cursor:grab}
+.b{font:800 17px/1 var(--f);color:var(--ink);background:var(--paper);border:3px solid var(--ink);border-radius:999px;padding:0 16px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;text-decoration:none;white-space:nowrap;box-shadow:0 3px 0 var(--ink)}
+.b:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.b.gold,.b[aria-pressed=true]{background:var(--gold)}
+.b.ico{width:44px;padding:0;font-size:22px}
+.b.big{font-size:28px;min-height:68px;padding:0 40px}
+:focus-visible{outline:4px solid #fff;outline-offset:2px}
+/* 上 */
+.top{position:fixed;left:0;right:0;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:calc(8px + var(--st)) calc(12px + var(--sr)) 8px calc(12px + var(--sl));pointer-events:none}
+.top>*{pointer-events:auto}
+.modes,.tools{display:flex;gap:8px}
+.tools{margin-left:auto}
+.diyas{display:flex;gap:3px;height:44px;align-items:center;padding:0 12px;border-radius:999px;background:rgba(30,8,44,.78)}
+.diyas i{width:20px;height:22px;position:relative;opacity:.5}
+.diyas i::before{content:"";position:absolute;left:1px;right:1px;bottom:3px;height:8px;border-radius:2px 2px 10px 10px;background:#D9703A}
+.diyas i::after{content:"";position:absolute;left:7px;top:1px;width:6px;height:10px;border-radius:50% 50% 50% 50%/70% 70% 35% 35%;background:#FFD75A;box-shadow:0 0 8px #FFB52E;opacity:0}
+.diyas i.on{opacity:1}.diyas i.on::after{opacity:1}
+/* 下 */
+.panel{position:fixed;left:calc(12px + var(--sl));right:calc(12px + var(--sr));bottom:calc(10px + var(--sb));z-index:10;display:flex;align-items:center;gap:14px;pointer-events:none}
+.panel>*{pointer-events:auto}
+.turn{flex:none;width:72px;height:72px;border-radius:50%;border:4px solid var(--ink);background:var(--gold);color:var(--ink);font:800 28px/1 var(--f);box-shadow:0 5px 0 var(--ink);cursor:pointer}
+.turn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
+.turn:disabled{opacity:.35;cursor:default}
+#next.nudge{animation:nudge 1.3s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(6px)}}
+.mid{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+.line{max-width:100%;min-height:76px;display:flex;align-items:center;justify-content:center;background:var(--paper);color:var(--ink);border:4px solid var(--ink);border-radius:26px;padding:4px 30px;box-shadow:0 5px 0 var(--ink)}
+.sent{margin:0;font:800 clamp(34px,4.7vw,64px)/1.1 var(--f);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 .26em;padding-top:.06em}
+.sent span{border-radius:.2em;padding:0 .06em;transition:background .12s}
+.sent .now{background:#FFE08A}
+.sent .food{color:var(--food)}
+.sent .food b{font-weight:800;color:var(--s);text-decoration:underline;text-decoration-thickness:.09em;text-underline-offset:.12em}
+.sent .blank{display:inline-flex;align-items:center;justify-content:center;min-width:2.6em;height:1.02em;border-bottom:.09em solid var(--ink);padding:0;margin-bottom:.1em}
+.sent .blank svg{width:1.4em!important;height:1.4em!important;margin-top:-.3em}
+.acts{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
+.pg{font:800 17px/1 var(--f);padding:9px 14px;border-radius:999px;background:rgba(30,8,44,.78)}
+/* 第 8 頁：選食物 */
+.tray{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:6px;width:100%;max-width:1180px}
+.tray button{min-width:0;border:3px solid var(--ink);border-radius:16px;background:#FFE9B8;color:var(--ink);padding:2px;cursor:pointer;box-shadow:0 3px 0 var(--ink);aspect-ratio:1/.92;display:grid;place-items:center}
+.tray button:active{transform:translateY(2px);box-shadow:none}
+.tray button.used{background:#BFEFD9}
+.tray svg{width:88%!important;height:auto!important;max-height:100%}
+/* 數得出來嗎 */
+.count{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;background:#4A1D63;border:4px solid var(--paper);border-radius:24px;padding:8px 18px;font:800 clamp(22px,2.6vw,34px)/1.15 var(--f)}
+.count .b{font-size:22px;min-height:50px}
+.count .rule b{color:var(--gold);text-decoration:underline;text-underline-offset:.14em}
+/* 對話框 */
+.bub{position:fixed;z-index:8;left:0;top:0;pointer-events:none;background:#fff;color:var(--ink);border:4px solid var(--ink);border-radius:24px;padding:4px 16px;font:800 clamp(22px,2.6vw,36px)/1.2 var(--f);white-space:nowrap}
+.bub::after{content:"";position:absolute;left:50%;bottom:-13px;width:18px;height:18px;margin-left:-9px;background:#fff;border:solid var(--ink);border-width:0 4px 4px 0;transform:rotate(45deg)}
+.bub svg{width:76px!important;height:76px!important}
+/* 抽屜 */
+.card{position:fixed;z-index:30;top:calc(62px + var(--st));right:calc(12px + var(--sr));width:min(430px,calc(100vw - 24px));max-height:calc(100vh - 80px);overflow:auto;background:var(--paper);color:var(--ink);border:4px solid var(--ink);border-radius:22px;padding:14px 18px;box-shadow:0 8px 0 var(--ink)}
+.card h2{margin:0 0 6px;font:800 22px/1.2 var(--f)}
+.card ol{margin:0;padding:0;list-style:none}
+.card li{padding:8px 0;border-top:2px solid #E5D5B4}
+.card li>b{display:inline-block;margin-right:6px;padding:3px 9px;border-radius:999px;background:var(--ink);color:var(--paper);font-size:15px;line-height:1.3}
+.card li q{display:block;quotes:none;font:800 21px/1.3 var(--f);color:var(--food)}
+.qr{width:auto;text-align:center}.qr p{margin:10px 0 0}
+#qr-img{background:#fff;padding:12px;border-radius:12px}#qr-img img,#qr-img canvas{display:block;margin:auto;width:220px;height:220px}
+/* 封面 */
+.start{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;padding:20px 20px calc(26px + var(--sb));text-align:center;background:linear-gradient(transparent 45%,rgba(35,8,50,.86) 78%)}
+.start h1{margin:0;font:800 clamp(44px,8vw,104px)/1 var(--f);color:var(--gold);text-shadow:0 .05em 0 var(--ink),0 0 .5em rgba(30,5,45,.75)}
+.start p{margin:0 0 6px;font-size:clamp(18px,2vw,24px)}
+body.closed .top,body.closed .panel{visibility:hidden}
+/* 沒有 3D 的裝置：平面圖 */
+#defs{position:fixed;width:0;height:0;overflow:hidden}
+.flat{position:absolute;inset:60px 0 190px;display:flex;align-items:center;justify-content:center;gap:4vw}
+.flat .who{font-size:min(30vh,30vw);line-height:1}.flat svg{width:min(38vh,34vw)!important;height:auto!important}
+/* 交給老師：放在字幕下面那一排，不蓋住翻頁鍵 */
+.acts .hi-fab{position:static;font:800 17px/1 var(--f);min-height:44px;padding:0 14px;box-shadow:0 3px 0 var(--ink);background:var(--paper)}
+body>.hi-fab{display:none}
+@media (max-width:1100px){.top{gap:8px}.b{padding:0 12px;font-size:16px}.diyas{padding:0 8px;gap:0}}
+@media (max-width:900px){.top{flex-wrap:wrap}.modes{order:3;width:100%;justify-content:center}.diyas{height:40px}.modes .b{flex:1;padding:0 4px}}
+@media (max-width:700px){.panel{flex-wrap:wrap;justify-content:space-between;gap:8px}.mid{order:-1;flex:0 0 100%}.turn{width:52px;height:52px;font-size:20px}.line{padding:4px 12px;min-height:58px}.sent{font-size:clamp(26px,8vw,40px)}.tray{grid-template-columns:repeat(7,minmax(0,1fr))}#ask-b{padding:0 10px}.diyas i{width:15px}.pg{display:none}}
+@media (max-height:640px) and (min-width:900px){.line{min-height:62px}.sent{font-size:clamp(32px,4vw,50px)}.mid{gap:6px}.tray{max-width:900px}.b{min-height:40px}.b.ico{width:40px}}
+@media (prefers-reduced-motion:reduce){#next.nudge{animation:none;outline:4px solid #fff}}

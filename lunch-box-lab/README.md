@@ -198,3 +198,14 @@ python3 /home/user/lunch-box-lab-src/build.py
 ## 交給老師（handin.js）
 
 上方列「📤 交給老師」：選這台是誰的 → 把這台裝置這節課的成果（Speed Round、Spin 自評、Party Menu、結果卡，以及同網域錄音站的錄音與判讀）包成一個網頁檔，用分享（AirDrop／LINE）或下載交給老師。檔案點開就能看；老師在 `../diwali-party/collect.html` 加入全班的檔案，看依回饋三問寫成的形成性評量說明。沒有伺服器、不上傳、檔案不含學生姓名。`handin.js` 由 `build.py` 的 `<!--HANDIN-->` 內嵌，`diwali-party` 的頁面直接載入同一份。
+
+## 立體繪本 I Want Some, Too!（`book.html`，115.12.23）
+
+8 頁的重複句型繪本，情境是 Ankita 的排燈節派對，句型只有 `I want some ___.`，食物只用這一節課的 13 個字；另加 `too`、`Some?!`、`Happy Diwali!`。不要加新單字、新句型。
+
+- `book.html`／`book.css`／`book.js`：畫面、三種讀法、聲音。`book3d.js`：3D 場景（three.js r160，`vendor/three.module.min.js`，MIT）。沒有 WebGL 的裝置自動改用平面圖。不經過 `build.py`。
+- 三種讀法：**聽故事**（沒有可以點的東西，免得分心）、**一起唸**（故事停住、字先空著，說完整句按「說完了」食物才飛來）、**找一找**（每頁一盞油燈；點大食物玩 Can you count it?）。第 8 頁孩子說整句、選食物給 Boxy，三樣後放煙火。
+- 鍵盤：→／空白鍵、← 翻頁，1／2／3 換讀法，R 再聽一次，T 老師提問。網址可帶 `?p=頁數&m=listen|say|find`。
+- `book-voice/`：`s_<食物>.mp3`、`count.mp3` 取自 `diwali-party/voice/`；`too`、`some`、`diwali` 是另外錄的示範語音（合成語音），用 `pron/` 逐音檢查過。
+- 頁面打開不寫 localStorage。`sw.js` 把繪本另存成 `./book.html`，不會蓋掉離線首頁；繪本改檔名時 `BOOK` 清單要一起改。
+- 測試：`node tests/book.js [存畫面的資料夾]`（`run_all.sh` 有包含）。

@@ -1,9 +1,12 @@
-/* Lunch Box Lab offline copy (115.12.13).  Network first; when the network does not answer, the copy saved on this device.
+/* Lunch Box Lab offline copy (115.12.13；立體繪本 115.12.23).  Network first; when the network does not answer, the copy saved on this device.
    Scope: this folder only.  To switch it off, replace this file with one that only unregisters itself.
    The opening film (welcome.mp4) is saved whole when this file is installed; a player asks for it in pieces (Range), so
    without a network the pieces are cut from the saved copy. */
-const C = 'lbl-shell-v2', FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './welcome.jpg', './welcome.mp4'];
-self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
+const C = 'lbl-shell-v3', FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './welcome.jpg', './welcome.mp4'];
+/* the picture book (book.html) is a page of its own: saved under its own name, so it never replaces the home page */
+const BOOK = ['./book.html', './book.css', './book.js', './book3d.js', './chars.js', './handin.js', './vendor/three.module.min.js', './vendor/qrcode.min.js',
+  ...['s_rice', 's_cream', 's_egg', 's_hamburger', 's_cake', 's_apple', 's_noodle', 's_fish', 's_dumpling', 's_chicken', 's_naan', 's_curry', 's_samosa', 'too', 'some', 'diwali', 'count'].map(n => './book-voice/' + n + '.mp3')];
+self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES).then(() => Promise.all(BOOK.map(f => c.add(f).catch(() => {}))))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('lbl-shell-') && k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 /* the two font addresses: a saved copy first (the same address always gives the same file), else the network.
    The store is shared with the lesson pages (../diwali-party/sw.js), whose entry page fills it in one go. */
@@ -26,14 +29,14 @@ self.addEventListener('fetch', e => {
   if (u.origin === 'https://fonts.googleapis.com' || u.origin === 'https://fonts.gstatic.com') { e.respondWith(font(r)); return; }
   if (u.origin !== self.location.origin || !u.pathname.startsWith(base)) return;
   e.respondWith((async () => {
-    const cache = await caches.open(C), page = r.mode === 'navigate', range = r.headers.get('range');
+    const cache = await caches.open(C), page = r.mode === 'navigate', range = r.headers.get('range'), home = /\/book\.html$/.test(u.pathname) ? './book.html' : './index.html';
     try {
       const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 6000);
       const res = await fetch(r, { signal: ctl.signal }); clearTimeout(t);
-      if (res && res.status === 200 && !range) cache.put(page ? './index.html' : r, res.clone()).catch(() => {});
+      if (res && res.status === 200 && !range) cache.put(page ? home : r, res.clone()).catch(() => {});
       return res;
     } catch (err) {
-      const hit = (await cache.match(r.url, { ignoreSearch: true })) || (page ? await cache.match('./index.html') : null);
+      const hit = (await cache.match(r.url, { ignoreSearch: true })) || (page ? await cache.match(home) : null);
       if (hit) return range ? slice(hit, range) : hit; throw err;
     }
   })());
