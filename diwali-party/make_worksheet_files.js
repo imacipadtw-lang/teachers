@@ -21,6 +21,9 @@ const url = 'file://' + path.join(HERE, 'worksheet.html');
   await p.evaluate(() => document.fonts.ready);
   const over = await p.evaluate(() => [...document.querySelectorAll('.page')].map(pg => pg.scrollHeight - pg.clientHeight));
   if (over.some(x => x > 1)) throw new Error('a page overflows A4: ' + over);
+  // 每一個框裡的東西都要在框裡（字太長、圖太大都會被抓到）
+  const out = await p.evaluate(() => [...document.querySelectorAll('.task,.self,.song,.wd,.mc,.ord')].map(t => { const tr = t.getBoundingClientRect(); let worst = 0, who = ''; t.querySelectorAll('*').forEach(e => { if (e.closest('svg') && e.tagName !== 'svg') return; const r = e.getBoundingClientRect(); if (!r.width) return; const d = Math.max(r.bottom - tr.bottom, r.right - tr.right, tr.left - r.left); if (d > worst) { worst = d; who = (e.textContent || '').slice(0, 14); } }); return worst > 1.5 ? t.className + ' +' + Math.round(worst) + 'px ' + who : null; }).filter(Boolean));
+  if (out.length) throw new Error('something sticks out of its box: ' + out.join(' | '));
   await p.emulateMedia({ media: 'print' });
   await p.pdf({ path: path.join(OUT, 'diwali-worksheet.pdf'), preferCSSPageSize: true, printBackground: true });
   await p.evaluate(() => document.body.classList.add('key'));
@@ -28,7 +31,7 @@ const url = 'file://' + path.join(HERE, 'worksheet.html');
   await p.evaluate(() => document.body.classList.remove('key'));
   await p.emulateMedia({ media: 'screen' });
   // 圖：拿掉頁面、卡片的底色，只留圖本身
-  await p.addStyleTag({ content: 'html,body{background:transparent!important}.bar{display:none!important}.page,.task,.selfc,.pair,.mw,.cmp td,.cmp th,.pic{background:transparent!important;box-shadow:none!important;border-color:transparent!important}.page::before{display:none!important}.page{box-shadow:none!important}' });
+  await p.addStyleTag({ content: 'html,body{background:transparent!important}.bar{display:none!important}.page,.task{background:transparent!important;box-shadow:none!important;border-color:transparent!important}.page::before{display:none!important}' });
   const names = await p.$$eval('[data-png]', els => els.map(e => e.dataset.png));
   const man = {};
   for (const n of names) {
