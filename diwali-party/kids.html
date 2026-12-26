@@ -47,9 +47,9 @@ a.go span{display:block;margin-top:4px;font:900 clamp(15px,2.5vmin,23px)/1.3 "No
 <p class="tip">老師說<b>幾號</b>，就按<b>幾號</b>。做完按左上角的 <b>&lt;</b> 回到這一頁。</p>
 <div class="gos">
 <a class="go w1" id="g1" href="../lunch-box-lab/book.html"><i>1</i><div><b>繪本</b><span>AI 共學：聽故事，跟著 AI 一起唸</span></div></a>
-<a class="go w2" id="g2" href="song.html"><i>2</i><div><b>聽歌按答案</b><span>聽 I want some ___.，二選一</span></div></a>
-<a class="go w3" id="g3" href="../lunch-box-lab/index.html#party"><i>3</i><div><b>Party Menu</b><span>學生自學：自己選三種食物</span></div></a>
-<a class="go w4" id="g4" href="record.html"><i>4</i><div><b>錄音站</b><span>AI 互學：說給 AI 聽，AI 給星星</span></div></a>
+<a class="go w2" id="g2" href="https://wordwall.net/play/125078/397/409?wwmethod=link" rel="noopener"><i>2</i><div><b>Wordwall</b><span>學生自學：把英文字和中文配對</span></div></a>
+<a class="go w3" id="g3" href="song.html"><i>3</i><div><b>聽歌按答案</b><span>看影片，按你聽到的字</span></div></a>
+<a class="go w4" id="g4" href="../lunch-box-lab/index.html#party"><i>4</i><div><b>Party Menu</b><span>AI 互學：選三樣，說給 AI 聽</span></div></a>
 <a class="go w5" id="g5" href="../lunch-box-lab/index.html#spin"><i>5</i><div><b>轉一轉</b><span>做完再玩：每個字都「有點熟」就過關</span></div></a>
 <div class="self3" role="group" aria-label="我學會了嗎"><span class="st">我學會了嗎？<small id="selfmsg" role="status">下課前按一個顏色</small></span>
 <button type="button" class="sg" data-s="✔" aria-pressed="false">我會說了</button><button type="button" class="sy" data-s="△" aria-pressed="false">有點會</button><button type="button" class="sr" data-s="?" aria-pressed="false">還需要幫忙</button></div>
@@ -65,9 +65,12 @@ a.go span{display:block;margin-top:4px;font:900 clamp(15px,2.5vmin,23px)/1.3 "No
   paint();
 })();
 (function(){
-  /* 老師的設定跟著 QR code 的網址來（kids.html#n=…&c=…）；115.12.26 起學生入口不再開 Wordwall，w= 留著只是不讓舊的 QR code 壞掉 */
+  /* 老師的設定跟著 QR code 的網址來（kids.html#w=…&n=…&c=…）。2 號 Wordwall：老師換了連結（入口頁設定的 w=）就用新的，沒有就用預設的指派作業連結（學生打座號，老師看得到每個人的成績） */
   var q={};try{location.hash.slice(1).split('&').forEach(function(x){var i=x.indexOf('=');if(i>0)q[x.slice(0,i)]=decodeURIComponent(x.slice(i+1));});}catch(e){}
   /* 座號的姓名也放在這條連結裡（老師的電腦有設定才有）：存進這台 iPad，再從網址拿掉。姓名不會上傳。 */
+  try{var LW=JSON.parse(localStorage.getItem('dp.links')||'{}')||{};if(q.w&&/^https:\/\/wordwall\.net\//.test(q.w)){LW.w=q.w;localStorage.setItem('dp.links',JSON.stringify(LW));}if(LW.w&&/^https:\/\/wordwall\.net\//.test(LW.w))document.getElementById('g2').href=LW.w;}catch(e){}
+  /* 按過 Wordwall 就記一筆（成績在 Wordwall 的結果頁；這裡只讓老師的即時進度知道他開始了） */
+  document.getElementById('g2').addEventListener('click',function(){try{localStorage.setItem('dp.ww',JSON.stringify({at:Date.now()}));}catch(e){}});
   if(q.n){try{var bin=atob(q.n.replace(/-/g,'+').replace(/_/g,'/')),by=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)by[i]=bin.charCodeAt(i);
     var list=new TextDecoder('utf-8').decode(by).split(','),o={};
     list.slice(0,6).forEach(function(v,i){v=String(v||'').replace(/[<>&"'`\\\s]/g,'').slice(0,6);if(v)o[i+1]=v;});

@@ -26,9 +26,9 @@ THEMES = {
 FLOW = [  # (時間, 類型, 活動, 學生在做什麼（一行一項）, 留下的證據)
     ('20:00', 'T', '任務與目標', ['聽・說・用', '三張目標卡'], '—'),
     ('21:00', 'A', '英語繪本', ['自己聽、自己翻頁', '跟著唸'], '讀到第幾頁'),
-    ('25:00', 'T', '聽歌按答案', ['聽到什麼', '就按什麼'], '答對題數'),
-    ('28:00', 'S', 'Party Menu', ['自己選三樣', '一樣印度食物'], '完成的菜單'),
-    ('31:00', 'X', '錄音站', ['對 AI 說一句', '看星星再說一次'], '錄音次數與星等'),
+    ('25:00', 'S', 'Wordwall', ['英文字和中文配對', '照自己的速度'], '得分・答錯的字'),
+    ('28:00', 'T', '聽歌按答案', ['先教答錯最多的字', '看音樂影片按答案'], '答對題數'),
+    ('31:00', 'X', 'Menu・錄音站', ['選三樣，說給 AI 聽', '看星星再說一次'], '菜單・星等'),
     ('35:00', 'T', 'Speed Round', ['抽到就說一句', '說對可以抓寶'], '開口次數'),
     ('38:30', 'T', '自評・對外師說', ['三色鈕自評', 'I want some ___!'], '自評・說的句子'),
 ]
@@ -60,7 +60,7 @@ def svg(theme):
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-labelledby="arch-t arch-d" class="arch arch-{theme}"'
          f' font-family="\'Noto Sans TC\',\'PingFang TC\',\'Microsoft JhengHei\',system-ui,sans-serif">',
          '<title id="arch-t">課程架構：Food for Ankita\'s Diwali Party</title>',
-         '<desc id="arch-d">40 分鐘的流程：外師 20 分鐘介紹排燈節；中師 20 分鐘依序為教師導學、AI 共學、教師導學、學生自學、AI 互學、教師導學。下方是四學的調整、自主學習歷程，以及學習證據即時彙整後調整教學的循環。</desc>',
+         '<desc id="arch-d">40 分鐘的流程：外師 20 分鐘介紹排燈節；中師 20 分鐘依序為教師導學、AI 共學、學生自學（Wordwall）、教師導學、AI 互學、教師導學。下方是四學的調整、自主學習歷程，以及學習證據即時彙整後調整教學的循環。</desc>',
          f'<defs><marker id="ah-{theme}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="{c["mut"]}"/></marker></defs>',
          f'<rect width="{W}" height="{H}" fill="{c["bg"]}"/>']
     o.append(text(90, 108, '課程架構', 64, c['ink'], 800))
@@ -100,8 +100,8 @@ def svg(theme):
         o.append(text(bx + 30, y1 + 52, title, 30, color, 800))
         return bx
     bx = box(0, '四學的調整', c['T'])
-    rows = [('教師導學', '三次：導入定標・點撥釐清・總結延伸', c['T']), ('學生自學', 'Party Menu，自己做決定', c['S']),
-            ('組內共學 → AI 共學', '和平板上的繪本共讀', c['G']), ('組間互學 → AI 互學', '對 AI 說，AI 立刻回應', c['X'])]
+    rows = [('教師導學', '三次：導入定標・點撥釐清・總結延伸', c['T']), ('學生自學', 'Wordwall，老師看結果再教', c['S']),
+            ('組內共學 → AI 共學', '和平板上的繪本共讀', c['G']), ('組間互學 → AI 互學', '選菜單，說給 AI 聽', c['X'])]
     for j, (a, b_, cc) in enumerate(rows):
         yy = y1 + 104 + j * 56
         o.append(f'<circle cx="{bx + 42:.0f}" cy="{yy - 9}" r="9" fill="{cc}"/>')
@@ -109,7 +109,7 @@ def svg(theme):
         o.append(text(bx + 64 + sum(13.5 if ord(ch) < 128 else 24 for ch in a) + 14, yy, b_, 21, c['mut'], 500))
     o.append(text(bx + 30, y1 + bh - 20, '四學不須全部採用，教師可依教學需求採用（教育部，2025a）', 19, c['mut'], 500))
     bx = box(1, '自主學習歷程', c['S'])
-    steps = [('定標', '看目標卡，知道要學會什麼'), ('擇策', '再聽一次、看中文、跟著唸'), ('監評', '綠燈紅燈、星星、個人進度、三色鈕'), ('調節', '看了回饋，再說一次')]
+    steps = [('定標', '看目標卡，知道要學會什麼'), ('擇策', '再聽一次、看中文、跟著唸'), ('監評', '答題對錯、星星、個人進度、三色鈕'), ('調節', '看了回饋，再說一次')]
     for j, (a, b_) in enumerate(steps):
         yy = y1 + 104 + j * 56
         o.append(f'<rect x="{bx + 30:.0f}" y="{yy - 32}" width="84" height="42" rx="21" fill="{c["S"]}"/>')
@@ -117,7 +117,7 @@ def svg(theme):
         o.append(text(bx + 132, yy, b_, 22, c['ink'], 500))
     o.append(text(bx + 30, y1 + bh - 20, '教育部（2025a）；Zimmerman（2002）', 19, c['mut'], 500))
     bx = box(2, '學習證據 → 調整教學', c['X'])
-    chain = ['每一台平板的紀錄', '全班即時進度（教師端）', '當場再教・個別協助']
+    chain = ['Wordwall 結果・每台平板的紀錄', '全班即時進度（教師端）', '當場再教・個別協助']
     for j, a in enumerate(chain):
         yy = y1 + 92 + j * 72
         o.append(f'<rect x="{bx + 30:.0f}" y="{yy}" width="{bw - 60:.0f}" height="50" rx="14" fill="{c["card2"]}" stroke="{c["line"]}"/>')

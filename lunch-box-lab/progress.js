@@ -13,7 +13,7 @@
   'use strict';
   var inFrame = false; try { inFrame = window.self !== window.top; } catch (e) { inFrame = true; }
   if (inFrame || window.DPProgress) return;
-  var cs = document.currentScript, ASK = !!(cs && cs.dataset.ask === '1'), TOP = !!(cs && cs.dataset.pos === 'top'), ADMIN_PAGE = !!(cs && cs.dataset.admin === '1');
+  var cs = document.currentScript, ASK = !!(cs && cs.dataset.ask === '1'), TOP = !!(cs && cs.dataset.pos === 'top'), LEFT = !!(cs && cs.dataset.pos === 'left'), ADMIN_PAGE = !!(cs && cs.dataset.admin === '1');
   var SYNC_DEFAULT = '';   /* 老師部署好自動收集以後，把網址填在這裡，學生的 iPad 就不用另外設定（網址不是密碼） */
   var PIN_H = 'Zut1z+9HztZ/MUw1LJl+F1/Fa+cbAzlC8KSA/sx9O1c=';   /* 管理員數字密碼的雜湊 */
   var CRX = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
@@ -31,16 +31,17 @@
 
   /* 這台裝置的進度（精簡成一小包，送給老師的也是這一包）：從各頁自己存的紀錄讀出來，這裡不另外算分 */
   function snap() {
-    var L = get('lunchboxlab.v1', {}) || {}, bk = get('dp.book.v1', null), sg = get('dp.song.v1', null), rc = get('dp.rec.sum', null);
+    var L = get('lunchboxlab.v1', {}) || {}, bk = get('dp.book.v1', null), sg = get('dp.song.v1', null), rc = get('dp.rec.sum', null), ww = get('dp.ww', null);
     var words = Array.isArray(L.words) && L.words.length ? L.words.length : 11, bx = L.boxes || {}, rated = 0, okN = 0;
     Object.keys(bx).forEach(function (k) { if (bx[k]) rated++; if (bx[k] >= 2) okN++; });
     var party = L.party && Array.isArray(L.party.foods) && L.party.foods.length >= 3;
-    return { b: bk && bk.page ? bk.page | 0 : 0, g: sg ? [sg.right | 0, sg.total | 0] : null, p: party ? L.party.foods.slice(0, 3).map(String) : null, r: rc && rc.n ? [rc.n | 0, rc.stars | 0, rc.max | 0] : null, w: [okN, rated, words], f: String(L.self || '') };
+    return { b: bk && bk.page ? bk.page | 0 : 0, g: sg ? [sg.right | 0, sg.total | 0] : null, p: party ? L.party.foods.slice(0, 3).map(String) : null, r: rc && rc.n ? [rc.n | 0, rc.stars | 0, rc.max | 0] : null, w: [okN, rated, words], f: String(L.self || ''), ww: ww && ww.at ? 1 : 0 };
   }
   function itemsOf(s) {
     s = s || {}; var w = s.w || [0, 0, 11];
     return [
       { ic: '📖', t: '繪本', v: s.b ? '讀到第 ' + s.b + ' 頁' : '', done: s.b >= 8 },
+      { ic: '🧩', t: 'Wordwall', v: s.ww ? '已經開始（成績看 Wordwall 結果頁）' : '', done: !!s.ww },
       { ic: '🎵', t: '聽歌按答案', v: s.g ? '答對 ' + s.g[0] + '／' + s.g[1] : '', done: !!s.g },
       { ic: '🎉', t: 'Party Menu', v: s.p ? s.p.join('、') : '', done: !!s.p },
       { ic: '🎤', t: '錄音站', v: s.r ? '錄了 ' + s.r[0] + ' 句　★ ' + s.r[1] + '／' + s.r[2] : '', done: !!(s.r && s.r[0] >= 3) },
@@ -69,7 +70,7 @@
     '.dpp-seats button small{font:900 clamp(16px,3.4vmin,30px)/1.1 "Noto Sans TC","PingFang TC",system-ui,sans-serif}' +
     '.dpp-seats button:nth-child(1){background:#FFC531}.dpp-seats button:nth-child(2){background:#FF8AC0}.dpp-seats button:nth-child(3){background:#5FE6D2}.dpp-seats button:nth-child(4){background:#B9A2FF}.dpp-seats button:nth-child(5){background:#9BE36B}.dpp-seats button:nth-child(6){background:#FFB07A}' +
     '.dpp-seats button:active{transform:translateY(5px);box-shadow:0 3px 0 #24190A}' +
-    '.dpp.top{bottom:auto;top:calc(8px + env(safe-area-inset-top,0px))}.dpp.top .dpp-box{bottom:auto;top:calc(100% + 8px)}.dpp[hidden]{display:none}' +
+    '.dpp.top{bottom:auto;top:calc(8px + env(safe-area-inset-top,0px))}.dpp.top .dpp-box{bottom:auto;top:calc(100% + 8px)}.dpp.left{right:auto;left:calc(8px + env(safe-area-inset-left,0px))}.dpp.left .dpp-box{right:auto;left:0}.dpp[hidden]{display:none}' +
     /* 管理員：數字密碼 */
     '.dpa{z-index:100}.dpa h2{font-size:clamp(28px,6vmin,56px)}.dpa-dots{display:flex;gap:14px}.dpa-dots i{width:26px;height:26px;border-radius:50%;border:4px solid #24190A;background:#fff}.dpa-dots i.on{background:#4B1FA6}' +
     '.dpa-dots.bad{animation:dpaShake .4s}@keyframes dpaShake{25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}' +
@@ -95,7 +96,7 @@
   var root = null, open = false;
   function ensure() {
     if (root) return; var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
-    root = document.createElement('div'); root.className = 'dpp' + (TOP ? ' top' : ''); document.body.appendChild(root);
+    root = document.createElement('div'); root.className = 'dpp' + (TOP ? ' top' : '') + (LEFT ? ' left' : ''); document.body.appendChild(root);
     root.addEventListener('click', function (e) { e.stopPropagation(); });   /* 小卡裡面的按鈕會重畫，點它們不算「點到外面」 */
     document.addEventListener('click', function (e) { if (open && root && !root.contains(e.target)) { open = false; paint(); } });
   }
@@ -120,7 +121,7 @@
   }
   /* 歸零（這台裝置這節課的紀錄；單字設定和名字留著） */
   function wipe() {
-    ['dp.me', 'dp.book.v1', 'dp.song.v1', 'dp.rec.sum', 'dp.rec.team', 'dp.rec.pub.A', 'dp.rec.pub.B', 'dp.rec.menu.A', 'dp.rec.menu.B', 'dp.handin.who'].forEach(del);
+    ['dp.me', 'dp.book.v1', 'dp.song.v1', 'dp.ww', 'dp.rec.sum', 'dp.rec.team', 'dp.rec.pub.A', 'dp.rec.pub.B', 'dp.rec.menu.A', 'dp.rec.menu.B', 'dp.handin.who'].forEach(del);
     try { var L = get('lunchboxlab.v1', null); if (L && typeof L === 'object') { L.boxes = {}; L.post = {}; L.speed = {}; L.stamps = {}; L.scores = {}; L.groups = [0, 0]; L.catch = { A: [], B: [] }; L.srTurn = 'A'; L.rubric = {}; L.party = null; L.self = ''; L.next = ''; L.seat = ''; L.mywords = []; L.lamps = null; L.mode = 'pre'; set('lunchboxlab.v1', L); } } catch (e) { }
   }
   function reset(stay) {

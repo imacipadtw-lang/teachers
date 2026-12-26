@@ -176,6 +176,7 @@ a.ext{display:block;text-align:center;text-decoration:none}
 #stage .mx-bubble::after{left:auto;right:70px;bottom:-21px;width:28px;height:28px;border-right-width:6px;border-bottom-width:6px}
 
 /* ---------- lamp rail: one diya per stage of the lesson ---------- */
+#cmark{position:absolute;left:10px;top:8px;z-index:6;width:82px;text-align:center;pointer-events:none}#cmark img{display:block;width:70px;height:auto;margin:0 auto;filter:drop-shadow(0 3px 0 rgba(36,25,10,.3))}#cmark small{display:block;margin-top:1px;font:900 12.5px/1 var(--z);color:var(--ol);white-space:nowrap;text-shadow:0 0 3px #fff,0 0 3px #fff}
 #rail{position:absolute;left:0;right:0;bottom:0;height:128px;background:linear-gradient(transparent,rgba(8,5,28,.82) 42%)}
 #lamps{position:absolute;left:84px;bottom:36px;display:flex;gap:10px}
 .lamp{display:flex;align-items:center;gap:6px;height:58px;padding:3px 14px 0 5px;border-radius:999px;border:3px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);font:800 22px/1 var(--f);color:var(--mut);white-space:nowrap}
@@ -321,45 +322,58 @@ a.ext{display:block;text-align:center;text-decoration:none}
   <span class="pal" data-char="noodles" data-mouth="open" style="--c:#B9A2FF" aria-hidden="true"></span>
  </section>
 
- <!-- 4 the book's song: listen and tap (25:00-28:00) -->
- <section class="slide" data-st="2" data-at="300" data-page="song.html" data-labname="2 聽歌按答案" data-labsec="170" data-host="wave" data-say="Sing with me!" data-note="教師導學・點撥釐清｜大螢幕放繪本的歌，全班跟著唱；每個人在自己的 iPad 二選一，按下去馬上知道對不對，老師當場看到誰還聽不出來（歌曲幫助記住外語句子：Ludke, Ferreira &amp; Overy, 2014；形成性評量：Black &amp; Wiliam, 1998）">
+ <!-- 4 on my own: Wordwall (25:00-28:00) — 縣府推動的數位學習平臺，115.12.26 管理者：Wordwall 不能不見 -->
+ <section class="slide" data-st="2" data-at="300" data-timer="150" data-go="2" data-host="none" data-say="" data-note="學生自學｜每個人在自己的 iPad 用 Wordwall 把英語護照的 10 個食物字和意思配對；老師在結果頁看到每個人答錯哪些字，下一段先教最多人錯的字（學生自學與平臺報表：教育部，2025a；形成性評量：Black &amp; Wiliam, 1998）">
+  <div class="tag zhfirst">學生自學 <b>ON MY OWN</b></div>
+  <h2 class="ttl">Match <span class="em">Up!</span></h2>
+  <ol class="how">
+   <li class="rv" data-s="1"><i>1</i>按 <span class="key">2</span> Wordwall</li>
+   <li class="rv" data-s="1"><i>2</i>打上你的座號，按開始</li>
+   <li class="rv" data-s="1"><i>3</i>把英文字拖到對的中文</li>
+   <li class="rv tip" data-s="1"><i>★</i>做完了？看分數，再玩一次</li>
+  </ol>
+  <span class="pal" data-char="hamburger" data-mouth="open" style="--c:#FFC531" aria-hidden="true"></span>
+ </section>
+
+ <!-- 5 the music video: sing and tap (28:00-31:00) -->
+ <section class="slide" data-st="3" data-at="480" data-page="song.html" data-labname="3 聽歌按答案" data-labsec="150" data-host="wave" data-say="Sing with me!" data-note="教師導學・點撥釐清｜先教 Wordwall 最多人錯的字，再放音樂影片 Boxy The Lost Lunch Box，全班跟著唱；每個人在自己的 iPad 按聽到的字，按下去馬上知道對不對，老師當場看到誰還聽不出來（歌曲幫助記住外語句子：Ludke, Ferreira &amp; Overy, 2014；形成性評量：Black &amp; Wiliam, 1998）">
   <div class="tag zhfirst">教師導學 <b>SING &amp; TAP</b></div>
   <h2 class="ttl">Sing <span class="em">&amp;</span> Tap!</h2>
   <ol class="how">
-   <li class="rv" data-s="1"><i>1</i>按 <span class="key">2</span> 聽歌按答案</li>
+   <li class="rv" data-s="1"><i>1</i>按 <span class="key">3</span> 聽歌按答案</li>
    <li class="rv" data-s="1"><i>2</i>老師數 3、2、1，按 <span class="key">🔇 靜音開始</span></li>
-   <li class="rv" data-s="1"><i>3</i>聽到什麼，就按什麼 <span class="zh">綠色＝對了</span></li>
+   <li class="rv" data-s="1"><i>3</i>聽到什麼字，就按什麼字 <span class="zh">綠色＝對了</span></li>
   </ol>
-  <button class="cta rv" data-s="2" data-open style="top:770px">▶ 放歌！</button>
+  <button class="cta rv" data-s="2" data-open style="top:770px">▶ 放影片！</button>
  </section>
 
- <!-- 5 on my own: Party Menu (28:00-31:00) -->
- <section class="slide" data-st="3" data-at="480" data-timer="150" data-go="2" data-host="none" data-say="" data-note="學生自學｜每個人自己決定帶哪三樣食物，最後一格留給印度食物；選好以後 iPad 把三句 I want some ___. 唸出來，學生跟著說（自主與選擇：Ryan &amp; Deci, 2000；跨文化理解：英-E-C3）">
-  <div class="tag zhfirst">學生自學 <b>ON MY OWN</b></div>
+ <!-- 6 AI as the partner, step 1: choose my menu (31:00-32:00) -->
+ <section class="slide" data-st="4" data-at="660" data-timer="60" data-go="2" data-host="none" data-say="" data-note="AI 互學 ①｜每個人自己決定帶哪三樣食物，最後一格留給印度食物；選好就按「去錄音站」，把這三句說給 AI 聽（自主與選擇：Ryan &amp; Deci, 2000；跨文化理解：英-E-C3）">
+  <div class="tag zhfirst">AI 互學 ① <b>MY MENU</b></div>
   <h2 class="ttl sm">Plan the <span class="em">Party Menu!</span></h2>
   <div class="rules rv" data-s="1"><span class="pill">選 3 樣食物</span><span class="pill india">1 樣來自印度 <img data-ph="naan" alt=""><img data-ph="curry" alt=""><img data-ph="samosa" alt=""></span></div>
   <ol class="how h3">
-   <li class="rv" data-s="1"><i>1</i>按 <span class="key">3</span> Party Menu</li>
-   <li class="rv" data-s="1"><i>2</i>選好了，聽 iPad 說三句，跟著說</li>
-   <li class="rv tip" data-s="1"><i>★</i>做完了？按 <span class="key">5</span> 轉一轉</li>
+   <li class="rv" data-s="1"><i>1</i>按 <span class="key">4</span> Party Menu</li>
+   <li class="rv" data-s="1"><i>2</i>選好了，跟著 iPad 說三句</li>
+   <li class="rv tip" data-s="1"><i>★</i>再按 <span class="key">🎤 去錄音站</span></li>
   </ol>
   <span class="pal" data-char="samosa" data-mouth="wow" style="--c:#FF8AC0;top:560px" aria-hidden="true"></span>
  </section>
 
- <!-- 6 AI as the partner: the recorder (31:00-35:00) -->
- <section class="slide" data-st="4" data-at="660" data-timer="210" data-go="3" data-host="none" data-say="" data-note="AI 互學｜把自己菜單上的三句說給 AI 聽，AI 馬上給星星、指出哪個字要再說一次，學生依回饋重錄；每個人都有回應的對象，也都有自己的進度（語音辨識回饋對發音的後設分析：Ngo, Chen &amp; Lai, 2024；回饋：Hattie &amp; Timperley, 2007）">
-  <div class="tag zhfirst">AI 互學 <b>TALK TO AI</b></div>
+ <!-- 7 AI as the partner, step 2: the recorder (32:00-35:00) -->
+ <section class="slide" data-st="4" data-at="720" data-timer="170" data-go="3" data-host="none" data-say="" data-note="AI 互學 ②｜把自己菜單上的三句說給 AI 聽，AI 馬上給星星、指出哪個字要再說一次，學生依回饋重錄；每個人都有回應的對象，也都有自己的進度（語音辨識回饋對發音的後設分析：Ngo, Chen &amp; Lai, 2024；回饋：Hattie &amp; Timperley, 2007）">
+  <div class="tag zhfirst">AI 互學 ② <b>TALK TO AI</b></div>
   <h2 class="ttl">Say it to <span class="em">AI!</span></h2>
   <div class="talk">
    <div class="bub a rv" data-s="1"><u>你</u>🎤 I want some <i class="blank"></i>.<small>按 🎤 → 說 → 按 ■ 停止</small></div>
    <div class="bub b rv" data-s="2"><u>AI</u><span class="stars3">★★★</span> Great!<small>AI 聽你說，馬上給星星</small></div>
-   <div class="bub k rv" data-s="3"><u>想更好？</u>再說一次，<span class="em" style="color:#E06400">星星會變多！</span></div>
+   <div class="bub k rv" data-s="3"><u>想更好？</u>再說一次，<span class="em" style="color:#E06400">星星會變多！</span> 做完按 <b>5</b> 轉一轉</div>
   </div>
-  <button class="ext rv" data-s="1" data-demo="record.html" data-demoname="4 錄音站">▶ 先看老師做</button>
+  <button class="ext rv" data-s="1" data-demo="record.html" data-demoname="錄音站">▶ 先看老師做</button>
   <span class="pal" data-char="dumplings" data-mouth="open" style="--c:#5FE6D2" aria-hidden="true"></span>
  </section>
 
- <!-- 7 game: Speed Round, the whole class (35:00-38:30) -->
+ <!-- 8 game: Speed Round, two teams (35:00-38:30) -->
  <section class="slide" data-st="5" data-at="900" data-lab="speed" data-labname="Speed Round" data-labsec="195" data-host="fire" data-say="Speed!" data-note="教師導學・總結延伸｜每個人都要開口的表現任務：兩隊輪流、隊裡次數最少的人先被抽到；說對了才有一次抓寶的機會，說不出來時全班一起接住（輸出假說：Swain, 1985；低焦慮環境：Krashen, 1982；遊戲化的即時回饋：Sailer &amp; Homner, 2020）">
   <div class="speedlines" aria-hidden="true"></div>
   <div class="tag zhfirst">教師導學 <b>GAME TIME</b></div>
@@ -403,6 +417,7 @@ a.ext{display:block;text-align:center;text-decoration:none}
  <button id="timer" hidden aria-label="倒數計時，點一下開始或暫停"><svg viewBox="0 0 380 380" aria-hidden="true"><circle class="bg" cx="190" cy="190" r="160"/><circle class="fg" cx="190" cy="190" r="160"/></svg><b>3:30</b><small>點一下開始</small></button>
  <div class="mx" id="host" aria-hidden="true"><div class="mx-bubble"></div></div>
  <button id="kq" type="button" hidden aria-label="iPad 掃我（QR code，點一下放大）"><span id="kq-svg"></span><small>iPad 掃我</small></button>
+ <div id="cmark" aria-hidden="true"><img src="../lunch-box-lab/crest.webp" alt=""><small>© 土城國小</small></div>
  <div id="rail"><div id="lamps"></div><div id="note"></div>
   <div id="tools"><button id="b-prev" aria-label="上一步">‹</button><button id="b-next" aria-label="下一步">›</button><button id="b-eyes" aria-label="請看老師畫面">👀</button><button id="b-snd" aria-label="聲音開關">♪</button><button id="b-full" aria-label="全螢幕">⛶</button><button id="b-help" aria-label="操作說明">?</button></div>
   <button id="clock" aria-label="上課時間，點一下開始，連點兩下歸零"><small>課堂時間</small><span>20:00</span></button></div>
@@ -472,7 +487,7 @@ function pose(p,say,size){host.classList.remove('p-cheer','p-oops','p-win','p-wa
  $('#rangoli').innerHTML=`<svg viewBox="-460 -460 920 920">${s}<circle r="30" fill="none" stroke="#FFC531" stroke-width="9"/></svg>`;})();
 
 /* lamp rail */
-const STAGES=[['教師導學','任務',1],['AI 共學','繪本',2],['教師導學','聽歌',3],['學生自學','Menu',4],['AI 互學','錄音',5],['教師導學','Speed',6]];
+const STAGES=[['教師導學','任務',1],['AI 共學','繪本',2],['學生自學','Wordwall',3],['教師導學','聽歌',4],['AI 互學','Menu・錄音',5],['教師導學','Speed',7]];
 const diya=i=>`<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="dy${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E88A4A"/><stop offset="1" stop-color="#9A3F18"/></linearGradient><linearGradient id="df${i}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FF7A18"/><stop offset="1" stop-color="#FFE45C"/></linearGradient></defs><g class="fl"><path d="M50 2 C34 24 32 36 50 48 C68 36 66 24 50 2Z" fill="url(#df${i})" stroke="#24190A" stroke-width="3"/><path d="M50 22 C43 32 43 38 50 44 C57 38 57 32 50 22Z" fill="#fff8c9"/></g><path d="M8 50 Q50 64 92 50 Q90 84 50 88 Q10 84 8 50Z" fill="url(#dy${i})" stroke="#24190A" stroke-width="4" stroke-linejoin="round"/><path d="M20 60 Q50 70 80 60" fill="none" stroke="#FFD7A8" stroke-width="4" stroke-linecap="round" opacity=".7"/></svg>`;
 const lamps=$('#lamps');STAGES.forEach(([zh,en,to],i)=>{const b=document.createElement('button');b.className='lamp';b.style.setProperty('--i',i);b.innerHTML=diya(i)+`<span class="lb"><b>${zh}</b><i>${en}</i></span>`;b.setAttribute('aria-label',`跳到 ${zh} ${en}`);b.onclick=e=>{e.stopPropagation();go(to,0);};lamps.appendChild(b);});
 

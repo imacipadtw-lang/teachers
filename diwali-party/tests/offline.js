@@ -31,7 +31,9 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 
   // 1. with the network up: open the entry page, press the button
   await p.goto(DP + 'index.html'); await p.waitForTimeout(600);
-  await p.click('#skip').catch(() => {});
+  await p.click('#skip', { timeout: 1500 }).catch(() => {});
+  const openOff = () => p.evaluate(() => { const d = document.getElementById('offline'); if (d) d.open = true; });   // the offline section sits in a drawer since 115.12.26
+  await openOff();
   ok(await p.$('link[rel=manifest]') !== null && await p.$('#off-save') !== null && await p.$('#off-install') !== null, 'entry page: offline section, two buttons, manifest');
   ok(await p.$eval('#off-mark', a => /\/diwali-party\/$/.test(a.href)), 'entry page: the bookmark link is the full address of this page');
   await p.waitForFunction(() => { const a = document.getElementById('off-a'); return a && !a.classList.contains('busy'); }, null, { timeout: 60000 });
@@ -69,7 +71,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
   await c.setOffline(true);
   const open = async (u, sel) => { let good = true; try { await p.goto(u, { timeout: 20000 }); } catch (e) { good = false; } await p.waitForTimeout(500); return good && await p.$(sel) !== null; };
   ok(await open(DP, '#off-save'), 'network off: the entry page (folder address)');
-  await p.click('#skip').catch(() => {});
+  await p.click('#skip', { timeout: 1500 }).catch(() => {}); await openOff();
   await p.waitForFunction(() => { const a = document.getElementById('off-c'); return a && !a.classList.contains('busy'); }, null, { timeout: 30000 });
   ok((await p.$$eval('#off-a.ok,#off-b.ok,#off-c.ok', l => l.length)) === 3 && (await p.$$eval('#off-f.ok', l => l.length)) === (fontsOk ? 1 : 0), 'network off: the entry page still reports what is saved');
   ok(await open(DP + 'class.html', '#labfr'), 'network off: the class deck');
@@ -77,6 +79,9 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
     ok(fl.includes('Baloo 2') && fl.includes('Noto Sans TC'), 'network off: the class deck is drawn with its own fonts (' + fl.length + ' faces loaded)'); }
   ok(await open(DP + 'class.html#s5', '#labfr'), 'network off: the class deck opened at a slide');
   ok(await open(DP + 'kids.html', '#g1') && await p.$('#g2') !== null && await p.$('#g3') !== null, 'network off: the student entry with its three buttons');
+  ok(await open(DP + 'song.html', '#vd'), 'network off: the music video page');
+  const vid = await p.evaluate(async () => { const r = await fetch('video/boxy-sd.mp4', { headers: { Range: 'bytes=1000-1999' } }); const n = (await r.arrayBuffer()).byteLength; return { s: r.status, n, cr: r.headers.get('content-range') }; });
+  ok(vid.s === 206 && vid.n === 1000 && /^bytes 1000-1999\//.test(vid.cr || ''), 'network off: the music video is saved and can be read in slices ' + JSON.stringify(vid));
   ok(await open(DP + 'talk.html', 'body'), 'network off: the talk deck');
   ok(await open(DP + 'talk.html?notes', 'body'), 'network off: the talk deck notes (address with ?notes)');
   ok(await open(DP + 'script.html', 'body'), 'network off: the teacher script');

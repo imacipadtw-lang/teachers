@@ -23,7 +23,7 @@ const ok = (c, m) => { if (!c) fail.push(m); };
   const html = fs.readFileSync(path.join(DIR, 'script.html'), 'utf8');
   const used = new Set([...html.matchAll(/data-a="([a-z0-9_]+)"/g)].map(m => m[1]));
   ok(ids.length === used.size, `lines.json 有 ${ids.length} 個音檔，頁面用了 ${used.size} 個`);
-  ok(!/Can you count|可數|加 s|Wordwall|Impostor|大拇指|apples|fish/.test(html.replace(/<style[\s\S]*?<\/style>/g, '')), '腳本裡還有舊課程的字眼');
+  ok(!/Can you count|可數|加 s|Impostor|大拇指|apples|fish/.test(html.replace(/<style[\s\S]*?<\/style>/g, '')), '腳本裡還有舊課程的字眼');
   ok(L.words.length === 13 && L.phrases.length === 10, `應該是 13 個字、10 句口令，實際 ${L.words.length}、${L.phrases.length}`);
   ids.forEach(i => {
     ok(used.has(i), `${i} 沒有出現在 script.html（改了 lines.json 要重跑 make_script.py）`);
