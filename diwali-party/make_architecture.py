@@ -6,7 +6,8 @@
 輸出（同一張圖，兩種底色）：
   talk-assets/architecture-dark.svg   說課簡報（黑底）；build.py 會把它直接嵌進 talk.html 的 <!--ARCH--> 位置
   download/architecture.svg           教案用（白底）；plan.html 引用，make_downloads.js 另轉 PNG 放進 Word
-內容和教案一致：時間、四學、工具、證據、目標編號取自教案「柒、教學活動設計」與「伍、學習目標」；
+115.12.26 改成新的一節課（只教單字和 I want some ___.；共學、互學的對象換成 AI 學習夥伴），圖也畫得更簡單。
+內容和教案一致：時間、學習方式、活動、證據取自教案「柒、教學活動設計」；
 文獻只用教案參考文獻裡有的（nantou/check_refs.py 的 REFS）。改教案的流程或目標，要一起改這裡。
 """
 import os
@@ -22,16 +23,17 @@ THEMES = {
                   T='#a85a00', S='#0a6aa8', G='#1a7a35', X='#8a33b8', F='#b8400b', on='#ffffff'),
 }
 
-FLOW = [  # (時間, 類型, 小標, 工具（一行一項）, 證據（一行一項）, 目標)
-    ('20:00', 'T', '導入定標', ['Spin', '目標卡'], ['課前自評'], '聽・說・想'),
-    ('22:00', 'S', '', ['Wordwall'], ['個人得分', '答錯字詞'], '目標一'),
-    ('26:00', 'T', '點撥釐清', ['Can you count it?', '量詞', 'Impostor'], ['齊答與大拇指'], '目標二・四'),
-    ('28:00', 'G', '', ['Party Menu'], ['首次答對題數'], '目標二・六'),
-    ('32:00', 'X', '', ['錄音站', 'AI 即時回饋'], ['首次與最後得分'], '目標三・五'),
-    ('35:00', 'T', '總結延伸', ['Speed Round', '離場句'], ['開口次數', '下課前自評'], '目標三'),
+FLOW = [  # (時間, 類型, 活動, 學生在做什麼（一行一項）, 留下的證據)
+    ('20:00', 'T', '任務與目標', ['聽・說・用', '三張目標卡'], '—'),
+    ('21:00', 'A', '英語繪本', ['自己聽、自己翻頁', '跟著唸'], '讀到第幾頁'),
+    ('25:00', 'T', '聽歌按答案', ['聽到什麼', '就按什麼'], '答對題數'),
+    ('28:00', 'S', 'Party Menu', ['自己選三樣', '一樣印度食物'], '完成的菜單'),
+    ('31:00', 'X', '錄音站', ['對 AI 說一句', '看星星再說一次'], '錄音次數與星等'),
+    ('35:00', 'T', 'Speed Round', ['抽到就說一句', '說對可以抓寶'], '開口次數'),
+    ('38:30', 'T', '自評・對外師說', ['三色鈕自評', 'I want some ___!'], '自評・說的句子'),
 ]
-KIND = {'T': '教師導學', 'S': '學生自學', 'G': '組內共學', 'X': '組間互學'}
-MINS = [2, 4, 2, 4, 3, 5]
+KIND = {'T': '教師導學', 'S': '學生自學', 'A': 'AI 共學', 'X': 'AI 互學'}
+MINS = ['1 分', '4 分', '3 分', '3 分', '4 分', '3.5 分', '1.5 分']
 
 
 def text(x, y, s, size, fill, weight=500, anchor='start', cls='', ls=0):
@@ -54,133 +56,79 @@ def wrap(s, n):
 
 def svg(theme):
     c = THEMES[theme]
+    col = {'T': c['T'], 'S': c['S'], 'A': c['G'], 'X': c['X']}
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-labelledby="arch-t arch-d" class="arch arch-{theme}"'
          f' font-family="\'Noto Sans TC\',\'PingFang TC\',\'Microsoft JhengHei\',system-ui,sans-serif">',
          '<title id="arch-t">課程架構：Food for Ankita\'s Diwali Party</title>',
-         '<desc id="arch-d">40 分鐘的流程：外師 20 分鐘介紹排燈節，中師 20 分鐘以四學進行；下方是四學與調節、自主學習歷程、學習證據的形成性評量循環，以及理論基礎。</desc>',
+         '<desc id="arch-d">40 分鐘的流程：外師 20 分鐘介紹排燈節；中師 20 分鐘依序為教師導學、AI 共學、教師導學、學生自學、AI 互學、教師導學。下方是四學的調整、自主學習歷程，以及學習證據即時彙整後調整教學的循環。</desc>',
          f'<defs><marker id="ah-{theme}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="{c["mut"]}"/></marker></defs>',
          f'<rect width="{W}" height="{H}" fill="{c["bg"]}"/>']
-    # ---- 標題 ----
-    o.append('<g class="ar-head">')
-    o.append(text(120, 118, '課程架構', 64, c['ink'], 800))
-    o.append(text(420, 116, "Food for Ankita's Diwali Party｜五年級英語｜40 分鐘・中外師協同・iPad 學習", 28, c['mut'], 500))
-    # 素養帶
-    chips = [('核心素養', 'E-A1・E-B1・E-B2・E-C2・E-C3'), ('議題融入', '國際教育 國 E1・E4｜資訊教育 資 E5・E6・E9'), ('學習目標', '六項・記憶 → 評鑑（雙向細目表）')]
-    x = 120
-    for lab, val in chips:
-        wv = 24 + len(lab) * 22 + 12 + sum(12 if ord(ch) < 128 else 22 for ch in val) + 22
-        o.append(f'<rect x="{x}" y="146" width="{wv:.0f}" height="46" rx="23" fill="{c["card"]}" stroke="{c["line"]}"/>')
-        o.append(text(x + 22, 177, lab, 22, c['T'], 800))
-        o.append(text(x + 22 + len(lab) * 22 + 12, 177, val, 22, c['ink'], 500))
-        x += wv + 16
-    o.append('</g>')
-
+    o.append(text(90, 108, '課程架構', 64, c['ink'], 800))
+    o.append(text(390, 104, "Food for Ankita's Diwali Party｜五年級英語｜40 分鐘・中外師協同・每人一台 iPad", 28, c['mut'], 500))
+    o.append(text(90, 162, '一個任務：對 Ankita 說出 I want some ___.　　一個句型・11 個食物字詞', 30, c['ink'], 700))
     # ---- 流程 ----
-    o.append('<g class="ar-flow" data-s="1">')
-    top, hgt = 290, 378
-    # 外師
-    fx, fw = 120, 300
-    o.append(f'<rect x="{fx}" y="{top}" width="{fw}" height="{hgt}" rx="22" fill="{c["card"]}" stroke="{c["F"]}" stroke-width="3"/>')
-    o.append(f'<rect x="{fx}" y="{top}" width="{fw}" height="10" rx="5" fill="{c["F"]}"/>')
-    o.append(text(fx + 26, top + 56, '0:00–20:00', 24, c['mut'], 600))
-    o.append(text(fx + 26, top + 104, '外師主教', 40, c['F'], 800))
-    o.append(text(fx + 26, top + 152, '認識排燈節', 32, c['ink'], 700))
-    o.append(text(fx + 26, top + 196, '與元宵節比較', 24, c['mut']))
-    o.append(text(fx + 26, top + 228, 'same / different', 24, c['mut']))
-    o.append(text(fx + 26, top + 268, '結束時提問', 20, c['mut'], 700))
-    o.append(text(fx + 26, top + 296, 'What food should we', 21, c['F'], 600))
-    o.append(text(fx + 26, top + 322, 'bring to the party?', 21, c['F'], 600))
-    o.append(f'<rect x="{fx + fw - 122}" y="{top + 22}" width="96" height="36" rx="18" fill="{c["F"]}"/>')
-    o.append(text(fx + fw - 74, top + 48, '目標六', 21, c['on'], 800, 'middle'))
-    # 交棒
-    o.append(f'<path d="M{fx + fw + 6},{top + hgt / 2} L{fx + fw + 52},{top + hgt / 2}" stroke="{c["mut"]}" stroke-width="3" marker-end="url(#ah-{theme})"/>')
-    # 中師六段
-    gx0, gx1 = 486, 1800
-    n, gap = len(FLOW), 26
-    cw = (gx1 - gx0 - gap * (n - 1)) / n
-    o.append(text(fx, top - 24, '前 20 分鐘　外師', 24, c['F'], 800))
-    o.append(text(gx0, top - 24, '後 20 分鐘　中師主教｜科技輔助自主學習（四學）', 24, c['ink'], 800))
-    for i, (t, k, sub, tool, ev, goal) in enumerate(FLOW):
-        x = gx0 + i * (cw + gap); col = c[k]
-        o.append(f'<g class="ar-card" style="--i:{i}">')
-        o.append(f'<rect x="{x:.1f}" y="{top}" width="{cw:.1f}" height="{hgt}" rx="22" fill="{c["card"]}" stroke="{c["line"]}"/>')
-        o.append(f'<rect x="{x:.1f}" y="{top}" width="{cw:.1f}" height="10" rx="5" fill="{col}"/>')
-        o.append(text(x + 20, top + 48, t, 23, c['mut'], 600))
-        o.append(text(x + cw - 18, top + 48, f'{MINS[i]} 分', 21, c['mut'], 500, 'end'))
-        o.append(text(x + 20, top + 92, KIND[k], 32, col, 800))
-        o.append(text(x + 20, top + 122, sub or '\u00a0', 21, col, 600))
-        y = top + 166
-        for ln in tool:
-            o.append(text(x + 20, y, ln, 21 if len(ln) > 12 else 23, c['ink'], 700)); y += 30
-        y = max(y + 10, top + 246)
-        o.append(text(x + 20, y, '證據', 19, c['mut'], 700)); y += 26
-        for ln in ev:
-            o.append(text(x + 20, y, ln, 20, c['ink'], 500)); y += 26
-        gw = 22 * len(goal) + 26
-        o.append(f'<rect x="{x + 20:.1f}" y="{top + hgt - 50}" width="{gw}" height="34" rx="17" fill="none" stroke="{col}" stroke-width="2"/>')
-        o.append(text(x + 20 + gw / 2, top + hgt - 26, goal, 20, col, 700, 'middle'))
-        if i < n - 1:
-            ax = x + cw + 3
-            o.append(f'<path d="M{ax:.1f},{top + hgt / 2} L{ax + gap - 6:.1f},{top + hgt / 2}" stroke="{c["mut"]}" stroke-width="3" marker-end="url(#ah-{theme})"/>')
-        o.append('</g>')
-    o.append('</g>')
-
+    y0, h = 232, 350
+    o.append(f'<rect x="90" y="{y0}" width="250" height="{h}" rx="22" fill="{c["card2"]}" stroke="{c["line"]}" stroke-width="2"/>')
+    o.append(text(215, y0 + 54, '0:00-20:00', 26, c['mut'], 700, 'middle'))
+    o.append(text(215, y0 + 110, '外師主教', 34, c['F'], 800, 'middle'))
+    o.append(text(215, y0 + 170, '認識排燈節', 30, c['ink'], 800, 'middle'))
+    for i, ln in enumerate(['和元宵節比一比', '交棒：', 'What do you want?']):
+        o.append(text(215, y0 + 222 + i * 38, ln, 24, c['ink'] if i == 2 else c['mut'], 700 if i == 2 else 500, 'middle'))
+    o.append(text(215, y0 + h - 22, '中師協助', 22, c['mut'], 500, 'middle'))
+    x, gap = 372, 14
+    cw = (W - 90 - x - gap * 6) / 7
+    for i, (t, k, name, acts, ev) in enumerate(FLOW):
+        cx = x + i * (cw + gap)
+        o.append(f'<rect x="{cx:.0f}" y="{y0}" width="{cw:.0f}" height="{h}" rx="22" fill="{c["card"]}" stroke="{col[k]}" stroke-width="4"/>')
+        o.append(f'<rect x="{cx:.0f}" y="{y0}" width="{cw:.0f}" height="58" rx="22" fill="{col[k]}"/><rect x="{cx:.0f}" y="{y0 + 30}" width="{cw:.0f}" height="28" fill="{col[k]}"/>')
+        o.append(text(cx + cw / 2, y0 + 40, KIND[k], 27, c['on'], 800, 'middle'))
+        o.append(text(cx + cw / 2, y0 + 98, t + '・' + MINS[i], 22, c['mut'], 700, 'middle'))
+        wn = sum(.55 if ord(ch) < 128 else 1 for ch in name)
+        o.append(text(cx + cw / 2, y0 + 150, name, 31 if wn <= 5.6 else 25, c['ink'], 800, 'middle'))
+        for j, ln in enumerate(acts):
+            o.append(text(cx + cw / 2, y0 + 204 + j * 36, ln, 22, c['ink'], 500, 'middle'))
+        o.append(f'<line x1="{cx + 22:.0f}" y1="{y0 + 282}" x2="{cx + cw - 22:.0f}" y2="{y0 + 282}" stroke="{c["line"]}" stroke-width="2" stroke-dasharray="4 6"/>')
+        o.append(text(cx + cw / 2, y0 + 312, '證據', 18, c['mut'], 700, 'middle'))
+        o.append(text(cx + cw / 2, y0 + 342, ev, 21, col[k], 800, 'middle'))
+    o.append(text(x, y0 - 16, '20:00-40:00　中師主教（外師：派對主人・發音示範・裁判）', 24, c['mut'], 700))
     # ---- 下方三格 ----
-    by, bh = 702, 278
-    o.append('<g class="ar-base" data-s="2">')
-    panels = [(120, 512), (660, 556), (1244, 556)]
-    for (px, pw) in panels:
-        o.append(f'<rect x="{px}" y="{by}" width="{pw}" height="{bh}" rx="22" fill="{c["card"]}" stroke="{c["line"]}"/>')
-    # 1 四學 × 調節
-    px = panels[0][0]
-    o.append(text(px + 28, by + 52, '四學 × 學習的調節', 30, c['ink'], 800))
-    rows = [('S', '學生自學', '自我調節'), ('G', '組內共學', '共同調節'), ('X', '組間互學', '社會共享調節'), ('T', '教師導學', '他者調節')]
-    for j, (k, a, b) in enumerate(rows):
-        yy = by + 98 + j * 40
-        o.append(f'<circle cx="{px + 40}" cy="{yy - 8}" r="9" fill="{c[k]}"/>')
-        o.append(text(px + 62, yy, a, 25, c[k], 800))
-        o.append(text(px + 200, yy, '→ ' + b, 25, c['ink'], 500))
-    o.append(text(px + 28, by + bh - 24, '教育部資訊及科技教育司（無日期）；', 18, c['mut']))
-    o.append(text(px + 330, by + bh - 24, 'Hadwin et al. (2018)', 18, c['mut']))
-    # 2 自主學習歷程（循環）
-    px, pw = panels[1]
-    o.append(text(px + 28, by + 52, '自主學習歷程', 30, c['ink'], 800))
-    import math
-    cx, cy, r = px + 136, by + 146, 62
-    pos = {'定標': -90, '擇策': 0, '監評': 90, '調節': 180}
-    for a0 in (-90, 0, 90, 180):   # 四段弧線，箭頭指向下一步
-        a1 = math.radians(a0 + 22); a2 = math.radians(a0 + 68)
-        o.append(f'<path d="M{cx + r * math.cos(a1):.1f},{cy + r * math.sin(a1):.1f} A{r},{r} 0 0 1 {cx + r * math.cos(a2):.1f},{cy + r * math.sin(a2):.1f}" fill="none" stroke="{c["T"]}" stroke-width="4" marker-end="url(#ah-{theme})"/>')
-    for lab, ang in pos.items():
-        a = math.radians(ang); x2 = cx + r * math.cos(a); y2 = cy + r * math.sin(a)
-        o.append(f'<circle cx="{x2:.1f}" cy="{y2:.1f}" r="27" fill="{c["T"]}"/>')
-        o.append(text(round(x2, 1), round(y2 + 8, 1), lab, 20, c['on'], 800, 'middle'))
-    steps = [('定標', '目標卡、Spin 課前自評'), ('擇策', '先問 Can you count it?'), ('監評', 'AI 即時回饋、同儕回應'), ('調節', '重錄、下課前自評')]
-    for j, (a, b) in enumerate(steps):
-        yy = by + 98 + j * 40
-        o.append(text(px + 252, yy, a, 22, c['T'], 800))
-        o.append(text(px + 306, yy, b, 20, c['ink'], 500))
-    o.append(text(px + 28, by + bh - 24, '教育部（2025a）；Zimmerman (2002)', 18, c['mut']))
-    # 3 學習證據與形成性評量
-    px, pw = panels[2]
-    o.append(text(px + 28, by + 52, '學習證據 → 形成性評量', 30, c['ink'], 800))
-    loop = [('iPad 自動交出', '學生不用另外操作'), ('收成果彙整', '錄音、得分、自評'), ('回饋三問', '要去哪裡・現在在哪裡・下一步'), ('調整教學', '當場再教、下一節補救與延伸')]
-    for j, (a, b) in enumerate(loop):
-        yy = by + 98 + j * 40
-        o.append(f'<rect x="{px + 28}" y="{yy - 25}" width="32" height="32" rx="16" fill="{c["S"]}"/>')
-        o.append(text(px + 44, yy - 2, str(j + 1), 20, c['on'], 800, 'middle'))
-        o.append(text(px + 72, yy, a, 22, c['ink'], 800))
-        o.append(text(px + 72 + sum(12 if ord(ch) < 128 else 22 for ch in a) + 14, yy, b, 19, c['mut'], 500))
-    o.append(f'<path d="M{px + pw - 30},{by + 212} C{px + pw - 4},{by + 212} {px + pw - 4},{by + 74} {px + pw - 26},{by + 74}" fill="none" stroke="{c["S"]}" stroke-width="3" marker-end="url(#ah-{theme})"/>')
-    o.append(text(px + 28, by + bh - 24, 'Wiliam (2011)；Hattie & Timperley (2007)；Black & Wiliam (1998)', 16, c['mut']))
-    o.append('</g>')
-
-    # ---- 理論基礎 ----
-    o.append('<g class="ar-foot" data-s="3">')
-    o.append(text(120, 1034, '理論基礎', 22, c['T'], 800))
-    foot = '任務型教學 Willis (1996) ・ 漸進釋責 Pearson & Gallagher (1983) ・ 合作學習 Gillies (2016) ・ 同儕互評 Double et al. (2020) ・ 認知負荷 Sweller (1988)'
-    o.append(text(222, 1034, foot, 20, c['mut'], 500))
-    o.append('</g>')
+    y1, bh = 620, 322
+    bw = (W - 180 - 2 * 24) / 3
+    def box(i, title, color):
+        bx = 90 + i * (bw + 24)
+        o.append(f'<rect x="{bx:.0f}" y="{y1}" width="{bw:.0f}" height="{bh}" rx="22" fill="{c["card"]}" stroke="{c["line"]}" stroke-width="2"/>')
+        o.append(text(bx + 30, y1 + 52, title, 30, color, 800))
+        return bx
+    bx = box(0, '四學的調整', c['T'])
+    rows = [('教師導學', '三次：導入定標・點撥釐清・總結延伸', c['T']), ('學生自學', 'Party Menu，自己做決定', c['S']),
+            ('組內共學 → AI 共學', '和平板上的繪本共讀', c['G']), ('組間互學 → AI 互學', '對 AI 說，AI 立刻回應', c['X'])]
+    for j, (a, b_, cc) in enumerate(rows):
+        yy = y1 + 104 + j * 56
+        o.append(f'<circle cx="{bx + 42:.0f}" cy="{yy - 9}" r="9" fill="{cc}"/>')
+        o.append(text(bx + 64, yy, a, 24, c['ink'], 800))
+        o.append(text(bx + 64 + sum(13.5 if ord(ch) < 128 else 24 for ch in a) + 14, yy, b_, 21, c['mut'], 500))
+    o.append(text(bx + 30, y1 + bh - 20, '四學不須全部採用，教師可依教學需求採用（教育部，2025a）', 19, c['mut'], 500))
+    bx = box(1, '自主學習歷程', c['S'])
+    steps = [('定標', '看目標卡，知道要學會什麼'), ('擇策', '再聽一次、看中文、跟著唸'), ('監評', '綠燈紅燈、星星、個人進度、三色鈕'), ('調節', '看了回饋，再說一次')]
+    for j, (a, b_) in enumerate(steps):
+        yy = y1 + 104 + j * 56
+        o.append(f'<rect x="{bx + 30:.0f}" y="{yy - 32}" width="84" height="42" rx="21" fill="{c["S"]}"/>')
+        o.append(text(bx + 72, yy - 2, a, 24, c['on'], 800, 'middle'))
+        o.append(text(bx + 132, yy, b_, 22, c['ink'], 500))
+    o.append(text(bx + 30, y1 + bh - 20, '教育部（2025a）；Zimmerman（2002）', 19, c['mut'], 500))
+    bx = box(2, '學習證據 → 調整教學', c['X'])
+    chain = ['每一台平板的紀錄', '全班即時進度（教師端）', '當場再教・個別協助']
+    for j, a in enumerate(chain):
+        yy = y1 + 92 + j * 72
+        o.append(f'<rect x="{bx + 30:.0f}" y="{yy}" width="{bw - 60:.0f}" height="50" rx="14" fill="{c["card2"]}" stroke="{c["line"]}"/>')
+        o.append(text(bx + bw / 2, yy + 34, a, 24, c['ink'], 700, 'middle'))
+        if j < 2:
+            o.append(f'<line x1="{bx + bw / 2:.0f}" y1="{yy + 52}" x2="{bx + bw / 2:.0f}" y2="{yy + 68}" stroke="{c["mut"]}" stroke-width="3" marker-end="url(#ah-{theme})"/>')
+    o.append(text(bx + 30, y1 + bh - 20, '形成性評量：Black & Wiliam（1998）', 19, c['mut'], 500))
+    # ---- 依據 ----
+    o.append(text(90, 1004, '研究依據', 22, c['T'], 800))
+    o.append(text(196, 1004, '語音辨識回饋 Ngo et al. (2024)・對話式學習 Bibauw et al. (2022)・歌曲 Good et al. (2015)・遊戲化 Sailer & Homner (2020)・社會情緒學習 CASEL (2020)', 20, c['mut'], 500))
+    o.append(text(90, 1044, '全程融入 SEL 五大能力：自我覺察・自我管理・社會覺察・人際技巧・承擔決定', 22, c['ink'], 700))
     o.append('</svg>')
     return '\n'.join(o)
 
