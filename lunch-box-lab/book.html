@@ -14,6 +14,9 @@
 <div id="stage" aria-hidden="true"></div>
 <div id="defs" aria-hidden="true"></div>
 <div id="bub" class="bub" hidden aria-hidden="true"></div>
+<canvas id="cheer" class="cheer" hidden aria-hidden="true"></canvas>
+<div id="cheer-flat" class="cheer-flat" hidden aria-hidden="true"></div>
+<div id="cheer-w" class="cheer-w" lang="en" role="status" hidden></div>
 
 <header class="top" id="top">
   <a class="b ico" id="home" href="./" aria-label="回 Lunch Box Lab 首頁">⌂</a>
@@ -22,7 +25,7 @@
     <button type="button" class="b" data-mode="say" aria-pressed="false">🗣 一起唸</button>
     <button type="button" class="b" data-mode="find" aria-pressed="false">🔍 找一找</button>
   </div>
-  <div class="diyas" id="diyas" role="img" aria-label="點亮的油燈 0 盞"></div>
+  <div class="slots" id="slots" role="group" aria-label="抓到的寶物，五格" hidden></div>
   <div class="tools">
     <button type="button" class="b" id="ask-b" aria-expanded="false" aria-controls="ask">老師提問</button>
     <button type="button" class="b" id="qr-b" aria-expanded="false" aria-controls="qr">QR</button>
@@ -32,7 +35,17 @@
   </div>
 </header>
 
-<div class="clues" id="clues" hidden role="group" aria-label="這一頁要找的三樣東西"></div>
+<div class="hud" id="hud">
+  <div class="clues" id="clues" hidden role="group" aria-label="這一頁要找的寶物"></div>
+</div>
+<div class="veil" id="veil" hidden></div>
+<section class="win" id="win" hidden aria-label="全部過關">
+  <button type="button" class="b ico" id="win-x" aria-label="關閉">✕</button>
+  <h2 lang="en">YOU WIN!</h2>
+  <div class="win-s" id="win-s"></div>
+  <p lang="en">Wow! Well done!</p>
+  <button type="button" class="b gold big" id="win-again" lang="en">▶ Play again</button>
+</section>
 <div class="toast" id="toast" hidden role="status"></div>
 <div class="hand" id="hand" hidden aria-hidden="true"></div>
 <button type="button" class="spinb l" id="rl" aria-label="把書往左轉">↺</button>
@@ -44,7 +57,7 @@
   <button type="button" class="turn" id="prev" aria-label="上一頁">◀</button>
   <div class="mid">
     <div class="count" id="count" hidden></div>
-    <div class="line" id="line"><p class="sent" id="sent" lang="en" aria-live="polite"></p></div>
+    <div class="line" id="line"><p class="sent" id="sent" lang="en" aria-live="polite"></p><div class="tale" id="tale" lang="en" hidden></div></div>
     <div class="tray" id="tray" hidden role="group" aria-label="選一種食物給 Boxy"></div>
     <div class="acts" id="acts">
       <button type="button" class="b gold" id="reveal" hidden>🪄 說完了，看魔法</button>
@@ -58,13 +71,12 @@
 
 <section class="start" id="start" aria-label="打開繪本">
   <h1 lang="en">I Want Some, Too!</h1>
-  <p>Ankita 的排燈節派對，桌上擺滿了好吃的。<br>可是，這張桌子好像怪怪的…</p>
+  <p>排燈節的晚上，小猴子的午餐盒不見了！<br>跟著他一頁一頁走，去把它找回來。</p>
   <button type="button" class="b gold big" id="go">打開繪本</button>
 </section>
 
 <script src="chars.js"></script>
 <script src="vendor/qrcode.min.js"></script>
+<script src="book-game.js"></script>
 <script src="book.js"></script>
-<script src="handin.js" data-fab="1"></script>
-<script>addEventListener('DOMContentLoaded',()=>{const f=document.querySelector('.hi-fab');if(f)document.getElementById('acts').appendChild(f)})</script>
 </body></html>

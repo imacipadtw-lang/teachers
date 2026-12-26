@@ -231,16 +231,17 @@ const CAST = {
 };
 /* 每一頁大家站的地方 [x, z, 轉身]；hero＝這一頁說話的 */
 const HOME = { mouse: [-3.1, 2.5, 0.35], monkey: [-4.5, 0.7, 0.45], cat: [3.35, 2.35, -0.35], dog: [4.7, 0.9, -0.5], elephant: [6.1, -1.5, -0.4] };
-const HERO = { mouse: [-1.7, 3.0, 0.25], monkey: [-1.5, 2.6, 0.2], cat: [-1.75, 2.7, 0.3], dog: [0, 2.7, 0], elephant: [-2.4, 2.1, 0.3] };
+const JOIN = { mouse: 1, monkey: 0, cat: 3, dog: 4, elephant: 5 };   /* 走到第幾頁才遇到他；之後就一起走 */
+const HERO = { mouse: [-1.7, 3.0, 0.25], monkey: [-2.7, 2.6, 0.25], cat: [-1.75, 2.7, 0.3], dog: [0, 2.7, 0], elephant: [-2.4, 2.1, 0.3] };
 /* 藏起來的小油燈：每一頁一盞 */
 const DIYA = [[-5.7, 0, 1.9], [5.75, 0, 1.5], [-6.1, 0, 1.3], [5.7, 0, 2.2], [-5.6, 0, 2.6], [4.0, 0, 3.05], [-6.2, 0, 1.7], [5.6, 0, 2.9]];
 /* 桌巾：露出多少（1＝整塊蓋住）；SPOT：每一頁那一小份食物擺的地方 */
 const SPOT = { rice: [1.35, 0, 2.7], apple: [1.8, 0, 2.7], fish: [1.25, 0, 2.9], noodle: [2.1, 0, 2.95], samosa: [1.7, 0, 2.85] };
 /* Boxy 躲的地方 [x, z, 大小] */
-const HIDE = [[0, -1.35, 1], [-0.2, -2.1, 0.86], [-0.3, -2.1, 0.86], [0.3, -2.2, 0.86], [-0.2, -2.2, 0.86], [-0.2, -1.9, 0.9], [0, -1.35, 1], [0, -1.35, 1]];
+const HIDE = [[0, -1.35, 1], [-0.9, -2.1, 0.86], [-0.3, -2.1, 0.86], [0.3, -2.2, 0.86], [-0.2, -2.2, 0.86], [-0.2, -1.9, 0.9], [0, -1.35, 1], [0, -1.35, 1]];
 const DRAPE = [1, 1, 1, 1, 1, 0.62, 0.62, 0], ORDER = ['rice', 'apple', 'fish', 'noodle', 'samosa'], TABLE_X = { rice: -2.05, apple: -1.0, fish: 0.15, noodle: 1.25, samosa: 2.2 };
 /* 每一頁第三句台詞（line3）和可以開始點的時間 */
-const L3 = [0, 6.15, 4.9, 5.0, 5.8, 4.6, 4.3, 0], RDY = [0, 7.5, 8.4, 6.5, 7.5, 9.6, 5.6, 0];
+const RDY = [0, 7.5, 8.4, 6.5, 7.5, 9.6, 5.6, 0], PEEP = [0, 7, 7.9, 4.85, 7.5];   /* PEEP：躲著的 Boxy 偷看的時間，和 book.js 的故事 TALE 對好 */
 const wrap = a => a - TAU * Math.round(a / TAU);
 const SAY = 1.25;            /* 進到這一頁幾秒後說話 */
 const TOP = 2.72;            /* 桌面的高度 */
@@ -354,6 +355,12 @@ export function create(host, cb = {}) {
 
   /* ---------- 動物、食物 ---------- */
   const A = {}; Object.keys(CAST).forEach(k => { A[k] = animal(CAST[k]); pop.add(A[k].g); });
+  /* 主角小猴子：翻頁時其他東西收起來，只有他還在走，所以不放在 pop 裡。探險帽、背包（插一面小旗子） */
+  scene.add(A.monkey.g); const gear = grp(A.monkey.head), pack = grp(A.monkey.g); { const k = clay('#d9b36a', { bumpScale: 5 }), d = clay('#8a5a2b');
+    put(gear, geo('dome', () => new THREE.SphereGeometry(1, 40, 20, 0, TAU, 0, Math.PI / 2)), k, [0, 0.36, -0.02], [0.58, 0.46, 0.56]); put(gear, G.cyl(), k, [0, 0.37, 0.02], [0.92, 0.05, 0.88]); put(gear, G.tor(0.12), d, [0, 0.43, -0.02], [0.575, 0.555, 0.45], [Math.PI / 2, 0, 0]); put(gear, G.sph(), gold(), [0, 0.5, 0.53], [0.1, 0.1, 0.05]);
+    put(pack, geo('bag', () => rbox(0.74, 0.78, 0.4, 0.16)), clay('#e2543f', { bumpScale: 5 }), [0, 0.86, -0.62]); put(pack, geo('bag2', () => rbox(0.5, 0.34, 0.16, 0.07)), clay('#ffb52e', { bumpScale: 5 }), [0, 0.72, -0.86]); [-1, 1].forEach(q => put(pack, G.tor(0.16), clay('#ffb52e'), [q * 0.27, 0.93, -0.06], [0.2, 0.42, 0.55], [0, Math.PI / 2, 0]));
+    put(pack, G.cap(0.03, 1.5), d, [0.28, 1.7, -0.62]); const f = A.flagP = grp(pack, [0.28, 2.3, -0.62]); put(f, geo('flagS', () => rbox(0.62, 0.38, 0.04, 0.02)), clay('#1fa38a'), [0.33, 0, 0]); put(f, G.sph(), gold(), [0.33, 0, 0], [0.12, 0.12, 0.05]); [gear, pack].forEach(g => g.traverse(m => { if (m.isMesh) m.userData.pick = { type: 'who', id: 'monkey' }; })); }
+  const flagP = A.flagP; delete A.flagP;
   const onTable = {}; ORDER.forEach(k => { const f = serving(k); f.scale.setScalar(k === 'fish' ? 0.42 : 0.46); f.position.set(TABLE_X[k], TOP, -0.85 + (ORDER.indexOf(k) % 2) * -0.35); pop.add(f); onTable[k] = f; f.traverse(m => { if (m.isMesh) m.userData.pick = { type: 'food', id: k }; }); });
   const big = {}; /* 變大的那一份 */
   const tagFood = (g, id) => g.traverse(m => { if (m.isMesh) m.userData.pick = { type: 'food', id }; });
@@ -502,7 +509,7 @@ export function create(host, cb = {}) {
   const skis = grp(A.mouse.g); [-1, 1].forEach(s => { put(skis, geo('ski', () => rbox(0.2, 0.06, 1.7, 0.025)), gloss('#ff5a7a'), [s * 0.27, 0.06, 0.25]); put(skis, G.sph(), gloss('#ff5a7a'), [s * 0.27, 0.17, 1.12], [0.1, 0.05, 0.16], [-0.7, 0, 0]); });
   const beard = grp(A.mouse.head); for (let i = 0; i < 34; i++) { const a = -1.25 + rnd() * 2.5, y = -0.2 - rnd() * 0.36; put(beard, G.low(), clay('#ffffff', { roughness: 0.7 }), [Math.sin(a) * 0.5, y, Math.cos(a) * 0.55 + 0.04], [0.06, 0.06, 0.12], [rnd() * 3, rnd() * 3, 0]); } for (let i = 0; i < 26; i++) { const a = rnd() * TAU, r = Math.sqrt(rnd()) * 0.42; put(beard, G.low(), clay('#ffffff', { roughness: 0.7 }), [Math.cos(a) * r, 0.62 + (0.42 - r) * 0.7, Math.sin(a) * r], [0.07, 0.07, 0.13], [rnd() * 3, rnd() * 3, 0]); }
   /* 猴子盪進來的藤蔓、繞著狗狗轉的一條長麵 */
-  const vine = grp(pop, [-1.6, 9.4, 2.4]); put(vine, tubeG('vine', [[0, 0, 0], [0.12, -2, 0], [-0.1, -4.2, 0], [0, -6.9, 0]], 0.07), clay('#3f8f3f')); for (let i = 0; i < 7; i++) put(vine, G.sph(), clay('#5cbf4f'), [i % 2 ? 0.2 : -0.2, -1.4 - i * 0.62, 0], [0.2, 0.05, 0.11], [0, 0, i % 2 ? 0.5 : -0.5]);
+  const vine = grp(pop, [-2.8, 9.4, 2.4]); put(vine, tubeG('vine', [[0, 0, 0], [0.12, -2, 0], [-0.1, -4.2, 0], [0, -6.9, 0]], 0.07), clay('#3f8f3f')); for (let i = 0; i < 7; i++) put(vine, G.sph(), clay('#5cbf4f'), [i % 2 ? 0.2 : -0.2, -1.4 - i * 0.62, 0], [0.2, 0.05, 0.11], [0, 0, i % 2 ? 0.5 : -0.5]);
   const ribbon = grp(pop); { const a = []; for (let i = 0; i <= 110; i++) { const u = i / 110; a.push([Math.cos(u * TAU * 2.6) * (1.55 + 0.35 * Math.sin(u * 9)), -0.9 + u * 3.1 + Math.sin(u * 40) * 0.05, Math.sin(u * TAU * 2.6) * (1.55 + 0.35 * Math.sin(u * 9))]); } put(ribbon, tube(a, 0.075, 300), gloss('#ffd56b', { roughness: 0.35 })); tagFood(ribbon, 'noodle'); }
   /* 揭曉的時候，Boxy 一路上的偽裝全部飛走 */
   const relic = []; for (let i = 0; i < 18; i++) { const g = grp(pop), k = i % 6; if (k === 0) put(g, G.sph(), clay('#ffffff'), [0, 0, 0], 0.36); if (k === 1) put(g, G.sph(), clay('#5cbf4f'), [0, 0, 0], [0.5, 0.12, 0.3]); if (k === 2) put(g, G.tor(0.28), gold(), [0, 0, 0], 0.3); if (k === 3) put(g, G.cone(), gloss('#e2405a'), [0, 0, 0], [0.26, 0.7, 0.26]); if (k === 4) put(g, G.sph(), clay('#ff9ec4'), [0, 0, 0], [0.34, 0.1, 0.34]); if (k === 5) put(g, G.low(), gloss('#ffd257'), [0, 0, 0], [0.22, 0.22, 0.05]); g.a = i / 18 * TAU; g.v = 3.2 + rnd() * 3; relic.push(g); }
@@ -519,7 +526,8 @@ export function create(host, cb = {}) {
     Object.keys(extras).forEach(id => { const k = S.taps['x_' + id] ? Math.max(0, 1 - (T - S.taps['x_' + id]) / 0.8) : 0; extras[id].forEach(g => { if (g.base == null) g.base = g.scale.x; if (!g.legs) g.scale.setScalar(g.base * (1 + 0.28 * Math.sin(k * Math.PI))); }); });
     drift(p, T);
     /* 行頭 */
-    Object.keys(A).forEach(k => { const a = A[k]; a.hat.visible = p === 1 && !(k === 'mouse' && beard.on); a.helm.visible = p === 3 || p === 4; a.shade.visible = p === 5; });
+    Object.keys(A).forEach(k => { const a = A[k]; a.hat.visible = p === 1 && k !== 'monkey' && !(k === 'mouse' && beard.on); a.helm.visible = p === 3 || p === 4; a.shade.visible = p === 5; });
+    gear.visible = pack.visible = p > 0 || !!S.hat; { const h = p ? 1 : back(seg(S.time - (S.hat || 0), 0, 0.5)); gear.scale.setScalar(Math.max(0.01, h)); pack.scale.setScalar(Math.max(0.01, h)); } flagP.rotation.y = Math.sin(T * 5) * 0.35;
     skis.visible = p === 1; beard.visible = p === 1 && !!beard.on;
     vine.visible = p === 2; ribbon.visible = false;
     relic.forEach((g, i) => { const k = t - 1.72; g.visible = p === 6 && k > 0 && k < 2.2; if (!g.visible) return; g.position.set(Math.cos(g.a) * g.v * k * 1.5, 2.6 + (5 + (i % 4)) * k - 4.6 * k * k, -1 + Math.sin(g.a) * g.v * k * 0.9); g.rotation.set(k * 7 + i, k * 5, 0); });
@@ -533,7 +541,7 @@ export function create(host, cb = {}) {
   const FW = []; for (let i = 0; i < 6; i++) { const n = 90, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); const d = []; for (let j = 0; j < n; j++) { const h = 1 - 2 * (j + 0.5) / n, q = Math.sqrt(1 - h * h), a = j * 2.39996; d.push([Math.cos(a) * q, h, Math.sin(a) * q]); } const m = new THREE.Points(g, new THREE.PointsMaterial({ map: halo, color: ['#ffd257', '#ff6f91', '#6be3c0', '#ff9b3d', '#b58cff', '#8fd3ff'][i], size: 0.5, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); m.visible = false; m.frustumCulled = false; scene.add(m); FW.push({ m, d, t0: -9, p: [0, 0, 0] }); }
 
   /* ---------- 狀態 ---------- */
-  const S = { page: 0, t: 0, time: 0, phase: 'in', pt: 0, next: 0, dir: 1, lit: {}, fed: [], feedT: -9, party: -9, yaw: 0, pitch: 0, vyaw: 0, taps: {}, events: {}, talkT: -9, hint: false, frames: 0, manual: false };
+  const S = { page: 0, t: 0, time: 0, phase: 'in', pt: 0, next: 0, dir: 1, lit: {}, fed: [], feedT: -9, party: -9, yaw: 0, pitch: 0, vyaw: 0, taps: {}, events: {}, talkT: -9, cap: 1e9, age: 0, leave: 0, up: 0, hat: 0, hint: false, frames: 0, manual: false };
   const talkers = {};
   function lookAt(a, x, y) { a.eyes.forEach(e => e.p.position.set(clamp(x, -1, 1) * 0.045, clamp(y, -1, 1) * 0.05, 0.055)); }
   function pose(a, o) {
@@ -559,7 +567,7 @@ export function create(host, cb = {}) {
     const pu = popUp(t, 0);
     /* --- Boxy／桌子 --- */
     const reveal = p === 6 ? seg(t, 1.7, 0.7) : p === 7 ? 1 : 0, rumble = (p === 5 ? smooth(seg(t, 6.3, 0.4)) * (1 - smooth(seg(t, 8.5, 0.5))) : p === 6 ? 1 - smooth(seg(t, 1.6, 0.3)) : 0) * (RM ? 0 : 1);
-    const H = HIDE[p], away = p >= 1 && p <= 4, peep = away ? smooth(seg(t, wowAt + 1.5, 0.14)) * (1 - smooth(seg(t, wowAt + 3.5, 0.14))) : 0; dress(p);
+    const H = HIDE[p], away = p >= 1 && p <= 4, peep = away ? smooth(seg(t, PEEP[p], 0.14)) * (1 - smooth(seg(t, PEEP[p] + 2, 0.14))) : 0; dress(p);
     boxy.scale.set(H[2], H[2] * Math.max(0.02, pu), H[2]); boxy.position.z = H[1]; boxy.position.x = H[0] + rumble * Math.sin(T * 47) * 0.045; boxy.position.y = rumble * Math.abs(Math.sin(T * 31)) * 0.05; boxy.rotation.z = rumble * Math.sin(T * 39) * 0.008;
     const bigK = p === 6 ? 1 + 0.2 * spring(seg(t, 1.95, 1.1)) : p === 7 ? 1.08 : 1, breathe = 1 + Math.sin(T * 1.6) * 0.008 * (p > 1 ? 1 : 0.4), hopB = p === 6 ? jump(t, 2.0, 0.9, 0.55) : 0;
     bx.scale.set(bigK * (2 - breathe), bigK * breathe, bigK); bx.position.y = hopB;
@@ -581,10 +589,10 @@ export function create(host, cb = {}) {
     const fright = p === 6 ? seg(t, 2.0, 0.25) : 0, happy = p === 7;
     beard.on = p === 1 && t > wowAt + 2.7;
     Object.keys(A).forEach((k, i) => {
-      const a = A[k], isH = k === hero, h = isH ? HERO[k] : HOME[k], wow = p >= 1 && p <= 5 && !isH ? smooth(seg(t, wowAt - 0.2, 0.2)) * (1 - smooth(seg(t, wowAt + 2.4, 0.5))) : 0;
+      const a = A[k], isH = k === hero, h = isH ? HERO[k] : p === 5 && k === 'monkey' ? [-5.4, 3.2, 0.5] : p === 0 && k === 'monkey' ? [-2.1, 3.1, 0.25] : k === 'mouse' && p === 0 ? [-4.3, 2.5, 0.35] : k === 'mouse' && p === 2 ? [-5, 2.9, 0.45] : HOME[k], wow = p >= 1 && p <= 5 && !isH ? smooth(seg(t, wowAt - 0.2, 0.2)) * (1 - smooth(seg(t, wowAt + 2.4, 0.5))) : 0;
       const tp = S.taps[k] ? jump(T, S.taps[k], 0.5, 0.5) : 0;
       const dx = isH ? 0 : ((p >= 1 && p <= 5 ? HERO[hero][0] + 1.2 : 0) - h[0]) * 0.16;
-      const o = { x: h[0], z: h[1], ry: h[2], up: popUp(t, i + 1), hop: tp + (p === 6 ? jump(t, 2.0 + i * 0.05, 1.6, 0.75) : jump(t, wowAt + i * 0.05, wow ? 0.45 : 0, 0.42)), wow: Math.max(wow, fright), look: [clamp(dx, -1, 1), 0.1], turn: clamp(dx * 0.5, -0.5, 0.5), mouth: Math.max(wow * 0.75, fright * 0.9, T - (talkers[k] || -9) < 1.2 ? mouthAt(T, talkers[k]) : 0) };
+      const o = { x: h[0], z: h[1], ry: h[2], up: popUp(t, i + 1), hop: tp + (p === 6 ? jump(t, 2.0 + i * 0.05, k === 'monkey' ? 0 : 1.6, 0.75) : jump(t, wowAt + i * 0.05, wow ? 0.45 : 0, 0.42)), wow: Math.max(wow, fright), look: [clamp(dx, -1, 1), 0.1], turn: clamp(dx * 0.5, -0.5, 0.5), mouth: Math.max(wow * 0.75, fright * 0.9, T - (talkers[k] || -9) < 1.2 ? mouthAt(T, talkers[k]) : 0) };
       if (p === 0) { o.arm = [2.3 + Math.sin(T * 5 + i) * 0.22, 0.5]; o.mouth = 0.4; }
       if (rumble > 0.1 && p === 5) { o.look = [clamp(-h[0] * 0.3, -1, 1), 0.2]; o.wow = Math.max(o.wow, rumble); o.mouth = Math.max(o.mouth, 0.3); }
       if (!isH && p === 2 && wow) o.look = [clamp(dx, -1, 1), 0.7];
@@ -592,14 +600,15 @@ export function create(host, cb = {}) {
       if (p === 5) { a.shade.position.y = 0.08 + Math.max(o.wow, isH ? 0 : wow) * 0.34; a.shade.rotation.x = -0.25 * o.wow; if (k === 'mouse') { const n = world[5].naan; o.x = n.position.x; o.y = n.position.y + 0.12; o.z = n.position.z; o.ry = 0.5; o.tilt = n.rotation.z; o.arm = [1.6 + Math.sin(T * 5) * 0.3, 1.6 - Math.sin(T * 5) * 0.3]; o.hop = tp; o.s = 1.25; } }
       if (p === 6) { const run = smooth(seg(t, 2.05, 0.7)); o.x = h[0] * mix(1, 1.12, run); if (k === 'mouse') o.x = mix(h[0], -4.1, run); if (k === 'cat') o.x = mix(h[0], 4.4, run); o.z = h[1] + run * 0.25; o.arm = [mix(0.3, 2.6 + Math.sin(T * 14) * 0.12, fright), mix(0.3, 2.6 + Math.sin(T * 14 + 1) * 0.12, fright)]; o.ry = h[2] * mix(1, 0.4, run); o.turn = h[0] < 0 ? 0.55 : -0.55; o.trunk = fright; }
       if (happy) { const P2 = { mouse: [-3.35, 2.75, 0.45], monkey: [-5.0, 1.0, 0.5], cat: [3.5, 2.7, -0.45], dog: [5.1, 1.2, -0.5], elephant: [6.5, -1.4, -0.4] }[k]; const party = S.party > 0 && T - S.party < 9; o.x = P2[0]; o.z = P2[1]; o.ry = P2[2]; o.hop = tp + (party ? Math.abs(Math.sin(T * 5 + i)) * 0.4 : Math.abs(Math.sin(T * 2.2 + i * 1.3)) * 0.05); o.arm = party ? [2.5 + Math.sin(T * 9) * 0.3, 2.5 + Math.sin(T * 9 + 1) * 0.3] : [0.4, 1.0 + Math.sin(T * 3 + i) * 0.1]; o.mouth = Math.max(o.mouth, party ? 0.75 : 0.35); o.trunk = 0.6; o.turn = h[0] < 0 ? 0.35 : -0.35; }
-      if (isH) heroMove(k, o, t, talk, eatAt);
+      if (p >= 1 && p <= 5 && JOIN[k] > p) o.up = 0;
+      if (isH) heroMove(k, o, t, talk, eatAt); travel(k, o, p, t, h, isH);
       pose(a, o);
     });
     /* --- 變大的食物 --- */
     const g0 = seg(t, SAY + 0.9, 0.55), g1 = spring(seg(t, eatAt, 1.0));
     const from = (id, to, arc = 2.2) => { const f = onTable[id].position, k = smooth(g0); return [mix(f.x, to[0], k), mix(f.y, to[1], k) + 4 * arc * k * (1 - k) * 0.5, mix(f.z, to[2], k)]; };
-    big.rice.visible = p === 1 && t > SAY + 0.9; if (big.rice.visible) { big.rice.position.set(...from('rice', [1.35, 0, 2.7])); big.rice.scale.setScalar(mix(0.62, 2.05, g1)); big.rice.rotation.y = g0 * TAU; }
-    big.apple.forEach((a, i) => { const at = SAY + 0.9 + i * 0.17, k = seg(t, at, 0.5); a.visible = p === 2 && t > at; if (!a.visible) return; const row = Math.floor(i / 3), n = i - 6, stack = n >= 0, sway = stack ? Math.sin(T * 2.6) * 0.09 * (n + 1) * (RM ? 0 : 1) : 0, tx = stack ? HERO.monkey[0] + sway : i < 3 ? 0.75 + i * 0.95 : i < 5 ? 1.22 + (i - 3) * 0.95 : 1.7, ty = stack ? 2.42 + n * 0.72 : i < 3 ? 0 : i < 5 ? 0.74 : 1.48; const y = mix(8.5 + row, ty, k * k); const land = t - at - 0.5, sq = land > 0 && land < 0.3 ? Math.sin(land / 0.3 * Math.PI) * 0.16 : 0; a.position.set(tx, y, stack ? HERO.monkey[1] : 2.75 + (i % 2) * 0.05); a.scale.set(0.58 * (1 + sq * 0.5), 0.58 * (1 - sq), 0.58 * (1 + sq * 0.5)); a.rotation.set(0, i * 1.9, (1 - k) * 2 - sway * 0.8); });
+    big.rice.visible = p === 1 && t > SAY + 0.9; if (big.rice.visible) { big.rice.position.set(...from('rice', [2.2, 0, 2.7])); big.rice.scale.setScalar(mix(0.62, 2.05, g1)); big.rice.rotation.y = g0 * TAU; }
+    big.apple.forEach((a, i) => { const at = SAY + 0.9 + i * 0.17, k = seg(t, at, 0.5); a.visible = p === 2 && t > at; if (!a.visible) return; const row = Math.floor(i / 3), n = i - 6, stack = n >= 0, sway = stack ? Math.sin(T * 2.6) * 0.09 * (n + 1) * (RM ? 0 : 1) : 0, tx = stack ? HERO.monkey[0] + sway + (S.leave ? (n - 1.6) * 0.95 * smooth((T - S.leave) / 0.6) : 0) : i < 3 ? 1.35 + i * 0.95 : i < 5 ? 1.82 + (i - 3) * 0.95 : 2.3, ty = stack ? (S.leave ? mix(2.74 + n * 0.72, 0, smooth((T - S.leave - n * 0.12) / 0.5)) : 2.74 + n * 0.72) : i < 3 ? 0 : i < 5 ? 0.74 : 1.48; const y = mix(8.5 + row, ty, k * k); const land = t - at - 0.5, sq = land > 0 && land < 0.3 ? Math.sin(land / 0.3 * Math.PI) * 0.16 : 0; a.position.set(tx, y, stack ? HERO.monkey[1] : 2.75 + (i % 2) * 0.05); a.scale.set(0.58 * (1 + sq * 0.5), 0.58 * (1 - sq), 0.58 * (1 + sq * 0.5)); a.rotation.set(0, i * 1.9, (1 - k) * 2 - sway * 0.8); });
     big.fish.visible = p === 3 && t > SAY + 0.9; if (big.fish.visible) { const w = Math.sin(T * 9), r = ride(t); big.fish.position.set(...from('fish', [1.25, 0.9, 2.9])); big.fish.scale.setScalar(mix(0.57, 2.5, g1)); big.fish.rotation.set(0, Math.PI, w * 0.05 * g1); if (r) { big.fish.position.set(mix(1.25, r.x, r.k), mix(0.9, r.y, r.k), 2.6); big.fish.rotation.y = mix(Math.PI, r.ry, r.k); big.fish.rotation.z = r.tilt; } big.fish.fish.tail.rotation.y = Math.sin(T * 13) * 0.55; }
     big.noodle.visible = p === 4 && t > SAY + 0.9; if (big.noodle.visible) { const fl = smooth(seg(t, eatAt + 0.1, 0.5)); big.noodle.position.set(...from('noodle', [2.5, 0.9, 2.7])); big.noodle.position.y += Math.sin(T * 1.1) * 0.22 * g1; big.noodle.scale.setScalar(mix(0.62, 1.25, g1)); big.noodle.rotation.set(0.12 * Math.sin(T * 0.8), T * 0.3 * g1, 0.28 * g1 - Math.sin(fl * Math.PI) * 0.7); }
     if (p === 4 && t > eatAt + 0.2) { const k = back(seg(t, eatAt + 0.2, 0.9)); ribbon.visible = true; ribbon.scale.setScalar(Math.max(0.01, k)); ribbon.position.set(0, 2.1 + Math.sin(T * 1.2) * 0.2, 2.5); ribbon.rotation.set(0.18, T * 1.3, 0.12); }
@@ -613,11 +622,28 @@ export function create(host, cb = {}) {
     flyers.forEach(f => { const k = clamp((T - f.t0) / 0.75), e = k * k * (3 - 2 * k); f.g.visible = p === 7 && k < 1; f.g.position.set(mix(f.x, 0, e), mix(1.2, 2.55, e) + 4 * 2.1 * k * (1 - k), mix(4.2, -0.6, e)); f.g.scale.setScalar(mix(0.95, 0.5, e)); f.g.rotation.y = T * 7; });
     /* --- 事件（聲音） --- */
     const ev = (n, at) => { if (t >= at && !S.events[n]) { S.events[n] = 1; if (t < at + 0.7 && cb.event) cb.event(n, p); } };
-    if (p === 0) ev('title', 1.2); if (p >= 1 && p <= 5) { ev('say', SAY); ev('take', SAY + 0.9); ev('grow', eatAt); ev('some', wowAt); } if (p === 5) { ev('rumble', 6.3); ev('uhoh', 6.9); } if (p >= 1 && p <= 5) ev('call', 0.45); if (L3[p]) ev('line3', L3[p]); if (p === 6) { ev('rumble', 0.25); ev('reveal', 1.75); ev('say', 2.45); } if (p === 7) ev('ask', 1.0);
-    ev('ready', p === 0 ? 2.6 : p === 7 ? 1.6 : RDY[p]); if (p >= 1 && p <= 4) ev('peek', wowAt + 1.5);
+    if (p === 0) ev('title', 1.2); if (p >= 1 && p <= 5) { ev('say', SAY); ev('take', SAY + 0.9); ev('grow', eatAt); ev('some', wowAt); } if (p === 5) { ev('rumble', 6.3); } if (p >= 1 && p <= 5) ev('call', 0.88); if (p === 6) { ev('rumble', 0.25); ev('reveal', 1.75); ev('say', 2.45); } if (p === 7) ev('ask', 1.0);
+    ev('ready', p === 0 ? 2.6 : p === 7 ? 1.6 : RDY[p]); if (p >= 1 && p <= 4) ev('peek', PEEP[p]);
   }
   /* 第 4 頁：大魚載著貓游的路線 */
   function ride(t) { const at = SAY + 1.35 + 0.9; if (t < at) return null; const u = (t - at) * (RM ? 0 : 0.95) + 0.4, dir = Math.tanh(Math.cos(u) * 5); return { k: smooth((t - at) / 0.8), x: 2.7 * Math.sin(u), y: 0.95 + 0.45 * Math.sin(u * 2.3), ry: Math.PI * (0.5 - 0.5 * dir), tilt: 0.16 * Math.cos(u * 2.3) * dir }; }
+  /* 探險：小猴子帶頭，從左邊走進來；這一頁說完了，他走到右前方等大家翻頁。 */
+  const GO = [5.0, 4.1], FROM = [-7.4, 4.2];
+  function step1(o, T, i) { o.hop = Math.abs(Math.sin(T * 8 + i)) * 0.2; o.tilt = (o.tilt || 0) + Math.sin(T * 8 + i) * 0.07; o.arm = [0.45, 0.45]; o.armX = Math.sin(T * 8 + i) * 0.8; o.turn = 0; o.mouth = Math.max(o.mouth || 0, 0.3); }
+  function travel(k, o, p, t, h, isH) {
+    if (p >= 1 && p <= 5 && JOIN[k] > p) return;
+    const T = S.time, late = { monkey: 0, mouse: 0.7, cat: 1.3, dog: 1.9 }[k];
+    if (p === 5 && !RM) o.y = (o.y || 0) + 9 * (1 - smooth(S.age / (1 + 0.25 * (late || 0)))) * (isH ? 0 : 1); if (p === 4 && !RM) o.y = (o.y || 0) - 5 * (1 - smooth(S.age / 1.5)) * (isH ? 0 : 1);
+    if (S.up && p === 3 && !RM) { const u = seg(T, S.up + (late || 0.4) * 0.3, 2.6); o.y = (o.y || 0) + 11 * u * u; o.arm = [2.7, 2.7]; o.mouth = 0.8; }
+    if (!isH && late != null && (p === 1 || p === 2 || p === 3) && !RM) { const q = clamp((S.age - late) / 2.7), e = smooth((q - 0.72) / 0.28); if (q < 1) { const x = mix(FROM[0], h[0], Math.min(1, q / 0.85)); o.up = S.age > late ? 1 : 0; step1(o, T, late); o.x = x; o.z = mix(FROM[1] - 0.4 * late, h[1], e); o.ry = mix(1.25, h[2], e); } }
+    if (k !== 'monkey') return;
+    GO[0] = clamp(5.6 * vw / Math.max(1, vh - padB - padT) - 1.6, 2.6, 5);   /* 直的手機看得到的範圍比較窄 */
+    if (p === 6) { const q = clamp(S.age / 2.4), r = seg(t, 2.05, 0.6); if (r < 1) { step1(o, T, 0); if (q >= 1) { o.hop = 0; o.armX = 0; o.tilt = 0; o.arm = [2.2, 0.4 + 1.1 * Math.abs(Math.sin(T * 3)) * (t < 1.6 ? 1 : 0)]; o.wow = 0.6; } const x = mix(FROM[0], -2.75, q), z = mix(FROM[1], 1.5, smooth((q - 0.6) / 0.4)), e = smooth(r); o.x = mix(x, o.x, e); o.z = mix(z, o.z, e); o.ry = mix(1.2, h[2], e); o.y = Math.sin(e * Math.PI) * 1.6; } }
+    if (S.leave) { const q = clamp((T - S.leave) / 2.2), x0 = isH ? o.x : h[0], z0 = isH ? o.z : h[1], y0 = o.y || 0; o.s = isH ? 1.18 : 1; o.wow = 0; o.tilt = 0; step1(o, T, 0); o.y = p === 3 || p === 4 ? 0.3 + 0.2 * Math.sin(T * 1.4) : y0 * (1 - q); o.x = mix(x0, GO[0], q); o.z = mix(z0, GO[1], smooth(q * 1.6)); o.ry = 1.25; if (q >= 1) { o.ry = 0.75; o.armX = 0; o.arm = [0.4, 2.5 + Math.sin(T * 7) * 0.35]; o.hop *= 0.5; o.mouth = 0.6; } if (S.phase === 'out') o.ry = 1.4; }
+  }
+  /* 翻頁的時候：小猴子跳上正在翻的那一頁，翻個筋斗到下一頁 */
+  function rideLeaf(k) { const a = A.monkey, on = S.dir > 0 && !RM; a.g.visible = on; if (!on) return; const end = S.next === 2 ? [-9.6, 4.8] : [FROM[0], 0], o = { x: mix(GO[0], end[0], k), z: mix(GO[1], FROM[1], k), y: Math.sin(k * Math.PI) * 3.6 + end[1] * k, ry: 0.5, spin: -TAU * smooth((k - 0.1) / 0.8), arm: [2.6, 2.6], mouth: 0.9, wow: 0.3 }; pose(a, o); }
+
   /* 換上這一頁的偽裝 */
   let worn = -1;
   function dress(p) { if (worn === p) return; worn = p; const c = SKIN[p] || SKIN[0], d = p >= 1 && p <= 4; [P, M, PD, MD].forEach((m, i) => m.color.set(c[i])); DIS.forEach((g, i) => { g.visible = i === p; (g.extra || []).forEach(x => { x.visible = i === p; }); }); cheeks.forEach(x => { x.visible = !d; }); crest.visible = crestR.visible = !d; }
@@ -625,7 +651,7 @@ export function create(host, cb = {}) {
     const T = S.time, near = smooth(seg(t, SAY + 0.6, 0.4)); o.mouth = Math.max(talk, t > eatAt + 0.3 ? 0.5 : 0.15); o.arm = [0.35, mix(0.3, 2.1, smooth(seg(t, SAY - 0.2, 0.3)) * (1 - near))]; o.look = [0.4, 0.2]; o.hop += jump(t, SAY - 0.15, 0.35, 0.4);
     const wowAt = eatAt + 0.75;
     if (k === 'mouse') { /* 跳上白飯山 → 一頭栽進飯裡，只剩兩隻腳在踢 → 爬出來長了飯鬍子 */
-      const k2 = smooth(seg(t, eatAt + 0.4, 0.6)), d = smooth(seg(t, wowAt + 0.95, 0.4)), b = smooth(seg(t, wowAt + 2.4, 0.45)), inR = d * (1 - b); o.s = 1.5; o.x = mix(o.x, 1.35, k2); o.y = mix(0, 2.55, k2) + Math.sin(k2 * Math.PI) * 1.2 + (Math.sin(d * Math.PI) * 1.1 + Math.sin(b * Math.PI) * 1.0) - inR * 1.25; o.z = mix(o.z, 2.7, k2); if (k2 > 0.95) { o.ry = 0; o.mouth = 0.85; o.arm = [2.5 + Math.sin(T * 7) * 0.25, 2.5 + Math.sin(T * 7 + 1) * 0.25]; }
+      const k2 = smooth(seg(t, eatAt + 0.4, 0.6)), d = smooth(seg(t, wowAt + 0.95, 0.4)), b = smooth(seg(t, wowAt + 2.4, 0.45)), inR = d * (1 - b); o.s = 1.5; o.x = mix(o.x, 2.2, k2); o.y = mix(0, 2.55, k2) + Math.sin(k2 * Math.PI) * 1.2 + (Math.sin(d * Math.PI) * 1.1 + Math.sin(b * Math.PI) * 1.0) - inR * 1.25; o.z = mix(o.z, 2.7, k2); if (k2 > 0.95) { o.ry = 0; o.mouth = 0.85; o.arm = [2.5 + Math.sin(T * 7) * 0.25, 2.5 + Math.sin(T * 7 + 1) * 0.25]; }
       o.spin = Math.PI * d + Math.PI * b; if (inR > 0.95) o.spin += Math.sin(T * 17) * 0.13; if (b >= 1) o.spin = 0; }
     if (k === 'monkey') { /* 抓著藤蔓盪進來；頭上頂著一疊搖搖晃晃的蘋果 */
       o.s = 1.18; const v = seg(t, 0.05, 0.85), th = RM ? 0 : -1.05 * Math.cos(v * Math.PI / 2) + 0, on = v < 1; vine.rotation.z = on ? th : Math.sin((t - 0.9) * 2.2) * 0.3 * Math.exp(-(t - 0.9) * 0.5); o.up = 1; if (on) { o.x = vine.position.x + Math.sin(th) * 9.3; o.y = vine.position.y - Math.cos(th) * 9.3; o.z = 2.55; o.tilt = th; o.arm = [2.9, 2.9]; o.mouth = 0.7; o.hop = 0; } else { o.look = [0.8, 0.5 - near * 0.4]; if (t > eatAt) { o.x = HERO.monkey[0]; o.hop = 0; o.arm = [1.45 + Math.sin(T * 5) * 0.22, 1.45 - Math.sin(T * 5) * 0.22]; o.look = [0, 1]; o.mouth = 0.55; o.wow = 0.45; o.tilt = Math.sin(T * 2.6) * 0.03; } } }
@@ -652,9 +678,9 @@ export function create(host, cb = {}) {
       const home = !S.free && S.idle > 2.5 ? 0.9 : 0; if (home) S.yaw = wrap(S.yaw); S.yaw *= Math.exp(-dt * home); S.pitch *= Math.exp(-dt * home); S.idle = (S.idle || 0) + dt; }
     let fold = 1; S.t += dt; mood(S.phase === 'in' ? S.page : S.next, S.manual && !dt ? 1 : 1 - Math.exp(-dt * 5));
     if (S.phase === 'out') { const d = RM ? 0.05 : 0.32; fold = 1 - smooth(S.t / d); if (S.t >= d) { S.phase = 'flip'; S.t = 0; if (cb.flip) cb.flip(); } }
-    if (S.phase === 'flip') { const d = RM ? 0.05 : 0.85, k = clamp(S.t / d); fold = 0; leaf.visible = !RM; bendLeaf(S.dir > 0 ? k : 1 - k); if (k >= 1) { leaf.visible = false; S.phase = 'in'; S.page = S.next; S.pt = 0; S.events = {}; S.talkT = -9; if (cb.page) cb.page(S.page); } }
-    if (S.phase === 'in') { S.pt += dt; fold = 1; const h = S.hold ? (S.page >= 1 && S.page <= 5 ? SAY - 0.2 : S.page === 6 ? 2.4 : 0) : 0; if (h && S.pt > h) S.pt = h; }   /* 一起唸：停在說話前，等孩子說 */
-    pop.scale.y = Math.max(0.004, fold); pop.visible = S.phase !== 'flip'; play(S.page, S.pt); foldNear(dt); fxStep();
+    if (S.phase === 'flip') { const d = RM ? 0.05 : S.dir > 0 ? 1.15 : 0.85, k = clamp(S.t / d); fold = 0; leaf.visible = !RM; bendLeaf(S.dir > 0 ? k : 1 - k); if (k >= 1) { leaf.visible = false; S.phase = 'in'; S.page = S.next; S.pt = 0; S.age = 0; S.leave = S.up = 0; S.events = {}; S.talkT = -9; if (cb.page) cb.page(S.page); } }
+    if (S.phase === 'in') { S.pt += dt; S.age += dt; if (S.pt > S.cap) S.pt = Math.max(S.pt - dt, S.cap); fold = 1; }   /* cap：這一句還沒說完，畫面先等在這裡 */
+    pop.scale.y = Math.max(0.004, fold); pop.visible = S.phase !== 'flip'; play(S.page, S.pt); if (S.phase === 'flip') rideLeaf(clamp(S.t / (RM ? 0.05 : 1.15))); foldNear(dt); fxStep();
     bulbs.forEach((b, i) => { const k = 0.55 + 0.45 * Math.sin(S.time * 2.2 + i * 1.3); b.im.material.color.copy(b.c).multiplyScalar(0.75 + k * 0.6); b.sp.forEach(s => { s.material.opacity = 0.25 + k * 0.4; }); });
     FW.forEach(f => { const k = (S.time - f.t0) / 1.9; f.m.visible = k > 0 && k < 1; if (!f.m.visible) return; const a = f.m.geometry.attributes.position, r = 3.1 * (1 - Math.pow(1 - k, 3)); f.d.forEach((d, j) => a.setXYZ(j, f.p[0] + d[0] * r, f.p[1] + d[1] * r - k * k * 1.6, f.p[2] + d[2] * r)); a.needsUpdate = true; f.m.material.opacity = 1 - k * k; f.m.material.size = 0.62 * (1 - k * 0.5); });
     place(dt);
@@ -667,7 +693,7 @@ export function create(host, cb = {}) {
   const ray = new THREE.Raycaster(), v2 = new THREE.Vector2();
   function pick(cx, cy) {
     const b = R.domElement.getBoundingClientRect(); v2.set((cx - b.left) / b.width * 2 - 1, -((cy - b.top) / b.height * 2 - 1)); ray.setFromCamera(v2, cam);
-    for (const h of ray.intersectObjects(pop.children, true)) { let o = h.object, vis = true; for (let q = o; q; q = q.parent) if (!q.visible) vis = false; if (vis && o.userData.pick) return Object.assign({ point: h.point }, o.userData.pick); }
+    for (const h of ray.intersectObjects(pop.children.concat(A.monkey.g), true)) { let o = h.object, vis = true; for (let q = o; q; q = q.parent) if (!q.visible) vis = false; if (vis && o.userData.pick) return Object.assign({ point: h.point }, o.userData.pick); }
     return null;
   }
   let dn = null; const el = R.domElement; el.style.touchAction = 'none';
@@ -678,8 +704,8 @@ export function create(host, cb = {}) {
   const head = new V3();
   const api = {
     S, STORY,
-    goto(p, instant) { p = clamp(p, 0, STORY.length - 1); if (instant) { S.page = S.next = p; S.phase = 'in'; S.pt = 0; S.t = 0; S.events = {}; S.talkT = -9; pop.visible = true; if (cb.page) cb.page(p); return true; } if (S.phase !== 'in' || p === S.page) return false; S.dir = p > S.page ? 1 : -1; S.next = p; S.phase = 'out'; S.t = 0; return true; },
-    replay() { if (S.phase !== 'in') return; S.pt = 0.9; S.events = {}; }, mute(names) { names.forEach(n => { S.events[n] = 1; }); },
+    goto(p, instant) { p = clamp(p, 0, STORY.length - 1); if (instant) { S.page = S.next = p; S.phase = 'in'; S.pt = S.age = 0; S.t = 0; S.leave = S.up = 0; if (!p) S.hat = 0; S.events = {}; S.talkT = -9; pop.visible = true; if (cb.page) cb.page(p); return true; } if (S.phase !== 'in' || p === S.page) return false; S.dir = p > S.page ? 1 : -1; S.next = p; S.phase = 'out'; S.t = 0; return true; },
+    replay() { if (S.phase !== 'in') return; S.pt = 0; S.age = 9; S.leave = S.up = 0; S.events = {}; }, leave() { S.leave = S.time; }, hatOn() { if (!S.hat) S.hat = S.time; }, launch() { S.up = S.time; }, mute(names) { names.forEach(n => { S.events[n] = 1; }); },
     bounce(id) { S.taps[id] = S.time; }, talk(id) { if (!id || id === STORY[S.page].who) S.talkT = S.time; else talkers[id] = S.time; },
     light(p) { S.lit[p] = 1; }, setLit(o) { S.lit = Object.assign({}, o); }, hint(v) { S.hint = v; },
     feed(kind) { const g = food(kind); pop.add(g); g.traverse(m => { if (m.isMesh) m.castShadow = true; }); flyers.push({ g, t0: S.time, x: (rnd() - 0.5) * 3 }); S.feedT = S.time; if (flyers.length > 8) { const o = flyers.shift(); pop.remove(o.g); } },
@@ -696,7 +722,7 @@ export function create(host, cb = {}) {
     get yaw() { return wrap(S.yaw); }, folds,
     resize, render, update, pick, pause(v) { running = !v; },
     /* 測試用：停住時鐘，跳到這一頁的第 t 秒 */
-    still(p, t, yaw = 0) { S.manual = true; S.phase = 'in'; S.page = S.next = p; S.pt = 0; S.events = { title: 1, say: 1, take: 1, grow: 1, some: 1, rumble: 1, reveal: 1, ask: 1, ready: 1, peek: 1, call: 1, line3: 1, uhoh: 1 }; S.time = 20; S.yaw = yaw; S.idle = 0; S.vyaw = 0; leaf.visible = false; for (let i = 0; i < 5; i++) update(0); S.time = 20; S.pt = t; S.time += t; update(0); place(); render(); },
+    still(p, t, yaw = 0) { S.manual = true; S.phase = 'in'; S.page = S.next = p; S.pt = 0; S.events = { title: 1, say: 1, take: 1, grow: 1, some: 1, rumble: 1, reveal: 1, ask: 1, ready: 1, peek: 1, call: 1, line3: 1, uhoh: 1 }; S.time = 20; S.yaw = yaw; S.idle = 0; S.vyaw = 0; leaf.visible = false; for (let i = 0; i < 5; i++) update(0); S.time = 20; S.pt = S.age = t; S.cap = 1e9; S.time += t; update(0); place(); render(); },
     flipStill(k) { S.manual = true; pop.visible = false; leaf.visible = true; bendLeaf(k); place(); render(); }, info: R.info
   };
   requestAnimationFrame(loop); return api;
