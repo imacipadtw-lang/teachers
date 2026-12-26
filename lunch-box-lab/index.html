@@ -539,6 +539,64 @@ details.panel>summary{cursor:pointer;font-weight:800;font-size:18px}
 .sp-clear{font-weight:900;color:#0F6B3A!important;font-size:1.15em}
 .pm-food.pm-dim{opacity:.34;filter:grayscale(.7);cursor:not-allowed}
 .pslot.india{border:4px dashed #e8862a;background:#fff3dc}
+/* Party Menu 的便當盒：立體、可以拖著轉一整圈（115.12.27 管理者：「便當盒要像一點，並且 3D 可旋轉」）。
+   盒子躺在餐墊上：四面盒壁、兩片隔板、白色盒緣、兩邊的扣環、往後掀開的蓋子、前面一雙筷子；選好的食物站在格子裡，盒子怎麼轉都面向你。
+   大小跟著 --bw（b3Init 依外框寬度設定）。拖：左右轉、上下改變俯視的角度；下面三顆按鈕轉四分之一圈或一整圈。 */
+.lunchbox.bento3{background:none;box-shadow:none;border-radius:0;padding:0;position:relative;width:min(100%,520px);aspect-ratio:1/.66;margin:0 auto;--bw:340px;--bh:calc(var(--bw)*.37);--wh:calc(var(--bw)*.105);--t:calc(var(--bw)*.02);--ss:calc(var(--bw)*.285);--pitch:56deg;--yaw:-16deg;cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.lunchbox.bento3::before{display:none}
+.bento3.grab{cursor:grabbing}
+.b3-shadow{position:absolute;left:50%;top:62%;width:calc(var(--bw)*1.3);height:calc(var(--bw)*.44);transform:translate(-50%,-38%);border-radius:50%;background:radial-gradient(closest-side,rgba(70,20,45,.26),rgba(70,20,45,0));pointer-events:none}
+.b3-cam{position:absolute;left:50%;top:57%;width:0;height:0;perspective:calc(var(--bw)*3.2)}
+.b3-body{position:absolute;left:calc(var(--bw)*-.5);top:calc(var(--bh)*-.5);width:var(--bw);height:var(--bh);transform-style:preserve-3d;transform:rotateX(var(--pitch)) rotateZ(var(--yaw))}
+.b3-body>i,.b3-body>div{position:absolute;display:block}
+.b3-mat{inset:calc(var(--bw)*-.2) calc(var(--bw)*-.12) calc(var(--bw)*-.17);border-radius:calc(var(--bw)*.04);transform:translateZ(-2px);background:repeating-conic-gradient(#FFF3F8 0 25%,#FFD3E5 0 50%) 0 0/calc(var(--bw)*.1) calc(var(--bw)*.1);box-shadow:inset 0 0 0 calc(var(--bw)*.012) #fff,0 0 0 2px rgba(179,24,108,.3)}
+.b3-floor{inset:calc(var(--t)*-1);background:#FFF6E4;border-radius:calc(var(--bw)*.02)}
+.bento3 .lb-in{inset:0;background:none;border-radius:0;padding:calc(var(--bw)*.018);gap:calc(var(--bw)*.028);display:grid;grid-template-columns:repeat(3,1fr)}
+.bento3 .pslot{aspect-ratio:auto;border-radius:calc(var(--bw)*.025);border-width:2px}
+.bento3 .pslot .n{font-size:calc(var(--bw)*.06);right:8%;bottom:4%}
+/* 裝了食物的那一格：底下一張有摺邊的紙杯 */
+.bento3 .pslot.filled{border:2px solid #D9972F;border-radius:50%;margin:5%;background:repeating-conic-gradient(#FFFDF6 0 7.5deg,#FFE3A6 7.5deg 15deg);box-shadow:inset 0 0 0 calc(var(--bw)*.03) rgba(255,255,255,.75)}
+.bento3 .pslot.india .tag,.bento3 .pslot.india .q{display:none}
+.b3-wall{background:linear-gradient(180deg,#FF93C0,#F0569F)}
+.b3-wall.n,.b3-wall.s{left:calc(var(--t)*-1);width:calc(100% + var(--t)*2);height:var(--wh);transform-origin:50% 0;transform:rotateX(90deg)}
+.b3-wall.n{top:calc(var(--t)*-1);background:linear-gradient(180deg,#E0458F,#C22778)}
+.b3-wall.s{top:calc(100% + var(--t))}
+.b3-wall.s::after{content:"";position:absolute;left:38%;right:38%;top:28%;height:30%;border-radius:999px;background:#FFF3F8;box-shadow:0 0 0 2px #C22778}
+.b3-wall.w,.b3-wall.e{top:calc(var(--t)*-1);height:calc(100% + var(--t)*2);width:var(--wh);transform-origin:0 50%;transform:rotateY(-90deg);background:linear-gradient(90deg,#F772AE,#D43B8A)}
+.b3-wall.w{left:calc(var(--t)*-1)}.b3-wall.e{left:calc(100% + var(--t))}
+.b3-div{top:0;height:100%;width:calc(var(--wh)*.55);transform-origin:0 50%;transform:rotateY(-90deg);background:linear-gradient(90deg,#FFF3F8,#FFC9DF);box-shadow:0 0 0 1px rgba(194,39,120,.4)}
+.b3-div.d1{left:33.333%}.b3-div.d2{left:66.667%}
+.b3-rim{inset:calc(var(--t)*-1.7);border:calc(var(--t)*1.5) solid #FFF3F8;border-radius:calc(var(--bw)*.035);transform:translateZ(var(--wh));box-shadow:0 0 0 1.5px #C22778}
+.b3-clip{top:33%;height:34%;width:calc(var(--wh)*1.3);transform-origin:0 50%;transform:rotateY(-90deg);background:linear-gradient(90deg,#9BE1FA,#4FB6E3);border:2px solid #1E7FA8;border-radius:calc(var(--bw)*.012)}
+.b3-clip.w{left:calc(var(--t)*-1 - 3px)}.b3-clip.e{left:calc(100% + var(--t) + 3px)}
+/* 蓋子：靠在後面，往後掀開 */
+.b3-lid{left:calc(var(--t)*-1.7);right:calc(var(--t)*-1.7);top:calc(var(--bh)*-1 - var(--t)*2.7);height:calc(var(--bh) + var(--t)*1.7);transform-origin:50% 100%;transform:translateZ(var(--wh)) rotateX(-50deg);transform-style:preserve-3d;pointer-events:none}
+.b3-lid i{position:absolute;inset:0;border-radius:calc(var(--bw)*.035);-webkit-backface-visibility:hidden;backface-visibility:hidden;display:grid;place-items:center}
+.b3-lid .lf{background:linear-gradient(180deg,#FFE0EE,#FFBBD8);box-shadow:inset 0 0 0 calc(var(--t)*1.3) #FF93C0,inset 0 0 0 calc(var(--t)*1.3 + 2px) rgba(194,39,120,.45)}
+.b3-lid .lf::after{content:"";width:42%;height:34%;border-radius:calc(var(--bw)*.03);background:linear-gradient(135deg,rgba(255,255,255,.85),rgba(255,255,255,.25));box-shadow:0 0 0 2px rgba(194,39,120,.25)}
+.b3-lid .lb{transform:rotateY(180deg);background:linear-gradient(180deg,#F772AE,#E0458F);box-shadow:inset 0 0 0 calc(var(--t)*.9) #FFC233;color:#fff;font:800 calc(var(--bw)*.075)/1 var(--display);font-style:normal;text-shadow:0 2px 0 #B3186C}
+/* 筷子 */
+.b3-stick{left:10%;width:80%;height:calc(var(--bw)*.016);top:calc(100% + var(--bw)*.075);border-radius:999px;background:linear-gradient(90deg,#7A4A1E,#C98B4A 68%,#F6E0AE);transform:translateZ(1px) rotate(-1.5deg);box-shadow:0 2px 0 rgba(70,20,45,.2)}
+.b3-stick.b{top:calc(100% + var(--bw)*.108);transform:translateZ(1px) rotate(1.2deg)}
+/* 站在格子裡的食物：跟著盒子轉的反方向轉回來，所以永遠面向你 */
+.b3-seat{left:var(--sx);top:56%;width:0;height:0;transform-style:preserve-3d;transform:translateZ(2px) rotateZ(calc(var(--yaw)*-1)) rotateX(-90deg);pointer-events:none}
+.b3-sprite{position:absolute;left:calc(var(--ss)*-.5);bottom:0;width:var(--ss);height:var(--ss);transform-origin:50% 100%;display:grid;place-items:end center}
+.b3-sprite .ico{width:100%;aspect-ratio:1}.b3-sprite .ico svg,.b3-sprite .ico img{width:100%;height:100%;display:block;object-fit:contain}
+.b3-sprite .emo{font-size:calc(var(--ss)*.74);line-height:1.15}
+.b3-sprite.land{animation:b3-land .55s cubic-bezier(.3,1.4,.5,1)}
+.b3-sprite.cheer{animation:b3-cheer .6s cubic-bezier(.3,1.5,.5,1) calc(var(--k,0)*.12s) 3}
+@keyframes b3-land{0%{transform:translateY(-90%) scale(.9,1.1);opacity:0}45%{transform:translateY(0) scale(1.2,.7);opacity:1}70%{transform:scale(.93,1.08)}100%{transform:scale(1)}}
+@keyframes b3-cheer{0%,100%{transform:translateY(0)}45%{transform:translateY(-32%) scale(.94,1.08)}}
+.b3-sprite.sign{align-content:end;justify-items:center;gap:calc(var(--ss)*.02)}
+.b3-sprite.sign .tag{font:800 calc(var(--ss)*.17)/1.5 var(--body);letter-spacing:.06em;background:var(--egg);color:#24190A;border-radius:999px;padding:0 calc(var(--ss)*.1);border:2px solid #24190A}
+.b3-sprite.sign b{font:800 calc(var(--ss)*.62)/1 var(--display);color:#B3560B;text-shadow:0 2px 0 #fff;animation:b3-q 1.4s ease-in-out infinite}
+@keyframes b3-q{50%{transform:translateY(-8%) rotate(6deg)}}
+.b3-turn{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:flex;align-items:center;gap:6px;white-space:nowrap;z-index:3}
+.b3-turn button{font:800 15px/1 var(--display);cursor:pointer;border:2.5px solid #24190A;background:#fff;color:#24190A;border-radius:999px;min-height:36px;padding:4px 14px;box-shadow:0 3px 0 #24190A}
+.b3-turn button:active{transform:translateY(2px);box-shadow:0 1px 0 #24190A}
+.b3-turn .arr{width:40px;padding:0;font-size:22px}.b3-turn b{color:#B3186C;margin-right:4px}
+@media (prefers-reduced-motion:reduce){.b3-sprite.land,.b3-sprite.cheer,.b3-sprite.sign b{animation:none}}
+
 .pslot.india .tag{position:absolute;top:8%;left:50%;transform:translateX(-50%);font:800 11px/1.6 var(--body);letter-spacing:.06em;background:var(--egg);color:#24190A;border-radius:999px;padding:0 8px}
 .pslot.india .q{font:800 clamp(30px,6vw,64px) var(--display);color:#b3560b;line-height:1;margin-top:14%}
 #pm-msg.shake{animation:shake .4s}
@@ -2252,7 +2310,7 @@ body.fit .pm-pick{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr)
 body.fit .pm-pick>.vhead{grid-column:1/-1;grid-row:1}
 body.fit .pm-pick>.pm-team{grid-column:1;grid-row:2;font-size:14px;gap:6px 10px}
 body.fit .pm-pick .seg button{min-height:40px;padding:4px 16px}
-body.fit .pm-pick>.lunchbox{grid-column:1;grid-row:3;width:min(100%,calc((var(--fh) - 330px)*2.7),560px);margin-top:12px}
+body.fit .pm-pick>.lunchbox{grid-column:1;grid-row:3;width:min(100%,calc((var(--fh) - 268px)*1.5),560px);margin-top:4px}
 body.fit .pm-pick>#pm-msg{grid-column:1;grid-row:4;font-size:19px;line-height:1.35}
 body.fit .pm-pick>.pm-nextrow{grid-column:1;grid-row:6}
 body.fit .pm-pick>#pm-why{grid-column:1;grid-row:7;font-size:14px;line-height:1.4;min-height:2.8em}
@@ -2273,7 +2331,7 @@ body.fit .pm-form .pm-many .ico{width:clamp(44px,calc(var(--fh)*.1),80px)}
 body.fit .pm-menu{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;column-gap:16px;row-gap:8px;align-items:stretch}
 body.fit .pm-menu>.vhead{grid-column:1/-1}
 body.fit .pm-menu>.pm-ours{grid-column:1;grid-row:2;justify-content:center}
-body.fit .pm-menu>.pm-ours .lunchbox{width:min(100%,calc((var(--fh) - 330px)*2.5),460px)}
+body.fit .pm-menu>.pm-ours .lunchbox{width:min(100%,calc((var(--fh) - 330px)*1.45),460px)}
 body.fit .pm-menu>.pm-nextstep{grid-column:2;grid-row:2;justify-content:center}
 body.fit .pm-menu>.pm-nextstep h2{font-size:22px}
 body.fit .pm-menu>.pm-foot{grid-column:1/-1;grid-row:3}
@@ -3889,6 +3947,32 @@ function pack(){
    The finished menu stays on screen for the group-to-group sharing. */
 const INDIA=['naan','curry','samosa'];
 const fromIndia=w=>INDIA.includes((w.en||'').trim().toLowerCase());
+/* Party Menu 的立體便當盒：拖著轉（左右＝轉、上下＝俯視的角度），放開會再滑一下；沒有人碰的時候慢慢左右擺。
+   畫面每選一樣食物就重畫一次，所以角度記在 B3（不跟著畫面消失）。自動測試底下不自己擺（和首頁的派對桌一樣，要測設 window.LBL_AUTOSPIN=true）。 */
+const B3={yaw:-16,pitch:56,yv:0,mode:'idle',t:0,raf:0,last:0,anim:null,pid:null,x:0,y:0,tm:0,n:0};
+function b3Init(){
+  const el=$('.bento3');if(!el)return;
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const paint=()=>{el.style.setProperty('--yaw',B3.yaw.toFixed(2)+'deg');el.style.setProperty('--pitch',B3.pitch.toFixed(2)+'deg');};
+  const size=()=>{const w=el.clientWidth;if(w)el.style.setProperty('--bw',(w*.64).toFixed(1)+'px');};
+  const sway=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.hidden&&(window.LBL_AUTOSPIN===true||(window.LBL_AUTOSPIN!==false&&!navigator.webdriver));
+  size();paint();
+  if(window.ResizeObserver){const ro=new ResizeObserver(()=>{if(el.isConnected)size();else ro.disconnect();});ro.observe(el);}
+  function frame(now){B3.raf=0;if(!el.isConnected)return;const dt=Math.min(.05,(now-B3.last)/1000);B3.last=now;B3.t+=dt;
+    if(B3.mode==='anim'&&B3.anim){const pr=Math.min(1,(now-B3.anim.t0)/B3.anim.ms);B3.yaw=B3.anim.from+(B3.anim.to-B3.anim.from)*(1-Math.pow(1-pr,3));if(pr>=1){B3.anim=null;B3.mode='idle';}}
+    else if(B3.mode==='coast'){B3.yaw+=B3.yv*dt;B3.yv*=Math.exp(-dt*1.6);if(Math.abs(B3.yv)<8){B3.mode='idle';B3.yv=0;}}
+    else if(B3.mode==='idle'){if(!sway()){paint();return;}B3.yaw+=Math.cos(B3.t*.7)*5*dt;B3.pitch+=(56-B3.pitch)*Math.min(1,dt*2);}
+    paint();if(B3.mode!=='drag')kick();}
+  function kick(){if(!B3.raf){B3.last=performance.now();B3.raf=requestAnimationFrame(frame);}}
+  el.addEventListener('pointerdown',e=>{if(e.target.closest('.b3-turn')||(e.button!=null&&e.button>0))return;B3.pid=e.pointerId;B3.x=e.clientX;B3.y=e.clientY;B3.tm=performance.now();B3.mode='drag';B3.anim=null;B3.yv=0;el.classList.add('grab');try{el.setPointerCapture(e.pointerId);}catch(_){}});
+  el.addEventListener('pointermove',e=>{if(B3.mode!=='drag'||e.pointerId!==B3.pid)return;const now=performance.now(),dt=Math.max(1,now-B3.tm)/1000,dx=e.clientX-B3.x,dy=e.clientY-B3.y;B3.x=e.clientX;B3.y=e.clientY;B3.tm=now;
+    const d=-dx*.6;B3.yaw+=d;B3.yv=B3.yv*.5+(d/dt)*.5;B3.pitch=clamp(B3.pitch-dy*.2,34,72);paint();});
+  const up=e=>{if(B3.pid==null||(e.pointerId!=null&&e.pointerId!==B3.pid))return;try{el.releasePointerCapture(B3.pid);}catch(_){}B3.pid=null;el.classList.remove('grab');if(B3.mode==='drag'){B3.yv=clamp(B3.yv,-900,900);B3.mode=Math.abs(B3.yv)>30?'coast':'idle';kick();}};
+  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+  el.querySelectorAll('.b3-turn button').forEach(b=>b.onclick=()=>{const d=+b.dataset.d;B3.anim={from:B3.yaw,to:B3.yaw+d,t0:performance.now(),ms:d===360?2000:600};B3.mode='anim';kick();});
+  if(B3.mode==='drag'){B3.mode='idle';B3.pid=null;}
+  cancelAnimationFrame(B3.raf);B3.raf=0;kick();
+}
 function party(){
   const ws=words();
   if(ws.length<3){app.innerHTML=`<div class="view">${head('Party Menu 派對菜單','')}<p class="note">至少要有 3 個單字。請到 <a href="#words">單字設定</a> 加字。</p></div>`;return;}
@@ -3896,8 +3980,21 @@ function party(){
   const sentence=w=>`I want some ${form(w)}.`;
   let chosen=[];
   /* 115.12.26 管理者：「不要三個可以點，如果沒有點到印度食物，就一個空白的強迫點」——還沒選到印度食物時，最後一格留給印度食物 */
-  const plate=()=>{const hold=needIndia&&!chosen.some(fromIndia);
-    return `<div class="lunchbox"><div class="lb-in">${[0,1,2].map(i=>`<div class="pslot ${chosen[i]?'filled':''}${!chosen[i]&&hold&&i===2?' india':''}">${chosen[i]?pic(chosen[i],'slot'):(hold&&i===2?'<span class="tag">INDIA</span><span class="q" aria-hidden="true">?</span>':`<span class="n">${i+1}</span>`)}</div>`).join('')}</div></div>`;};
+  const plate=(mode)=>{const hold=needIndia&&!chosen.some(fromIndia);const landI=mode!=='menu'&&chosen.length>B3.n?chosen.length-1:-1;B3.n=chosen.length;
+    const sx=i=>((i*2+1)/6*100).toFixed(2)+'%';
+    return `<div class="lunchbox bento3" role="group" aria-label="便當盒，三格：${[0,1,2].map(i=>chosen[i]?esc(chosen[i].en):(hold&&i===2?'留給印度食物':'空的')).join('、')}。可以拖著轉。">
+      <div class="b3-shadow"></div>
+      <div class="b3-cam"><div class="b3-body">
+        <i class="b3-mat"></i><i class="b3-floor"></i>
+        <div class="lb-in">${[0,1,2].map(i=>`<div class="pslot ${chosen[i]?'filled':''}${!chosen[i]&&hold&&i===2?' india':''}">${chosen[i]||(hold&&i===2)?'':`<span class="n">${i+1}</span>`}</div>`).join('')}</div>
+        <i class="b3-wall n"></i><i class="b3-wall s"></i><i class="b3-wall w"></i><i class="b3-wall e"></i>
+        <i class="b3-div d1"></i><i class="b3-div d2"></i><i class="b3-rim"></i><i class="b3-clip w"></i><i class="b3-clip e"></i>
+        <div class="b3-lid"><i class="lf"></i><i class="lb">Party Menu</i></div>
+        <i class="b3-stick a"></i><i class="b3-stick b"></i>
+        ${[0,1,2].map(i=>chosen[i]?`<div class="b3-seat" style="--sx:${sx(i)}"><div class="b3-sprite${i===landI?' land':''}${mode==='menu'?' cheer':''}" style="--k:${i}">${pic(chosen[i],'slot')}</div></div>`:(hold&&i===2?`<div class="b3-seat" style="--sx:${sx(i)}"><div class="b3-sprite sign"><span class="tag">INDIA</span><b aria-hidden="true">?</b></div></div>`:'')).join('')}
+      </div></div>
+      <div class="b3-turn"><button type="button" class="arr" data-d="-90" aria-label="便當盒向左轉">‹</button><button type="button" data-d="360"><b>360°</b>轉一圈</button><button type="button" class="arr" data-d="90" aria-label="便當盒向右轉">›</button></div>
+    </div>`;};
   const LOCK='最後一格留給印度食物。請選有 INDIA 標籤的。';
   const pickView=()=>{
     clearView();
@@ -3918,14 +4015,14 @@ function party(){
       if(chosen.length>=3){nudge('已經 3 種了。先點掉一種，再換別的。');return;}
       if(lock&&!fromIndia(w)){nudge(LOCK);return;}
       chosen=[...chosen,w];stopVoice();say(w.en);pickView();});
-    $('#pm-next').onclick=()=>menuView(true);
+    $('#pm-next').onclick=()=>menuView(true);b3Init();
   };
   const menuView=isNew=>{
     clearView();stopVoice();
     if(isNew){S.party={foods:chosen.map(w=>w.en),at:Date.now()};S.scores.partyTotal=chosen.length;delete S.scores.partyFirst;save();sfx.win();confetti();stamp('party');
       chosen.forEach((w,i)=>later(()=>{if($('.pm-menu'))say(sentence(w));},700+i*2500));}
     app.innerHTML=`<div class="view pm-menu">${head('🎉 My Party Menu','這是我要帶去 Ankita 排燈節派對的食物。點一句，聽一次，跟著說。')}
-    <div class="panel center pm-ours">${plate()}
+    <div class="panel center pm-ours">${plate('menu')}
       <div class="menu-list">${chosen.map((w,i)=>`<button class="menu-item" data-say="${esc(sentence(w))}"><span class="pm-no">${i+1}</span>${pic(w,'chip')}<span>${esc(sentence(w))}</span><span style="margin-left:auto">🔊</span></button>`).join('')}</div>
     </div>
     <section class="panel pm-nextstep"><h2>下一步：錄音站</h2>
@@ -3934,7 +4031,7 @@ function party(){
     <div class="row center pm-foot"><button class="btn" id="pm-again">重新選一次</button><a class="btn" href="#home" style="text-decoration:none;display:inline-flex;align-items:center">回首頁</a></div>
     </div>`;
     $$('[data-say]').forEach(b=>b.onclick=()=>say(b.dataset.say));
-    $('#pm-again').onclick=()=>{chosen=[];pickView();};
+    $('#pm-again').onclick=()=>{chosen=[];pickView();};b3Init();
   };
   /* a finished menu survives a reload or a sleeping iPad, but only for 30 minutes: one left over from a practice lesson or from testing must not let a student skip the task */
   const fresh=S.party&&Date.now()-(+S.party.at||0)<30*60*1000;

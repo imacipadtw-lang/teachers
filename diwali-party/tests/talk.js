@@ -33,7 +33,7 @@ const bad = []; const ok = (c, m) => { if (!c) bad.push(m); };
   await p.goto(B + 'talk.html'); await p.waitForTimeout(700);
   ok(await p.evaluate(() => document.body.classList.contains('notes')), '手機直接開要是講稿');
   ok(await p.evaluate(() => document.querySelectorAll('#nlist section').length) === 12, '講稿要有 12 頁');
-  ok(/\d+ 分/.test(await p.textContent('#ntotal')), '講稿要估時間'); const tt = await p.textContent('#ntotal'); console.log('講稿大約', tt); ok(+(/(\d+) 分/.exec(tt) || [0, 99])[1] <= 7, '說課只有 10 分鐘：講稿 8 分鐘內（另外示範短片約 1 分鐘、留 1 分鐘彈性）：' + tt);
+  ok(/\d+ 分/.test(await p.textContent('#ntotal')), '講稿要估時間'); const tt = await p.textContent('#ntotal'); console.log('講稿大約', tt); ok(+(/(\d+) 分/.exec(tt) || [0, 99])[1] <= 7, '說課只有 10 分鐘：講稿 8 分鐘內（另外示範短片約 1 分 15 秒，合計 10 分鐘內）：' + tt);
   ok(await p.evaluate(() => { const b = document.querySelector('#brand img'); return !b || getComputedStyle(document.querySelector('#brand')).display === 'none'; }), '講稿頁不用校徽');
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '講稿不可以左右捲');
   if (errs.length) bad.push('頁面錯誤：' + errs.slice(0, 3).join(' | '));

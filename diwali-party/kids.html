@@ -31,6 +31,14 @@ a.go:active{transform:translateY(6px);box-shadow:0 2px 0 var(--ol)}
 .sc.new{animation:scPop .7s cubic-bezier(.3,1.7,.5,1)}
 @keyframes scPop{0%{transform:rotate(3deg) scale(.3)}100%{transform:rotate(3deg) scale(1)}}
 a.go.done i{background:#D9FBE0}
+/* 2 號下面那一條：Wordwall 做完，老師說「再練一次」就按（115.12.27 管理者：要擺在 Wordwall 結束之後，學生一按就能練） */
+.go2{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:clamp(5px,1vh,9px);min-height:0}
+.again{display:flex;align-items:center;justify-content:center;gap:.35em;flex-wrap:wrap;min-height:0;padding:.28em .8em .2em;border-radius:999px;border:4px solid var(--ol);box-shadow:0 5px 0 var(--ol);background:#FFE27A;color:var(--ol);text-decoration:none;font:800 clamp(15px,2.9vmin,27px)/1.1 var(--f)}
+.again:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ol)}.again b{font-weight:800;color:#B0126B}
+.again em{font:900 clamp(11px,1.9vmin,16px)/1.2 "Noto Sans TC",system-ui,sans-serif;font-style:normal;background:#fff;border:2px solid var(--ol);border-radius:999px;padding:.1em .6em}.again em.ok{background:#E3FFE9;color:#0B5A2E}.again em[hidden]{display:none}
+/* 2 號那一格比較矮：成績只留一行；手機更窄，再收一點 */
+.go2 .sc small{display:none}.go2 .sc{font-size:clamp(13px,2.3vmin,21px);top:clamp(3px,.6vh,8px);transform:rotate(2deg)}
+@media (max-width:560px){.again{font-size:15px;padding:.3em .5em .22em}.again .pre{display:none}.go2 a.go span{display:none}.go2 a.go i{width:40px;height:40px;font-size:26px;border-width:4px}.go2 a.go b{font-size:22px}.self3 .st{font-size:16px}.self3 .st small{font-size:13px;padding:.2em .6em}.self3 .st small .last{display:none}}
 @media (prefers-reduced-motion:reduce){.sc.new{animation:none}}
 /* 窄的螢幕（手機）：格子小，成績只寫一行、字小一點，不可以蓋到號碼；右上角的進度小牌子下面留位置給標題 */
 @media (max-width:560px){.sc{font-size:14px;padding:.2em .55em .12em;border-width:3px;box-shadow:0 3px 0 var(--ol);max-width:calc(100% - clamp(54px,11vmin,96px) - 34px);overflow:hidden;text-overflow:ellipsis}.sc small{display:none}main>.hd{padding-top:40px}}
@@ -41,7 +49,11 @@ a.go span{display:block;margin-top:4px;font:900 clamp(15px,2.5vmin,23px)/1.3 "No
 /* 三色鈕自評：綠＝我會說了、黃＝有點會、紅＝還需要幫忙（115.12.26 管理者：「讓他們自己按下平板，懂不懂的三顏色按鈕」）。它是第六格。 */
 .self3{display:grid;grid-template-columns:1fr;grid-auto-rows:minmax(0,1fr);gap:clamp(5px,1vh,10px);min-height:0;padding:clamp(8px,1.4vmin,14px);border-radius:clamp(22px,3.4vmin,34px);background:rgba(255,255,255,.85);border:5px solid var(--ol);box-shadow:0 8px 0 var(--ol)}
 .self3 .st{font:800 clamp(17px,3vmin,28px)/1.1 var(--f);color:#4B1FA6;align-self:center}
-.self3 .st small{display:inline-block;margin-left:.6em;font:900 clamp(12px,1.9vmin,16px)/1.2 "Noto Sans TC",system-ui,sans-serif;color:var(--mut)}
+/* 115.12.27 管理者：「這個要用紅色特別強調，要下課前才按，課程結束最後才按」 */
+.self3{border-color:#C81E1E;box-shadow:0 8px 0 #7A0F0F}
+.self3 .st{display:flex;flex-wrap:wrap;align-items:center;gap:.15em .5em}
+.self3 .st small{display:inline-block;font:900 clamp(14px,2.5vmin,23px)/1.2 "Noto Sans TC",system-ui,sans-serif;color:#fff;background:#C81E1E;border-radius:999px;padding:.22em .8em;box-shadow:0 3px 0 #7A0F0F}
+.self3 .st small.done{background:#1F7A45;box-shadow:0 3px 0 #0E4526}
 .self3 button{min-height:0;border-radius:999px;border:4px solid var(--ol);box-shadow:0 4px 0 var(--ol);font:800 clamp(16px,2.9vmin,28px)/1.05 var(--f);cursor:pointer;padding:2px 8px}
 .self3 button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ol)}
 .self3 .sg{background:#1F7A45;color:#fff}.self3 .sy{background:#F6C445;color:#2A2100}.self3 .sr{background:#C0392B;color:#fff}
@@ -60,11 +72,12 @@ a.go span{display:block;margin-top:4px;font:900 clamp(15px,2.5vmin,23px)/1.3 "No
 <p class="tip">老師說<b>幾號</b>，就按<b>幾號</b>。做完按左上角的 <b>🏠 HOME</b> 回到這一頁。</p></div>
 <div class="gos">
 <a class="go w1" id="g1" href="../lunch-box-lab/book.html"><i>1</i><div><b>繪本</b><span>AI 共學：聽故事，跟著 AI 一起唸</span></div><em class="sc" id="sc1" hidden></em></a>
-<a class="go w2" id="g2" href="https://wordwall.net/play/125078/397/255?wwmethod=link" rel="noopener"><i>2</i><div><b>Wordwall</b><span>學生自學：把英文字和中文配對</span></div><em class="sc" id="sc2" hidden></em></a>
+<div class="go2"><a class="go w2" id="g2" href="https://wordwall.net/play/125078/397/255?wwmethod=link" rel="noopener"><i>2</i><div><b>Wordwall</b><span>學生自學：把英文字和中文配對</span></div><em class="sc" id="sc2" hidden></em></a>
+<a class="again" id="g2b" href="boost.html#s">🎈 <span class="pre">做完 Wordwall：</span><b>再練一次</b><em id="sc2b" hidden></em></a></div>
 <a class="go w3" id="g3" href="song.html"><i>3</i><div><b>聽歌按答案</b><span>看影片，按你聽到的字</span></div><em class="sc" id="sc3" hidden></em></a>
 <a class="go w4" id="g4" href="../lunch-box-lab/index.html#party"><i>4</i><div><b>Party Menu</b><span>AI 互學：選三樣，說給 AI 聽</span></div><em class="sc" id="sc4" hidden></em></a>
 <a class="go w5" id="g5" href="../lunch-box-lab/index.html#spin"><i>5</i><div><b>轉一轉</b><span>做完再玩：每個字都「有點熟」就過關</span></div><em class="sc" id="sc5" hidden></em></a>
-<div class="self3" role="group" aria-label="我學會了嗎"><span class="st">我學會了嗎？<small id="selfmsg" role="status">下課前按一個顏色</small></span>
+<div class="self3" role="group" aria-label="我學會了嗎"><span class="st">我學會了嗎？<small id="selfmsg" role="status">⏰ 下課前才按！<span class="last">最後一步</span></small></span>
 <button type="button" class="sg" data-s="✔" aria-pressed="false">我會說了</button><button type="button" class="sy" data-s="△" aria-pressed="false">有點會</button><button type="button" class="sr" data-s="?" aria-pressed="false">還需要幫忙</button></div>
 </div>
 </main>
@@ -73,7 +86,7 @@ a.go span{display:block;margin-top:4px;font:900 clamp(15px,2.5vmin,23px)/1.3 "No
   /* 三色鈕：寫進這台 iPad 的 Lunch Box Lab 紀錄（self），老師的收成果頁看得到；其他紀錄不動 */
   var K='lunchboxlab.v1',bs=[].slice.call(document.querySelectorAll('.self3 button')),msg=document.getElementById('selfmsg');
   function cur(){try{return (JSON.parse(localStorage.getItem(K)||'{}')||{}).self||'';}catch(e){return '';}}
-  function paint(){var v=cur();bs.forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.s===v));});if(v)msg.textContent='老師收到了，謝謝你！';}
+  function paint(){var v=cur();bs.forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.s===v));});if(v){msg.textContent='老師收到了，謝謝你！';msg.classList.add('done');}}
   bs.forEach(function(b){b.onclick=function(){try{var s=JSON.parse(localStorage.getItem(K)||'{}');if(!s||typeof s!=='object'||Array.isArray(s))s={};s.self=b.dataset.s;localStorage.setItem(K,JSON.stringify(s));}catch(e){}paint();try{if(window.LBLHandin&&LBLHandin.soon)LBLHandin.soon();}catch(e){}};});
   paint();
 })();
@@ -117,6 +130,10 @@ try{sessionStorage.setItem('dp.home','kids');}catch(e){}
       if(key===last[i])continue;var first=!(i in last);last[i]=key;e.hidden=!v;c.classList.toggle('done',!!(v&&v[0]==='ok'));if(!v){e.textContent='';c.removeAttribute('aria-describedby');continue;}
       e.className='sc'+(v[0]?' '+v[0]:'')+(first?'':' new');e.textContent='';var b=document.createElement('span');b.textContent=v[1];var sm=document.createElement('small');sm.textContent=v[2];e.appendChild(b);e.appendChild(sm);c.setAttribute('aria-describedby','sc'+i);}
   }
+  /* 2 號下面「再練一次」的結果：這台 iPad 三小時內練過才標 */
+  function paintBoost(){var e=document.getElementById('sc2b');if(!e)return;var o=null;try{o=JSON.parse(localStorage.getItem('dp.boost.v1')||'null');}catch(x){}
+    if(!o||!o.at||Date.now()-o.at>3*3600000){e.hidden=true;return;}e.hidden=false;e.className=o.done?'ok':'';e.textContent=o.done?'✓ 都熟悉了':'還要練 '+((o.left||[]).length)+' 個字';}
+  var paint0=paint;paint=function(){paint0();paintBoost();};
   paint();addEventListener('pageshow',paint);addEventListener('focus',paint);addEventListener('storage',paint);addEventListener('tc-home',paint);document.addEventListener('visibilitychange',paint);setInterval(paint,2500);
   window.KidsScores=paint;
 })();
