@@ -86,19 +86,20 @@
 </style>
 <style>
 /* Class deck for the co-teacher's 20 minutes. One 1920x1080 stage scaled to the screen.
-   Look: Diwali night + pop "sticker" shapes; the mascot Boxy and the clay food characters come from Lunch Box Lab. */
-:root{color-scheme:dark;--night:#17114A;--night2:#2A1E7A;--deep:#0C0828;--ink:#FFF7E6;--mut:#CFC8F2;--gold:#FFC531;--saf:#FF8A1F;--pink:#FF4FA3;--teal:#27E0C7;--ol:#24190A;
+   Look (115.12.26, bright): a sunny festival morning — warm paper, big colour blobs, pop "sticker" shapes with thick outlines;
+   the mascot Boxy and the food characters come from Lunch Box Lab. */
+:root{color-scheme:light;--night:#4B1FA6;--night2:#6B3FE0;--deep:#FFF3C9;--ink:#24190A;--mut:#5B4A7A;--gold:#FFC531;--saf:#FF8A1F;--pink:#FF4FA3;--teal:#27E0C7;--ol:#24190A;
  --f:"Baloo 2","Noto Sans TC",system-ui,-apple-system,"Segoe UI",sans-serif;--z:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;background:var(--deep);overflow:hidden;color:var(--ink);font-family:var(--f);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer}
 #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;overflow:hidden;
- background:radial-gradient(1100px 760px at 80% 8%,#4A34B8 0,transparent 62%),radial-gradient(900px 700px at 4% 104%,#7A1F7A 0,transparent 60%),linear-gradient(160deg,var(--night2),var(--night) 55%,var(--deep))}
+ background:radial-gradient(980px 700px at 88% 2%,#FFE35C 0,transparent 62%),radial-gradient(900px 680px at 0% 104%,#7FE9DA 0,transparent 60%),radial-gradient(760px 600px at 102% 104%,#FFA9D2 0,transparent 60%),radial-gradient(620px 460px at 30% -8%,#C9B6FF 0,transparent 62%),linear-gradient(160deg,#FFF6D6,#FFE6F0 52%,#E3F6FF)}
 #sky{position:absolute;inset:0;pointer-events:none}
-.halftone{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle,rgba(255,255,255,.16) 3px,transparent 3.6px);background-size:26px 26px;
+.halftone{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle,rgba(255,138,31,.26) 3px,transparent 3.6px);background-size:26px 26px;
  -webkit-mask-image:linear-gradient(115deg,#000 0,transparent 30%,transparent 72%,#000 100%);mask-image:linear-gradient(115deg,#000 0,transparent 30%,transparent 72%,#000 100%);animation:drift 40s linear infinite}
 @keyframes drift{to{background-position:260px 130px}}
-#rangoli{position:absolute;right:-250px;top:-270px;width:940px;height:940px;opacity:.3;pointer-events:none;animation:spin 150s linear infinite}
+#rangoli{position:absolute;right:-250px;top:-270px;width:940px;height:940px;opacity:.5;pointer-events:none;animation:spin 150s linear infinite}
 #rangoli svg{width:100%;height:100%;display:block}
 @keyframes spin{to{transform:rotate(360deg)}}
 
@@ -367,11 +368,11 @@ a.ext{display:block;text-align:center;text-decoration:none}
 #labbar button,#labbar a{height:48px;display:inline-flex;align-items:center;border-radius:999px;border:3px solid var(--ol);padding:3px 22px 0;font:800 20px/1 var(--z);text-decoration:none}
 #lab-back{background:#fff;color:var(--ol)}
 #lab-next{background:var(--gold);color:var(--ol);margin-left:auto;font-size:22px;padding-inline:30px}
-#lab-new{background:transparent;color:var(--mut);border-color:rgba(255,255,255,.3);font-weight:700;font-size:15px}
+#lab-new{background:transparent;color:#E6DEFF;border-color:rgba(255,255,255,.4);font-weight:700;font-size:15px}
 #lab-name{font:800 24px/1 var(--f);margin:2px 6px 0}
 #lab-t,#lab-clock{height:44px;display:inline-flex;align-items:center;border-radius:999px;padding:3px 16px 0;font-variant-numeric:tabular-nums;background:rgba(255,255,255,.12)}
 #lab-t.low{background:var(--pink)}
-#lab-clock{color:var(--mut);font-size:16px}
+#lab-clock{color:#E6DEFF;font-size:16px}
 #lab-msg{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:min(520px,90vw);background:#fff;color:var(--ol);border:4px solid var(--ol);border-radius:22px;box-shadow:0 8px 0 var(--ol);padding:22px 24px;text-align:center;font:700 18px/1.6 var(--z)}
 #lab-msg p{margin:0 0 14px}
 #lab-msg button,#lab-msg a{display:inline-flex;align-items:center;height:48px;margin:0 4px;border-radius:999px;border:3px solid var(--ol);padding:0 22px;font:900 17px/1 var(--z);text-decoration:none;color:var(--ol);background:#fff}
@@ -384,6 +385,39 @@ a.ext{display:block;text-align:center;text-decoration:none}
 #help h2{margin:0 0 8px;font:900 22px/1.3 var(--z)}#help li{margin:2px 0}#help kbd{font:700 14px ui-monospace,Menlo,monospace;border:2px solid var(--ol);border-radius:6px;padding:0 6px;margin-right:4px}
 #help button{margin-top:10px;height:44px;border-radius:999px;border:3px solid var(--ol);background:var(--gold);padding:0 26px;font:900 16px var(--z)}
 
+
+/* ---------- 明亮版（115.12.26）：亮底上的字、清單、計時器、底下那一排 ---------- */
+.line{color:var(--ink)}.line .em{color:#D81B7A}
+.eyebrow{color:#7A2BD6}
+.how li{background:#fff;border:5px solid var(--ol);box-shadow:0 8px 0 var(--ol);color:var(--ol)}
+.how li:nth-child(1) i{background:#FF8AC0}.how li:nth-child(2) i{background:#5FE6D2}.how li:nth-child(3) i{background:#B9A2FF}
+.how li.tip{background:#FFE27A}.how li.tip i{background:#fff}
+.how .zh{color:var(--mut)}
+#timer .bg{fill:#fff;stroke:rgba(36,25,10,.16)}#timer .fg{stroke:var(--saf)}#timer b{color:var(--ol)}#timer small{color:var(--mut)}
+#rail{background:linear-gradient(transparent,rgba(255,255,255,.9) 46%)}
+.lamp{border:3px solid rgba(36,25,10,.28);background:rgba(255,255,255,.78);color:var(--mut)}
+.lamp.lit{color:var(--ol);border-color:#E06400;background:#FFF1B8}
+#note{color:rgba(36,25,10,.72)}
+#clock{background:#fff;border:3px solid var(--ol);color:var(--ol);box-shadow:0 4px 0 var(--ol)}#clock small{color:var(--mut)}
+#tools button{border:3px solid var(--ol);background:#fff;color:var(--ol)}
+#eyes{background:#FFD23F}#eyes b{color:#fff}#eyes span{color:var(--ol)}
+#fx .rays{background:repeating-conic-gradient(from 0deg,rgba(255,138,31,.3) 0 3deg,transparent 3deg 11deg)}
+.speedlines{opacity:.5;background:
+ linear-gradient(90deg,transparent 0 55%,#7C4DFF 55% 100%) 0 250px/520px 6px repeat-x,linear-gradient(90deg,transparent 0 70%,#FF8A1F 70% 100%) 0 505px/700px 8px repeat-x,
+ linear-gradient(90deg,transparent 0 60%,#17B8A4 60% 100%) 0 905px/420px 5px repeat-x,linear-gradient(90deg,transparent 0 65%,#FF4FA3 65% 100%) 0 96px/640px 6px repeat-x}
+.dim .talk,.dim .line,.dim .ttl,.dim .tag{filter:none;opacity:.22;transition:opacity .4s,transform .4s}
+#kqbig{background:rgba(75,31,166,.78)}#help{background:rgba(75,31,166,.6)}
+/* 沒有吉祥物的頁面（學生自己做的三段）：右下角站一個食物角色，後面一塊色紙 */
+.pal{position:absolute;left:1500px;top:640px;width:280px;height:280px;isolation:isolate;animation:bob 3.2s ease-in-out infinite}
+.pal::before{content:"";position:absolute;inset:6%;border-radius:50%;background:var(--c,#FFE27A);border:6px solid var(--ol);box-shadow:0 10px 0 var(--ol);z-index:-1;transform:rotate(-6deg)}
+/* 三色鈕 */
+.sig.g i{background:#2FBF71}.sig.y i{background:#FFD23F}.sig.r i{background:#FF5A5A;color:#fff}.sig.g i{color:#fff}
+.sig b{font-size:54px;white-space:nowrap}
+/* AI 回饋的星星 */
+.stars3{color:#FFB300;letter-spacing:.08em;-webkit-text-stroke:3px var(--ol);paint-order:stroke fill}
+.eggs{position:absolute;left:1120px;top:150px;display:flex;gap:10px;font-size:120px;line-height:1}
+.eggs span{display:block;animation:hop 1.4s cubic-bezier(.3,.6,.4,1) infinite;animation-delay:calc(var(--i)*-.3s);transform-origin:50% 92%}
+@media (prefers-reduced-motion:reduce){.pal,.eggs span{animation:none}}
 @media (prefers-reduced-motion:reduce){.glow::before,.glow img,.slide.on .parade span>svg,.peek i::after,#wipe.go,.crew span,.speedlines,.racer,.halftone,#rangoli,.parade span,.plates img,.cta.show,.vs i,.lamp.lit .fl,#timer.run,.finale.show,#rail.party .lamp{animation:none}}
 </style>
 </head><body>
@@ -393,128 +427,105 @@ a.ext{display:block;text-align:center;text-decoration:none}
  <div id="rangoli" aria-hidden="true"></div>
 
  <!-- 1 handover (20:00) -->
- <section class="slide" data-st="-1" data-at="0" data-host="wave" data-say="Hello!" data-note="情境導入｜接著 Ankita 的 Diwali 簡報，用一個真的要決定的問題開場（素養導向：情境化、脈絡化的學習）">
+ <section class="slide" data-st="-1" data-at="0" data-host="wave" data-say="Hello!" data-note="情境導入｜接著 Ankita 的 Diwali 簡報，用一個真的要回答的問題開場（素養導向：情境化、脈絡化的學習）">
   <p class="eyebrow">DIWALI · THE FESTIVAL OF LIGHTS</p>
   <h1 class="cover-t"><span class="w">Food for</span> <span class="w">Ankita's</span><br><span class="w em">Diwali</span> <span class="w em">Party!</span></h1>
-  <div class="ask rv" data-s="1">What food should we bring?</div>
+  <div class="ask rv" data-s="1">What do you want?</div>
   <div class="parade" id="parade" aria-hidden="true"></div>
   <div class="glow" aria-hidden="true"><img data-ph="diya" alt=""></div>
  </section>
 
- <!-- 2 mission + success criteria -->
- <section class="slide" data-st="-1" data-at="15" data-host="cheer" data-say="Let's go!" data-note="任務型教學 Pre-task（Willis, 1996）｜學習目標寫成學生看得懂的 I can…，下課前再對照一次（形成性評量：Black &amp; Wiliam, 1998）">
+ <!-- 2 mission + success criteria (20:00-21:00) -->
+ <section class="slide" data-st="0" data-at="15" data-host="cheer" data-say="Let's go!" data-note="教師導學・導入定標｜整節只有一個目標句；學習目標寫成學生看得懂的三件事，下課前再對照一次（任務型教學：Willis, 1996；形成性評量：Black &amp; Wiliam, 1998）">
   <div class="tag zhfirst">今天的任務 <b>MISSION</b></div>
-  <h2 class="ttl sm">幫 Ankita 的派對<br><span class="em">準備吃的！</span></h2>
+  <h2 class="ttl sm">對 Ankita 說：<br><span class="em">I want some ___.</span></h2>
   <div class="cans">
-   <div class="can rv" data-s="1"><i>1</i><b>聽</b><span>聽得出是<br>哪一種食物</span><em>LISTEN</em></div>
-   <div class="can rv" data-s="2"><i>2</i><b>說</b><span>會說<br>I want some ___.</span><em>SAY</em></div>
-   <div class="can rv" data-s="3"><i>3</i><b>想</b><span>會問<br>Can you count it?</span><em>THINK</em></div>
+   <div class="can rv" data-s="1"><i>1</i><b>聽</b><span>聽得懂<br>I want some ___.</span><em>LISTEN</em></div>
+   <div class="can rv" data-s="2"><i>2</i><b>說</b><span>自己會說<br>I want some ___.</span><em>SAY</em></div>
+   <div class="can rv" data-s="3"><i>3</i><b>用</b><span>對 Ankita<br>說一句</span><em>USE</em></div>
   </div>
  </section>
 
- <!-- 3 lead-in: Spin + self-rating -->
- <section class="slide" data-st="0" data-at="45" data-lab="spin" data-labname="1 Spin" data-labsec="60" data-host="wave" data-say="Say it with me!" data-note="教師導學・導入定標｜先用大拇指（✔ △ ?）說出自己會不會，再決定今天練什麼（自我調整學習的預想階段：Zimmerman, 2002；「還不熟」的成長式說法：Dweck, 2006）">
-  <div class="tag zhfirst">教師導學 <b>ALL TOGETHER</b></div>
-  <h2 class="ttl">Spin <span class="em">&amp;</span> Say!</h2>
-  <p class="srcline"><span class="zh" style="margin:0;font-size:30px">今天的字來自</span> <b>土城國小英語護照</b></p>
-  <div class="chips3">
-   <div class="sig ok rv" data-s="1"><i>✔</i><span class="th up"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="7" y="27" width="15" height="30" rx="4" fill="#7C6BF2" stroke="#1B1440" stroke-width="4"/><path d="M26 28 L30 10 Q31 4 37 6 Q42 8 41 15 L39 26 H52 Q58 26 57 32 L54 50 Q53 56 47 56 H26 Z" fill="#FFD9A8" stroke="#1B1440" stroke-width="4" stroke-linejoin="round"/></svg></span><b>會了</b><em>I know it!</em></div>
-   <div class="sig so rv" data-s="1"><i>△</i><span class="th side"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="7" y="27" width="15" height="30" rx="4" fill="#7C6BF2" stroke="#1B1440" stroke-width="4"/><path d="M26 28 L30 10 Q31 4 37 6 Q42 8 41 15 L39 26 H52 Q58 26 57 32 L54 50 Q53 56 47 56 H26 Z" fill="#FFD9A8" stroke="#1B1440" stroke-width="4" stroke-linejoin="round"/></svg></span><b>有點熟</b><em>So-so.</em></div>
-   <div class="sig no rv" data-s="1"><i>?</i><span class="th down"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="7" y="27" width="15" height="30" rx="4" fill="#7C6BF2" stroke="#1B1440" stroke-width="4"/><path d="M26 28 L30 10 Q31 4 37 6 Q42 8 41 15 L39 26 H52 Q58 26 57 32 L54 50 Q53 56 47 56 H26 Z" fill="#FFD9A8" stroke="#1B1440" stroke-width="4" stroke-linejoin="round"/></svg></span><b>還不熟</b><em>Not yet.</em></div>
-  </div>
-  <p class="line rv" data-s="2" style="top:716px">還不熟？沒關係，今天就是來練的。</p>
-  <button class="cta rv" data-s="2" data-open style="top:800px">▶ SPIN!</button>
- </section>
-
- <!-- 4 self-study: Wordwall -->
- <section class="slide" data-st="1" data-at="120" data-timer="180" data-go="2" data-host="none" data-say="" data-note="學生自學｜Wordwall 配對，每人一台 iPad：老師先示範一題再放手（逐步釋放責任：Pearson &amp; Gallagher, 1983）；點單字會唸出英文；老師看每個人的即時結果，把錯最多的字當場再練（形成性評量：Black &amp; Wiliam, 1998）">
-  <div class="tag zhfirst">學生自學 <b>ON MY OWN</b></div>
-  <h2 class="ttl">Match It!</h2>
+ <!-- 3 the picture book, each child with the AI reader (21:00-25:00) -->
+ <section class="slide" data-st="1" data-at="60" data-timer="210" data-go="2" data-host="none" data-say="" data-note="AI 共學｜每人一台 iPad 自己讀立體繪本：AI 唸一句、學生跟一句，中英對照隨時可開；同一個句子在故事裡反覆出現（可預測的重複句型：Brewer &amp; Lichtenstein, 1982；自我調整學習：Zimmerman, 2002）">
+  <div class="tag zhfirst">AI 共學 <b>READ WITH AI</b></div>
+  <h2 class="ttl">Story <span class="em">Time!</span></h2>
   <ol class="how">
-   <li class="rv" data-s="1"><i>1</i>按 <span class="key">1</span> Wordwall</li>
-   <li class="rv" data-s="1"><i>2</i>打自己的座號</li>
-   <li class="rv" data-s="1"><i>3</i>把單字拖到對的圖片上</li>
-   <li class="rv tip" data-s="1"><i>★</i>不會就舉手 ✋</li>
+   <li class="rv" data-s="1"><i>1</i>按 <span class="key">1</span> 繪本</li>
+   <li class="rv" data-s="1"><i>2</i>自己聽，自己翻頁</li>
+   <li class="rv" data-s="1"><i>3</i>跟著唸 <span class="key">I want some ___.</span></li>
+   <li class="rv tip" data-s="1"><i>★</i>聽不懂？按「中文」</li>
   </ol>
-  <button class="ext rv" data-s="1" data-ext="wordwall">▶ 先看老師做</button>
+  <button class="ext rv" data-s="1" data-demo="../lunch-box-lab/book.html" data-demoname="1 繪本">▶ 先看老師做</button>
+  <span class="pal" data-char="noodles" data-mouth="open" style="--c:#B9A2FF" aria-hidden="true"></span>
  </section>
 
- <!-- 5 teacher-led: countable or not (before the group task) -->
- <section class="slide" data-st="2" data-at="360" data-lab="impostor" data-labname="3 Impostor" data-labsec="75" data-host="wave" data-hostsize="small" data-say="" data-note="教師導學・點撥釐清｜小組任務前，先用兩個例子讓學生自己說出規則，再抓內鬼確認每個人都懂，才放手給小組（逐步釋放責任：Pearson &amp; Gallagher, 1983；形成性評量：Black &amp; Wiliam, 1998）。數不出來的原因（飯一粒一粒太多太小、咖哩沒有一個一個的形狀），要數就加上量詞（a bowl of rice），s 加在量詞上">
-  <div class="tag zhfirst">教師導學 <b>THINK</b></div>
-  <h2 class="ttl">Can you <span class="em">count</span> it?</h2>
-  <div class="col yes rv" data-s="1"><h3><span class="th up"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="7" y="27" width="15" height="30" rx="4" fill="#7C6BF2" stroke="#1B1440" stroke-width="4"/><path d="M26 28 L30 10 Q31 4 37 6 Q42 8 41 15 L39 26 H52 Q58 26 57 32 L54 50 Q53 56 47 56 H26 Z" fill="#FFD9A8" stroke="#1B1440" stroke-width="4" stroke-linejoin="round"/></svg></span>數得出來 <b>加 s</b></h3>
-   <div class="plates"><figure><img data-ph="apple" alt="" style="--i:0"><figcaption>apple<b>s</b></figcaption></figure><figure><img data-ph="dumplings" alt="" style="--i:1"><figcaption>dumpling<b>s</b></figcaption></figure><figure><img data-ph="samosa" alt="" style="--i:2"><figcaption>samosa<b>s</b></figcaption></figure></div>
-   <p>one apple → two apple<b>s</b></p></div>
-  <div class="col no rv" data-s="2"><h3><span class="th down"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="7" y="27" width="15" height="30" rx="4" fill="#7C6BF2" stroke="#1B1440" stroke-width="4"/><path d="M26 28 L30 10 Q31 4 37 6 Q42 8 41 15 L39 26 H52 Q58 26 57 32 L54 50 Q53 56 47 56 H26 Z" fill="#FFD9A8" stroke="#1B1440" stroke-width="4" stroke-linejoin="round"/></svg></span>數不出來 <b>不加 s</b></h3>
-   <div class="plates"><figure><img data-ph="rice" alt="" style="--i:3"><figcaption>rice</figcaption></figure><figure><img data-ph="curry" alt="" style="--i:1"><figcaption>curry</figcaption></figure><figure><img data-ph="naan" alt="" style="--i:2"><figcaption>naan</figcaption></figure></div>
-   <p>some rice <s>rices</s></p></div>
-  <div class="mw rv" data-s="3"><h3>想數它？加上<b>量詞</b>就能數</h3>
-   <p class="why">為什麼數不出來？飯是一粒一粒的，太多、太小，數不完；咖哩、奶油沒有一個一個的形狀。<br>所以不說 two <s>rices</s>，要先裝進<b>碗</b>、<b>杯</b>，切成<b>塊</b>，再數「幾碗、幾杯、幾塊」。</p>
-   <div class="mwrow">
-    <figure><span data-char="rice" aria-hidden="true" style="--i:0"></span><figcaption>a <b>bowl</b> of<br>rice<small>一<b>碗</b>飯</small></figcaption></figure>
-    <figure><span data-char="curry" aria-hidden="true" style="--i:1"></span><figcaption>a <b>bowl</b> of<br>curry<small>一<b>碗</b>咖哩</small></figcaption></figure>
-    <figure><span data-char="cream" aria-hidden="true" style="--i:2"></span><figcaption>a <b>cup</b> of<br>cream<small>一<b>杯</b>奶油</small></figcaption></figure>
-    <figure><span data-char="cake" aria-hidden="true" style="--i:3"></span><figcaption>a <b>piece</b> of<br>cake<small>一<b>塊</b>蛋糕</small></figcaption></figure>
-    <figure><span data-char="fish" aria-hidden="true" style="--i:4"></span><figcaption>a <b>piece</b> of<br>fish<small>一<b>塊</b>魚</small></figcaption></figure>
-    <figure><span data-char="chicken" aria-hidden="true" style="--i:5"></span><figcaption>a <b>piece</b> of<br>chicken<small>一<b>塊</b>雞肉</small></figcaption></figure>
-    <figure><span data-char="naan" aria-hidden="true" style="--i:6"></span><figcaption>a <b>piece</b> of<br>naan<small>一<b>片</b>烤餅</small></figcaption></figure>
-   </div>
-   <p>one <b>bowl</b> of rice → two <b>bowls</b> of rice<small>兩碗飯：s 加在量詞上</small></p></div>
-  <button class="cta rv" data-s="4" data-open style="top:826px;font-size:60px;padding:20px 50px 12px">▶ 抓內鬼！</button>
+ <!-- 4 the book's song: listen and tap (25:00-28:00) -->
+ <section class="slide" data-st="2" data-at="300" data-page="song.html" data-labname="2 聽歌按答案" data-labsec="170" data-host="wave" data-say="Sing with me!" data-note="教師導學・點撥釐清｜大螢幕放繪本的歌，全班跟著唱；每個人在自己的 iPad 二選一，按下去馬上知道對不對，老師當場看到誰還聽不出來（歌曲幫助記住外語句子：Ludke, Ferreira &amp; Overy, 2014；形成性評量：Black &amp; Wiliam, 1998）">
+  <div class="tag zhfirst">教師導學 <b>SING &amp; TAP</b></div>
+  <h2 class="ttl">Sing <span class="em">&amp;</span> Tap!</h2>
+  <ol class="how">
+   <li class="rv" data-s="1"><i>1</i>按 <span class="key">2</span> 聽歌按答案</li>
+   <li class="rv" data-s="1"><i>2</i>老師數 3、2、1，按 <span class="key">🔇 靜音開始</span></li>
+   <li class="rv" data-s="1"><i>3</i>聽到什麼，就按什麼 <span class="zh">綠色＝對了</span></li>
+  </ol>
+  <button class="cta rv" data-s="2" data-open style="top:770px">▶ 放歌！</button>
  </section>
 
- <!-- 6 group work: Party Menu -->
- <section class="slide" data-st="3" data-at="480" data-timer="180" data-go="3" data-host="none" data-say="" data-note="組內共學｜三人輪流，每個人都選、都問、都說；選錯時 iPad 只問 Can you count it?，不直接給答案（鷹架：Wood, Bruner &amp; Ross, 1976；合作學習：Johnson &amp; Johnson, 1999）">
-  <div class="tag zhfirst">組內共學 <b>WITH MY TEAM</b></div>
+ <!-- 5 on my own: Party Menu (28:00-31:00) -->
+ <section class="slide" data-st="3" data-at="480" data-timer="150" data-go="2" data-host="none" data-say="" data-note="學生自學｜每個人自己決定帶哪三樣食物，最後一格留給印度食物；選好以後 iPad 把三句 I want some ___. 唸出來，學生跟著說（選擇與自主：Deci &amp; Ryan, 2000；跨文化理解：英-E-C3）">
+  <div class="tag zhfirst">學生自學 <b>ON MY OWN</b></div>
   <h2 class="ttl sm">Plan the <span class="em">Party Menu!</span></h2>
   <div class="rules rv" data-s="1"><span class="pill">選 3 樣食物</span><span class="pill india">1 樣來自印度 <img data-ph="naan" alt=""><img data-ph="curry" alt=""><img data-ph="samosa" alt=""></span></div>
-  <p class="rex rv" data-s="1">例：apple<b>s</b>、rice、samosa<b>s</b>（samosas 來自印度）</p>
-  <div class="roles">
-   <div class="role rv" data-s="2"><button class="rfig" type="button" data-role="chef" aria-label="選 3D 小人：按一下轉一圈，也可以拖著轉"><span class="fb" aria-hidden="true">🍳</span></button><div class="rhd"><b>① 選</b><span>選一樣食物</span></div><i class="ex">輪到我，iPad 給我。<br>例：我選 samosa。</i><em>Pick</em></div>
-   <div class="role rv" data-s="2"><button class="rfig" type="button" data-role="detective" aria-label="問 3D 小人：按一下轉一圈，也可以拖著轉"><span class="fb" aria-hidden="true">🔍</span></button><div class="rhd"><b>② 問</b><span>Can you count it?</span></div><i class="ex">三個人一起問，再按答案。<br>例：rice → No! 不加 s</i><em>Ask</em></div>
-   <div class="role rv" data-s="2"><button class="rfig" type="button" data-role="announcer" aria-label="說 3D 小人：按一下轉一圈，也可以拖著轉"><span class="fb" aria-hidden="true">🎤</span></button><div class="rhd"><b>③ 說</b><span>說一句，<br>傳下一位</span></div><i class="ex">例：I want some samosa<u>s</u>.<br>I want some rice.</i><em>Say</em></div>
-  </div>
+  <ol class="how h3">
+   <li class="rv" data-s="1"><i>1</i>按 <span class="key">3</span> Party Menu</li>
+   <li class="rv" data-s="1"><i>2</i>選好了，聽 iPad 說三句，跟著說</li>
+   <li class="rv tip" data-s="1"><i>★</i>做完了？按 <span class="key">5</span> 轉一轉</li>
+  </ol>
+  <span class="pal" data-char="samosa" data-mouth="wow" style="--c:#FF8AC0;top:560px" aria-hidden="true"></span>
  </section>
 
- <!-- 7 team to team: the recorder (record.html) -->
- <section class="slide" data-st="4" data-at="720" data-timer="150" data-go="1" data-host="none" data-say="" data-note="組間互學｜錄音站：AI 在 iPad 上聽每個人說的句子，指出哪個字要再練；另一組聽完用大拇指回應，原組依意見修正重錄（組間互學：比較、提出意見、依它組意見修改；互動假說：Long, 1996）">
-  <div class="tag zhfirst">組間互學 <b>TEAM TO TEAM</b></div>
-  <h2 class="ttl">Record <span class="em">Party!</span></h2>
+ <!-- 6 AI as the partner: the recorder (31:00-35:00) -->
+ <section class="slide" data-st="4" data-at="660" data-timer="210" data-go="3" data-host="none" data-say="" data-note="AI 互學｜把自己菜單上的三句說給 AI 聽，AI 馬上給星星、指出哪個字要再說一次，學生依回饋重錄；每個人都有回應的對象，也都有自己的進度（即時回饋：Hattie &amp; Timperley, 2007；輸出假說：Swain, 1985）">
+  <div class="tag zhfirst">AI 互學 <b>TALK TO AI</b></div>
+  <h2 class="ttl">Say it to <span class="em">AI!</span></h2>
   <div class="talk">
-   <div class="bub a rv" data-s="1"><u>A 組</u>🎤 I want some <i class="blank"></i>.<small>🎤 → 說 → ■ 停止 → AI 給 ★</small></div>
-   <div class="bub b rv" data-s="2"><u>B 組</u>Yummy! I like your <i class="blank"></i>.</div>
-   <div class="bub k rv" data-s="3"><u>🤔 不確定？</u>Can you count it? <span class="em" style="color:#E06400">有錯就重錄！</span></div>
+   <div class="bub a rv" data-s="1"><u>你</u>🎤 I want some <i class="blank"></i>.<small>按 🎤 → 說 → 按 ■ 停止</small></div>
+   <div class="bub b rv" data-s="2"><u>AI</u><span class="stars3">★★★</span> Great!<small>AI 聽你說，馬上給星星</small></div>
+   <div class="bub k rv" data-s="3"><u>想更好？</u>再說一次，<span class="em" style="color:#E06400">星星會變多！</span></div>
   </div>
-  <a class="ext rv" data-s="1" href="record.html" target="_blank" rel="noopener">▶ 打開錄音站</a>
+  <button class="ext rv" data-s="1" data-demo="record.html" data-demoname="4 錄音站">▶ 先看老師做</button>
+  <span class="pal" data-char="dumplings" data-mouth="open" style="--c:#5FE6D2" aria-hidden="true"></span>
  </section>
 
- <!-- 8 game: Speed Round -->
- <section class="slide" data-st="5" data-at="900" data-lab="speed" data-labname="6 Speed Round" data-labsec="195" data-host="fire" data-say="Speed!" data-note="教師導學・總結延伸｜每個人都要開口的表現任務；次數最少的人先被抽到，說不出來時全班一起接住（輸出假說：Swain, 1985；低焦慮環境：Krashen, 1982）">
+ <!-- 7 game: Speed Round, the whole class (35:00-38:30) -->
+ <section class="slide" data-st="5" data-at="900" data-lab="speed" data-labname="Speed Round" data-labsec="195" data-host="fire" data-say="Speed!" data-note="教師導學・總結延伸｜每個人都要開口的表現任務；次數最少的人先被抽到，說不出來時全班一起接住（輸出假說：Swain, 1985；低焦慮環境：Krashen, 1982）">
   <div class="speedlines" aria-hidden="true"></div>
   <div class="tag zhfirst">教師導學 <b>GAME TIME</b></div>
   <h2 class="ttl">Speed <span class="em">Round!</span></h2>
-  <span class="racer a" data-char="samosa" data-mouth="open" style="left:1070px" aria-hidden="true"></span><span class="racer b" data-char="dumplings" data-mouth="wow" style="left:1260px" aria-hidden="true"></span>
-  <div class="vs rv" data-s="1"><div class="team a"><b>A 隊</b><span data-seats="1,3,5">1 · 3 · 5</span></div><i>VS</i><div class="team b"><b>B 隊</b><span data-seats="2,4,6">2 · 4 · 6</span></div></div>
-  <ol class="how h3">
-   <li class="rv" data-s="2"><i>1</i>抽到你的號碼，站起來！</li>
-   <li class="rv" data-s="2"><i>2</i>10 秒內說：<span class="key">I want some ___.</span></li>
+  <div class="eggs" aria-hidden="true"><span style="--i:0">🥚</span><span style="--i:1">🐣</span><span style="--i:2">🐥</span></div>
+  <ol class="how">
+   <li class="rv" data-s="1"><i>1</i>抽到你的號碼，站起來！</li>
+   <li class="rv" data-s="1"><i>2</i>10 秒內說 <span class="key">I want some ___.</span></li>
+   <li class="rv" data-s="2"><i>3</i>說對了，孵出一顆蛋寶寶！</li>
   </ol>
-  <button class="cta rv" data-s="3" data-open style="top:800px">▶ 開始！</button>
+  <button class="cta rv" data-s="3" data-open style="top:770px">▶ 開始！</button>
  </section>
 
- <!-- 9 self-check against the success criteria -->
- <section class="slide" data-st="5" data-at="1110" data-host="cheer" data-say="You did it!" data-note="後設認知｜對照開頭的三個 I can 自我檢核，學生自己說出進步在哪裡（自我調整學習的自我反思階段：Zimmerman, 2002）">
-  <div class="tag zhfirst">教師導學 <b>HOW DID I DO?</b></div>
-  <h2 class="ttl">比給我看 <span class="ok">✔</span><span class="so">△</span><span class="no">?</span></h2>
-  <div class="cans" style="top:470px">
-   <div class="can rv" data-s="1"><i>1</i><b>聽</b><span>聽得出是<br>哪一種食物</span><em>LISTEN</em></div>
-   <div class="can rv" data-s="2"><i>2</i><b>說</b><span>會說<br>I want some ___.</span><em>SAY</em></div>
-   <div class="can rv" data-s="3"><i>3</i><b>想</b><span>會問<br>Can you count it?</span><em>THINK</em></div>
+ <!-- 8 self-check: three colour buttons on the iPad (38:30) -->
+ <section class="slide" data-st="5" data-at="1110" data-host="cheer" data-say="You did it!" data-note="自我覺察｜學生在自己的 iPad 按一個顏色，說出自己現在會到哪裡；結果只用來決定下一節怎麼教，不列入成績（自我調整學習的自我反思階段：Zimmerman, 2002；SEL 自我覺察）">
+  <div class="tag zhfirst">我學會了嗎 <b>HOW DID I DO?</b></div>
+  <h2 class="ttl">按一個顏色！</h2>
+  <div class="chips3">
+   <div class="sig g rv" data-s="1"><i>✓</i><b>我會說了</b><em>I can say it!</em></div>
+   <div class="sig y rv" data-s="1"><i>△</i><b>有點會</b><em>Almost!</em></div>
+   <div class="sig r rv" data-s="1"><i>?</i><b>還需要幫忙</b><em>Help me, please.</em></div>
   </div>
+  <p class="line rv" data-s="2" style="top:716px">回到 iPad 的第一頁，在右下角按。</p>
+  <p class="line rv" data-s="2" style="top:800px"><span class="em">還需要幫忙？</span>沒關係，下一節我們再練。</p>
  </section>
 
- <!-- 10 exit: use it for real -->
+ <!-- 9 exit: use it for real -->
  <section class="slide" data-st="6" data-at="1155" data-host="win" data-say="Happy Diwali!" data-note="實踐力行｜把句子用在真的對象身上，再帶回家用（素養導向：學以致用、連結生活；跨文化理解：英-E-C3）">
   <div class="tag zhfirst">實踐 <b>PARTY TIME</b></div>
   <h2 class="ttl">跟 Ankita 說！</h2>
@@ -524,7 +535,7 @@ a.ext{display:block;text-align:center;text-decoration:none}
   </div>
   <p class="line rv" data-s="3" style="top:776px">今天晚餐，<span class="em">用英語說一次！</span></p>
   <div class="finale rv" data-s="4">Happy Diwali!</div>
-  <div class="crew rv" data-s="4" data-crew="samosa,apple,curry,dumplings,naan,rice,cake,noodles" style="left:96px;top:640px" aria-hidden="true"></div>
+  <div class="crew rv" data-s="4" data-crew="samosa,egg,curry,dumplings,naan,rice,cake,noodles" style="left:96px;top:640px" aria-hidden="true"></div>
  </section>
 
  <button id="timer" hidden aria-label="倒數計時，點一下開始或暫停"><svg viewBox="0 0 380 380" aria-hidden="true"><circle class="bg" cx="190" cy="190" r="160"/><circle class="fg" cx="190" cy="190" r="160"/></svg><b>3:30</b><small>點一下開始</small></button>
@@ -538,7 +549,7 @@ a.ext{display:block;text-align:center;text-decoration:none}
  <div id="fx" hidden aria-hidden="true"><div class="rays"></div><div class="word"></div></div>
 </div>
 
-<div id="kqbig" hidden><div role="dialog" aria-modal="true" aria-label="iPad 掃描用的 QR code"><div id="kq-bigsvg" role="img" aria-label="學生入口的 QR code"></div><div class="kq-side"><b>用 iPad 的相機<br>掃這裡</b><span>學生入口<br>1 Wordwall<br>2 Party Menu<br>3 錄音站</span><button id="kq-close" type="button">關閉</button></div></div></div>
+<div id="kqbig" hidden><div role="dialog" aria-modal="true" aria-label="iPad 掃描用的 QR code"><div id="kq-bigsvg" role="img" aria-label="學生入口的 QR code"></div><div class="kq-side"><b>用 iPad 的相機<br>掃這裡</b><span>學生入口<br>1 繪本　2 聽歌<br>3 Party Menu<br>4 錄音站</span><button id="kq-close" type="button">關閉</button></div></div></div>
 <div id="lab" hidden>
  <iframe id="labfr" title="Lunch Box Lab"></iframe>
  <div id="lab-msg" hidden role="alert"><p>Lunch Box Lab 還沒載入，可能是網路不穩。</p><button id="lab-retry">再試一次</button><a id="lab-open" target="_blank" rel="noopener">另開分頁 ↗</a></div>
@@ -549,10 +560,11 @@ a.ext{display:block;text-align:center;text-decoration:none}
  <h2>怎麼操作（只要一直按「下一步」）</h2>
  <ul>
   <li>點畫面右邊、按 <kbd>→</kbd> 或 <kbd>空白鍵</kbd>：下一步。點畫面最左邊或按 <kbd>←</kbd>：上一步。</li>
-  <li>看到黃色大按鈕（▶ SPIN! 等）再按一次「下一步」，Lunch Box Lab 那一站會直接在簡報裡打開；做完按右下角「下一頁 →」。</li>
+  <li>看到黃色大按鈕（▶ 放歌！、▶ 開始！）再按一次「下一步」，那一站會直接在簡報裡打開；做完按右下角「下一頁 →」。</li>
+  <li>「▶ 先看老師做」：在簡報裡打開繪本或錄音站示範一下，按左下角「← 回簡報」回來，再按「下一步」開始計時。</li>
   <li>有圓形計時器的頁面：按到最後一步會出現 GO! 並自動開始倒數；也可以直接點計時器開始或暫停。</li>
   <li>右下角「課堂時間」從 20:00 開始算（離開第一頁時自動開始；連點兩下歸零）。變成粉紅色表示該換下一段了。</li>
-  <li><kbd>F</kbd> 全螢幕　<kbd>1</kbd>–<kbd>9</kbd>、<kbd>0</kbd> 跳到第 1–10 頁　<kbd>O</kbd> 顯示或隱藏最下面一行給觀課者看的設計說明　<kbd>M</kbd> 聲音開關</li>
+  <li><kbd>F</kbd> 全螢幕　<kbd>1</kbd>–<kbd>9</kbd> 跳到第 1–9 頁　<kbd>O</kbd> 顯示或隱藏最下面一行給觀課者看的設計說明　<kbd>M</kbd> 聲音開關</li>
   <li><kbd>B</kbd> 或右下角 👀：整個畫面換成 Eyes on me!（要學生抬頭看老師時用），再按一次回來。計時不會停。</li>
   <li>下面一排小油燈是六個階段，點一下可以直接跳到那一段。</li>
  </ul>
@@ -611,7 +623,6 @@ a.ext{display:block;text-align:center;text-decoration:none}
  </g>
 </g></svg></template>
 <script src="vendor/qrcode.min.js"></script>
-<script type="module" src="roles3d.js"></script>
 <script>// Original 3D-clay style food characters as SVG strings. All shapes are drawn here; no external assets.
 (function(){
 let uid=0; let curFace={};
@@ -730,7 +741,7 @@ addEventListener('resize',fit);fit();
 /* ---------- pictures and characters ---------- */
 $$('img[data-ph]').forEach(im=>{const u=window.PH[im.dataset.ph];if(u)im.src=u;});
 (function(){const box=$('#parade');if(!window.CHAR||!box)return;const have=window.CHARS||[];
- ['samosa','apple','curry','dumplings','naan','rice'].filter(k=>have.includes(k)).forEach((k,i)=>{const s=document.createElement('span');s.style.setProperty('--i',i);
+ ['samosa','egg','curry','dumplings','naan','rice'].filter(k=>have.includes(k)).forEach((k,i)=>{const s=document.createElement('span');s.style.setProperty('--i',i);
   s.innerHTML=window.CHAR(k,{size:210,face:{mouth:i%2?'open':'smile'}});const sv=s.firstElementChild;if(sv){sv.setAttribute('width','100%');sv.setAttribute('height','100%');}box.appendChild(s);});})();
 const have=window.CHARS||[];const charSvg=(k,sz,mouth)=>{if(!window.CHAR||!have.includes(k))return '';const d=document.createElement('div');d.innerHTML=window.CHAR(k,{size:sz,face:{mouth:mouth||'smile'}});const sv=d.firstElementChild;sv.setAttribute('width','100%');sv.setAttribute('height','100%');return d.innerHTML;};
 $$('[data-char]').forEach(el=>{el.innerHTML=charSvg(el.dataset.char,190,el.dataset.mouth);});
@@ -747,7 +758,7 @@ function pose(p,say,size){host.classList.remove('p-cheer','p-oops','p-win','p-wa
  $('#rangoli').innerHTML=`<svg viewBox="-460 -460 920 920">${s}<circle r="30" fill="none" stroke="#FFC531" stroke-width="9"/></svg>`;})();
 
 /* lamp rail */
-const STAGES=[['教師導學','Spin',2],['學生自學','Wordwall',3],['教師導學','Count',4],['組內共學','Menu',5],['組間互學','錄音',6],['教師導學','Speed',7]];
+const STAGES=[['教師導學','任務',1],['AI 共學','繪本',2],['教師導學','聽歌',3],['學生自學','Menu',4],['AI 互學','錄音',5],['教師導學','Speed',6]];
 const diya=i=>`<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="dy${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E88A4A"/><stop offset="1" stop-color="#9A3F18"/></linearGradient><linearGradient id="df${i}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FF7A18"/><stop offset="1" stop-color="#FFE45C"/></linearGradient></defs><g class="fl"><path d="M50 2 C34 24 32 36 50 48 C68 36 66 24 50 2Z" fill="url(#df${i})" stroke="#24190A" stroke-width="3"/><path d="M50 22 C43 32 43 38 50 44 C57 38 57 32 50 22Z" fill="#fff8c9"/></g><path d="M8 50 Q50 64 92 50 Q90 84 50 88 Q10 84 8 50Z" fill="url(#dy${i})" stroke="#24190A" stroke-width="4" stroke-linejoin="round"/><path d="M20 60 Q50 70 80 60" fill="none" stroke="#FFD7A8" stroke-width="4" stroke-linecap="round" opacity=".7"/></svg>`;
 const lamps=$('#lamps');STAGES.forEach(([zh,en,to],i)=>{const b=document.createElement('button');b.className='lamp';b.style.setProperty('--i',i);b.innerHTML=diya(i)+`<span class="lb"><b>${zh}</b><i>${en}</i></span>`;b.setAttribute('aria-label',`跳到 ${zh} ${en}`);b.onclick=e=>{e.stopPropagation();go(to,0);};lamps.appendChild(b);});
 
@@ -804,32 +815,36 @@ function paint(){
 const wipe=$('#wipe'),eyes=$('#eyes');
 function go(i,s){const was=cur;cur=Math.max(0,Math.min(LAST,i));if(cur!==was&&!reduce){wipe.classList.remove('go');void wipe.offsetWidth;wipe.classList.add('go');}step=Math.max(0,Math.min(nSteps(slides[cur]),s||0));paint();}
 function next(){ac();const sl=slides[cur];if(step<nSteps(sl)){step++;paint();return;}
- if(sl.dataset.lab&&!labDone[cur]){openLab();return;}
+ if((sl.dataset.lab||sl.dataset.page)&&!labDone[cur]){openLab();return;}
  if(cur<LAST)go(cur+1,0);}
 function prev(){if(step>0){step--;paint();return;}if(cur>0)go(cur-1,nSteps(slides[cur-1]));}
 
 /* ---------- Lunch Box Lab station inside the deck ---------- */
 const lab=$('#lab'),fr=$('#labfr');let frReady=false;
 const labMsg=$('#lab-msg');let labTO=0;
-const labOk=()=>{try{return !!(fr.contentDocument&&fr.contentDocument.querySelector('#app'));}catch(e){return false;}};
+/* 簡報裡可以打開兩種東西：Lunch Box Lab 的一站（data-lab），或同一個網站的另一頁（data-page：聽歌；data-demo：繪本、錄音站的示範） */
+let labPage=false,labDemo=false,frUrl='';
+const labOk=()=>{try{const d=fr.contentDocument;if(!d)return false;return labPage?(d.readyState==='complete'&&!!d.body&&d.body.children.length>0&&!/^about:/.test(d.URL)):!!d.querySelector('#app');}catch(e){return false;}};
 function labWatch(){clearTimeout(labTO);labMsg.hidden=true;labTO=setTimeout(()=>{if(labOpen&&!labOk())labMsg.hidden=false;},7000);}
 fr.addEventListener('load',()=>{if(!frReady)return;clearTimeout(labTO);labMsg.hidden=!labOpen||labOk();});
-function loadLab(name,fresh){const url=LAB+(fresh?'?r='+Date.now():'')+'#'+(name||'home');$('#lab-new').href=$('#lab-open').href=LAB+'#'+(name||'home');
- if(!frReady||fresh||!labOk()){fr.src=url;frReady=true;return;}
+function loadLab(name,fresh){const url=LAB+(fresh?'?r='+Date.now():'')+'#'+(name||'home');$('#lab-new').href=$('#lab-open').href=LAB+'#'+(name||'home');labPage=false;
+ if(!frReady||fresh||frUrl||!labOk()){fr.src=url;frReady=true;frUrl='';return;}
  try{fr.contentWindow.location.hash='#'+name;}catch(e){fr.src=url;}}
-$('#lab-retry').onclick=()=>{loadLab(slides[cur].dataset.lab,true);labWatch();};
-function openLab(){const sl=slides[cur];if(!sl.dataset.lab)return;labOpen=true;loadLab(sl.dataset.lab);if(labOk())labMsg.hidden=true;else labWatch();$('#lab-name').textContent=sl.dataset.labname||'';lab.hidden=false;
- labTimer.set(+sl.dataset.labsec||120);labTimer.start();startClock();try{fr.focus();}catch(e){}}
-function closeLab(advance){labOpen=false;lab.hidden=true;clearTimeout(labTO);labMsg.hidden=true;labTimer.pause();labDone[cur]=true;try{window.focus();}catch(e){}if(advance&&cur<LAST)go(cur+1,0);else paint();}
-let LINKS={};try{LINKS=JSON.parse(localStorage.getItem('dp.links')||'{}')||{};}catch(e){}
-if(!/^https:\/\//.test(LINKS.wordwall||''))LINKS.wordwall='https://wordwall.net/play/125078/397/409?wwmethod=link';   /* 老師 115.11.30 給的 Wordwall 指派作業連結 */
-$$('[data-ext]').forEach(b=>{const k=b.dataset.ext,u=/^https:\/\//.test(LINKS[k]||'')?LINKS[k]:'';
- if(!u){b.classList.add('unset');b.textContent='先到入口頁貼上 Wordwall 連結';}
- b.onclick=e=>{e.stopPropagation();if(u)window.open(u,'_blank','noopener');else location.href='./#setup';};});
+function loadPage(url,fresh){$('#lab-new').href=$('#lab-open').href=url;labPage=true;if(fresh||frUrl!==url||!labOk()){fr.src=url+(fresh?(url.indexOf('?')<0?'?':'&')+'r='+Date.now():'');frUrl=url;frReady=true;}}
+$('#lab-retry').onclick=()=>{const sl=slides[cur];if(labPage)loadPage(frUrl,true);else loadLab(sl.dataset.lab,true);labWatch();};
+function openLab(demo,demoName){const sl=slides[cur],pg=demo||sl.dataset.page;if(!sl.dataset.lab&&!pg)return;labOpen=true;labDemo=!!demo;
+ if(pg)loadPage(pg);else loadLab(sl.dataset.lab);if(labOk())labMsg.hidden=true;else labWatch();$('#lab-name').textContent=demo?(demoName||''):(sl.dataset.labname||'');lab.hidden=false;
+ $('#lab-next').hidden=labDemo;$('#lab-qr').style.marginLeft=labDemo?'auto':'';
+ if(labDemo){labTimer.set(0);labT.textContent='示範';labT.classList.remove('low');}else{labTimer.set(+sl.dataset.labsec||120);labTimer.start();}startClock();try{fr.focus();}catch(e){}}
+function closeLab(advance){const wasDemo=labDemo;labOpen=false;lab.hidden=true;clearTimeout(labTO);labMsg.hidden=true;labTimer.pause();if(!wasDemo)labDone[cur]=true;
+ /* 另一頁（歌、繪本、錄音站）關掉就停：不然聲音會繼續播 */
+ if(labPage){try{fr.src='about:blank';}catch(e){}frUrl='';frReady=false;labPage=false;}
+ labDemo=false;try{window.focus();}catch(e){}if(advance&&!wasDemo&&cur<LAST)go(cur+1,0);else paint();}
+$$('[data-demo]').forEach(b=>b.onclick=e=>{e.stopPropagation();ac();openLab(b.dataset.demo,b.dataset.demoname);});
 $('#lab-back').onclick=()=>closeLab(false);$('#lab-next').onclick=()=>closeLab(true);
 $$('[data-open]').forEach(b=>b.onclick=e=>{e.stopPropagation();ac();openLab();});
 /* warm the station up in the background so it opens at once */
-addEventListener('load',()=>setTimeout(()=>{if(!frReady)loadLab('home');},1200));
+addEventListener('load',()=>setTimeout(()=>{if(!frReady&&!labOpen)loadLab('home');},1200));
 
 /* ---------- input ---------- */
 stage.addEventListener('click',e=>{if(!eyes.hidden){eyes.hidden=true;return;}if(e.target.closest('button,a'))return;const r=stage.getBoundingClientRect();((e.clientX-r.left)/r.width<.12)?prev():next();});
@@ -870,17 +885,17 @@ addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=
  else if(k==='o'||k==='O'){notes=!notes;paint();}
  else if(k==='m'||k==='M')setSound(!sound);
  else if(k==='?'||k==='h'||k==='H')help.hidden=false;
- else if(/^[0-9]$/.test(k))go(k==='0'?9:+k-1,0);});
+ else if(/^[1-9]$/.test(k))go(+k-1,0);});
 
 /* ---------- sky: twinkling stars and fireworks, drawn here ---------- */
 const cv=$('#sky'),cx=cv.getContext('2d');const stars=[],fw=[];
-for(let i=0;i<64;i++)stars.push({x:Math.random()*1920,y:Math.random()*940,r:Math.random()*2.4+.8,p:Math.random()*6.28,s:Math.random()*.03+.008,c:i%5?'#ffffff':(i%2?'#FFC531':'#FF8AC0')});
+for(let i=0;i<64;i++)stars.push({x:Math.random()*1920,y:Math.random()*940,r:Math.random()*2.4+.8,p:Math.random()*6.28,s:Math.random()*.03+.008,c:['#FF4FA3','#FF8A1F','#7C4DFF','#17B8A4','#FFFFFF'][i%5]});
 function firework(x,y,c){for(let i=0;i<40;i++){const a=i/40*6.283+Math.random()*.25,v=3.5+Math.random()*6;fw.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c});}}
 let nextFw=0;
 function frame(t){if(!reduce)requestAnimationFrame(frame);if(labOpen||document.hidden)return;cx.clearRect(0,0,1920,1080);
  for(const p of stars){p.p+=p.s;const a=.25+.75*Math.abs(Math.sin(p.p)),r=p.r*(2+a*2);cx.globalAlpha=a;cx.fillStyle=p.c;cx.beginPath();cx.moveTo(p.x,p.y-r);cx.quadraticCurveTo(p.x,p.y,p.x+r,p.y);cx.quadraticCurveTo(p.x,p.y,p.x,p.y+r);cx.quadraticCurveTo(p.x,p.y,p.x-r,p.y);cx.quadraticCurveTo(p.x,p.y,p.x,p.y-r);cx.fill();}
  const party=cur===0||(cur===LAST&&step>=4);
- if(party&&t>nextFw){nextFw=t+(cur===0?1700:520)+Math.random()*700;firework(cur===0?1100+Math.random()*700:200+Math.random()*1520,90+Math.random()*(cur===0?240:420),['#FFC531','#FF4FA3','#27E0C7','#FF8A1F','#ffffff'][Math.floor(Math.random()*5)]);}
+ if(party&&t>nextFw){nextFw=t+(cur===0?1700:520)+Math.random()*700;firework(cur===0?1100+Math.random()*700:200+Math.random()*1520,90+Math.random()*(cur===0?240:420),['#FF8A1F','#FF4FA3','#17B8A4','#7C4DFF','#E0407F'][Math.floor(Math.random()*5)]);}
  for(let i=fw.length-1;i>=0;i--){const p=fw[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.09;p.vx*=.985;p.l-=.016;if(p.l<=0){fw.splice(i,1);continue;}cx.globalAlpha=p.l;cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,4.5*p.l+1.5,0,6.283);cx.fill();}
  cx.globalAlpha=1;}
 if(reduce)frame(0);else requestAnimationFrame(frame);

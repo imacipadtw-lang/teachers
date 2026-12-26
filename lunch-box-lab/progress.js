@@ -14,7 +14,8 @@
   var cs = document.currentScript, ASK = !!(cs && cs.dataset.ask === '1');
   var TOP = !!(cs && cs.dataset.pos === 'top');
   /* Lunch Box Lab 裡老師用大螢幕的頁面（首頁、Speed Round、教師工具…）不放小卡，學生自己練習的頁面才放 */
-  function wanted() { if (!/\/lunch-box-lab\/(index\.html)?$/.test(location.pathname)) return true; return /^#(spin|party|self|catch|pack|build|impostor)\b/.test(location.hash || ''); }
+  var EMB = false; try { EMB = window.self !== window.top; } catch (e) { EMB = true; }
+  function wanted() { if (EMB) return false; if (!/\/lunch-box-lab\/(index\.html)?$/.test(location.pathname)) return true; return /^#(spin|party|self|catch|pack|build|impostor)\b/.test(location.hash || ''); }
   function get(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
   function set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
   function del(k) { try { localStorage.removeItem(k); } catch (e) { } }
@@ -31,9 +32,9 @@
     return [
       { ic: '📖', t: '繪本', v: bk && bk.page ? '讀到第 ' + bk.page + ' 頁' : '', done: !!(bk && bk.page >= 8) },
       { ic: '🎵', t: '聽歌按答案', v: sg ? '答對 ' + sg.right + '／' + sg.total : '', done: !!sg },
-      { ic: '🎡', t: '轉一轉', v: rated ? okN + '／' + words + ' 個字有點熟以上' : '', done: rated > 0 && okN >= words },
       { ic: '🎉', t: 'Party Menu', v: party ? L.party.foods.join('、') : '', done: !!party },
       { ic: '🎤', t: '錄音站', v: rc && rc.n ? '錄了 ' + rc.n + ' 句　★ ' + rc.stars + '／' + rc.max : '', done: !!(rc && rc.n >= 3) },
+      { ic: '🎡', t: '轉一轉', v: rated ? okN + '／' + words + ' 個字有點熟以上' : '', done: rated > 0 && okN >= words },
       { ic: '🚦', t: '我學會了嗎', v: { '✔': '🟢 我會說了', '△': '🟡 有點會', '?': '🔴 還需要幫忙' }[L.self] || '', done: !!L.self }
     ];
   }
@@ -94,7 +95,7 @@
   function watchBook() { if (!window.BOOK || !/book\.html/.test(location.pathname)) return; try { var p = (window.BOOK.page | 0) + 1, o = get('dp.book.v1', {}) || {}; if (window.BOOK.mode !== undefined && p > (o.page || 0)) set('dp.book.v1', { page: p, at: Date.now() }); } catch (e) { } }
   var last = '';
   function tick() { watchBook(); var sig = me() + '|' + JSON.stringify(items().map(function (x) { return [x.v, x.done]; })) + '|' + nameOf(me()); if (sig !== last) { last = sig; if (!open) paint(); } }
-  function start() { paint(); if (ASK && !me()) ask(); setInterval(tick, 1500); addEventListener('hashchange', function () { open = false; paint(); }); addEventListener('storage', tick); document.addEventListener('visibilitychange', tick); addEventListener('pageshow', function () { last = ''; tick(); }); }
+  function start() { paint(); if (ASK && !EMB && !me()) ask(); setInterval(tick, 1500); addEventListener('hashchange', function () { open = false; paint(); }); addEventListener('storage', tick); document.addEventListener('visibilitychange', tick); addEventListener('pageshow', function () { last = ''; tick(); }); }
   window.DPProgress = { items: items, me: me, ask: ask, reset: reset, paint: paint };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
