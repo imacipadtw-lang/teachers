@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>聽歌按答案｜I Want Some, Too!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Noto+Sans+TC:wght@700;900&display=swap" media="print" onload="this.media='all'">
+<style>
+/* 聽歌按答案（115.12.26）：繪本 I Want Some, Too! 的歌做成會互動的影片。
+   歌唱到哪裡，題目就出到哪裡：二選一，按下去馬上知道對不對（對＝綠色 ✓、錯＝紅色 ✗，另外有文字，不只靠顏色）。
+   歌詞每個字的時間、節拍強度在 song-data.js（從 voice/song.mp3 算出來的；換歌要重算）。題目的時間在下面的 CUES。
+   一個畫面看完，不用捲；iPad 橫的、直的、教室大螢幕都一樣。靜音模式＝跟著大螢幕的聲音一起按開始。 */
+:root{color-scheme:light;--ink:#2A1746;--mut:#5B4A7A;--ol:#24190A;--ok:#1F9D55;--no:#D8392B;--e:0;--f:"Baloo 2","Noto Sans TC","PingFang TC",system-ui,sans-serif;--z:"Noto Sans TC","PingFang TC",system-ui,sans-serif;
+ --bg1:#FFF2B8;--bg2:#FFD3E6;--bg3:#CFF4FF;--ray:#FFE27A}
+body[data-sec=chorus]{--bg1:#FFE066;--bg2:#FF9FCB;--bg3:#8DEBDD;--ray:#FFFFFF}
+body[data-sec=verse2]{--bg1:#C9F7E6;--bg2:#FFE8A8;--bg3:#D9D2FF;--ray:#B9F3FF}
+body[data-sec=bridge]{--bg1:#FFD0A6;--bg2:#FFB3C8;--bg3:#FFF0B0;--ray:#FFF6D0}
+body[data-sec=final]{--bg1:#FFE066;--bg2:#B9A2FF;--bg3:#8DEBDD;--ray:#FFFFFF}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;color:var(--ink);font:700 18px/1.4 var(--z);background:linear-gradient(160deg,var(--bg1),var(--bg2) 55%,var(--bg3));transition:background 1s;-webkit-tap-highlight-color:transparent;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+main{position:relative;overflow:hidden;height:100vh;height:100dvh;max-width:1700px;margin:0 auto;display:flex;flex-direction:column;gap:clamp(4px,1vh,10px);padding-block:max(8px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-bottom,0px));padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
+.top{flex:none;display:flex;align-items:center;gap:8px 14px;position:relative;z-index:3}
+.back{color:var(--mut);text-decoration:none;font-size:clamp(13px,2vmin,17px)}
+h1{margin:0;font:800 clamp(20px,3.6vmin,36px)/1.05 var(--f);color:#4B1FA6}
+.lamps{display:flex;gap:6px;margin-left:auto}
+.lamps i{width:clamp(16px,2.8vmin,26px);height:clamp(16px,2.8vmin,26px);border-radius:50%;border:3px solid var(--ol);background:#fff;display:grid;place-items:center;font:800 clamp(10px,1.7vmin,15px)/1 var(--f);font-style:normal;color:#fff}
+.lamps i.ok{background:var(--ok)}.lamps i.no{background:var(--no)}.lamps i.miss{background:#9A93AA}.lamps i.now{outline:4px solid #4B1FA6;outline-offset:2px}
+.score{font:800 clamp(20px,3.6vmin,34px)/1 var(--f);color:var(--ol);background:#fff;border:4px solid var(--ol);border-radius:999px;padding:4px 14px;box-shadow:0 4px 0 var(--ol);min-width:3.4em;text-align:center}
+.score.bump{animation:bump .4s}
+.ctl{min-width:48px;min-height:44px;border-radius:999px;border:4px solid var(--ol);background:#fff;box-shadow:0 4px 0 var(--ol);font:800 20px/1 var(--f)}
+/* ---- 舞臺：食物角色繞著圈跳舞，唱到誰誰就跳到中間 ---- */
+.stage{position:relative;isolation:isolate;flex:.92;min-height:0;border-radius:clamp(18px,3vmin,34px);border:5px solid var(--ol);background:radial-gradient(60% 80% at 50% 100%,rgba(255,255,255,.75),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0));overflow:hidden;box-shadow:0 8px 0 var(--ol)}
+.rays{position:absolute;left:50%;top:62%;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;background:repeating-conic-gradient(from 0deg,var(--ray) 0 9deg,transparent 9deg 18deg);opacity:calc(.22 + var(--e)*.3);animation:turn 40s linear infinite;pointer-events:none}
+.floor{position:absolute;left:50%;bottom:-6%;width:min(92%,150vh);aspect-ratio:3.2;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,#fff 0,#FFE9A8 55%,#F7B733 100%);border:5px solid var(--ol);opacity:.95}
+.ring{position:absolute;inset:0;pointer-events:none}
+.dn{position:absolute;left:50%;bottom:9%;width:clamp(56px,17vh,170px);aspect-ratio:1;margin-left:calc(clamp(56px,17vh,170px)/-2);will-change:transform;display:grid;place-items:center;font-size:clamp(40px,12vh,120px);line-height:1}
+.dn svg{width:100%;height:100%}
+.dn.star{filter:drop-shadow(0 0 14px #fff) drop-shadow(0 0 26px #FFD23F)}
+.who{position:absolute;z-index:60;left:calc(50% - min(17vw,30vh));top:34%;transform:translateX(-50%);font-size:clamp(34px,9vh,90px);line-height:1;transition:opacity .2s;pointer-events:none}
+.note{position:absolute;bottom:20%;font:800 clamp(22px,5vh,48px)/1 var(--f);color:#fff;text-shadow:0 2px 0 var(--ol),0 0 10px rgba(0,0,0,.25);animation:rise 2.2s ease-out forwards;pointer-events:none}
+.lyric{position:absolute;left:0;right:0;top:clamp(6px,2vh,18px);margin:0;padding:0 12px;text-align:center;font:800 clamp(26px,min(7.2vh,5.4vw),78px)/1.1 var(--f);color:#fff;-webkit-text-stroke:clamp(5px,.9vh,9px) var(--ol);paint-order:stroke fill;letter-spacing:.01em;pointer-events:none;z-index:2}
+.lyric span{display:inline-block;margin:0 .14em;transition:transform .12s,color .12s}
+.lyric span.on{color:#FFD23F;transform:translateY(-.08em) scale(1.08)}
+.lyric span.key.on{color:#7CFFB0;transform:translateY(-.14em) scale(1.25) rotate(-3deg)}
+/* ---- 題目 ---- */
+.quiz{position:relative;flex:1.08;min-height:0;display:flex;flex-direction:column;gap:clamp(4px,1vh,10px)}
+.qhead{flex:none;display:flex;align-items:center;gap:12px;background:#fff;border:4px solid var(--ol);border-radius:20px;padding:6px 14px;box-shadow:0 4px 0 var(--ol);position:relative;overflow:hidden}
+.qhead .qw{font-size:clamp(28px,6vmin,54px);line-height:1}
+.qhead b{display:block;font:800 clamp(20px,4vmin,40px)/1.1 var(--f);color:var(--ol)}
+.qhead small{display:block;font:900 clamp(13px,2.1vmin,19px)/1.25 var(--z);color:var(--mut)}
+.qhead .bar{position:absolute;left:0;right:0;bottom:0;height:7px;background:#EEE6FF}
+.qhead .bar i{display:block;height:100%;width:100%;background:#7A4BF0;transform-origin:left}
+.two{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);gap:clamp(10px,2.2vw,26px)}
+.pick{position:relative;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:clamp(20px,3.6vmin,36px);border:6px solid var(--ol);background:#fff;box-shadow:0 8px 0 var(--ol);padding:8px;overflow:hidden}
+.pick:nth-child(1){animation:inL .35s cubic-bezier(.2,1.4,.4,1)}.pick:nth-child(2){animation:inR .35s cubic-bezier(.2,1.4,.4,1)}
+.pick:active{transform:translateY(5px);box-shadow:0 3px 0 var(--ol)}
+.pick .art{position:relative;flex:1;min-height:0;width:100%;display:grid;place-items:center;font-size:clamp(54px,16vmin,150px);line-height:1;overflow:hidden}
+.pick .art svg{position:absolute;inset:0;margin:auto;height:100%;width:auto;max-width:92%}
+.pick .lbl{font:800 clamp(22px,4.6vmin,46px)/1.1 var(--f);color:var(--ol)}
+.pick .mark{position:absolute;top:8px;right:12px;font:800 clamp(30px,6.4vmin,60px)/1 var(--f);color:#fff;display:none}
+.pick.ok{background:var(--ok);animation:pop .35s}.pick.no{background:var(--no);animation:shake .35s}
+.pick.ok .lbl,.pick.no .lbl{color:#fff}.pick.ok .mark,.pick.no .mark{display:block}
+.pick[disabled]{cursor:default}
+.idle{flex:1;min-height:0;display:grid;place-items:center;text-align:center;border:5px dashed rgba(75,31,166,.35);border-radius:clamp(20px,3.6vmin,36px);background:rgba(255,255,255,.5);font:800 clamp(22px,4.6vmin,46px)/1.25 var(--f);color:#4B1FA6;padding:10px}
+.idle small{display:block;font:900 clamp(14px,2.4vmin,22px)/1.3 var(--z);color:var(--mut)}
+.say{flex:none;min-height:1.45em;margin:0;text-align:center;font:900 clamp(16px,3vmin,28px)/1.3 var(--z)}
+.say.ok{color:#0F6B3A}.say.no{color:#A32218}
+.burst{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;z-index:4}
+.burst i{position:absolute;font-style:normal;font-size:clamp(20px,4.4vmin,40px);animation:fly .9s ease-out forwards}
+/* ---- 開始、結束 ---- */
+.cover{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2vh,18px);text-align:center;padding:16px;background:linear-gradient(160deg,rgba(255,246,214,.96),rgba(255,225,238,.96) 55%,rgba(227,247,255,.96))}
+.cover h2{margin:0;font:800 clamp(30px,7vmin,72px)/1.05 var(--f);color:#4B1FA6}
+.cover p{margin:0;font:900 clamp(16px,2.9vmin,26px)/1.4 var(--z);color:var(--ink);max-width:26em}
+.cover .row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:clamp(56px,10vmin,84px);padding:8px clamp(18px,4vmin,40px);border-radius:999px;border:5px solid var(--ol);background:#FFC531;color:var(--ol);font:800 clamp(20px,4vmin,36px)/1 var(--f);box-shadow:0 7px 0 var(--ol);text-decoration:none}
+.btn:active{transform:translateY(4px);box-shadow:0 3px 0 var(--ol)}
+.btn.alt{background:#fff}.btn.mint{background:#5FE6D2}
+.cover .dance{display:flex;justify-content:center;gap:clamp(4px,1.4vw,16px);height:min(clamp(60px,16vh,150px),13vw);max-width:100%}
+.cover .dance span{height:100%;aspect-ratio:1;animation:hop .57s ease-in-out infinite alternate}
+.cover .dance span:nth-child(2n){animation-delay:.28s}
+.cover .dance svg{width:100%;height:100%}
+.stars{font:800 clamp(50px,13vmin,120px)/1 var(--f);color:#E09A00;letter-spacing:6px}.stars span{color:#D8CFB8}
+[hidden]{display:none!important}
+@keyframes turn{to{transform:rotate(360deg)}}
+@keyframes rise{from{transform:translateY(0) rotate(-8deg);opacity:1}to{transform:translateY(-34vh) rotate(14deg);opacity:0}}
+@keyframes inL{from{transform:translateX(-60vw) rotate(-10deg)}}@keyframes inR{from{transform:translateX(60vw) rotate(10deg)}}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+@keyframes pop{50%{transform:scale(1.05)}}
+@keyframes bump{40%{transform:scale(1.35) rotate(-6deg)}}
+@keyframes hop{to{transform:translateY(-18%) rotate(4deg)}}
+@keyframes fly{from{transform:translate(0,0) scale(.4);opacity:1}to{transform:translate(var(--x),var(--y)) scale(1.3) rotate(200deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.rays,.cover .dance span{animation:none}.pick,.pick.ok,.pick.no{animation:none}.note,.burst i{display:none}}
+/* 直的 iPad、手機：舞臺矮一點，題目大一點 */
+@media (orientation:portrait){.stage{flex:.8}.quiz{flex:1.2}}
+</style></head><body data-sec="verse">
+<main>
+ <div class="top">
+  <div><a class="back" href="kids.html">‹ 學生入口</a><h1>🎵 聽歌，按答案</h1></div>
+  <div class="lamps" id="lamps" aria-hidden="true"></div>
+  <div class="score" id="score" aria-label="答對的題數">⭐ 0</div>
+  <button class="ctl" id="pause" aria-label="暫停或繼續" hidden>⏸</button>
+ </div>
+ <section class="stage" id="stage" aria-hidden="true">
+  <div class="rays"></div><div class="floor"></div>
+  <div class="who" id="who"></div>
+  <div class="ring" id="ring"></div>
+  <p class="lyric" id="lyric" lang="en"></p>
+ </section>
+ <section class="quiz" id="quiz">
+  <div class="qhead" id="qhead" hidden><span class="qw" id="qw" aria-hidden="true"></span><div><b id="qt" lang="en"></b><small id="qz"></small></div><div class="bar" aria-hidden="true"><i id="qbar"></i></div></div>
+  <div class="two" id="two" hidden></div>
+  <div class="idle" id="idle"><div>👂 聽歌，跟著唱！<small>題目出來了，就按你聽到的答案。</small></div></div>
+  <p class="say" id="say" role="status" aria-live="polite"></p>
+  <div class="burst" id="burst" aria-hidden="true"></div>
+ </section>
+ <div class="cover" id="start">
+  <div class="dance" id="dance" aria-hidden="true"></div>
+  <h2>🎵 I Want Some, Too!</h2>
+  <p>歌唱到哪裡，題目就出到哪裡。<br>聽到答案就按：<b style="color:#0F6B3A">綠色 ✓ 答對</b>、<b style="color:#A32218">紅色 ✗ 答錯</b>。</p>
+  <div class="row"><button class="btn" id="go">▶ 開始</button><button class="btn mint" id="gomute">🔇 靜音開始<small style="font:900 .5em/1.2 var(--z);margin-left:.5em">跟著大螢幕</small></button></div>
+ </div>
+ <div class="cover" id="end" hidden></div>
+</main>
+<audio id="au" src="voice/song.mp3" preload="auto" playsinline></audio>
+<script src="../lunch-box-lab/chars.js"></script>
+<script src="song-data.js"></script>
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s),LINES=window.SONG_LINES||[],ENV=window.SONG_ENV||'',LEN=window.SONG_LEN||112;
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const art=(k,s)=>window.CHAR?window.CHAR(k,{size:s||300}):'';
+const FOOD={rice:['rice','rice'],egg:['eggs','egg'],cake:['cake','cake'],noodle:['noodles','noodles'],samosa:['samosas','samosa']};
+/* 題目：show＝出現的秒數，until＝收走的秒數（答案那個字大約在中間唱出來）。a＝答案，b＝另一個選項。 */
+const CUES=[
+ {show:20.7,until:28.7,who:'💪',en:'"Don\'t give up!"',zh:'是什麼意思？',a:'go',two:[['go','不要放棄','💪'],['stop','放棄了','😴']],said:'Don\'t give up! 不要放棄！'},
+ {show:28.9,until:34.9,who:'🐭',a:'rice',b:'cake'},
+ {show:35.0,until:42.6,who:'🐵',a:'egg',b:'noodle'},
+ {show:64.3,until:70.4,who:'🐱',a:'cake',b:'rice'},
+ {show:70.5,until:74.6,who:'🐶',a:'noodle',b:'egg'},
+ {show:74.7,until:81.6,who:'🐘',a:'samosa',b:'cake'},
+ {show:82.9,until:90.2,who:'❓',en:'Who says "I want some, too!"?',zh:'誰說「我也想要一些！」？',a:'boxy',two:[['boxy','Boxy','@box'],['monkey','Monkey','🐵']],said:'Boxy: I want some, too!'},
+ {show:90.3,until:98.4,who:'🤝',en:'"Let\'s share the food!"',zh:'是什麼意思？',a:'share',two:[['share','一起分享','🤝'],['mine','都是我的','🙅']],said:'Let\'s share! 一起分享！'}
+];
+/* 唱到這個字的時候，誰跳到中間（秒） */
+const SPOT=[[31.0,33.1,'rice','🐭'],[35.2,38.5,'egg','🐵'],[66.4,68.3,'cake','🐱'],[70.6,72.6,'noodles','🐶'],[74.8,78.5,'samosa','🐘'],[83.9,89.7,'box','']];
+const SEC=[[0,'verse'],[28.8,'chorus'],[47.5,'verse2'],[64.3,'chorus'],[81.7,'bridge'],[90.2,'final']];
+const KEY=/^(rice|eggs|cake|noodles|samosas|too!|share|up[,.]?)/i;
+const au=$('#au');let muted=false,running=false,raf=0,cur=-1,ans=[],right=0,streak=0,lineI=-1,lastNote=0,fake0=0,useFake=false;
+/* 舞臺上的角色：五種食物＋Boxy，繞一圈 */
+const CAST=['rice','egg','cake','noodles','samosa','box'];
+$('#ring').innerHTML=CAST.map(k=>'<div class="dn" data-k="'+k+'">'+art(k,220)+'</div>').join('');
+$('#dance').innerHTML=CAST.map(k=>'<span>'+art(k,160)+'</span>').join('');
+const DN=[...document.querySelectorAll('.dn')];
+function lamps(){$('#lamps').innerHTML=CUES.map((c,k)=>'<i class="'+(ans[k]===true?'ok':ans[k]===false?'no':ans[k]==='miss'?'miss':'')+(k===cur?' now':'')+'">'+(ans[k]===true?'✓':ans[k]===false?'✗':'')+'</i>').join('');}
+const now=()=>useFake?(performance.now()-fake0)/1000:au.currentTime;
+function tone(ok){try{const C=window.AudioContext||window.webkitAudioContext;if(!C||muted)return;const c=tone.c||(tone.c=new C()),t=c.currentTime;(ok?[880,1320]:[200,160]).forEach((f,k)=>{const o=c.createOscillator(),g=c.createGain();o.type=ok?'sine':'triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t+k*.09);g.gain.exponentialRampToValueAtTime(.12,t+k*.09+.02);g.gain.exponentialRampToValueAtTime(.0001,t+k*.09+.2);o.connect(g).connect(c.destination);o.start(t+k*.09);o.stop(t+k*.09+.22);});}catch(e){}}
+function burst(){if(RM)return;const b=$('#burst');b.innerHTML='';for(let k=0;k<14;k++){const i=document.createElement('i');i.textContent='⭐✨🎉💛'.match(/./gu)[k%4];const a=Math.PI*2*k/14,r=22+Math.random()*16;i.style.setProperty('--x',Math.cos(a)*r+'vmin');i.style.setProperty('--y',Math.sin(a)*r+'vmin');b.append(i);}setTimeout(()=>{b.innerHTML='';},950);}
+function showCue(k){
+ cur=k;const c=CUES[k];$('#idle').hidden=true;$('#qhead').hidden=false;$('#two').hidden=false;$('#say').textContent='';$('#say').className='say';
+ $('#qw').textContent=c.who;$('#qt').textContent=c.en||'I want some ___.';$('#qz').textContent=c.zh||'聽！想要什麼？';
+ let o=c.two?c.two.map(x=>({k:x[0],lbl:x[1],pic:x[2][0]==='@'?art(x[2].slice(1)):'<span>'+x[2]+'</span>',en:/^[A-Za-z]/.test(x[1])})):[c.a,c.b].map(x=>({k:x,lbl:FOOD[x][0],pic:art(FOOD[x][1]),en:true}));
+ if((k*7+3)%2)o.reverse();   /* 左右固定照題號排，全班的畫面一樣，老師好帶 */
+ $('#two').innerHTML=o.map(x=>'<button class="pick" data-k="'+x.k+'"><span class="art" aria-hidden="true">'+x.pic+'</span><span class="lbl"'+(x.en?' lang="en"':'')+'>'+x.lbl+'</span><span class="mark" aria-hidden="true"></span></button>').join('');
+ document.querySelectorAll('.pick').forEach(b=>b.onclick=()=>tap(b));lamps();
+}
+function reveal(k,picked){const c=CUES[k];document.querySelectorAll('.pick').forEach(x=>{x.disabled=true;const good=x.dataset.k===c.a;if(good||x===picked){x.classList.add(good?'ok':'no');x.querySelector('.mark').textContent=good?'✓':'✗';}});}
+function word(c){return c.said||('I want some '+FOOD[c.a][0]+'.');}
+function tap(b){
+ const k=cur;if(k<0||ans[k]!==undefined)return;const c=CUES[k],ok=b.dataset.k===c.a;ans[k]=ok;reveal(k,b);tone(ok);
+ const s=$('#say');s.className='say '+(ok?'ok':'no');
+ if(ok){right++;streak++;$('#score').textContent='⭐ '+right;$('#score').classList.remove('bump');void $('#score').offsetWidth;$('#score').classList.add('bump');burst();s.textContent='✓ 答對了！'+word(c)+(streak>=3?'　🔥 連續 '+streak+' 題':'');}
+ else{streak=0;s.textContent='✗ 再聽聽看：'+word(c);}
+ lamps();
+}
+function hideCue(k){if(ans[k]===undefined){ans[k]='miss';streak=0;}cur=-1;$('#qhead').hidden=true;$('#two').hidden=true;$('#idle').hidden=false;$('#say').textContent='';lamps();}
+function lyric(t){
+ let k=-1;for(let j=0;j<LINES.length;j++){if(t>=LINES[j][0]-.12&&t<=LINES[j][1]+.7){k=j;}}
+ const el=$('#lyric');if(k!==lineI){lineI=k;el.innerHTML=k<0?'':LINES[k][2].map(w=>'<span class="'+(KEY.test(w[0])?'key':'')+'" data-t="'+w[1]+'">'+w[0].replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</span>').join('');}
+ if(k>=0)el.querySelectorAll('span').forEach(sp=>sp.classList.toggle('on',t>=+sp.dataset.t-.05));
+}
+function stage(t){
+ const e=RM?0:(+ENV[Math.floor(t/.05)]||0)/9;document.documentElement.style.setProperty('--e',e.toFixed(2));
+ let sec='verse';for(const s of SEC)if(t>=s[0])sec=s[1];if(document.body.dataset.sec!==sec)document.body.dataset.sec=sec;
+ let spot=null;for(const s of SPOT)if(t>=s[0]&&t<=s[1])spot=s;$('#who').textContent=spot?spot[3]:'';
+ const st=$('#stage'),W=st.clientWidth,H=st.clientHeight,R=Math.min(W*.36,H*1.15),n=DN.length,th=RM?0:t*.5;
+ DN.forEach((d,i)=>{const a=th+i*Math.PI*2/n,star=spot&&spot[2]===d.dataset.k;let x=Math.sin(a)*R,z=Math.cos(a),sc=.62+.3*(z+1)/2,y=-(z+1)*H*.03-e*H*.07*(i%2?1:.6),rot=Math.sin(t*5.5+i)*6*(RM?0:1);
+  if(star){x=0;sc=1.5+e*.25;y=-H*.2-e*H*.06;rot=Math.sin(t*9)*10;z=2;}
+  d.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) scale('+sc.toFixed(3)+') rotate('+rot.toFixed(1)+'deg)';d.style.zIndex=String(Math.round((z+2)*10));d.classList.toggle('star',!!star);});
+ if(!RM&&e>.72&&t-lastNote>.45&&running){lastNote=t;const nEl=document.createElement('span');nEl.className='note';nEl.textContent=['♪','♫','★','♬'][Math.floor(t*3)%4];nEl.style.left=(8+Math.random()*84)+'%';st.append(nEl);setTimeout(()=>nEl.remove(),2300);}
+}
+function frame(){
+ const t=now();stage(t);lyric(t);
+ let k=-1;for(let j=0;j<CUES.length;j++)if(t>=CUES[j].show&&t<CUES[j].until)k=j;
+ if(k!==cur){if(cur>=0)hideCue(cur);if(k>=0)showCue(k);}
+ if(cur>=0){const c=CUES[cur];$('#qbar').style.transform='scaleX('+Math.max(0,(c.until-t)/(c.until-c.show)).toFixed(3)+')';}
+ if(t>=LEN-4.2||(!useFake&&au.ended)){finish();return;}
+ if(running)raf=requestAnimationFrame(frame);
+}
+function begin(m){
+ muted=m;au.muted=m;ans=[];right=0;streak=0;cur=-1;lineI=-1;$('#score').textContent='⭐ 0';$('#start').hidden=true;$('#end').hidden=true;$('#pause').hidden=false;$('#pause').textContent='⏸';lamps();
+ useFake=false;try{au.currentTime=0;}catch(e){}
+ const p=au.play();running=true;
+ /* 瀏覽器不讓它播（或音檔讀不到）：照時間走，題目照樣出，畫面上說明 */
+ const fall=()=>{useFake=true;fake0=performance.now();$('#say').textContent='（這台裝置沒有播出聲音，請跟著大螢幕的歌。）';};
+ if(p&&p.catch)p.catch(fall);au.onerror=fall;
+ cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
+}
+function finish(){
+ running=false;cancelAnimationFrame(raf);try{au.pause();}catch(e){}if(cur>=0)hideCue(cur);$('#pause').hidden=true;
+ const n=CUES.length,st=right>=n?3:right>=n-2?2:1,e=$('#end');e.hidden=false;
+ e.innerHTML='<div class="stars" aria-label="'+st+' 顆星">'+'★'.repeat(st)+'<span>'+'★'.repeat(3-st)+'</span></div><h2>答對 '+right+' / '+n+' 題</h2><p>'+(right>=n?'全部答對！Don\'t give up, and share!':'再聽一次，會更厲害。Don\'t give up!')+'</p><div class="row"><button class="btn" id="again">▶ 再唱一次</button><button class="btn mint" id="againm">🔇 靜音再一次</button><a class="btn alt" href="kids.html">回學生入口</a></div>';
+ $('#again').onclick=()=>begin(false);$('#againm').onclick=()=>begin(true);lamps();
+ try{localStorage.setItem('dp.song.v1',JSON.stringify({right,total:n,ans,at:Date.now()}));}catch(err){}
+}
+$('#go').onclick=()=>begin(false);$('#gomute').onclick=()=>begin(true);
+$('#pause').onclick=()=>{if(useFake)return;if(running){running=false;au.pause();cancelAnimationFrame(raf);$('#pause').textContent='▶';}else{running=true;au.play().catch(()=>{});$('#pause').textContent='⏸';raf=requestAnimationFrame(frame);}};
+addEventListener('resize',()=>stage(now()));
+lamps();stage(0);
+/* 測試用：跳到第幾秒 */
+window.SONGQUIZ={CUES,LINES,fake(){useFake=true;fake0=performance.now()-au.currentTime*1000;try{au.pause();}catch(e){}},seek(t){if(useFake)fake0=performance.now()-t*1000;else au.currentTime=t;},get t(){return now();},get right(){return right;},get ans(){return ans;},get cur(){return cur;},tick(){stage(now());lyric(now());}};
+})();
+</script>
+</body></html>

@@ -5,6 +5,8 @@
      一起唸：說到主句時故事停住、食物的字空著；孩子說出整句，老師按「說完了」，食物才飛過來。
      找一找：抓寶（book-game.js）。每頁跳出一個線索，把東西找出來，答對 Can you count it? 才抓得到那一頁的寶物，抓滿五頁就過關；
             抓到以後（和沒有寶物的頁）點什麼都問 Can you count it?。整本書可以拖著轉一圈，有的寶物藏在背面。
+   中文對照（115.12.26 管理者：「要加注中文讓他們知道英中翻譯」）：聽故事、一起唸時，正在唸的那一句下面寫中文；整頁唸完列出來的每一句下面也寫中文（ZH、zhOf）。
+     聲音仍然只有英文。下面的「中文」鈕可以先收起來；找一找（抓寶）不寫。改故事的句子時 ZH 要一起改。
    每個角色有自己的聲音（VOICE）。
    3D 場景在 book3d.js；聲音在 book-voice/（示範語音）。這一頁打開時不寫入任何紀錄。 */
 (function () {
@@ -48,6 +50,23 @@
     [[0.6, '', 's8a', 'So everyone gave Boxy some food.']]
   ];
   const END = [[0, '', 's8b', 'And they all ate together.'], [0, 'boxy', 'boxy_diwali', 'Happy Diwali!'], [0, '', 's8c', 'The end.']];   /* 餵完三樣食物以後 */
+  /* 中文對照：照聲音檔的名字查；主句（I want some ___.）和 Some?! 用算的。食物的中文和 Lunch Box Lab 的單字表一樣。 */
+  const ZHF = { rice: '米飯', cream: '奶油', egg: '蛋', hamburger: '漢堡', cake: '蛋糕', apple: '蘋果', noodle: '麵', fish: '魚', dumpling: '水餃', chicken: '雞肉', naan: '印度烤餅', curry: '咖哩', samosa: '咖哩角' };
+  const ZH = {
+    s1a: '很久很久以前，有一隻小猴子。', s1b: '這天晚上，有一場盛大的排燈節派對。', s1c: '可是，他的便當盒不見了！', m1: 'Boxy！你在哪裡？', s1d: '於是，小猴子戴上帽子，出發了！',
+    s2a: '首先，他爬上一座又冷又白的山。', mouse_yummy: '好好吃！', s2b: '兩隻大眼睛從雪裡往外看！', m2: '是誰？',
+    s3a: '接著，他們走進一座又深又綠的叢林。', monkey_count: '一、二、三……九顆蘋果！', s3b: '喀嚓！樹叢裡有東西在動。', m3: 'Boxy，是你嗎？',
+    s4a: '然後，他們跳進又大又藍的海裡。', s4b: '可是，那條魚太大、也太快了！', cat_help: '救命啊！', s4c: '嘩啦！他們一直往上、往上、往上飛！',
+    s5a: '他們一路飛到了月球！', dog_like: '我喜歡麵！', s5b: '可是，那裡沒有便當盒。', m4: '我好想你，Boxy。',
+    s6a: '他們一直往下、往下、往下掉，掉進炎熱的沙漠。', elephant_yummy: '好吃，好吃！', s6b: '接著，地面搖了起來。轟！轟！轟！', all_uhoh: '糟糕！', s6c: '那塊布的下面有東西！',
+    s7a: '小猴子很害怕，可是他還是把布拉開了。', s7b: '是 Boxy！', m5: 'Boxy，你想要什麼？', s7c: 'Boxy 沒有走丟，他是肚子餓了！',
+    s8a: '於是，大家都給了 Boxy 一些食物。', s8b: '然後，他們全都一起吃。', boxy_diwali: '排燈節快樂！', s8c: '故事說完了。'
+  };
+  const zhFood = k => '我想要一些' + ZHF[k] + '。';
+  const zhCore = () => { const P = PAGES[page]; return P.food ? zhFood(P.food) : P.end ? (pick ? zhFood(pick) : '我想要一些＿＿。') : '我也想要一些！'; };
+  const zhOf = c => ZH[c[2]] || (/^some_/.test(c[2]) ? '這叫一些？！' : isCore(c) ? zhCore() : '');
+  let zhOn = true;
+  function zhSet(t) { const e = $('zhl'), was = e.hidden; e.textContent = t || ''; e.hidden = !t; if (was !== e.hidden && api) size(); }
   const FACE = { mouse: '🐭', monkey: '🐵', cat: '🐱', dog: '🐶', elephant: '🐘', boxy: '🍱', all: '📖' };
   const art = k => window.CHAR ? window.CHAR(F[k].c || k, { size: 120 }) : '';
   const PAGES = [
@@ -145,7 +164,7 @@
     $('sent').innerHTML = sp('I') + sp('want') + sp('some') + end;
   }
   function lineToo(blank) { $('sent').innerHTML = sp('I') + sp('want') + sp('some,') + (blank ? sp('<i class="blank" aria-label="空格"></i>') : sp('too!', 'food')); }
-  function text(blank) { const P = PAGES[page], c = hunting(); if (c) line(c[2], true); else if (P.food) line(P.food, blank); else if (P.end) line(pick, !pick); else lineToo(blank && !P.cover); }
+  function text(blank) { const P = PAGES[page], c = hunting(); if (c) line(c[2], true); else if (P.food) line(P.food, blank); else if (P.end) line(pick, !pick); else lineToo(blank && !P.cover); zhSet(mode === 'find' ? '' : zhCore()); }
 
   /* ---------- 對話框 ---------- */
   function show(who, html, sec) { bubWho = who; bubT = performance.now() + sec * 1000; $('bub').innerHTML = html; $('bub').hidden = false; bubble(); }
@@ -157,7 +176,7 @@
   /* ---------- 說故事 ---------- */
   const isCore = c => !c[3] || c[2] === 'title', wordsOf = c => c[3] || (PAGES[page].food ? `I want some ${F[PAGES[page].food].say}.` : 'I want some, too!');
   /* 把一句話放大寫在下面 */
-  function write(c) { $('tale').hidden = true; $('sent').hidden = false; lineEl = null; const core = isCore(c); $('line').dataset.who = FACE[c[1]] || ''; $('sent').classList.toggle('nar', !core); if (core) text(false); else $('sent').innerHTML = c[3].split(' ').map(w => sp(w)).join(''); size(); }
+  function write(c) { $('tale').hidden = true; $('sent').hidden = false; lineEl = null; const core = isCore(c); $('line').dataset.who = FACE[c[1]] || ''; $('sent').classList.toggle('nar', !core); if (core) text(false); else { $('sent').innerHTML = c[3].split(' ').map(w => sp(w)).join(''); zhSet(zhOf(c)); } size(); }
   function speak(c, o) {
     o = o || {}; const w = c[1]; if (!o.el) write(c); else { lineEl = o.el; } if (w && w !== 'all' && api) { api.talk(w); if (!o.el) show(w, isCore(c) && PAGES[page].food ? art(PAGES[page].food) : wordsOf(c), 2.2); }
     if (!w && !o.el) $('bub').hidden = true;
@@ -177,8 +196,8 @@
   function told() { Q = null; $('bub').hidden = true; api.S.cap = 1e9; if (PAGES[page].end) { $('line').dataset.who = ''; $('sent').classList.remove('nar'); $('tray').hidden = false; text(true); } else { page_(); if (api.leave) api.leave(); } setReady(true); size(); }
   /* 這一頁的每一句都列出來，點一句唸一句 */
   function page_() {
-    const L = TALE[page].concat(PAGES[page].end ? END : []), e = $('tale'); lineEl = null; $('line').dataset.who = ''; $('sent').hidden = true; e.hidden = false; $('acts').hidden = false; $('again').hidden = $('slow').hidden = false;
-    e.innerHTML = L.map((c, i) => `<button type="button" class="${isCore(c) ? 'core' : ''}" data-i="${i}">${c[1] && c[1] !== 'all' ? FACE[c[1]] + ' ' : ''}${isCore(c) && PAGES[page].food ? 'I want some <span class="food">' + word(PAGES[page].food) + '.</span>' : wordsOf(c)}</button>`).join(' ');
+    const L = TALE[page].concat(PAGES[page].end ? END : []), e = $('tale'); lineEl = null; $('line').dataset.who = ''; $('sent').hidden = true; zhSet(''); e.hidden = false; $('acts').hidden = false; $('again').hidden = $('slow').hidden = false;
+    e.innerHTML = L.map((c, i) => `<button type="button" class="${isCore(c) ? 'core' : ''}" data-i="${i}"><span class="ten">${c[1] && c[1] !== 'all' ? FACE[c[1]] + ' ' : ''}${isCore(c) && PAGES[page].food ? 'I want some <span class="food">' + word(PAGES[page].food) + '.</span>' : wordsOf(c)}</span><span class="tzh" lang="zh-Hant">${zhOf(c)}</span></button>`).join(' ');
     e.querySelectorAll('button').forEach(b => b.onclick = () => { hush(); speak(L[+b.dataset.i], { el: b }); }); size();
   }
   /* 一句接一句唸（慢慢聽、最後的結尾） */
@@ -195,7 +214,7 @@
   function enter(p) {
     page = p; hush(); GM.stop(); $('bub').hidden = true; $('count').hidden = true; setReady(false); pick = null; fed = 0; document.body.dataset.page = p; amb(p); clue(); cueOff(); if (api.front) api.front();
     $('tale').hidden = true; $('sent').hidden = false; $('sent').classList.remove('nar'); $('line').dataset.who = ''; $('reveal').hidden = true; $('again').hidden = $('slow').hidden = true; $('tray').hidden = !(PAGES[p].end && mode === 'find');
-    if (mode === 'find') { Q = null; api.S.cap = 1e9; text(false); } else { $('sent').innerHTML = ''; tell(p); } [...$('tray').children].forEach(b => b.classList.remove('used'));
+    if (mode === 'find') { Q = null; api.S.cap = 1e9; text(false); } else { $('sent').innerHTML = ''; zhSet(''); tell(p); } [...$('tray').children].forEach(b => b.classList.remove('used'));
     $('prev').disabled = p === 0; $('next').disabled = p === 7; $('pg').textContent = (p + 1) + ' / 8'; if (!$('ask').hidden) ask(); size();
     try { history.replaceState(null, '', '?p=' + (p + 1) + (mode === 'listen' ? '' : '&m=' + mode)); } catch (e) { }
   }
@@ -320,6 +339,7 @@
   $('rl').onclick = () => api.turn && api.turn(-1); $('rr').onclick = () => api.turn && api.turn(1); $('tour').onclick = () => { if (api.tour) $('tour').setAttribute('aria-pressed', String(api.tour())); };
   $('snd').onclick = () => { sound = !sound; $('snd').textContent = sound ? '🔊' : '🔇'; $('snd').setAttribute('aria-label', sound ? '背景聲：開' : '背景聲：關'); amb(page); };
   $('prev').onclick = () => go(-1); $('next').onclick = () => go(1); $('again').onclick = () => again(false); $('slow').onclick = () => again(true); $('reveal').onclick = reveal;
+  $('zhb').onclick = () => { zhOn = !zhOn; document.body.classList.toggle('nozh', !zhOn); $('zhb').setAttribute('aria-pressed', String(zhOn)); size(); };
   document.querySelectorAll('button[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
   addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey || (e.target.closest && e.target.closest('input,textarea'))) return; const k = e.key, onB = e.target.tagName === 'BUTTON' || e.target.tagName === 'A';
@@ -353,5 +373,5 @@
   };
   document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); else if (Q && Q.busy) { Q.i--; Q.busy = false; }   if (AC) try { document.hidden ? AC.suspend() : open && AC.resume(); } catch (e) { } });
   cueOff();
-  window.BOOK = { V, log, TALE, END, tick, set quick(v) { T0 = v; }, get told() { return !Q; }, F, PAGES, get page() { return page; }, get mode() { return mode; }, get ready() { return ready; }, lit, callLog, CLUES, T, tap, event, go, setMode, cue, count, hunting, get amb() { return ambK; }, get cheer() { return CH; }, HINT, GOOD, game: GM, feed: k => $('tray').querySelector(`[data-f="${k}"]`).click() };
+  window.BOOK = { V, log, TALE, END, ZH, zhOf, tick, set quick(v) { T0 = v; }, get told() { return !Q; }, F, PAGES, get page() { return page; }, get mode() { return mode; }, get ready() { return ready; }, lit, callLog, CLUES, T, tap, event, go, setMode, cue, count, hunting, get amb() { return ambK; }, get cheer() { return CH; }, HINT, GOOD, game: GM, feed: k => $('tray').querySelector(`[data-f="${k}"]`).click() };
 })();

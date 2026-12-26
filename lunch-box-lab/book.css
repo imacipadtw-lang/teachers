@@ -40,7 +40,13 @@ body{background:var(--night);color:var(--paper);font:700 17px/1.4 var(--z);-webk
 .line[data-who]:not([data-who=""])::before{content:attr(data-who);flex:none;font-size:clamp(28px,3.4vw,48px);line-height:1;margin-right:.3em}
 /* 整頁唸完：這一頁的每一句 */
 .tale{font:700 clamp(18px,2.1vw,29px)/1.28 var(--f);max-width:1000px;text-align:center;text-wrap:pretty}
-.tale button{all:unset;box-sizing:border-box;display:inline-block;min-height:36px;line-height:1.2;border-radius:.35em;padding:.2em .22em;cursor:pointer;transition:background .12s}
+.lcol{min-width:0;display:flex;flex-direction:column;align-items:center}
+/* 中文對照：正在唸的那一句下面一行（.zhl）、列出來的每一句下面一行（.tzh）；「中文」鈕收起來時 body.nozh */
+.zhl{margin:0 0 .2em;font:700 clamp(15px,1.55vw,22px)/1.3 var(--z);color:#6A3F7C;text-align:center;text-wrap:balance}
+.tzh{display:block;font:700 max(12.5px,.6em)/1.2 var(--z);color:#6A3F7C;margin-top:.06em}
+.tale button.core .tzh{font-size:max(12.5px,.49em)}
+body.nozh .zhl,body.nozh .tzh{display:none}
+.tale button{all:unset;box-sizing:border-box;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-height:36px;line-height:1.2;border-radius:.35em;padding:.2em .22em;cursor:pointer;transition:background .12s}
 .tale button:hover{background:#F6E7C4}.tale button:focus-visible{outline:4px solid #7A2BD0}
 .tale button.core{font-weight:800;font-size:1.22em}.tale .food{color:var(--food)}.tale .food b{font-weight:800;color:var(--s);text-decoration:underline;text-underline-offset:.12em}
 .tale button.now{background:#FFE08A}

@@ -20,8 +20,8 @@
   const FOUR = {
     lead: { name: '教師導學', gloss: '老師帶全班' },
     self: { name: '學生自學', gloss: '每人一台平板，照自己的速度練' },
-    team: { name: '組內共學', gloss: '同一組三人一起完成' },
-    cross: { name: '組間互學', gloss: '兩組互相聽、互相回應' }
+    team: { name: 'AI 共學', gloss: 'AI 陪你讀：AI 唸一句，你跟一句' },
+    cross: { name: 'AI 互學', gloss: '說給 AI 聽，AI 馬上回饋，再改一次' }
   };
 
   /* ---------- drawings ---------- */
@@ -65,6 +65,9 @@
 <g stroke="#3A1B4D" stroke-width="3" stroke-linecap="round"><path d="M50 30 v6"/><path d="M50 76 v6"/><path d="M24 56 h6"/><path d="M70 56 h6"/></g>
 <path d="M50 56 L50 26 A30 30 0 0 1 76 71 Z" fill="#F5A623" opacity=".5"/>
 <g class="pr-hand"><path d="M50 60 L47 56 L50 29 L53 56 Z" fill="#E0304F"/></g><circle cx="50" cy="56" r="5" fill="#3A1B4D"/></svg>`,
+    book: `<svg viewBox="0 0 100 100" focusable="false"><path d="M50 26 Q30 14 8 20 V80 Q30 74 50 86 Z" fill="#FFF8EA" stroke="#3A1B4D" stroke-width="4" stroke-linejoin="round"/><path d="M50 26 Q70 14 92 20 V80 Q70 74 50 86 Z" fill="#FFF8EA" stroke="#3A1B4D" stroke-width="4" stroke-linejoin="round"/><g stroke="#19B5A5" stroke-width="4" stroke-linecap="round"><path d="M18 36 q12 -3 22 2"/><path d="M18 50 q12 -3 22 2"/><path d="M18 64 q12 -3 22 2"/></g><g class="pr-ok"><path d="M71 34 l4 9 l10 1 l-7.5 6.5 l2.5 9.5 l-9 -5 l-9 5 l2.5 -9.5 l-7.5 -6.5 l10 -1 Z" fill="#FFC233" stroke="#3A1B4D" stroke-width="2.5" stroke-linejoin="round"/></g></svg>`,
+    song: `<svg viewBox="0 0 100 100" focusable="false"><g class="pr-ok"><path d="M38 70 V24 L78 14 V60" fill="none" stroke="#3A1B4D" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="28" cy="72" rx="13" ry="10" fill="#F0457F" stroke="#3A1B4D" stroke-width="4"/><ellipse cx="68" cy="62" rx="13" ry="10" fill="#19B5A5" stroke="#3A1B4D" stroke-width="4"/></g><circle cx="84" cy="84" r="11" fill="#2E9E5B" stroke="#FFF8EA" stroke-width="3"/><path d="M78.5 84 l4 4 l7 -8" fill="none" stroke="#FFF8EA" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    self: `<svg viewBox="0 0 100 100" focusable="false"><rect x="6" y="30" width="88" height="40" rx="20" fill="#FFF8EA" stroke="#3A1B4D" stroke-width="4"/><circle cx="26" cy="50" r="12" fill="#2E9E5B"/><g class="pr-ok"><circle cx="50" cy="50" r="12" fill="#F5B921"/></g><circle cx="74" cy="50" r="12" fill="#E0453A"/></svg>`,
     mission: `<svg viewBox="0 0 100 100" focusable="false"><path d="M22 92 V10" stroke="#8A5A2B" stroke-width="7" stroke-linecap="round"/><path d="M25 14 Q46 4 60 16 T92 16 V54 Q76 44 60 56 T25 54 Z" fill="#F5A623"/><path d="M25 14 Q46 4 60 16 V56 Q44 46 25 54 Z" fill="#FFC233"/><circle cx="52" cy="35" r="9" fill="#FFF8EA"/><circle cx="52" cy="35" r="4" fill="#E0304F"/></svg>`,
     exit: `<svg viewBox="0 0 100 100" focusable="false"><path d="M10 20 Q10 8 22 8 H78 Q90 8 90 20 V56 Q90 68 78 68 H46 L26 88 V68 H22 Q10 68 10 56 Z" fill="#FFF8EA" stroke="#E8457F" stroke-width="5" stroke-linejoin="round"/><path d="M50 55 C28 42 30 24 41 24 C46 24 49 28 50 31 C51 28 54 24 59 24 C70 24 72 42 50 55Z" fill="#E8457F"/></svg>`
   };

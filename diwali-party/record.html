@@ -9,17 +9,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Noto+Sans+TC:wght@700;900&display=swap" media="print" onload="this.media='all'">
 <style>
-/* 組間互學錄音站：小組一台 iPad。畫面帶入這一組在 Party Menu 選的三樣食物（沒有就按 ＋ 選）→ 按麥克風說 I want some ___. → 按停止 → 電腦打星星 → 全組說完按「播給另一組聽」（同時就算發布，不用另外按）。
+/* AI 互學錄音站（115.12.26 起不分組）：每人一台 iPad。原本的說明：小組一台 iPad。畫面帶入這一組在 Party Menu 選的三樣食物（沒有就按 ＋ 選）→ 按麥克風說 I want some ___. → 按停止 → 電腦打星星 → 全組說完按「播給另一組聽」（同時就算發布，不用另外按）。
    錄音存在這台 iPad（IndexedDB）；老師設好自動收集網址時，會由 ../lunch-box-lab/handin.js 自動交到老師自己的 Apps Script（collect-server.gs）。
    評分：../pron/ 的發音回饋引擎在這台 iPad 上逐個音比對（哪一個字、哪一個音不清楚、沒說出來、聽起來像哪個音）；
    引擎載入不了時退回瀏覽器內建的英語語音辨識，再不行只檢查有沒有說完整，畫面會寫出來。 */
-:root{color-scheme:dark;--night:#17114A;--ink:#FFF7E6;--mut:#CFC8F2;--ol:#24190A;--gold:#FFC531;--pink:#FF8AC0;--mint:#5FE6D2;--red:#FF7A7A;
+:root{color-scheme:light;--night:#17114A;--ink:#2A1746;--mut:#5B4A7A;--ol:#24190A;--gold:#FFC531;--pink:#FF8AC0;--mint:#5FE6D2;--red:#FF7A7A;
  --f:"Baloo 2","Noto Sans TC","PingFang TC",system-ui,sans-serif;--z:"Noto Sans TC","PingFang TC",system-ui,sans-serif}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;color:var(--ink);font:700 18px/1.45 var(--z);background:radial-gradient(800px 500px at 90% 0,#4A34B8 0,transparent 60%),linear-gradient(160deg,#2A1E7A,var(--night) 60%,#0C0828) fixed;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;color:var(--ink);font:700 18px/1.45 var(--z);background:radial-gradient(700px 420px at 92% -6%,#FFE27A 0,transparent 62%),radial-gradient(620px 420px at -6% 104%,#9BF0E1 0,transparent 60%),linear-gradient(160deg,#FFF6D6,#FFE1EE 55%,#E3F7FF) fixed;-webkit-tap-highlight-color:transparent}
 main{max-width:960px;margin:0 auto;padding-block:max(18px,env(safe-area-inset-top,0px)) 140px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 button{font:inherit;color:inherit;cursor:pointer}
-h1{margin:0;font:800 clamp(28px,4.6vw,44px)/1.1 var(--f)}
+h1{margin:0;font:800 clamp(28px,4.6vw,44px)/1.1 var(--f);color:#4B1FA6}
 .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 18px;margin-bottom:14px}
 .back{color:var(--mut);text-decoration:none;font-size:18px}
 .team{display:flex;gap:10px}
@@ -28,8 +28,8 @@ h1{margin:0;font:800 clamp(28px,4.6vw,44px)/1.1 var(--f)}
 .team button small{display:block;margin-top:6px;font:800 16px/1.25 var(--f);letter-spacing:0}
 .team button:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ol)}
 .hint{margin:0 0 14px;color:var(--mut);font-size:clamp(17px,2.4vw,21px)}
-.hint b{color:var(--gold)}
-.mode{display:inline-block;margin:0 0 14px;padding:6px 12px;border-radius:12px;background:rgba(255,255,255,.1);color:var(--mut);font-size:15px}
+.hint b{color:#B4380A}
+.mode{display:inline-block;margin:0 0 14px;padding:6px 12px;border-radius:12px;background:rgba(255,255,255,.75);border:2px solid rgba(75,31,166,.2);color:var(--mut);font-size:15px}
 /* turn cards */
 .turn{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:center;margin:0 0 16px;padding:16px 18px;border-radius:28px;background:#FFF7E6;color:var(--ol);border:5px solid var(--ol);box-shadow:0 8px 0 var(--ol)}
 .turn .no{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:var(--pink);border:4px solid var(--ol);font:800 32px/1 var(--f);padding-top:4px}
@@ -85,7 +85,7 @@ dialog h2{margin:0 0 12px;font:800 28px/1.2 var(--f)}
 .grid img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;margin-bottom:6px;background:#F3ECDA}
 .grid small{display:block;font:900 14px/1.2 var(--z);color:#6B5A3A}
 /* bottom bar */
-.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;flex-wrap:wrap;justify-content:center;gap:12px;padding:12px max(16px,env(safe-area-inset-left,0px)) max(14px,env(safe-area-inset-bottom,0px));background:rgba(12,8,40,.92);border-top:2px solid rgba(255,255,255,.15)}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;flex-wrap:wrap;justify-content:center;gap:12px;padding:12px max(16px,env(safe-area-inset-left,0px)) max(14px,env(safe-area-inset-bottom,0px));background:rgba(255,255,255,.94);border-top:3px solid rgba(75,31,166,.25)}
 .bar .btn{min-height:64px;font-size:26px}
 .bar .pub{background:var(--gold)}
 .status{width:100%;text-align:center;color:var(--mut);font-size:17px}
@@ -103,7 +103,7 @@ td.iss{min-width:220px}td.iss b{color:#C22B10}td.iss u{color:#A65F00;text-decora
 .tvset{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0;color:var(--ink)}
 .tvset select{font:700 18px/1.2 var(--z);padding:8px 10px;border-radius:10px;border:3px solid var(--ol);background:#FFF7E6;color:var(--ol)}
 .tvbtns{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}
-.empty{padding:20px;border-radius:18px;background:rgba(255,255,255,.08);color:var(--mut)}
+.empty{padding:20px;border-radius:18px;background:rgba(255,255,255,.7);color:var(--mut)}
 [hidden]{display:none!important}
 /* A 組、B 組怎麼做：四步驟圖解 */
 .how{margin:0 0 16px;background:rgba(255,255,255,.07);border:3px solid rgba(255,255,255,.18);border-radius:22px;padding:10px 14px 12px}
@@ -131,33 +131,42 @@ td.iss{min-width:220px}td.iss b{color:#C22B10}td.iss u{color:#A65F00;text-decora
 @media (max-width:640px){.hw{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){.hw *{animation:none!important}}
 .btn.send{background:#9BEBB4}
+.hw3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;list-style:none;margin:0 0 12px;padding:0}
+.hw3 li{background:#fff;border:3px solid var(--ol);border-radius:16px;padding:8px 12px;font:800 clamp(14px,1.9vw,18px)/1.35 var(--z);color:var(--ol);box-shadow:0 4px 0 var(--ol)}
+.hw3 b{display:block;font:800 clamp(16px,2.2vw,22px)/1.2 var(--f);color:#6A2BD6}
+.hw3 i{font-style:normal;white-space:nowrap}
+/* 一個畫面看完（115.12.26）：橫的螢幕三張卡片排一列；還是放不下，fitScreen() 把整頁等比例縮小，不用捲 */
+@media (orientation:landscape) and (min-width:820px){
+  main#kid{max-width:1500px}
+  #kid .top{margin-bottom:6px}#kid h1{font-size:clamp(24px,3.4vw,38px)}
+  #kid .hint{display:none}
+  #turns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+  #turns .turn{margin:0;padding:12px 14px;gap:6px 12px;border-radius:22px;box-shadow:0 6px 0 var(--ol)}
+  #turns .turn img{width:64px;height:64px;border-radius:16px}
+  #turns .turn .no{width:44px;height:44px;font-size:26px}
+  #turns .turn .sent{font-size:clamp(20px,2.3vw,30px)}
+  #turns .btn.mic{min-height:60px;font-size:24px;padding:6px 18px}
+  #turns .btn.small{min-height:44px;font-size:17px;padding:4px 12px}
+  #turns .lvl{flex-basis:100%;order:9;min-width:0}
+  #turns .pa .w{font-size:24px;padding:4px 9px 3px}
+}
 </style></head><body>
 <main id="kid">
  <div class="top">
   <div><a class="back" href="kids.html">‹ 學生入口</a><h1>Party Menu 錄音站 🎤</h1></div>
-  <div class="team" role="group" aria-label="我們是哪一組"><button id="tA" aria-pressed="false">A 組</button><button id="tB" aria-pressed="false">B 組</button></div>
+  <div class="team" role="group" aria-label="我們是哪一組" hidden><button id="tA" aria-pressed="false">A 組</button><button id="tB" aria-pressed="false">B 組</button></div>
  </div>
- <p class="hint" id="hint">先按 <b>A 組</b> 或 <b>B 組</b>。</p>
-<details class="how" open><summary>A 組、B 組怎麼做？<span>看懂了，按這裡收起來</span></summary>
- <ol class="hw">
-  <li class="hw1"><svg viewBox="0 0 120 96" aria-hidden="true"><rect x="47" y="10" width="26" height="44" rx="13" fill="#C9C3DD" stroke="#24190A" stroke-width="4"/><path d="M37 40 Q37 62 60 62 Q83 62 83 40 M60 62 V78 M46 80 H74" fill="none" stroke="#24190A" stroke-width="4" stroke-linecap="round"/><path class="wv" d="M24 22 Q16 34 24 46 M96 22 Q104 34 96 46" fill="none" stroke="#FFC531" stroke-width="5" stroke-linecap="round"/></svg>
-   <b>① 錄</b><span><em class="ga">A 組</em>每人錄一句<br><i>I want some ___.</i></span></li>
-  <li class="hw2"><svg viewBox="0 0 120 96" aria-hidden="true"><g transform="translate(26 40)"><circle r="22" fill="#FFC531" stroke="#24190A" stroke-width="4"/><circle cx="-7" cy="-3" r="2.8" fill="#24190A"/><circle cx="7" cy="-3" r="2.8" fill="#24190A"/><path d="M-7 7 Q0 13 7 7" fill="none" stroke="#24190A" stroke-width="3" stroke-linecap="round"/><text y="44" text-anchor="middle" font-size="20" font-weight="900" fill="#FFF7E6">A 組</text></g><g transform="translate(94 40)"><circle r="22" fill="#C9C3DD" stroke="#24190A" stroke-width="4"/><circle cx="-7" cy="-3" r="2.8" fill="#24190A"/><circle cx="7" cy="-3" r="2.8" fill="#24190A"/><path d="M-7 7 Q0 13 7 7" fill="none" stroke="#24190A" stroke-width="3" stroke-linecap="round"/><text y="44" text-anchor="middle" font-size="20" font-weight="900" fill="#FFF7E6">B 組</text></g><path class="ar" d="M52 40 H70 M62 31 L71 40 L62 49" fill="none" stroke="#5FE6D2" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-   <b>② 播給另一組</b><span><em class="gb">B 組</em>三個人<br>一起聽</span></li>
-  <li class="hw3"><svg viewBox="0 0 120 96" aria-hidden="true"><g class="tu" transform="translate(28 14)"><path d="M26 28 L30 10 Q31 4 37 6 Q42 8 41 15 L39 26 H52 Q58 26 57 32 L54 50 Q53 56 47 56 H26 Z" fill="#FFD9A8" stroke="#24190A" stroke-width="4" stroke-linejoin="round"/><rect x="7" y="27" width="15" height="30" rx="4" fill="#7C6BF2" stroke="#24190A" stroke-width="4"/></g></svg>
-   <b>③ 比大拇指</b><span>對了👍 說<br><i>Yummy! I like your ___.</i><br>不確定就問<br><i>Can you count it?</i></span></li>
-  <li class="hw4"><svg viewBox="0 0 120 96" aria-hidden="true"><g class="rt"><path d="M60 18 A30 30 0 1 1 31 52" fill="none" stroke="#FF8AC0" stroke-width="7" stroke-linecap="round"/><path d="M60 6 L74 18 L60 30 Z" fill="#FF8AC0"/></g></svg>
-   <b>④ 改一改、換邊</b><span>有錯就再錄一次。<br>然後換 <em class="gb">B 組</em>錄、<em class="ga">A 組</em>聽。</span></li>
- </ol></details>
+ <p class="hint" id="hint">按 <b>🎤</b> 說一句 → 按 <b>■ 停止</b> → 看 AI 給的星星。</p>
+<ol class="hw3" aria-label="怎麼做"><li><b>① 說</b>按 🎤，說 <i lang="en">I want some ___.</i></li><li><b>② 看</b>AI 給你星星和提醒</li><li><b>③ 再一次</b>想更好，就再錄一次</li></ol>
 
  <span class="mode" id="mode"></span>
  <div id="turns"></div>
- <button class="add" id="add"><b>＋</b><span>下一位：選一樣食物</span></button>
+ <button class="add" id="add"><b>＋</b><span>再選一樣食物</span></button>
 </main>
 
 <main id="teacher" class="tv" hidden>
  <div class="top"><div><a class="back" href="#">‹ 回錄音站</a><h1>錄音站｜老師看結果</h1></div></div>
- <p>這台 iPad 上的錄音與電腦給的分數。「第一次」與「最後」不同，代表聽了另一組的意見後有改；「錄了幾次」包含第一次。</p>
+ <p>這台 iPad 上的錄音與電腦給的分數。「第一次」與「最後」不同，代表看了 AI 的回饋後有再錄；「錄了幾次」包含第一次。</p>
  <div class="tvset"><label for="tvSens">發音回饋的鬆緊</label><select id="tvSens"><option value="-1">寬鬆（少挑一點）</option><option value="0">標準</option><option value="1">嚴格（多挑一點）</option></select>
   <label for="tvPa">逐音回饋</label><select id="tvPa"><option value="on">開</option><option value="off">關（只用語音辨識）</option></select><span id="tvEng"></span></div>
  <div id="tvbody"></div>
@@ -166,7 +175,7 @@ td.iss{min-width:220px}td.iss b{color:#C22B10}td.iss u{color:#A65F00;text-decora
 </main>
 
 <div class="bar" id="bar">
- <button class="btn pub" id="playAll">▶ 播給另一組聽</button>
+ <button class="btn pub" id="playAll">▶ 全部聽一次</button>
  <button class="btn send" id="send" hidden>📤 傳給老師</button>
  <div class="status" id="status" role="status"></div>
 </div>
@@ -185,9 +194,9 @@ const FOODS=[
  {id:'egg',say:'eggs',zh:'蛋',count:true,ph:'egg'},
  {id:'hamburger',say:'hamburgers',zh:'漢堡',count:true,ph:'hamburger'},
  {id:'cake',say:'cake',zh:'蛋糕',count:false,ph:'cake'},
- {id:'apple',say:'apples',zh:'蘋果',count:true,ph:'apple'},
+ {id:'apple',say:'apples',zh:'蘋果',count:true,ph:'apple',off:true},
  {id:'noodle',say:'noodles',zh:'麵',count:true,ph:'noodles'},
- {id:'fish',say:'fish',zh:'魚',count:false,ph:'fish'},
+ {id:'fish',say:'fish',zh:'魚',count:false,ph:'fish',off:true},
  {id:'dumpling',say:'dumplings',zh:'水餃',count:true,ph:'dumplings'},
  {id:'chicken',say:'chicken',zh:'雞肉',count:false,ph:'chicken'},
  {id:'naan',say:'naan',zh:'印度烤餅',count:false,ph:'naan'},
@@ -251,7 +260,7 @@ function paIssues(pa,f){const out=[];if(!pa||!pa.ok)return out;const W=pa.words,
  if(food.said==='rival')out.push({sev:3,t:'電腦聽到的比較像 '+food.heard+'，你選的是 '+f.say+'。再說一次 '+f.say+'。',w:3});
  const miss=W.filter((w,i)=>i<3&&w.said==='missing').map(w=>w.text);
  if(miss.length)out.push({sev:3,t:'少了 '+miss.join('、')+'。說完整的句子：I want some '+f.say+'.'});
- if(food.said==='form')out.push(f.count?{sev:3,t:'Can you count it? '+f.id+' 數得出來，要說 '+f.say+'。',snd:'c19',w:3}:{sev:3,t:'Can you count it? '+f.say+' 數不出來，不用加 s。',snd:'c19',w:3});
+ if(food.said==='form')out.push(f.count?{sev:3,t:'字尾的 s 要說出來：'+f.say+'。',w:3}:{sev:3,t:'這一句是 '+f.say+'，後面不用加 s。',w:3});
  W.forEach((w,wi)=>{if(w.said!=='canon'&&w.said!=='form')return;
   w.phones.forEach((x,pi)=>{if(x.s!=='bad'&&x.s!=='warn')return;
    const g=x.g||('/'+(Pron.IPA[x.p]||x.p)+'/'),where=pi===w.phones.length-1&&w.phones.length>1?'最後的 ':pi===0&&w.phones.length>1?'開頭的 ':'';
@@ -284,7 +293,7 @@ function feedback(r,f,mode,voicedMs){
  if(!r||r.pts===0)return {cls:'fix',t:'電腦沒聽清楚。靠近一點、大聲一點，再錄一次。'};
  if(!r.said&&r.other)return {cls:'fix',t:'電腦聽到的是 '+r.other.say+'，你選的是 '+f.say+'。再說一次 '+f.say+'。'};
  if(!r.said)return {cls:'fix',t:'電腦沒聽到 '+f.say+'。再說一次：I want some '+f.say+'.'};
- if(r.plural===false)return f.count?{cls:'fix',t:'Can you count it? '+f.id+' 數得出來，要說 '+f.say+'。',snd:'c19'}:{cls:'fix',t:'Can you count it? '+f.say+' 數不出來，不用加 s。',snd:'c19'};
+ if(r.plural===false)return f.count?{cls:'fix',t:'字尾的 s 要說出來：'+f.say+'。'}:{cls:'fix',t:'這一句是 '+f.say+'，後面不用加 s。'};
  if(r.miss.length)return {cls:'fix',t:'少了 '+r.miss.join('、')+'。說完整的句子：I want some '+f.say+'.'};
  return {cls:'good',t:'Nice job! 說得很完整。',snd:'c17'};
 }
@@ -305,7 +314,7 @@ function playBlob(b){if(!b)return Promise.resolve();const u=URL.createObjectURL(
 let toastT;function toast(t){let d=$('.toast');if(!d){d=document.createElement('div');d.className='toast';d.setAttribute('role','alert');document.body.append(d);}d.textContent=t;clearTimeout(toastT);toastT=setTimeout(()=>d.remove(),5200);}
 
 /* ---------- 狀態 ---------- */
-let team=LS.get('dp.rec.team','');let takes=[];let busy=null;let ACX=null;
+let team='A';   /* 115.12.26：不分組，每人一台 iPad。資料格式不變，組別固定寫 A */let takes=[];let busy=null;let ACX=null;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function mine(){return takes.filter(t=>t.team===team).sort((a,b)=>a.slot-b.slot);}
 function pubInfo(){return LS.get('dp.rec.pub.'+team,null);}
@@ -326,7 +335,7 @@ async function useMenu(){const m=partyMenu();if(!m||!team||busy)return false;
   for(let i=0;i<m.foods.length;i++){const t={key:team+'-'+(i+1),team,slot:i+1,food:m.foods[i],tries:0,first:null,blob:null,stars:0,pts:0};
     takes.push(t);await DB.put(t).catch(()=>{});}
   LS.set('dp.rec.menu.'+team,m.sig);try{localStorage.removeItem('dp.rec.pub.'+team);}catch(e){}
-  toast('已帶入你們在 Party Menu 選的 '+m.foods.length+' 樣食物。一人按一個 🎤。');return true;}
+  toast('已帶入你在 Party Menu 選的 '+m.foods.length+' 樣食物。');return true;}
 async function load(){takes=await DB.all();
   if(location.hash!=='#teacher'){const m=partyMenu();
     /* 這台 iPad 上次記的是別組：剛完成菜單的那一組優先 */
@@ -340,29 +349,38 @@ function render(){
  $('#tA').setAttribute('aria-pressed',String(team==='A'));$('#tB').setAttribute('aria-pressed',String(team==='B'));
  $('#mode').textContent=modeText();
  const box=$('#turns');box.innerHTML='';
- if(!team){$('#hint').innerHTML='先按 <b>A 組</b> 或 <b>B 組</b>。';$('#add').disabled=true;$('#bar').hidden=true;return;}
+ 
  $('#bar').hidden=false;
  const list=mine();
- $('#hint').innerHTML=list.length?'一人按一個 <b>🎤</b> 說 → 按 <b>■ 停止</b> → 看星星。三個人都說完，按 <b>▶ 播給另一組聽</b>。':'按 <b>＋</b> 選食物 → 按 <b>🎤</b> 說 → 按 <b>■ 停止</b> → 看星星。三個人都說完，按 <b>▶ 播給另一組聽</b>。';
+ $('#hint').innerHTML=list.length?'按 <b>🎤</b> 說一句 → 按 <b>■ 停止</b> → 看 AI 給的星星。想更好，就再錄一次。':'按 <b>＋</b> 選食物 → 按 <b>🎤</b> 說 → 按 <b>■ 停止</b> → 看 AI 給的星星。';
  list.forEach(t=>box.append(card(t)));
- $('#add').disabled=list.length>=MAX_TURNS||!!busy;
- $('#add span').textContent=list.length>=MAX_TURNS?'三個人都選好了':'下一位：選一樣食物';
+ $('#add').disabled=list.length>=MAX_TURNS||!!busy;$('#add').style.display=list.length>=MAX_TURNS?'none':'';
+ $('#add span').textContent=list.length>=MAX_TURNS?'三樣都選好了':'再選一樣食物';
  const p=pubInfo(),done=list.filter(t=>t.blob);
  $('#playAll').disabled=!done.length||!!busy;
  const sd=$('#send');if(sd)sd.hidden=!(p&&p.ok&&window.LBLHandin);
- if(p&&p.ok)$('#status').innerHTML='<b>完成 ✓</b> '+esc(p.at)+'　全組 '+p.stars+' 顆星（滿分 '+p.max+'）';
- else if(p&&!p.ok)$('#status').textContent='改好了，再播一次給另一組聽。';
- else $('#status').textContent=done.length?'全組說完，按「播給另一組聽」。':'';
+ if(p&&p.ok)$('#status').innerHTML='<b>完成 ✓</b> '+esc(p.at)+'　一共 '+p.stars+' 顆星（滿分 '+p.max+'）';
+ else if(p&&!p.ok)$('#status').textContent='又錄了一次，再按「全部聽一次」。';
+ else $('#status').textContent=done.length?'都說完了，按「全部聽一次」，聽聽自己說得怎麼樣。':'';
+ fitSoon();
 }
+/* 內容比螢幕高就把整頁縮小（最小 0.5），不用往下拉 */
+function fitScreen(){const m=$('#kid');if(!m||m.hidden)return;const bar=$('#bar'),bh=bar&&!bar.hidden?bar.offsetHeight:0,avail=innerHeight-bh-16;
+ const low=()=>{let b=0;m.querySelectorAll(':scope > *, #turns > *').forEach(e=>{if(e.offsetParent!==null)b=Math.max(b,e.getBoundingClientRect().bottom+scrollY);});return b;};
+ /* 縮小以後版面會變寬、文字少換行，所以量幾次，慢慢逼近 */
+ let z=1;m.style.zoom='';for(let i=0;i<14;i++){const b=low();if(b<=avail||z<=.5)break;const r=avail/b;z=Math.max(.5,z*(r+(1-r)*.4)-.004);m.style.zoom=String(z);}
+ m.style.paddingBottom=Math.ceil((bh+4)/z)+'px';}
+let fitT=0;const fitSoon=()=>{cancelAnimationFrame(fitT);fitT=requestAnimationFrame(fitScreen);};
+addEventListener('resize',fitSoon);
 function card(t){
  const f=BY[t.food],d=document.createElement('section');d.className='turn';d.dataset.slot=t.slot;
  const ph=PHOTOS[f.ph]?'<img alt="" src="'+PHOTOS[f.ph]+'">':'';
  d.innerHTML='<div class="no" aria-hidden="true">'+t.slot+'</div>'+
-  '<div class="who">'+ph+'<div><div class="sent">I want some '+esc(f.say)+'.</div><span class="zh">第 '+t.slot+' 位：'+esc(f.zh)+'</span></div></div>'+
+  '<div class="who">'+ph+'<div><div class="sent">I want some '+esc(f.say)+'.</div><span class="zh">第 '+t.slot+' 句：'+esc(f.zh)+'</span></div></div>'+
   '<div class="row"><button class="btn small" data-a="model" aria-label="聽示範">🔈 聽</button>'+
   '<button class="btn mic" data-a="rec">🎤 錄音</button><span class="lvl" aria-hidden="true"><i></i></span>'+
   '<button class="btn small" data-a="me"'+(t.blob?'':' disabled')+'>▶ 聽自己</button>'+
-  '<button class="btn small" data-a="del" aria-label="刪除第 '+t.slot+' 位">✕</button></div>'+
+  '<button class="btn small" data-a="del" aria-label="刪除第 '+t.slot+' 句">✕</button></div>'+
   '<div class="res'+(t.blob?' show':'')+'" aria-live="polite"></div>';
  if(t.blob)paintRes(d.querySelector('.res'),t);
  if(busy&&busy.key===t.key){const m=d.querySelector('[data-a=rec]');m.classList.add('on');m.textContent=busy.phase==='score'?'評分中…':'■ 停止';if(busy.phase==='score')m.disabled=true;}
@@ -447,14 +465,14 @@ $('#tA').onclick=()=>setTeam('A');$('#tB').onclick=()=>setTeam('B');
 (function(){const o=LS.get('lunchboxlab.names.v1',{})||{};const nm=n=>{const v=String(o[n]==null?'':o[n]).replace(/[<>&"'`\\\s,]/g,'').slice(0,6);return v.length>=3?v.slice(-2):v;};
   [['#tA',[1,3,5]],['#tB',[2,4,6]]].forEach(([id,seats])=>{if(!seats.some(nm))return;const sm=document.createElement('small');sm.textContent=seats.map(n=>n+' '+nm(n)).join('・');$(id).appendChild(sm);});})();
 const pick=$('#pick');
-$('#grid').innerHTML=FOODS.map(f=>'<button data-f="'+f.id+'">'+(PHOTOS[f.ph]?'<img alt="" src="'+PHOTOS[f.ph]+'">':'')+esc(f.say)+'<small>'+esc(f.zh)+'</small></button>').join('');
+$('#grid').innerHTML=FOODS.filter(f=>!f.off).map(f=>'<button data-f="'+f.id+'">'+(PHOTOS[f.ph]?'<img alt="" src="'+PHOTOS[f.ph]+'">':'')+esc(f.say)+'<small>'+esc(f.zh)+'</small></button>').join('');
 $('#add').onclick=()=>{if(!team||busy)return;if(pick.showModal)pick.showModal();else pick.setAttribute('open','');};
 $('#pickNo').onclick=()=>pick.close?pick.close():pick.removeAttribute('open');
 $('#grid').onclick=async e=>{const b=e.target.closest('[data-f]');if(!b)return;pick.close?pick.close():pick.removeAttribute('open');
  const used=mine().map(t=>t.slot);let slot=1;while(used.includes(slot))slot++;
  const t={key:team+'-'+slot,team,slot,food:b.dataset.f,tries:0,first:null,blob:null,stars:0,pts:0};
  takes=takes.filter(x=>x.key!==t.key);takes.push(t);await DB.put(t).catch(()=>{});unpublish();render();play('voice/w_'+t.food+'.mp3');};
-/* 播給另一組聽＝這一組完成了：同時記下總星數、把成果交給老師，學生不用再按一個「發布」 */
+/* 全部聽一次＝完成了：同時記下總星數、把成果交給老師，學生不用再按一個「發布」 */
 $('#playAll').onclick=async()=>{const list=mine().filter(t=>t.blob);if(!list.length)return;publish(list);for(const t of list)await playBlob(t.blob);};
 function publish(list){
  const now=new Date(),at=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
@@ -470,25 +488,26 @@ function teacher(){
  const rows=takes.filter(t=>t.blob).sort((a,b)=>(a.team+a.slot).localeCompare(b.team+b.slot));
  if(!rows.length){$('#tvbody').innerHTML='<p class="empty">這台 iPad 還沒有錄音。</p>';return;}
  const fmt=p=>p==null?'—':p+' 分（'+'★'.repeat(stars(p))+'☆'.repeat(3-stars(p))+'）';
- let h='<div class="tbl"><table><thead><tr><th>組</th><th>第幾位</th><th>食物</th><th>第一次</th><th>最後</th><th>錄了幾次</th><th>電腦的回饋（最後一次）</th><th>第一次的回饋</th><th>聽</th></tr></thead><tbody>';
- rows.forEach((t,i)=>{const f=BY[t.food];h+='<tr><td>'+t.team+' 組</td><td>'+t.slot+'</td><td>'+esc(f.say)+'</td><td>'+fmt(t.first)+'</td><td'+(t.pts>t.first?' class="up"':'')+'>'+fmt(t.pts)+(t.pts>t.first?' ↑':'')+'</td><td>'+t.tries+'</td><td class="iss">'+
+ let h='<div class="tbl"><table><thead><tr><th>第幾句</th><th>食物</th><th>第一次</th><th>最後</th><th>錄了幾次</th><th>電腦的回饋（最後一次）</th><th>第一次的回饋</th><th>聽</th></tr></thead><tbody>';
+ rows.forEach((t,i)=>{const f=BY[t.food];h+='<tr><td>'+t.slot+'</td><td>'+esc(f.say)+'</td><td>'+fmt(t.first)+'</td><td'+(t.pts>t.first?' class="up"':'')+'>'+fmt(t.pts)+(t.pts>t.first?' ↑':'')+'</td><td>'+t.tries+'</td><td class="iss">'+
   (t.mode==='pa'?tvIssues(t.pa,f):t.mode==='asr'?'聽到：'+esc(t.r&&t.r.text||'（沒聽清楚）'):'不能辨識，只看音量')+'</td><td class="iss">'+(t.mode==='pa'&&t.tries>1?tvIssues(t.pa0,f):'')+'</td><td><button class="btn small" data-i="'+i+'">▶</button></td></tr>';});
  h+='</tbody></table></div>';
  /* 這台 iPad 上最常出現的音 */
  const cnt={};rows.forEach(t=>{if(t.mode!=='pa')return;[t.pa0,t.tries>1?t.pa:null].forEach(pa=>{paIssues(pa,BY[t.food]).forEach(x=>{if(x.ph==null)return;const w=pa.words[x.w],k=w.text+' 的 '+(w.phones[x.p].g||x.ph);cnt[k]=(cnt[k]||0)+1;});});});
  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,5);
  if(top.length)h+='<p>這台 iPad 最常被提醒的音：'+top.map(x=>esc(x[0])+'（'+x[1]+' 次）').join('、')+'</p>';
- ['A','B'].forEach(x=>{const p=LS.get('dp.rec.pub.'+x,null);if(p)h+='<p>'+x+' 組：'+(p.ok?'完成 '+esc(p.at)+'，'+p.stars+'／'+p.max+' 顆星':'播放後又改過，還沒再播一次')+'</p>';});
+ {const p=LS.get('dp.rec.pub.A',null);if(p)h+='<p>'+(p.ok?'完成 '+esc(p.at)+'，'+p.stars+'／'+p.max+' 顆星':'聽過以後又錄了一次')+'</p>';}
  /* 形成性評量的說明（和收成果頁同一套規準，handin.js） */
  if(window.LBLHandin){const H=window.LBLHandin;if(!document.getElementById('hi-rep-css')){const st=document.createElement('style');st.id='hi-rep-css';st.textContent=H.CSS+'.hi-rep td.lv.low{color:#B3261E}.hi-rep td.lv.mid,.hi-rep .hi-up{color:#1B6E3A}.hi-rep a{color:#FFC83D}';document.head.append(st);}
-  h+=H.report([{takes:rows.map(t=>({team:t.team,slot:t.slot,food:t.food,tries:t.tries,first:t.first,pts:t.pts,mode:t.mode,j0:H.judge(t,0),j1:H.judge(t,1)}))}])+'<p>全班各組的成果：請各組按「📤 傳給老師」，再到 <a href="collect.html">收成果（形成性評量）</a> 一起看。</p>';}
+  h+=H.report([{takes:rows.map(t=>({team:t.team,slot:t.slot,food:t.food,tries:t.tries,first:t.first,pts:t.pts,mode:t.mode,j0:H.judge(t,0),j1:H.judge(t,1)}))}])+'<p>全班的成果：請學生按「📤 傳給老師」，再到 <a href="collect.html">收成果（形成性評量）</a> 一起看。</p>';}
  $('#tvbody').innerHTML=h;$('#tvbody').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>playBlob(rows[+b.dataset.i].blob));
 }
-{const sd=$('#send');if(sd&&window.LBLHandin){sd.addEventListener('click',()=>{try{localStorage.setItem('dp.handin.who',JSON.stringify(team));}catch(e){}});LBLHandin.button(sd);}}
+{const sd=$('#send');if(sd&&window.LBLHandin){LBLHandin.button(sd);}}
 $('#tvSens').onchange=e=>{LS.set('dp.rec.sens',+e.target.value);$('#tvNote').textContent='已改成「'+e.target.selectedOptions[0].textContent+'」，下一次錄音開始用。';};
 $('#tvPa').onchange=e=>{LS.set('dp.rec.pa',e.target.value);if(e.target.value==='on')startPA();teacher();};
 $('#tvClear').onclick=async e=>{const b=e.currentTarget;if(!b.dataset.armed){b.dataset.armed='1';b.textContent='確定要清除？再按一次';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='清除這台 iPad 的錄音';}},4000);return;}
  delete b.dataset.armed;b.textContent='清除這台 iPad 的錄音';await DB.clear();takes=[];['A','B'].forEach(x=>{try{localStorage.removeItem('dp.rec.pub.'+x);localStorage.removeItem('dp.rec.menu.'+x);}catch(e){}});$('#tvNote').textContent='已清除。';teacher();};
+new MutationObserver(fitSoon).observe($('#turns'),{childList:true,subtree:true,characterData:true});
 function route(){const tv=location.hash==='#teacher';$('#kid').hidden=tv;$('#teacher').hidden=!tv;$('#bar').hidden=tv||!team;if(tv)teacher();else render();}
 addEventListener('hashchange',route);
 /* 逐音回饋引擎：一開頁面就在背景載入（模型約 39 MB，載過一次就存在這台 iPad） */
