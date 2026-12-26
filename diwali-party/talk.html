@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Noto+Sans+TC:wght@500;700;900&display=swap" media="print" onload="this.media='all'">
 <style>
 /* 說課簡報（115.12.26 重做）：像一般簡報一樣一頁一頁按，沒有逐步出現、沒有要操作的東西。
+   說課只有 10 分鐘（14:10–14:20），重點是兩位老師怎麼協同，所以只有 8 頁、照著唸約 5 分鐘。
    每一頁的字就是可以照著講的話；完整講稿在 talk.html?notes（手機直接開就是講稿）。
    亮色、乾淨、字大；一個 1920×1080 的舞臺等比例縮放。改這個檔以後執行 python3 build.py。 */
 :root{color-scheme:light;--ink:#16132B;--mut:#57536F;--p:#6B3FE0;--pink:#E6257F;--or:#E8590C;--teal:#0E9384;--gold:#FFC531;
@@ -90,62 +91,46 @@ body.notes #notes{display:block;max-width:820px;margin:0 auto;padding:max(18px,e
 <div id="stage">
 
 <section class="slide cover" data-t="封面">
- <p class="kick">五年甲班　英語公開授課　說課</p>
+ <p class="kick">五年甲班　英語協同教學　說課</p>
  <h1>每個孩子，都有一位<br><span class="hl">AI 學習夥伴</span></h1>
  <p class="lead">Food for Ankita's Diwali Party　｜　整節課只教一個句子：I want some ___.</p>
  <div class="chars" aria-hidden="true"><span data-char="samosa"></span><span data-char="egg"></span><span data-char="curry"></span><span data-char="dumplings"></span><span data-char="naan"></span><span data-char="rice"></span><span data-char="cake"></span><span data-char="noodles"></span></div>
  <p class="src" style="font-size:32px;font-weight:700;color:var(--mut);bottom:56px">土城國小　2026.12.28</p>
  <aside>
-  <p>各位長官、各位老師好，我是五年甲班的英語老師。</p>
-  <p>等一下的 40 分鐘，我們班要幫外師 Ankita 老師辦一場排燈節的派對。</p>
-  <p>這節課我想做到一件事：讓每一個孩子，都有一位 AI 學習夥伴。上課之前，我用幾分鐘說明這堂課的設計。</p>
+  <p>各位老師好，我是五年甲班的英語老師，和 Ankita 老師一起上這一節課。</p>
+  <p>等一下的 40 分鐘，我們班要幫 Ankita 老師辦一場排燈節的派對。我用幾分鐘說明，我們兩個人怎麼協同。</p>
  </aside>
 </section>
 
-<section class="slide" data-t="我們班">
- <p class="kick">我們班</p>
- <h2>我們班有 <span class="hl">6 位孩子</span></h2>
- <ul class="pts">
-  <li>孩子學新東西時，需要老師一步一步引導。</li>
-  <li>用 iPad 學習，還在起步。</li>
-  <li>一位老師，同一個時間只能聽一個孩子說話。</li>
- </ul>
- <p class="so">所以這節課：<b>AI 聽每一個孩子說</b>，我走到最需要我的孩子旁邊。</p>
- <aside>
-  <p>先介紹我們班。我們班有六位孩子。</p>
-  <p>孩子們學新東西的時候，需要老師一步一步、清楚地引導；用 iPad 學習的時間還不長。</p>
-  <p>還有一個每位老師都有的難題：我只有一個人，同一個時間，只能聽一個孩子說話。</p>
-  <p>所以這節課，我請 AI 聽每一個孩子說，我自己走到最需要我的孩子旁邊。</p>
- </aside>
-</section>
-
-<section class="slide" data-t="一個句子">
- <p class="kick">今天只學一個句子</p>
- <p class="sent">I want some <span class="hl">___</span>.</p>
- <ul class="pts">
-  <li>11 個食物單字：8 個來自學校自編教材「英語護照」，3 個是 Ankita 帶來的印度食物。</li>
+<section class="slide" data-t="我們班和這節課的目標">
+ <p class="kick">我們班和這節課的目標</p>
+ <h2>6 位孩子，只學<span class="hl">一個句子</span></h2>
+ <p class="sent" style="font-size:132px;margin-top:26px">I want some <span class="hl">___</span>.</p>
+ <ul class="pts" style="margin-top:34px">
+  <li>孩子需要老師一步一步引導，用 iPad 學習還在起步。</li>
+  <li>11 個食物單字：8 個來自學校的「英語護照」，3 個是 Ankita 帶來的印度食物。</li>
   <li>每個孩子至少三次，自己一個人開口：說給 AI 聽、比賽時說、最後對 Ankita 說。</li>
-  <li>目標很單純：聽得懂、說得出來、用得出去。</li>
  </ul>
  <aside>
-  <p>今天整節課只學一個句子：I want some…，後面放食物。</p>
-  <p>單字有 11 個：8 個來自我們學校自己編的英語護照，3 個是 Ankita 老師帶來的印度食物。</p>
-  <p>我給自己一個要求：每個孩子至少有三次，是自己一個人開口說這一句。一次說給 AI 聽，一次在比賽裡說，最後一次，是下課前對著 Ankita 老師說。</p>
-  <p>目標很單純，就是聽得懂、說得出來、用得出去。</p>
+  <p>我們班有六位孩子。他們學新東西的時候，需要老師一步一步引導；用 iPad 學習也還在起步。</p>
+  <p>所以這節課只學一個句子：I want some…，後面放食物。單字 11 個，8 個來自我們學校自己編的英語護照，3 個是 Ankita 老師帶來的印度食物。</p>
+  <p>我給自己一個要求：每個孩子至少有三次，是自己一個人開口說這一句。一次說給 AI 聽，一次在比賽裡說，最後一次，對著 Ankita 老師說。</p>
  </aside>
 </section>
 
-<section class="slide" data-t="兩位老師">
- <p class="kick">40 分鐘</p>
- <h2>兩位老師，各 20 分鐘</h2>
+<section class="slide" data-t="兩位老師怎麼協同">
+ <p class="kick">協同教學</p>
+ <h2>兩位老師，各主教 20 分鐘</h2>
  <div class="cols c2">
-  <div class="card b5"><span class="tag">前 20 分鐘</span><h3>Ankita 老師</h3><p>介紹排燈節 Diwali，這是她自己的節日。<br>認識三樣印度食物：naan、curry、samosa。<br>交棒的那一句：<b>What do you want?</b></p></div>
-  <div class="card b1"><span class="tag">後 20 分鐘</span><h3>我</h3><p>孩子拿起 iPad，和 AI 一起讀、一起唱，<br>說給 AI 聽。<br>最後全班比賽，再對 Ankita 說一句。</p></div>
+  <div class="card b5"><span class="tag">前 20 分鐘</span><h3>Ankita 主教，我協同</h3><p><b>Ankita：</b>介紹排燈節 Diwali 和三樣印度食物，帶孩子唸單字。<br><b>我：</b>在孩子旁邊，確認每個人都跟上。</p></div>
+  <div class="card b1"><span class="tag">後 20 分鐘</span><h3>我主教，Ankita 協同</h3><p><b>我：</b>帶每一段的任務，孩子用 iPad 和 AI 一起學。<br><b>Ankita：</b>她是派對的主人，在孩子旁邊聽他們說。</p></div>
  </div>
+ <p class="so" style="font-size:44px">交棒：Ankita 問 <b>What do you want?</b>　｜　收尾：每個孩子對她說 <b>I want some ___.</b></p>
  <aside>
-  <p>這堂課是兩位老師一起上，一人 20 分鐘。</p>
-  <p>前半段是 Ankita 老師。排燈節是她自己的節日，她會介紹節慶，也介紹三樣印度食物。講到 20 分鐘，她會問大家一句：What do you want？然後交給我。</p>
-  <p>後半段換我。孩子拿起 iPad，和 AI 一起讀繪本、一起唱歌，把句子說給 AI 聽；最後全班比賽，再對 Ankita 老師說一句。</p>
+  <p>這一頁是今天的重點：兩位老師怎麼協同。我們各主教 20 分鐘，另一位都在場協同。</p>
+  <p>前 20 分鐘，Ankita 老師主教。排燈節是她自己的節日，她介紹節慶和三樣印度食物，帶孩子唸單字。我在孩子旁邊，確認每個人都跟上。</p>
+  <p>後 20 分鐘換我主教。我帶每一段的任務，孩子用 iPad 和 AI 一起學。Ankita 老師這時候是派對的主人，她在孩子旁邊聽他們說。</p>
+  <p>兩段之間用一句話交棒：Ankita 老師問 What do you want？下課前，每個孩子對她說 I want some…，她把食物「送」給孩子。這節課從她開始，也在她那裡結束。</p>
  </aside>
 </section>
 
@@ -164,14 +149,14 @@ body.notes #notes{display:block;max-width:820px;margin:0 auto;padding:max(18px,e
  <p class="lead" style="font-size:42px">學生的 iPad 上只有幾個大按鈕。我說按 1，就按 1。</p>
  <aside>
   <p>這是後 20 分鐘的流程，一共七段。</p>
-  <p>一開始我用一分鐘說今天的任務。接著孩子自己讀繪本，AI 唸一句、孩子跟一句。第三段全班聽繪本的歌，一邊聽、一邊在 iPad 上二選一。</p>
-  <p>第四段，每個人自己選三樣要帶去派對的食物。第五段到錄音站，把自己選的三句說給 AI 聽，AI 馬上回饋。</p>
+  <p>我先用一分鐘說今天的任務。接著孩子自己讀繪本，AI 唸一句、孩子跟一句。第三段全班聽繪本的歌，一邊聽、一邊在 iPad 上二選一。</p>
+  <p>第四段，每個人自己選三樣要帶去派對的食物。第五段到錄音站，把這三句說給 AI 聽，AI 馬上回饋。</p>
   <p>第六段是全班的 Speed Round，兩隊輪流說，說對了可以抓寶。最後孩子按三色鈕自評，再對 Ankita 老師說一句。</p>
   <p>因為孩子需要一步步引導，學生的 iPad 上只有幾個大按鈕，我說按 1 就按 1。</p>
  </aside>
 </section>
 
-<section class="slide" data-t="四學與 AI 夥伴">
+<section class="slide" data-t="AI 學習夥伴">
  <p class="kick">科技輔助自主學習</p>
  <h2>「有人陪我學、有人回應我」，<span class="hl">交給 AI 夥伴</span></h2>
  <div class="cols c4">
@@ -180,124 +165,52 @@ body.notes #notes{display:block;max-width:820px;margin:0 auto;padding:max(18px,e
   <div class="card b2"><span class="tag">AI 互學</span><h3>有人回應我</h3><p>錄音站：我說一句，AI 給星星和提醒，我再說一次。</p></div>
   <div class="card b5"><span class="tag">教師導學</span><h3>老師帶全班</h3><p>定目標、用歌檢核、用比賽做總結。</p></div>
  </div>
- <p class="lead" style="font-size:37px">指引裡的四學是學生自學、組內共學、組間互學、教師導學。這一節把共學、互學的夥伴換成 AI，是我依本班需要做的調整。</p>
+ <p class="lead" style="font-size:37px">指引裡的四學是學生自學、組內共學、組間互學、教師導學。這一節把共學、互學的夥伴換成 AI，是我依本班需要做的調整。學生不直接操作生成式 AI 工具，AI 的回應都在老師設計的範圍裡。</p>
  <p class="src">教育部（2025a）《中小學數位教學指引 3.0 版》：四學沒有固定順序，也不須全部採用，教師依教學需求安排。</p>
  <aside>
   <p>這一段是科技輔助自主學習。</p>
-  <p>要先說明：教育部指引裡的四學，是學生自學、組內共學、組間互學、教師導學。指引也說，四學沒有固定順序，不必全部採用，老師可以依需求安排。</p>
-  <p>我們班只有六位孩子，合作的經驗還在累積。所以這一節，我把共學、互學最重要的兩件事——有人陪我一起學、有人回應我——交給 AI 夥伴，我叫它 AI 共學、AI 互學。這是我依本班需要做的調整。</p>
-  <p>學生自學，是自己決定菜單。AI 共學，是 AI 陪孩子讀繪本。AI 互學，是孩子說、AI 回應、孩子再說一次。教師導學有三次：定目標、用歌檢核、用比賽做總結。</p>
+  <p>教育部指引裡的四學，是學生自學、組內共學、組間互學、教師導學；指引也說，四學沒有固定順序，不必全部採用。</p>
+  <p>我們班只有六位孩子，合作的經驗還在累積。所以這一節，我把「有人陪我一起學」「有人回應我」這兩件事交給 AI 夥伴，我叫它 AI 共學、AI 互學。這是我依本班需要做的調整。</p>
+  <p>AI 做三件事：繪本的聲音、歌和開場影片是生成式 AI 做的，內容我逐句檢查過；它陪孩子讀、陪孩子唱；它聽每個孩子說，馬上回饋。孩子不直接操作生成式 AI 工具，AI 的回應都在我設計的範圍裡。</p>
  </aside>
 </section>
 
-<section class="slide" data-t="AI 做的三件事">
- <p class="kick">AI 在這節課做什麼</p>
- <h2>AI 做三件事</h2>
- <div class="cols c3">
-  <div class="card b5"><span class="num">1</span><h3>生成教材</h3><p>繪本的聲音、繪本的歌、開場影片，由生成式 AI 製作。內容由我設計，逐句檢查過。</p></div>
-  <div class="card b1"><span class="num">2</span><h3>陪讀、陪唱</h3><p>AI 唸一句，孩子跟一句。<br>一邊聽歌一邊二選一，按下去馬上知道對不對。</p></div>
-  <div class="card b2"><span class="num">3</span><h3>聽每個孩子說</h3><p>孩子對 iPad 說一句，AI 馬上給星星，告訴他哪一個字再說一次。</p></div>
- </div>
- <p class="so" style="font-size:42px">學生不直接操作生成式 AI 工具；AI 的回應，都在老師設計的範圍裡。</p>
- <p class="src">教育部（2025a）《中小學數位教學指引 3.0 版》。</p>
- <aside>
-  <p>AI 在這節課做三件事。</p>
-  <p>第一，生成教材。繪本裡每個角色的聲音、繪本的歌、還有開場的影片，是用生成式 AI 做的；內容是我設計的，每一句我都檢查過。</p>
-  <p>第二，陪讀、陪唱。AI 唸一句，孩子跟一句；聽歌的時候一邊二選一，按下去馬上知道對不對。</p>
-  <p>第三，聽每個孩子說。孩子對著 iPad 說一句，AI 馬上給星星，告訴他哪一個字要再說一次。</p>
-  <p>要特別說明：孩子是國小學生，不直接操作生成式 AI 工具。AI 的每一個回應，都在我設計的範圍裡。</p>
- </aside>
-</section>
-
-<section class="slide" data-t="AI 與 SEL">
- <p class="kick">社會情緒學習 SEL</p>
- <h2>SEL 五大能力，就在和 AI 的互動裡</h2>
- <div class="cols c5">
-  <div class="card b5"><h3>自我覺察</h3><p>三色鈕自評；進度小卡讓孩子看見自己做到哪裡。</p></div>
-  <div class="card b2"><h3>自我管理</h3><p>看了 AI 的回饋，自己決定再說一次；沒抓到寶，下次再來。</p></div>
-  <div class="card b4"><h3>社會覺察</h3><p>繪本講分享；菜單要為客人準備一樣印度食物。</p></div>
-  <div class="card b1"><h3>人際技巧</h3><p>兩隊比賽互相加油；下課前對 Ankita 說一句。</p></div>
-  <div class="card b3"><h3>承擔決定</h3><p>自己決定派對菜單，為自己的選擇負責。</p></div>
- </div>
- <p class="lead" style="font-size:42px">對著 AI 練習，說錯沒有人看見，可以一直重來——孩子比較敢開口。</p>
- <p class="src">CASEL（2020）；教育部（2025b）《社會情緒學習中長程計畫》；Krashen（1982）；Horwitz, Horwitz &amp; Cope（1986）。</p>
- <aside>
-  <p>這節課也培養 SEL 五大能力：自我覺察、自我管理、社會覺察、人際技巧、承擔決定。我沒有另外加活動，它們就在孩子和 AI 的互動裡。</p>
-  <p>自我覺察，是下課前的三色鈕，還有角落的進度小卡，孩子看得到自己做到哪裡。自我管理，是看了 AI 的回饋，自己決定要不要再說一次；比賽沒抓到寶，下次再來。</p>
-  <p>社會覺察，是繪本講的分享，還有菜單一定要為客人準備一樣印度食物。人際技巧，是兩隊比賽互相加油，還有對 Ankita 老師說話。承擔決定，是自己決定菜單。</p>
-  <p>還有一點：對著 AI 練習，說錯沒有人看見，可以一直重來，孩子比較敢開口。</p>
- </aside>
-</section>
-
-<section class="slide" data-t="研究依據">
- <p class="kick">有學習成效嗎</p>
- <h2>研究怎麼說</h2>
+<section class="slide" data-t="依據：SEL 與研究">
+ <p class="kick">這樣設計的依據</p>
+ <h2>社會情緒學習（SEL）和研究怎麼說</h2>
  <div class="facts">
   <div class="fact b2"><b>g = 0.69</b><p>語音辨識的即時回饋，對英語發音有中等程度的幫助。<small>15 篇研究的後設分析（Ngo, Chen &amp; Lai, 2024）</small></p></div>
   <div class="fact b1"><b>d = 0.58</b><p>和對話系統練習，對第二語言能力有中等程度的幫助。<small>17 篇研究的後設分析（Bibauw et al., 2022）</small></p></div>
   <div class="fact b5"><b>唱 &gt; 唸</b><p>用唱的學外語句子，記得比用唸的牢。<small>Ludke, Ferreira &amp; Overy（2014）；兒童：Good, Russo &amp; Sullivan（2015）</small></p></div>
-  <div class="fact b4"><b>+11</b><p>社會情緒學習方案，也讓學業成就提高約 11 個百分等級。<small>213 個學校方案的後設分析（Durlak et al., 2011）</small></p></div>
+  <div class="fact b4"><b>SEL</b><p>對著 AI 練習，說錯可以一直重來，孩子比較敢開口；自評、再試一次、為客人準備食物，都是 SEL。<small>CASEL（2020）；教育部（2025b）；Durlak et al.（2011）</small></p></div>
  </div>
- <p class="lead" style="font-size:38px">這些是研究的整體結果，不是本班的數據。本班學得怎麼樣，看下一頁的學習證據。</p>
+ <p class="lead" style="font-size:36px">這些是研究的整體結果，不是本班的數據。本班學得怎麼樣，看課堂上的學習證據。</p>
  <aside>
-  <p>這樣做有沒有學習成效？我整理了四個研究。</p>
+  <p>這樣設計的依據，我整理成四點。</p>
   <p>第一，語音辨識的即時回饋。一篇整合 15 個研究的後設分析發現，它對英語發音有中等程度的幫助。這是錄音站的依據。</p>
-  <p>第二，和對話系統練習。一篇整合 17 個研究的後設分析發現，它對第二語言能力也有中等程度的幫助，而且對程度還在起步的學習者有效。</p>
+  <p>第二，和對話系統練習，對第二語言能力也有中等程度的幫助，對程度還在起步的學習者也有效。</p>
   <p>第三，用唱的學外語句子，記得比用唸的牢。這是聽歌按答案的依據。</p>
-  <p>第四，社會情緒學習的方案，也讓學業成就提高大約 11 個百分等級。</p>
+  <p>第四是社會情緒學習。對著 AI 練習，說錯可以一直重來，孩子比較敢開口；下課前的自評、看了回饋再試一次、為客人準備一樣印度食物，都是 SEL 的能力。</p>
   <p>要說清楚：這些是研究的整體結果，不是我們班的數據。我們班學得怎麼樣，要看課堂上的學習證據。</p>
  </aside>
 </section>
 
-<section class="slide" data-t="學習證據">
- <p class="kick">形成性評量</p>
- <h2>我怎麼知道孩子學會了</h2>
- <div class="cols c3">
-  <div class="card b1"><span class="tag">聽</span><h3>聽得懂</h3><p>繪本讀到第幾頁。<br>聽歌按答案，答對幾題。</p></div>
-  <div class="card b2"><span class="tag">說</span><h3>說得出來</h3><p>錄音站：第一次和最後一次的星星。<br>Speed Round：每個人說對幾次。</p></div>
-  <div class="card b4"><span class="tag">用</span><h3>用得出去</h3><p>下課前對 Ankita 說的那一句。<br>三色鈕：我會說了／有點會／還需要幫忙。</p></div>
- </div>
- <p class="so" style="font-size:42px">每一樣都由 iPad 自動記下來，不另外考試；結果用來決定下一節怎麼教，不算成績。</p>
- <p class="src">Black &amp; Wiliam（1998）；Hattie &amp; Timperley（2007）。</p>
- <aside>
-  <p>我怎麼知道孩子學會了？我看三種證據，對應今天的三個目標。</p>
-  <p>聽得懂：看繪本讀到第幾頁、聽歌按答案答對幾題。</p>
-  <p>說得出來：看錄音站第一次和最後一次的星星，還有 Speed Round 每個人說對幾次。</p>
-  <p>用得出去：聽下課前每個孩子對 Ankita 老師說的那一句，再看他按的三色鈕。</p>
-  <p>這些都由 iPad 自動記下來，不另外考試。結果是用來決定下一節怎麼教，不算成績。</p>
-  <span class="me">同步設定完成後可以加一句：「我的畫面可以即時看到六位孩子的進度。」還沒設定就不要講這一句。</span>
- </aside>
-</section>
-
-<section class="slide" data-t="AI 做的，老師做的">
- <p class="kick">那老師做什麼</p>
- <h2>AI 做的，和我做的</h2>
- <div class="cols c2">
-  <div class="card b1"><span class="tag">交給 AI</span><h3>每個孩子都要有的回應</h3><p>一樣標準的示範發音。<br>陪每個孩子讀、陪每個孩子唱。<br>聽每個人說，馬上回饋。<br>計時、抽人、記錄。</p></div>
-  <div class="card b5"><span class="tag">留給我</span><h3>只有老師做得到的事</h3><p>決定教什麼、怎麼教，逐句把關。<br>看著學習證據，決定下一步。<br>走到孩子旁邊。<br>帶全班，對真的人說話。</p></div>
- </div>
- <p class="so">所以我才有時間，蹲下來，好好聽一個孩子說話。</p>
- <aside>
-  <p>常有人問：用這麼多 AI，那老師做什麼？我的分法很簡單。</p>
-  <p>每個孩子都要有的回應，交給 AI：一樣標準的示範發音、陪讀陪唱、聽每個人說並且馬上回饋，還有計時、抽人、記錄。</p>
-  <p>只有老師做得到的事，留給我：決定教什麼、怎麼教，每一句內容把關；看著學習證據，決定下一步；走到孩子旁邊；還有帶著全班，對真的人說話。</p>
-  <p>所以我才有時間，蹲下來，好好聽一個孩子說話。</p>
- </aside>
-</section>
-
 <section class="slide" data-t="請看三個地方">
- <p class="kick">觀課焦點</p>
+ <p class="kick">學習證據與觀課焦點</p>
  <h2>等一下，想請各位看三個地方</h2>
  <div class="watch">
-  <div class="b1"><b>21:00</b><p>孩子和 AI 一起讀繪本的時候，我先走向誰。</p></div>
+  <div class="b1"><b>21:00</b><p>孩子和 AI 一起讀繪本的時候，兩位老師先走向誰。</p></div>
   <div class="b2"><b>31:00</b><p>聽了 AI 的回饋，孩子有沒有自己再說一次。</p></div>
   <div class="b5"><b>39:00</b><p>下課前，每個孩子對 Ankita 說的那一句。</p></div>
  </div>
+ <p class="lead" style="font-size:36px">繪本頁數、聽歌答對幾題、錄音的星星、每個人說對幾次，iPad 都會自動記下來，用來決定下一節怎麼教，不算成績。</p>
+ <p class="src">Black &amp; Wiliam（1998）；Hattie &amp; Timperley（2007）。</p>
  <aside>
   <p>最後，等一下觀課，想請各位特別看三個地方。</p>
-  <p>21 分，孩子和 AI 一起讀繪本的時候，請看我先走向誰。</p>
+  <p>21 分，孩子和 AI 一起讀繪本的時候，請看兩位老師先走向誰。</p>
   <p>31 分，在錄音站，請看孩子聽了 AI 的回饋以後，有沒有自己再說一次。</p>
   <p>最後一分鐘，請聽每一個孩子對 Ankita 老師說的那一句。</p>
+  <p>孩子讀到第幾頁、聽歌答對幾題、錄音的星星、每個人說對幾次，iPad 都會自動記下來。這些是形成性評量，用來決定下一節怎麼教，不算成績。</p>
  </aside>
 </section>
 
@@ -316,7 +229,7 @@ body.notes #notes{display:block;max-width:820px;margin:0 auto;padding:max(18px,e
 
 <div id="notes">
  <h1>說課講稿</h1>
- <p class="how">照著唸大約 <b id="ntotal"></b>。簡報只要一直按「下一頁」（或鍵盤 →、空白鍵）。灰底是那一頁畫面上的字，下面是可以照著講的話，字句都可以換成自己習慣的說法。<a href="talk.html">開簡報</a></p>
+ <p class="how"><b>12/28（一）14:10–14:20 說課（10 分鐘）→ 14:20–15:00 觀課 → 15:00 訪談。</b><br>這份 8 頁，照著唸大約 <b id="ntotal"></b>，留了時間開電腦和回答問題。簡報只要一直按「下一頁」（或鍵盤 →、空白鍵）。灰底是那一頁畫面上的字，下面是可以照著講的話，字句都可以換成自己習慣的說法。<a href="talk.html">開簡報</a></p>
  <div id="nlist"></div>
  <h2 style="margin-top:26px">可能被問到的問題</h2>
  <div class="qa"><b>AI 會不會取代老師或同學？</b>不會。AI 負責的是「每個孩子都要有的回應」：示範、陪讀、聽每個人說。老師負責設計、把關、看證據、走到孩子旁邊。和真人說話的機會也都在：前半段是 Ankita 老師，比賽是兩隊一起，最後每個人對 Ankita 老師說一句。</div>
