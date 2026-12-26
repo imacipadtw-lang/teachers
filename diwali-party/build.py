@@ -30,21 +30,11 @@ for k, v in parts.items():
 open(os.path.join(here, 'class.html'), 'w', encoding='utf-8').write(src)
 print('built class.html', len(src), 'bytes')
 
-# ---- talk.html: the briefing deck (說課). Only the 13 food photos are embedded. ----
+# ---- talk.html: the briefing deck (說課), rebuilt 115.12.26 as a plain one-click-per-page deck. Only the food characters are embedded. ----
 talk = rd(os.path.join(here, 'talk.src.html'))
-tneed = ['rice', 'cream', 'egg', 'hamburger', 'cake', 'apple', 'noodles', 'fish', 'dumplings', 'chicken', 'naan', 'curry', 'samosa']
-tmiss = [k for k in tneed if k not in photos]; assert not tmiss, tmiss
-tk = '/*{{TALK_PHOTOS}}*/{}'
+tk = '/*{{CHARS_JS}}*/'
 assert talk.count(tk) == 1
-talk = talk.replace(tk, json.dumps({k: photos[k] for k in tneed}))
-# 課程架構圖（make_architecture.py 產生的黑底版），直接嵌進第 6 頁，字才會用簡報的字型
-arch = rd(os.path.join(here, 'talk-assets', 'architecture-dark.svg'))
-assert talk.count('<!--ARCH-->') == 1
-talk = talk.replace('<!--ARCH-->', arch)
-# 社會情緒學習（SEL）融入圖（make_sel.py 產生的黑底版），嵌進第 7 頁
-sel = rd(os.path.join(here, 'talk-assets', 'sel-dark.svg'))
-assert talk.count('<!--SEL-->') == 1
-talk = talk.replace('<!--SEL-->', sel)
+talk = talk.replace(tk, rd(os.path.join(lab, 'chars.js')))
 open(os.path.join(here, 'talk.html'), 'w', encoding='utf-8').write(talk)
 print('built talk.html', len(talk), 'bytes')
 
