@@ -11,7 +11,8 @@
    立體戲院：影片在一面會跟著音樂輕輕擺動的大銀幕上，四周的燈跟著節拍亮，地板有倒影，食物角色在臺前跳舞。
    唱到 I want some ___. 時右邊跳出兩張立體字卡，按對會翻面變成圖、字飛進句子的空格。
    一個畫面看完，不用捲；iPad 橫的、直的、教室大螢幕都一樣。靜音模式＝跟著大螢幕的聲音一起按開始。
-   影片檔：video/boxy-hd.mp4（大螢幕）、video/boxy-sd.mp4（iPad）；左上角的校徽是做進影片裡的。影片播不出來時改播 voice/song.mp3。 */
+   影片檔：video/boxy-hd.mp4（大螢幕）、video/boxy-sd.mp4（iPad）；115.12.26 晚上換成管理者新做的 3D 版（校徽、歌詞字幕都在影片裡，聲音和原來同一首、時間一樣）。影片播不出來時改播 voice/song.mp3。
+   歌唱模式（🎤）：不出題，右邊整首歌都是「動作提示＋跟唱歌詞」，大螢幕全班一起唱；答題模式沒有題目的時候也顯示動作提示。 */
 :root{color-scheme:light;--ink:#2A1746;--mut:#5B4A7A;--ol:#24190A;--ok:#1F9D55;--no:#D8392B;--e:0;--vw:640px;--vh:360px;--qw:300px;--rx:1.5deg;--ry:-3deg;
  --f:"Baloo 2","Noto Sans TC","PingFang TC",system-ui,sans-serif;--z:"Noto Sans TC","PingFang TC",system-ui,sans-serif;--bg1:#3B1E8F;--bg2:#7A2FB8;--bg3:#FF7EB6}
 body[data-sec=chorus]{--bg1:#4B1FA6;--bg2:#C0399A;--bg3:#FFB347}
@@ -94,6 +95,19 @@ body:not(.land) .two{grid-template-rows:none;grid-template-columns:1fr 1fr}
 .say.ok{color:#0F6B3A}.say.no{color:#A32218}
 .burst{position:absolute;left:50%;top:45%;width:0;height:0;pointer-events:none;z-index:5}
 .burst i{position:absolute;font-size:clamp(20px,4vmin,40px);font-style:normal;animation:burst .9s ease-out forwards}
+/* ---- 動作提示＋跟唱歌詞：沒有題目的時候在右邊；歌唱模式整首歌都是這一張 ---- */
+.act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(3px,.9vmin,9px);max-width:100%}
+.act .em{display:inline-block;font-size:clamp(50px,12vmin,124px);line-height:1.05;transform:scale(calc(1 + var(--e)*.16)) rotate(calc((var(--e) - .45)*12deg));filter:drop-shadow(0 6px 0 rgba(42,23,70,.2));animation:pop .45s cubic-bezier(.3,1.7,.5,1)}
+.act .ln{font:800 clamp(24px,4.3vmin,46px)/1.08 var(--f);color:#E6257F}
+.act .do{font:900 clamp(15px,2.3vmin,23px)/1.3 var(--z);color:var(--mut)}
+.act .mic{display:inline-block;margin-right:.3em;padding:.1em .6em;border-radius:999px;background:#E6257F;color:#fff;font:900 .92em/1.5 var(--z);box-shadow:0 0 0 calc(var(--e)*7px) rgba(230,37,127,.25)}
+.ky{margin:clamp(4px,1vmin,10px) 0 0;min-height:2.5em;font:800 clamp(20px,3.5vmin,38px)/1.2 var(--f);color:#A79BC6;text-wrap:balance}
+.ky span{display:inline-block;transition:color .12s,transform .12s}.ky span.on{color:#4B1FA6;transform:translateY(-2px)}.ky span.now{color:#E6257F;transform:translateY(-4px) scale(1.12)}
+.idle.hot{border-style:solid;border-color:#FF8AC0;background:#FFF5FA;box-shadow:0 0 0 calc(var(--e)*8px) rgba(255,138,192,.28)}
+body.sing .lamps,body.sing .score{display:none}body.sing .top h1{margin-right:auto}
+body.sing .idle{border-style:solid;border-color:#FFC531}
+body.sing .act .em{font-size:clamp(64px,19vmin,190px)}body.sing .act .ln{font-size:clamp(28px,5.6vmin,62px)}body.sing .act .do{font-size:clamp(17px,2.9vmin,30px)}body.sing .ky{font-size:clamp(22px,4.4vmin,48px)}
+@keyframes pop{from{transform:scale(.3) rotate(-25deg)}}
 /* ---- 開始、結束 ---- */
 .cover{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2vmin,18px);text-align:center;padding:16px;background:linear-gradient(165deg,rgba(43,22,110,.93),rgba(122,47,184,.93) 60%,rgba(255,126,182,.93));color:#fff}
 .cover h2{margin:0;font:800 clamp(30px,6.4vmin,68px)/1.05 var(--f);text-shadow:0 4px 0 rgba(0,0,0,.3)}
@@ -114,13 +128,13 @@ body:not(.land) .two{grid-template-rows:none;grid-template-columns:1fr 1fr}
 @keyframes burst{to{transform:translate(var(--x),var(--y)) scale(.4) rotate(180deg);opacity:0}}
 @keyframes note{to{transform:translateY(-34vmin) rotate(18deg);opacity:0}}
 @keyframes sway{50%{transform:perspective(900px) rotateY(10deg) rotateX(2deg)}}
-@media (prefers-reduced-motion:reduce){.pick,.slot.in,.pv,.pick.no .card{animation:none}.card{transition:none}}
+@media (prefers-reduced-motion:reduce){.pick,.slot.in,.pv,.pick.no .card,.act .em{animation:none}.card,.ky span{transition:none}.act .em{transform:none}}
 </style></head>
 <body data-sec="verse" data-b="0">
 <main>
  <div class="top">
   <img class="crest" src="../lunch-box-lab/crest.webp" alt="土城國小校徽"><span class="cr">© 土城國小<br>英語課</span>
-  <a class="back" href="kids.html">‹ 學生入口</a><h1>🎵 聽歌，按答案</h1>
+  <a class="back" href="kids.html">‹ 學生入口</a><h1 id="ttl">🎵 聽歌，按答案</h1>
   <div class="lamps" id="lamps" aria-hidden="true"></div>
   <div class="score" id="score" aria-label="答對的題數">⭐ 0</div>
   <button class="ctl" id="pause" aria-label="暫停或繼續" hidden>⏸</button>
@@ -137,7 +151,7 @@ body:not(.land) .two{grid-template-rows:none;grid-template-columns:1fr 1fr}
   <section class="quiz" id="quiz">
    <div class="qhead" id="qhead" hidden><b id="qt" lang="en"></b><span class="qw" id="qw" aria-hidden="true"></span><small id="qz"></small><div class="bar" aria-hidden="true"><i id="qbar"></i></div></div>
    <div class="two" id="two" hidden></div>
-   <div class="idle" id="idle"><div>👂 看影片，跟著唱！<small>字卡跳出來，就按你聽到的字。</small></div></div>
+   <div class="idle" id="idle"></div>
    <p class="say" id="say" role="status" aria-live="polite"></p>
    <div class="burst" id="burst" aria-hidden="true"></div>
   </section>
@@ -145,8 +159,8 @@ body:not(.land) .two{grid-template-rows:none;grid-template-columns:1fr 1fr}
  <div class="cover" id="start">
   <img class="pv" src="video/boxy.jpg" alt="">
   <h2>🎬 Boxy The Lost Lunch Box</h2>
-  <p>看影片、跟著唱。唱到 <b lang="en">I want some ___.</b> 就按你聽到的字：<br><b class="g">綠色 ✓ 答對</b>、<b class="r">紅色 ✗ 答錯</b>。</p>
-  <div class="row"><button class="btn" id="go">▶ 開始</button><button class="btn mint" id="gomute">🔇 靜音開始<small>跟著大螢幕</small></button></div>
+  <p>看影片、跟著唱、跟著做動作。唱到 <b lang="en">I want some ___.</b> 就按你聽到的字：<br><b class="g">綠色 ✓ 答對</b>、<b class="r">紅色 ✗ 答錯</b>。</p>
+  <div class="row" id="startrow"><button class="btn" id="go">▶ 開始<small>聽歌按答案</small></button><button class="btn mint" id="gomute">🔇 靜音開始<small>跟著大螢幕</small></button><button class="btn alt" id="gosing">🎤 歌唱模式<small>全班一起唱</small></button></div>
   <p class="ready" id="ready" role="status">影片準備中…</p>
  </div>
  <div class="cover" id="end" hidden></div>
@@ -178,7 +192,14 @@ const CUES=[
 const SPOT=[[31.0,33.1,'rice'],[35.2,38.5,'egg'],[66.4,69.6,'cake'],[70.6,73.6,'noodles'],[74.8,80.5,'samosa'],[83.9,89.7,'box']];
 const SEC=[[0,'verse'],[28.8,'chorus'],[47.5,'verse2'],[64.3,'chorus'],[81.7,'bridge'],[90.2,'final']];
 const TURN=112.3;   /* 影片最後的 Your turn!：全班大聲說一句 */
-const vd=$('#vd'),au=$('#au');let LEN=120,M=vd,muted=false,running=false,raf=0,cur=-1,ans=[],right=0,streak=0,lastNote=0,fake0=0,useFake=false,fr=0,turn=false;
+/* 跟著歌做動作（開始秒數, 圖, 這一段唱的話, 動作, 是不是要大聲唱的那一句）。歌唱模式整首歌都看這個；答題模式沒有題目時也看這個。 */
+const ACT=[[0,'🎬','Boxy The Lost Lunch Box','看影片，跟著唱、跟著做動作！'],[12.3,'👀','Boxy, where are you?','手放在眉毛上，找一找'],[20.6,'🥶','Up the mountain!','原地踏步，爬山'],
+ [24.6,'💪','Don\'t give up!','握拳，加油！'],[28.9,'🤲','I want some ___!','雙手伸出來',1],[37.0,'😋','Yummy, yummy, yum!','摸摸肚子'],[47.9,'👀','Boxy, is that you?','手放在眉毛上，找一找'],
+ [56.2,'🚀','To the moon!','雙手往上飛'],[60.1,'💪','Don\'t give up!','握拳，加油！'],[64.3,'🤲','I want some ___!','雙手伸出來',1],[77.5,'😋','Yummy, yummy, yum!','摸摸肚子'],
+ [81.7,'🥁','Boom, boom, boom!','拍腿三下'],[86.7,'🙋','I want some, too!','舉手',1],[90.3,'🤝','Let\'s share!','和旁邊的同學擊掌'],[98.6,'🎆','Happy Diwali!','雙手張開，搖一搖'],
+ [105.5,'🙋','I want some, too!','舉手',1],[TURN,'🎤','Your turn!','選一樣食物，大聲說：I want some ___.']];
+const LINES=window.SONG_LINES||[];
+const vd=$('#vd'),au=$('#au');let LEN=120,M=vd,muted=false,running=false,raf=0,cur=-1,ans=[],right=0,streak=0,lastNote=0,fake0=0,useFake=false,fr=0,sing=false,actI=-1,kyKey='';
 /* 大螢幕（放在上課簡報裡，或沒有觸控的電腦）用高畫質，iPad 用小一點的檔，載得快；一個播不出來就換另一個，再不行改播歌 */
 const BIG=(function(){try{if(window.top!==window)return true;}catch(e){return true;}return !(navigator.maxTouchPoints>0)&&innerWidth>=1100;})();
 const SRC=BIG?['video/boxy-hd.mp4','video/boxy-sd.mp4']:['video/boxy-sd.mp4','video/boxy-hd.mp4'];let srcI=0,videoDead=false;
@@ -196,7 +217,7 @@ function layout(){
  const W=innerWidth,H=innerHeight,top=$('.top').offsetHeight,land=W/H>=1.18;document.body.classList.toggle('land',land);
  const cs=getComputedStyle($('main')),padX=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight),padY=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom),gap=Math.max(8,Math.min(16,Math.min(W,H)*.014));
  const aw=Math.min(W,1800)-padX,ah=H-padY-top-gap;let vw,vh,fh;
- if(land){const qW=Math.max(230,Math.min(400,aw*.27));root.style.setProperty('--qw',qW+'px');const tw=aw-qW-gap-10;fh=Math.max(56,ah*.2);vh=Math.min(tw*9/16,ah-fh-30);vw=vh*16/9;fh=ah-vh-34;}
+ if(land){const qW=Math.max(230,Math.min(sing?540:400,aw*(sing?.34:.27)));root.style.setProperty('--qw',qW+'px');const tw=aw-qW-gap-10;fh=Math.max(56,ah*.2);vh=Math.min(tw*9/16,ah-fh-30);vw=vh*16/9;fh=ah-vh-34;}
  else{vw=aw-14;vh=vw*9/16;const quizMin=Math.max(230,H*.34);if(top+vh+quizMin+60>H){vh=Math.max(110,H-top-quizMin-70);vw=vh*16/9;}fh=Math.max(0,Math.min(70,H*.07));$('#floor').style.height=fh+'px';$('#floor').style.flex='none';}
  if(land){$('#floor').style.height='';$('#floor').style.flex='';}
  root.style.setProperty('--vw',Math.floor(vw)+'px');root.style.setProperty('--vh',Math.floor(vh)+'px');root.style.setProperty('--fh',Math.floor(fh)+'px');
@@ -226,7 +247,14 @@ function tap(b){
  lamps();
 }
 function hideCue(k){if(ans[k]===undefined){ans[k]='miss';streak=0;}cur=-1;$('#qhead').hidden=true;$('#two').hidden=true;$('#idle').hidden=false;$('#say').textContent='';lamps();}
-function idle(t){const on=t>=TURN;if(on===turn)return;turn=on;$('#idle').innerHTML=on?'<div>🎤 輪到你了！<small>選一樣食物，大聲說出來：</small><span class="en" lang="en">I want some ___.</span></div>':'<div>👂 看影片，跟著唱！<small>字卡跳出來，就按你聽到的字。</small></div>';}
+function idle(t){   /* 動作提示＋跟唱歌詞（唱到哪個字，哪個字亮） */
+ let i=0;for(let k=0;k<ACT.length;k++)if(t>=ACT[k][0])i=k;const box=$('#idle');
+ if(i!==actI){actI=i;const a=ACT[i];box.classList.toggle('hot',!!a[4]);
+  box.innerHTML='<div class="act"><span class="em" aria-hidden="true">'+a[1]+'</span><span class="ln" lang="en">'+esc(a[2])+'</span><span class="do">'+(a[4]?'<b class="mic">🎤 大聲唱</b>':'')+esc(a[3])+'</span><p class="ky" id="ky" lang="en" aria-hidden="true"></p></div>';kyKey='';}
+ let L=null;for(const x of LINES)if(t>=x[0]-.15&&t<x[1]+.8)L=x;
+ const n=L?L[2].filter(w=>t>=w[1]).length:0,key=L?L[0]+':'+n:'';
+ if(key!==kyKey){kyKey=key;const ky=document.getElementById('ky');if(ky)ky.innerHTML=L?L[2].map((w,j)=>'<span class="'+(j<n-1?'on':j===n-1?'now':'')+'">'+esc(w[0])+'</span>').join(' '):'';}
+}
 function paint(){   /* 銀幕四周的光、地板的倒影：把影片縮得很小畫上去 */
  if(M!==vd||vd.readyState<2)return;try{amb.drawImage(vd,0,0,48,27);refl.drawImage(vd,0,vd.videoHeight*.5,vd.videoWidth,vd.videoHeight*.5,0,0,320,110);}catch(e){}
 }
@@ -246,7 +274,7 @@ let tiltX=0,tiltY=0;
 addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;tiltX=(e.clientX/innerWidth-.5)*5;tiltY=-(e.clientY/innerHeight-.5)*3;});
 function frame(){
  const t=now();stage(t);idle(t);if(++fr%6===0)paint();
- let k=-1;for(let j=0;j<CUES.length;j++)if(t>=CUES[j].show&&t<CUES[j].until)k=j;
+ let k=-1;if(!sing)for(let j=0;j<CUES.length;j++)if(t>=CUES[j].show&&t<CUES[j].until)k=j;
  if(k!==cur){if(cur>=0)hideCue(cur);if(k>=0)showCue(k);}
  if(cur>=0){const c=CUES[cur];$('#qbar').style.transform='scaleX('+Math.max(0,(c.until-t)/(c.until-c.show)).toFixed(3)+')';}
  if(t>=LEN-.25||(!useFake&&M.ended)){finish();return;}
@@ -255,8 +283,9 @@ function frame(){
 /* 影片播不出來：改播歌（沒有畫面），再不行就照時間走，題目照樣出 */
 function fall(){useFake=true;fake0=performance.now()-(M.currentTime||0)*1000;$('#say').textContent='（這台裝置沒有播出聲音，請跟著大螢幕的歌。）';}
 function toAudio(){const t=vd.currentTime||0;M=au;LEN=Math.min(LEN,112);au.muted=muted;try{au.currentTime=t;}catch(e){}const p=au.play();if(p&&p.catch)p.catch(fall);au.onerror=fall;}
-function begin(m){
- muted=m;vd.muted=m;au.muted=m;ans=[];right=0;streak=0;cur=-1;turn=false;$('#score').textContent='⭐ 0';$('#start').hidden=true;$('#end').hidden=true;$('#pause').hidden=false;$('#pause').textContent='⏸';lamps();idle(0);
+function begin(m,sg){
+ sing=!!sg;document.body.classList.toggle('sing',sing);$('#ttl').textContent=sing?'🎤 一起唱！':'🎵 聽歌，按答案';$('#qhead').hidden=true;$('#two').hidden=true;$('#idle').hidden=false;
+ layout();muted=m;vd.muted=m;au.muted=m;ans=[];right=0;streak=0;cur=-1;actI=-1;$('#score').textContent='⭐ 0';$('#start').hidden=true;$('#end').hidden=true;$('#pause').hidden=false;$('#pause').textContent='⏸';lamps();idle(0);
  useFake=false;M=vd;running=true;
  if(videoDead)toAudio();else{try{vd.currentTime=0;}catch(e){}const p=vd.play();if(p&&p.catch)p.catch(()=>{if(!m){vd.muted=true;const q=vd.play();if(q&&q.catch)q.catch(()=>toAudio());}else toAudio();});}
  cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
@@ -264,16 +293,20 @@ function begin(m){
 function finish(){
  running=false;cancelAnimationFrame(raf);try{M.pause();}catch(e){}if(cur>=0)hideCue(cur);$('#pause').hidden=true;
  const n=CUES.length,st=right>=n?3:right>=n-2?2:1,e=$('#end');e.hidden=false;
+ if(sing){e.innerHTML='<div class="stars" aria-hidden="true">🎉</div><h2>Happy Diwali!</h2><p>唱得真好！Don\'t give up, and share!</p><div class="row"><button class="btn" id="again">🎤 再唱一次</button><button class="btn mint" id="againq">🎵 聽歌按答案</button><a class="btn alt" href="kids.html">回學生入口</a></div>';
+  $('#again').onclick=()=>begin(false,true);$('#againq').onclick=()=>begin(false);return;}
  e.innerHTML='<div class="stars" aria-label="'+st+' 顆星">'+'★'.repeat(st)+'<span>'+'★'.repeat(3-st)+'</span></div><h2>答對 '+right+' / '+n+' 題</h2><p>'+(right>=n?'全部答對！Don\'t give up, and share!':'再看一次，會更厲害。Don\'t give up!')+'</p><div class="row"><button class="btn" id="again">▶ 再看一次</button><button class="btn mint" id="againm">🔇 靜音再一次</button><a class="btn alt" href="kids.html">回學生入口</a></div>';
  $('#again').onclick=()=>begin(false);$('#againm').onclick=()=>begin(true);lamps();
  try{localStorage.setItem('dp.song.v1',JSON.stringify({right,total:n,ans,at:Date.now()}));}catch(err){}
 }
-$('#go').onclick=()=>begin(false);$('#gomute').onclick=()=>begin(true);
+$('#go').onclick=()=>begin(false);$('#gomute').onclick=()=>begin(true);$('#gosing').onclick=()=>begin(false,true);
+/* 大螢幕：全班一起唱排第一個（學生在自己的 iPad 上按答案）；iPad：靜音開始排第一個 */
+if(BIG){const r=$('#startrow'),g=$('#gosing');r.prepend(g);g.className='btn';$('#go').className='btn alt';}else{const r=$('#startrow');r.prepend($('#gomute'));}
 $('#pause').onclick=()=>{if(useFake)return;if(running){running=false;M.pause();cancelAnimationFrame(raf);$('#pause').textContent='▶';}else{running=true;M.play().catch(()=>{});$('#pause').textContent='⏸';raf=requestAnimationFrame(frame);}};
 addEventListener('resize',()=>{layout();stage(now());});addEventListener('orientationchange',()=>setTimeout(()=>{layout();stage(now());},250));
-layout();lamps();stage(0);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{layout();stage(now());});
+layout();lamps();stage(0);idle(0);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{layout();stage(now());});
 /* 測試用：跳到第幾秒 */
-window.SONGQUIZ={CUES,BIG,fake(){useFake=true;fake0=performance.now()-(M.currentTime||0)*1000;try{M.pause();}catch(e){}},seek(t){if(useFake)fake0=performance.now()-t*1000;else M.currentTime=t;},get t(){return now();},get right(){return right;},get ans(){return ans;},get cur(){return cur;},get src(){return vd.currentSrc;},tick(){stage(now());idle(now());paint();},layout};
+window.SONGQUIZ={CUES,BIG,fake(){useFake=true;fake0=performance.now()-(M.currentTime||0)*1000;try{M.pause();}catch(e){}},seek(t){if(useFake)fake0=performance.now()-t*1000;else M.currentTime=t;},get t(){return now();},get right(){return right;},get ans(){return ans;},get cur(){return cur;},get src(){return vd.currentSrc;},get sing(){return sing;},ACT,tick(){stage(now());idle(now());paint();},layout};
 })();
 </script>
 </body></html>
