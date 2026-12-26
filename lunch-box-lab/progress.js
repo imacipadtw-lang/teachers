@@ -87,7 +87,7 @@
   /* 老師：重新歸零（這台裝置這節課的紀錄；單字設定和名字留著） */
   function reset() {
     ['dp.me', 'dp.book.v1', 'dp.song.v1', 'dp.rec.sum', 'dp.rec.team', 'dp.rec.pub.A', 'dp.rec.pub.B', 'dp.rec.menu.A', 'dp.rec.menu.B', 'dp.handin.who'].forEach(del);
-    try { var L = get('lunchboxlab.v1', null); if (L && typeof L === 'object') { L.boxes = {}; L.post = {}; L.speed = {}; L.stamps = {}; L.scores = {}; L.groups = [0, 0]; L.rubric = {}; L.party = null; L.self = ''; L.next = ''; L.seat = ''; L.mywords = []; L.lamps = null; L.mode = 'pre'; set('lunchboxlab.v1', L); } } catch (e) { }
+    try { var L = get('lunchboxlab.v1', null); if (L && typeof L === 'object') { L.boxes = {}; L.post = {}; L.speed = {}; L.stamps = {}; L.scores = {}; L.groups = [0, 0]; L.catch = { A: [], B: [] }; L.srTurn = 'A'; L.rubric = {}; L.party = null; L.self = ''; L.next = ''; L.seat = ''; L.mywords = []; L.lamps = null; L.mode = 'pre'; set('lunchboxlab.v1', L); } } catch (e) { }
     var go = function () { armed = 0; open = false; if (/kids\.html/.test(location.pathname)) location.reload(); else { var k = /\/lunch-box-lab\//.test(location.pathname) ? '../diwali-party/kids.html' : 'kids.html'; location.href = k; } };
     try { var rq = indexedDB.deleteDatabase('dp-recorder'); rq.onsuccess = rq.onerror = rq.onblocked = go; setTimeout(go, 800); } catch (e) { go(); }
   }
