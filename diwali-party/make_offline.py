@@ -14,7 +14,7 @@ first time the station is opened), Lunch Box Lab (its own ../lunch-box-lab/sw.js
 import hashlib, json, os, sys
 here = os.path.dirname(os.path.abspath(__file__))
 PAGES = ['index.html', 'class.html', 'kids.html', 'record.html', 'talk.html', 'script.html', 'plan.html', 'collect.html', 'links.html', 'worksheet.html', 'song.html', 'live.html']
-ONE = ['seatnames.js', 'roles3d.js', 'download/architecture.svg', 'download/architecture.pdf', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'welcome.mp4', 'welcome.jpg',
+ONE = ['seatnames.js', 'crestmark.js', 'roles3d.js', 'download/architecture.svg', 'download/architecture.pdf', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'welcome.mp4', 'welcome.jpg',
        'song-data.js', 'video/boxy-sd.mp4', 'video/boxy.jpg']   # 音樂影片：存 iPad 用的小檔（大螢幕的高畫質檔 video/boxy-hd.mp4 不存，沒網路時自動改播小檔）
 DIRS = {'voice': ('.mp3',), 'talk-assets': ('.jpg', '.png', '.webp'), 'vendor': ('.js',)}
 PRON = ['../lunch-box-lab/handin.js', '../lunch-box-lab/progress.js', '../lunch-box-lab/chars.js', '../lunch-box-lab/crest.webp', '../pron/pron.js', '../pron/lex-diwali.js', '../pron/ort.wasm.min.js']

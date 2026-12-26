@@ -176,6 +176,7 @@ STEPS = [
     ("two", "AI 準不準|句子有沒有說完整、是不是說成別的食物，它判斷得比較可靠；個別的音不一定準。所以星星只當練習的回饋，評量是我自己聽。"),
     ("two", "研究依據|語音辨識回饋對英語發音有中等效果（Ngo et al., 2024）；電腦對話練習整體是中等效果，系統引導、初學者比較明顯（Bibauw et al., 2022）；用唱的比用唸的記得好（Ludke et al., 2014；Good et al., 2015）；遊戲化有小幅正向效果（Sailer &amp; Homner, 2020）。這些研究的對象和我們班不完全一樣，我當作設計方向，成效看孩子當天的表現。"),
     ("two", "SEL 在哪裡|不另外加活動：看自己的進度、按三色鈕（自我覺察）；照自己的速度讀、看了回饋再說一次（自我管理）；為 Ankita 選一樣印度食物（社會覺察）；為隊友加油、對 Ankita 說（人際技巧）；自己決定菜單（承擔決定）。不評分。"),
+    ("two", "SDG 怎麼講|對應 SDG 4 優質教育的細項目標 4.7：全球公民素養、欣賞文化多樣性。孩子認識 Ankita 老師的節日、和元宵節比一比、為她準備一樣印度食物；也是課綱的國際教育議題（國 E1、國 E4）。一節課能做的很小，先從認識一位老師的節日開始。"),
     ("two", "為什麼只教一句|20 分鐘讓每個孩子都說得出口。字照整句學，孩子先會說；其他的留到之後的課（Myles et al., 1998）。"),
     ("two", "資料去哪裡|不含姓名。錄音在 iPad 上分析；即時進度只到我自己的雲端空間，要我的密碼才看得到；座號旁的名字只存在教室的裝置。"),
    ]),
@@ -579,6 +580,7 @@ i{font-style:normal;color:var(--gold)}
 (function(){try{var h=location.hostname;if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol)||!(/\.github\.io$/.test(h)||h==='localhost'||h==='127.0.0.1'))return;
 navigator.serviceWorker.register('sw.js').catch(function(){});navigator.serviceWorker.register('../lunch-box-lab/sw.js').catch(function(){});}catch(e){}})();</script>
 <script src="seatnames.js"></script>
+<script src="crestmark.js" data-push=".wrap>.top>h1" data-size="34" data-label="0"></script>
 </body></html>
 """
 
