@@ -17,10 +17,13 @@ const ok = (c, m) => { if (!c) fail.push(m); };
 (async () => {
   // 1. 資料與音檔
   const L = JSON.parse(fs.readFileSync(path.join(DIR, 'lines.json'), 'utf8'));
-  const ids = L.phrases.map(x => x.id).concat(...L.words.map(w => ['w_' + w.id, 's_' + w.id]));
+  // 115.12.26：這一節不用 c19（數得出來嗎）和 apple、fish 兩個字；音檔留著，頁面不放
+  const SKIP = ['c19', 'w_apple', 's_apple', 'w_fish', 's_fish'];
+  const ids = L.phrases.map(x => x.id).concat(...L.words.map(w => ['w_' + w.id, 's_' + w.id])).filter(i => !SKIP.includes(i));
   const html = fs.readFileSync(path.join(DIR, 'script.html'), 'utf8');
   const used = new Set([...html.matchAll(/data-a="([a-z0-9_]+)"/g)].map(m => m[1]));
   ok(ids.length === used.size, `lines.json 有 ${ids.length} 個音檔，頁面用了 ${used.size} 個`);
+  ok(!/Can you count|可數|加 s|Wordwall|Impostor|大拇指|apples|fish/.test(html.replace(/<style[\s\S]*?<\/style>/g, '')), '腳本裡還有舊課程的字眼');
   ok(L.words.length === 13 && L.phrases.length === 10, `應該是 13 個字、10 句口令，實際 ${L.words.length}、${L.phrases.length}`);
   ids.forEach(i => {
     ok(used.has(i), `${i} 沒有出現在 script.html（改了 lines.json 要重跑 make_script.py）`);
@@ -88,10 +91,10 @@ const ok = (c, m) => { if (!c) fail.push(m); };
   const w = [];
   q.on('request', r => { const u = r.url(); if (u.includes('/voice/')) w.push(u.split('/').pop().replace('.mp3', '')); });
   await q.click('.tab[data-p="words"]'); await q.waitForTimeout(200);
-  await q.click('#p-words .play[data-a="w_apple"]'); await q.waitForTimeout(500);
-  await q.click('#p-words .sent[data-a="s_apple"]'); await q.waitForTimeout(500);
-  ok(w.includes('w_apple') && w.includes('s_apple'), `單字分頁沒有播到 apple 的單字與句子：${w.join(',')}`);
-  ok((await q.textContent('#p-words .sent[data-a="s_apple"]')).includes('I want some apples.'), 'apple 的句子應該是 I want some apples.');
+  await q.click('#p-words .play[data-a="w_egg"]'); await q.waitForTimeout(500);
+  await q.click('#p-words .sent[data-a="s_egg"]'); await q.waitForTimeout(500);
+  ok(w.includes('w_egg') && w.includes('s_egg'), `單字分頁沒有播到 egg 的單字與句子：${w.join(',')}`);
+  ok((await q.textContent('#p-words .sent[data-a="s_egg"]')).includes('I want some eggs.'), 'egg 的句子應該是 I want some eggs.');
   ok((await q.textContent('#p-words .sent[data-a="s_rice"]')).includes('I want some rice.'), 'rice 的句子應該是 I want some rice.');
   await q.close();
   await b.close();
