@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""課後學習單「Diwali Party 派對任務卡」（五年甲班，115.12.28 觀課那一節的回家作業）— 115.12.26 重做
+"""課後學習單「小猴子的派對任務」（五年甲班，115.12.28 觀課那一節的回家作業）— 115.12.26 晚上依音樂影片與 Wordwall 重做
 
   python3 diwali-party/make_worksheet.py           → diwali-party/worksheet.html（網頁：預覽、列印、下載）
   python3 diwali-party/make_worksheet.py --files   → 另外產生 download/ 的 PDF（學生版、解答版）與 Word
                                                    （要 Playwright：NODE_PATH=$(npm root -g)）
 
-這一版只練兩件事：11 個食物單字，和 I want some ___. 這個句子（管理者 115.12.26：不教可數不可數、不提加不加 s；
-字要大、彩色、小孩看了就喜歡）。單字一律寫成句子裡的寫法（eggs、noodles…），不解釋為什麼。
+管理者 115.12.26：「學習單要根據上面的資料有趣的重新製作過」＝她做的音樂影片 Boxy The Lost Lunch Box（3D 版）和 Wordwall 的 10 個字。
+五關：影片裡蓋子下的食物（影片畫面）→ Wordwall 配對 → 第一個字母拼出 SHARE → 迷宮 Don't give up → 我的派對菜單。
+只練單字和 I want some ___.（不教可數不可數、不提加不加 s）；字要大、彩色。影片畫面在 ws-assets/（從她的影片擷取）。
 內容只在這一份：WORDS、各關的題目、答案都寫在下面；網頁、PDF、Word 都由這裡來。
-圖都是程式畫的：食物角色用 lunch-box-lab/chars.js（本專案自己畫的角色），校徽用 lunch-box-lab/crest.webp。
+食物角色用 lunch-box-lab/chars.js（本專案自己畫的角色），校徽用 lunch-box-lab/crest.webp；小猴子、Boxy 和五張場景是管理者影片的畫面。
 學習單不放學生姓名、老師姓名（列印全班時名字從這台電腦的設定帶入，不在檔案裡）。
 """
 import base64, html, io, json, os, subprocess, sys
@@ -19,23 +20,82 @@ OUT = os.path.join(HERE, 'worksheet.html')
 VERSION = '2026.12.26'
 
 # ---------------------------------------------------------------- content
-# (chars.js 的圖名, 句子裡的寫法, 中文, 是不是 Ankita 帶來的印度食物)
-WORDS = [('rice', 'rice', '飯', 0), ('cake', 'cake', '蛋糕', 0), ('egg', 'eggs', '蛋', 0), ('noodles', 'noodles', '麵', 0),
-         ('dumplings', 'dumplings', '水餃', 0), ('chicken', 'chicken', '雞肉', 0), ('hamburger', 'hamburgers', '漢堡', 0), ('cream', 'cream', '奶油', 0),
-         ('naan', 'naan', '印度烤餅', 1), ('curry', 'curry', '咖哩', 1), ('samosa', 'samosas', '咖哩餃', 1)]
-BY = {w[0]: w for w in WORDS}
-# 第 2 關：連連看（左邊的圖 → 右邊的字）
-MATCH_L = ['dumplings', 'chicken', 'samosa', 'cream', 'hamburger']
-MATCH_R = ['cream', 'samosa', 'dumplings', 'hamburger', 'chicken']
-# 第 3 關：排一排（第一題是範例）
-ORDER = [('rice', ['some', 'I', 'rice', 'want']), ('cake', ['want', 'cake', 'I', 'some']), ('noodles', ['noodles', 'some', 'want', 'I'])]
+# 115.12.26 晚上重做：依管理者做的音樂影片 Boxy The Lost Lunch Box 和課堂上的 Wordwall（英語護照 10 個字）。
+# (chars.js 的圖名, 英文, 中文)：Wordwall「Matching Pairs」的 10 組，順序和寫法照 Wordwall
+WW = [('rice', 'rice', '米飯'), ('cream', 'cream', '奶油'), ('egg', 'egg', '蛋'), ('hamburger', 'hamburger', '漢堡'), ('cake', 'cake', '蛋糕'),
+      ('apple', 'apple', '蘋果'), ('noodles', 'noodles', '麵'), ('fish', 'fish', '魚'), ('dumplings', 'dumplings', '水餃'), ('chicken', 'chicken', '雞肉')]
+WW_BANK = ['noodles', 'egg', 'chicken', 'rice', 'fish', 'cake', 'hamburger', 'dumplings', 'cream', 'apple']   # 中文那一排的順序（號碼 1-10）
+# 第 1 關：影片裡小猴子掀開的五個蓋子（照歌的順序）。(圖檔, 地方, 圖名, 句子裡的寫法)
+SCENES = [('scene1.jpg', '雪山', 'rice', 'rice'), ('scene2.jpg', '草地', 'egg', 'eggs'), ('scene3.jpg', '海邊', 'cake', 'cake'),
+          ('scene4.jpg', '派對', 'noodles', 'noodles'), ('scene5.jpg', '派對', 'samosa', 'samosas')]
+SCENE_BANK = ['cake', 'egg', 'rice', 'noodles', 'samosa']
+SAY = {'rice': 'rice', 'egg': 'eggs', 'cake': 'cake', 'noodles': 'noodles', 'samosa': 'samosas', 'naan': 'naan', 'curry': 'curry'}
+# 第 3 關：每樣食物的第一個字母 → SHARE（影片最後 Boxy 和小猴子一起分享食物）
+SECRET = [('samosa', 'samosas'), ('hamburger', 'hamburger'), ('apple', 'apple'), ('rice', 'rice'), ('egg', 'eggs')]
+# 第 4 關：迷宮。正確的路上有三樣食物，死路裡有另外三樣
+MAZE_ON = ['dumplings', 'chicken', 'naan']
+MAZE_OFF = ['cream', 'curry', 'hamburger']
+MAZE_LIST = ['dumplings', 'cream', 'chicken', 'curry', 'naan', 'hamburger']
+MAZE_COLS, MAZE_ROWS, MAZE_SEED = 14, 6, None     # None＝第一次執行時挑一個合適的迷宮，挑到的號碼會印出來
 # (中文, English, 說明) — Word 版的標題和說明也讀這裡
-TASKS = [('唸一唸、描一描', 'Read and trace', '指著圖大聲唸，再用鉛筆把灰色的字描一次。黃色框是 Ankita 帶來的印度食物。'),
-         ('連連看', 'Match', '把圖和對的字用線連起來。'),
-         ('排一排', 'Put the words in order', '把字卡排成對的句子，寫在線上。第一題是範例。'),
-         ('我的派對菜單', 'My party menu', '在三個盤子裡畫出你想帶去派對的食物，第 3 盤要畫印度食物。再把字寫在線上。'),
-         ('晚餐任務', 'Dinner mission', '今天吃晚餐的時候，用英語說一次。')]
+TASKS = [('蓋子裡是什麼？', 'What does Monkey want?', '影片裡，小猴子每到一個地方就掀開一個蓋子。蓋子裡是什麼？從右下角選字，寫在線上。忘記了，就掃第 2 頁的 QR code 再看一次。第 1 題是範例。'),
+         ('Wordwall 配對', 'Match up', '和課堂上的 Wordwall 一樣。每個英文字是哪一樣食物？把號碼寫在圈圈裡。'),
+         ('Boxy 的祕密', "Boxy's secret word", '把每樣食物的第一個字母寫進格子裡，就知道 Boxy 最後說了什麼。'),
+         ('迷宮：別放棄！', "Don't give up!", '幫小猴子走到 Boxy 那裡。路上會遇到三樣食物，在下面把它們打勾。'),
+         ('我的派對菜單', 'My party menu', '畫出你想帶去派對的三樣食物，第 3 樣要是印度食物。寫好以後，唸給家人聽。')]
 SONG_URL = 'https://imacipadtw-lang.github.io/teachers/diwali-party/song.html'
+ASSETS = os.path.join(HERE, 'ws-assets')
+
+
+def data_uri(name):
+    with open(os.path.join(ASSETS, name), 'rb') as f:
+        return 'data:image/jpeg;base64,' + base64.b64encode(f.read()).decode()
+
+
+def make_maze(cols, rows, seed):
+    """→ (通道的集合, 正確的路, 死路的格子)。起點在左邊中間，終點在右邊中間。"""
+    import random
+    from collections import deque
+    rnd = random.Random(seed)
+    start, end = (0, rows // 2 - 1), (cols - 1, rows // 2)
+    seen, stack, links = {start}, [start], set()
+    while stack:
+        x, y = stack[-1]
+        nb = [(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)) if 0 <= x + dx < cols and 0 <= y + dy < rows and (x + dx, y + dy) not in seen]
+        if not nb:
+            stack.pop(); continue
+        n = rnd.choice(nb); seen.add(n); links.add(frozenset(((x, y), n))); stack.append(n)
+    prev, q = {start: None}, deque([start])
+    while q:
+        c = q.popleft()
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            n = (c[0] + dx, c[1] + dy)
+            if frozenset((c, n)) in links and n not in prev:
+                prev[n] = c; q.append(n)
+    path, c = [], end
+    while c:
+        path.append(c); c = prev[c]
+    path.reverse()
+    deg = {}
+    for l in links:
+        for c in l:
+            deg[c] = deg.get(c, 0) + 1
+    dead = sorted(c for c, d in deg.items() if d == 1 and c not in path)
+    return links, path, dead, start, end
+
+
+def pick_maze():
+    """挑一個路夠長、死路分散的迷宮（固定的號碼，所以每次產生的學習單一樣）"""
+    for seed in ([MAZE_SEED] if MAZE_SEED is not None else range(1, 400)):
+        links, path, dead, start, end = make_maze(MAZE_COLS, MAZE_ROWS, seed)
+        far = [d for d in dead if all(abs(d[0] - p[0]) + abs(d[1] - p[1]) >= 1 for p in (start, end))]
+        thirds = [[d for d in far if lo <= d[0] < hi] for lo, hi in ((1, 5), (5, 10), (10, MAZE_COLS))]
+        if 26 <= len(path) <= 40 and all(thirds):
+            on = [path[round(len(path) * f)] for f in (.26, .5, .74)]
+            off = [t[len(t) // 2] for t in thirds]
+            if len(set(on + off)) == 6:
+                return seed, links, path, on, off, start, end
+    raise SystemExit('no maze found')
 
 
 def esc(s):
@@ -79,52 +139,78 @@ def head(n):
 
 # ---------------------------------------------------------------- pages
 def page1():
-    cells = ''.join('<figure class="wd%s">%s<span class="tr">%s</span><small>%s</small></figure>'
-                    % (' in' if w[3] else '', char(w[0]), esc(w[1]), esc(w[2])) for w in WORDS)
-    cells += '<figure class="wd say"><div class="bub">I want<br>some <u>___</u>.</div><small>我想要一些 ___。</small></figure>'
-    left = ''.join('<li><span class="pic">%s</span><i class="dot"></i></li>' % char(k) for k in MATCH_L)
-    right = ''.join('<li><i class="dot"></i><span class="word">%s</span></li>' % esc(BY[k][1]) for k in MATCH_R)
-    n = len(MATCH_L)
-    key = ''.join('<line x1="0" y1="%.2f" x2="100" y2="%.2f"/>' % ((i + .5) * 100 / n, (MATCH_R.index(k) + .5) * 100 / n) for i, k in enumerate(MATCH_L))
+    cells = ''
+    for i, (img, place, k, word) in enumerate(SCENES):
+        cells += ('<figure class="sc"><div class="ph"><img src="%s" alt="影片畫面：小猴子在%s，蓋子上有問號"><b class="n">%d</b><span class="pl">%s</span></div>%s</figure>'
+                  % (data_uri(img), place, i + 1, place, lines(ans=word, example=(i == 0))))
+    bank = ''.join('<span class="bk">%s<b>%s</b></span>' % (char(k), esc(SAY[k])) for k in SCENE_BANK)
+    cells += '<figure class="sc bankc"><b class="bt">蓋子裡是……</b><div class="bks">%s</div></figure>' % bank
+    by = {w[0]: w for w in WW}
+    zh = ''.join('<li><i>%d</i>%s<span>%s</span></li>' % (j + 1, char(k), esc(by[k][2])) for j, k in enumerate(WW_BANK))
+    en = ''.join('<li><b class="w">%s</b><span class="o"><b class="ans">%d</b></span></li>' % (esc(w), WW_BANK.index(k) + 1) for k, w, _ in WW)
     return f"""<section class="page p1" aria-label="第 1 頁">
 <div class="top" data-png="top">
  <img class="crest" src="{CREST}" alt="土城國小校徽">
- <div class="ttl"><p class="k">Food for Ankita's Diwali Party</p><h1>派對任務卡</h1><p class="s">今天學會了 <b>I want some ___.</b></p></div>
- <div class="peek" aria-hidden="true">{char('samosa')}{char('curry')}{char('naan')}</div>
+ <div class="ttl"><p class="k">Boxy The Lost Lunch Box</p><h1>小猴子的派對任務</h1><p class="s">跟著影片唱：<b>I want some ___.</b></p></div>
+ <div class="peek" aria-hidden="true"><img src="{data_uri('monkey.jpg')}" alt=""><img src="{data_uri('boxy.jpg')}" alt=""></div>
 </div>
 <div class="who"><span>五年甲班</span><span>座號 <i class="blank" data-f="seat"></i></span><span>姓名 <i class="blank wide" data-f="name"></i></span><span class="lamps" aria-hidden="true">{''.join('<i>%d</i>' % (k + 1) for k in range(len(TASKS)))}</span></div>
 <article class="task t1">{head(1)}
- <div class="grid" data-png="b1">{cells}</div></article>
+ <div class="scenes" data-png="b1">{cells}</div></article>
 <article class="task t2">{head(2)}
- <div class="match" data-png="b2"><ul class="ml">{left}</ul><svg class="mk" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">{key}</svg><ul class="mr">{right}</ul></div></article>
+ <div class="ww" data-png="b2"><ul class="wz">{zh}</ul><ul class="we">{en}</ul></div></article>
 <p class="pg">做完一關，就把上面的號碼塗上顏色。　1 / 2</p>
 </section>"""
 
 
+def maze_html():
+    seed, links, path, on, off, start, end = pick_maze()
+    C, R, u = MAZE_COLS, MAZE_ROWS, 10          # 一格 10 個單位
+    W, H = C * u, R * u
+    seg = []
+    for y in range(R):
+        for x in range(C):
+            if x < C - 1 and frozenset(((x, y), (x + 1, y))) not in links:
+                seg.append('M%d %dV%d' % ((x + 1) * u, y * u, (y + 1) * u))
+            if y < R - 1 and frozenset(((x, y), (x, y + 1))) not in links:
+                seg.append('M%d %dH%d' % (x * u, (y + 1) * u, (x + 1) * u))
+    # 外框：起點左邊、終點右邊留缺口
+    seg.append('M0 0H%dV%d' % (W, end[1] * u)); seg.append('M%d %dV%dH0V%d' % (W, (end[1] + 1) * u, H, (start[1] + 1) * u)); seg.append('M0 %dV0' % (start[1] * u))
+    pts = ' '.join('%d,%d' % (x * u + u // 2, y * u + u // 2) for x, y in [(-1, start[1])] + path + [(C, end[1])])
+    foods = ''
+    for k, (x, y) in list(zip(MAZE_ON, on)) + list(zip(MAZE_OFF, off)):
+        foods += '<span class="mf" style="left:%.3f%%;top:%.3f%%">%s</span>' % (x * 100 / C, y * 100 / R, char(k))
+    ticks = ''.join('<li><i class="box">%s</i>%s</li>' % ('<b class="ans">✓</b>' if k in MAZE_ON else '', esc(SAY.get(k, k))) for k in MAZE_LIST)
+    return seed, f"""<div class="mzw" data-png="b4"><div class="mzrow">
+  <div class="mz" style="aspect-ratio:{C}/{R};--mc:{C};--mr:{R}"><div class="mzend a" style="--r:{start[1]}"><img src="{data_uri('monkey.jpg')}" alt="小猴子"><b>Start</b></div><div class="mzend z" style="--r:{end[1]}"><img src="{data_uri('boxy.jpg')}" alt="Boxy"><b>Boxy</b></div><svg viewBox="-1 -1 {W + 2} {H + 2}" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" width="{W}" height="{H}" fill="#fff"/>
+   <polyline class="mzkey" points="{pts}"/><path d="{''.join(seg)}"/></svg>{foods}</div></div>
+ <ul class="mzlist"><li class="q">路上有：</li>{ticks}</ul></div>"""
+
+
 def page2():
-    rows = ''
-    for i, (k, chips) in enumerate(ORDER):
-        rows += '<div class="ord"><span class="pic">%s</span><div class="chips">%s</div>%s</div>' % (
-            char(k), ''.join('<b>%s</b>' % esc(c) for c in chips), lines(ans='I want some %s.' % BY[k][1], example=(i == 0)))
-    bank = ''.join('<span class="bk%s">%s%s</span>' % (' in' if w[3] else '', char(w[0]), esc(w[1])) for w in WORDS)
-    cards = ''.join('<div class="mc%s"><div class="plate"><i>%d</i></div>%s<p class="iws">I want some</p>%s</div>'
-                    % (' in' if j == 2 else '', j + 1, '<em>印度食物</em>' if j == 2 else '', lines()) for j in range(3))
+    tiles = ''.join('<figure class="st"><i>%d</i>%s<figcaption><u>&nbsp;</u>%s</figcaption></figure>' % (j + 1, char(k), esc(w[1:])) for j, (k, w) in enumerate(SECRET))
+    boxes = ''.join('<span class="lb"><i>%d</i><b class="ans">%s</b></span>' % (j + 1, esc(w[0].upper())) for j, (k, w) in enumerate(SECRET))
+    seed, mz = maze_html()
+    rows = ''.join('<div class="mrow%s"><span class="plate"><i>%d</i></span><span class="iws">I want some</span>%s%s</div>'
+                   % (' in' if j == 2 else '', j + 1, lines(), '') for j in range(3))
+    print('maze seed', seed)
     return f"""<section class="page p2" aria-label="第 2 頁">
 <article class="task t3">{head(3)}
- <div class="ords" data-png="b3">{rows}</div></article>
+ <div class="secret" data-png="b3"><div class="tiles">{tiles}</div>
+  <div class="bubrow"><img class="bx" src="{data_uri('boxy.jpg')}" alt="Boxy"><p class="sb">Let's {boxes} the food!<small>影片最後，Boxy 和小猴子一起做的事。</small></p></div></div></article>
 <article class="task t4">{head(4)}
- <div class="menuw" data-png="b4"><div class="cards">{cards}</div>
- <div class="bank"><b>可以選</b>{bank}</div></div></article>
+ {mz}</article>
 <div class="row2">
  <article class="task t5">{head(5)}
-  <div class="dm" data-png="b5"><div class="bub big">I want some <u>______</u>.</div>
-   <ul class="ck"><li><i class="box"></i>我對家人說了這一句。</li><li><i class="box"></i>我教家人也說了一次。</li><li>家人簽名 <i class="blank wide"></i></li></ul></div></article>
+  <div class="dm" data-png="b5">{rows}
+   <p class="ind">★ 印度食物：<b>naan</b>・<b>curry</b>・<b>samosas</b></p>
+   <p class="fam"><i class="box"></i>我唸給家人聽了。　家人簽名 <i class="blank wide"></i></p></div></article>
  <aside class="side">
   <div class="self" data-png="self"><b>我學會了嗎？</b><p>把一個圈圈塗上顏色。</p><ul><li><i class="g"></i>我會說了</li><li><i class="y"></i>有點會</li><li><i class="r"></i>還需要幫忙</li></ul></div>
-  <div class="song" data-png="song"><div id="qr" class="qr"></div><p><b>再聽一次 Boxy 的歌</b>掃一掃，邊聽邊按答案。</p></div>
+  <div class="song" data-png="song"><div id="qr" class="qr"></div><p><b>再看一次影片</b>掃一掃，跟著唱、按答案。</p></div>
  </aside>
 </div>
-<p class="pg two"><span>座號 <i class="blank sm" data-f="seat"></i>　姓名 <i class="blank sm wide" data-f="name"></i></span><span>© 2026 土城國小英語課　本學習單的文字與圖案皆為原創繪製。　2 / 2</span></p>
+<p class="pg two"><span>座號 <i class="blank sm" data-f="seat"></i>　姓名 <i class="blank sm wide" data-f="name"></i></span><span>© 2026 土城國小英語課　影片與學習單皆為本校自製。　2 / 2</span></p>
 </section>"""
 
 
@@ -148,9 +234,9 @@ svg.ch{display:block;width:100%;height:100%}
 .top{display:flex;align-items:center;gap:4mm;padding:3mm 4mm;border:1.2mm solid var(--ink);border-radius:7mm;background:linear-gradient(100deg,#FFE27A,#FFB8DA 60%,#C9B6FF);box-shadow:0 1.6mm 0 var(--ink)}
 .crest{width:19mm;height:auto;flex:none;filter:drop-shadow(0 .8mm 0 rgba(36,25,10,.35))}
 .ttl{flex:1;min-width:0}.ttl .k{margin:0;font:700 12pt/1 var(--e);letter-spacing:.02em;color:#4B1FA6}
-.ttl h1{margin:1mm 0 0;font:700 31pt/1.05 var(--z);color:#3A148F;letter-spacing:.08em;text-shadow:.5mm .7mm 0 #fff}
+.ttl h1{margin:1mm 0 0;font:700 27pt/1.05 var(--z);color:#3A148F;letter-spacing:.06em;text-shadow:.5mm .7mm 0 #fff;white-space:nowrap}
 .ttl .s{margin:2mm 0 0;font:700 13pt/1.3 var(--z)}.ttl .s b{font:800 16pt/1 var(--e);background:#fff;border:.7mm solid var(--ink);border-radius:99mm;padding:.9mm 3mm .3mm;margin-left:1mm;white-space:nowrap}
-.peek{display:flex;gap:0;flex:none}.peek svg{width:22mm;height:22mm}
+.peek{display:flex;gap:1.6mm;flex:none}.peek img{width:21mm;height:21mm;border-radius:50%;border:.9mm solid var(--ink);object-fit:cover;box-shadow:0 1mm 0 var(--ink)}
 .who{display:flex;align-items:center;gap:6mm;font:700 15pt/1 var(--z);padding:0 2mm}
 .blank{display:inline-block;width:16mm;height:8mm;border-bottom:.6mm solid var(--ink);vertical-align:bottom;position:relative}.blank.wide{width:44mm}
 .blank .fill{position:absolute;left:0;right:0;bottom:.6mm;text-align:center;font:700 15pt/1 var(--z)}
@@ -161,55 +247,75 @@ svg.ch{display:block;width:100%;height:100%}
 .th .no{grid-row:1/3;width:13mm;height:13mm;border-radius:50%;background:var(--c,var(--gold));border:1mm solid var(--ink);display:grid;place-items:center;font:800 22pt/1 var(--e);font-style:normal;padding-top:.6mm}
 .th h2{margin:0;font:800 19pt/1.1 var(--z)}.th h2 small{margin-left:3mm;font:700 14pt/1 var(--e);color:var(--p)}
 .th p{margin:.4mm 0 0;font:400 12.5pt/1.3 var(--z);color:#3B2F5C}
-.t1{--bg:#FFF8DC;--c:#FFC531;flex:1}.t2{--bg:#E9FBF7;--c:#5FE6D2}.t3{--bg:#F1EBFF;--c:#B9A2FF}.t4{--bg:#FFEFF6;--c:#FF8AC0}.t5{--bg:#FFF8DC;--c:#FFC531;flex:1}
-/* 1 唸一唸、描一描 */
-.grid{flex:1;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:2.2mm;min-height:0}
-.wd{margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5mm;background:#fff;border:.8mm solid var(--ink);border-radius:4.5mm;padding:.8mm 1.2mm;min-width:0;min-height:0}
-.wd.in{background:#FFF0B3;box-shadow:inset 0 0 0 .7mm #FFC531}
-.wd svg{width:16.5mm;height:16.5mm;flex:none}
-.tr{display:block;align-self:stretch;text-align:center;font:700 17pt/1.5 var(--w);color:#B4BAD2;white-space:nowrap;
- background:linear-gradient(#8E98BA,#8E98BA) 0 10%/100% .25mm no-repeat,linear-gradient(90deg,#B9C1DA 60%,transparent 0) 0 44%/2mm .22mm repeat-x,linear-gradient(#E2557A,#E2557A) 0 77%/100% .3mm no-repeat,linear-gradient(#8E98BA,#8E98BA) 0 100%/100% .25mm no-repeat}
-.wd small{font:700 12pt/1.1 var(--z);color:var(--mut)}
-.wd.say{background:#fff;text-align:center;border-style:dashed;gap:2mm}
-.bub{font:800 19pt/1.15 var(--e);color:#4B1FA6}.bub u{text-decoration:none;color:#E6257F}
-/* 2 連連看 */
-.match{display:grid;grid-template-columns:auto 1fr auto;height:71mm}
-.match ul{list-style:none;margin:0;padding:0;display:grid;grid-auto-rows:14.2mm}
-.match li{display:flex;align-items:center;gap:3mm}
-.ml .pic{width:13mm;height:13mm;display:block;background:#fff;border:.8mm solid var(--ink);border-radius:4mm;padding:.6mm}
-.mr li{justify-content:flex-start}.mr .word{font:700 20pt/1 var(--w);background:#fff;border:.8mm solid var(--ink);border-radius:99mm;padding:1.4mm 5mm .8mm;min-width:52mm;text-align:center}
-.dot{width:4mm;height:4mm;border-radius:50%;background:var(--ink);flex:none}
-.mk{width:100%;height:71mm;display:block}.mk line{stroke:#E0245E;stroke-width:1.1;vector-effect:non-scaling-stroke;visibility:hidden}
-body.key .mk line{visibility:visible}
-/* 3 排一排 */
-.ords{display:grid;gap:2.4mm}.ord{display:grid;grid-template-columns:16mm 80mm 1fr;align-items:center;gap:3mm}
-.ord .pic{width:16mm;height:16mm;display:block}
-.chips{display:flex;gap:1.4mm}.chips b{font:700 16pt/1 var(--w);background:#fff;border:.8mm solid var(--ink);border-radius:3mm;padding:1.9mm 2.3mm 1.3mm;box-shadow:0 .8mm 0 var(--ink);white-space:nowrap}
-.chips b:nth-child(1){background:#FFE27A}.chips b:nth-child(2){background:#CFF5EE}.chips b:nth-child(3){background:#FFD3E8}.chips b:nth-child(4){background:#E0D6FF}
+.t1{--bg:#FFF8DC;--c:#FFC531;flex:1}.t2{--bg:#E9FBF7;--c:#5FE6D2}.t3{--bg:#F1EBFF;--c:#B9A2FF}.t4{--bg:#FFEFF6;--c:#FF8AC0;flex:1}.t5{--bg:#FFF8DC;--c:#FFC531}
+/* 1 蓋子裡是什麼：五張影片畫面＋一格字庫 */
+.scenes{flex:1;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:2.4mm;min-height:0}
+.sc{margin:0;display:flex;flex-direction:column;gap:1.2mm;background:#fff;border:.8mm solid var(--ink);border-radius:4.5mm;padding:1.3mm 1.5mm 1.6mm;min-width:0;min-height:0}
+.sc .ph{position:relative;flex:1;min-height:0;border-radius:3mm;overflow:hidden;border:.5mm solid var(--ink)}
+.sc .ph img{display:block;width:100%;height:100%;object-fit:cover}
+.sc .n{position:absolute;right:1mm;top:1mm;width:8.5mm;height:8.5mm;border-radius:50%;background:var(--gold);border:.7mm solid var(--ink);display:grid;place-items:center;font:800 14pt/1 var(--e);padding-top:.4mm}
+.sc .pl{position:absolute;right:11mm;top:1.6mm;font:700 11pt/1 var(--z);background:#fff;border:.5mm solid var(--ink);border-radius:99mm;padding:1mm 2.4mm}
+.sc .lines{flex:none;height:11.5mm;justify-content:center}.sc .lines b{font-size:19pt;line-height:11.5mm}
+.bankc{background:#FFF0B3;align-items:center;justify-content:center;gap:1.6mm}
+.bankc .bt{font:800 15pt/1.1 var(--z)}
+.bks{display:grid;grid-template-columns:1fr 1fr;gap:1.4mm 1.4mm;align-self:stretch}
+.bk{display:flex;align-items:center;gap:.4mm;background:#fff;border:.6mm solid var(--ink);border-radius:99mm;padding:.2mm 1.4mm .2mm .4mm;min-width:0}
+.bk:last-child{grid-column:1/3;justify-self:center}
+.bk svg{width:6.6mm;height:6.6mm;flex:none}.bk b{font:700 12.5pt/1 var(--w);white-space:nowrap}
+/* 2 Wordwall 配對：上面是有號碼的圖和中文，下面的英文字寫號碼 */
+.ww{display:grid;gap:2.4mm}
+.ww ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:2mm}
+.wz li{position:relative;display:flex;align-items:center;gap:1mm;background:#fff;border:.7mm solid var(--ink);border-radius:4mm;padding:.8mm 1.4mm .8mm 6.4mm;min-width:0}
+.wz i{position:absolute;left:-1.2mm;top:-1.2mm;width:8mm;height:8mm;border-radius:50%;background:var(--teal);border:.7mm solid var(--ink);display:grid;place-items:center;font:800 12.5pt/1 var(--e);font-style:normal;padding-top:.4mm}
+.wz svg{width:12.5mm;height:12.5mm;flex:none}.wz span{font:700 14.5pt/1.1 var(--z);white-space:nowrap}
+.we li{display:flex;flex-direction:column;align-items:center;gap:.8mm;background:#FFF8DC;border:.7mm solid var(--ink);border-radius:4mm;padding:1.2mm .6mm 1.3mm;min-width:0}
+.we .o{width:9.5mm;height:9.5mm;border-radius:50%;border:.7mm solid var(--ink);background:#fff;flex:none;display:grid;place-items:center}
+.we .w{font:700 16pt/1.15 var(--w);white-space:nowrap}
+.ans{color:#E0245E;visibility:hidden}body.key .ans{visibility:visible}
+.we .ans{font:800 15pt/1 var(--e)}
+/* 四線格 */
 .lines{position:relative;height:13mm;display:flex;align-items:center;gap:3mm;padding:0 2mm;min-width:0;
  background:linear-gradient(#8E98BA,#8E98BA) 0 14%/100% .25mm no-repeat,linear-gradient(90deg,#B9C1DA 60%,transparent 0) 0 43%/2mm .22mm repeat-x,linear-gradient(#E2557A,#E2557A) 0 72%/100% .3mm no-repeat,linear-gradient(#8E98BA,#8E98BA) 0 100%/100% .25mm no-repeat}
 .lines .pre,.lines b{font:700 20pt/13mm var(--w);white-space:nowrap}
-.lines b.ex{color:#8A8FA8}.lines b.ans{color:#E0245E;visibility:hidden}body.key .lines b.ans{visibility:visible}
-/* 4 我的派對菜單：三張卡，一張一個盤子＋一句 */
-.menuw{display:grid;gap:2.6mm}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm}
-.mc{position:relative;display:flex;flex-direction:column;align-items:center;gap:1.2mm;background:#fff;border:.8mm solid var(--ink);border-radius:5mm;padding:2mm 2.4mm 2.4mm}
-.mc.in{background:#FFF0B3;box-shadow:inset 0 0 0 .7mm #FFC531}
-.plate{position:relative;width:33mm;height:33mm;border-radius:50%;border:1mm solid var(--ink);background:radial-gradient(circle,#fff 0 60%,#EDE6FF 61% 100%);box-shadow:0 1.2mm 0 var(--ink)}
-.mc.in .plate{background:radial-gradient(circle,#fff 0 60%,#FFD75E 61% 100%)}
-.plate i{position:absolute;left:-1.5mm;top:-1.5mm;width:10mm;height:10mm;border-radius:50%;background:var(--gold);border:.8mm solid var(--ink);display:grid;place-items:center;font:800 15pt/1 var(--e);font-style:normal;padding-top:.4mm}
-.mc em{position:absolute;right:2mm;top:2mm;font:700 11pt/1 var(--z);font-style:normal;background:#FFC531;border:.7mm solid var(--ink);border-radius:99mm;padding:1mm 2.4mm}
-.iws{margin:1mm 0 0;align-self:flex-start;font:700 20pt/1 var(--w)}
-.mc .lines{align-self:stretch;height:12.5mm}.mc .lines::after{content:".";position:absolute;right:1mm;bottom:2.2mm;font:700 21pt/1 var(--w)}
-.bank{display:flex;flex-wrap:wrap;gap:1.2mm 1.5mm;align-items:center;font:700 12pt/1 var(--z)}.bank>b{margin-right:1mm}
-.bk{display:inline-flex;align-items:center;gap:.6mm;font:700 13pt/1 var(--w);background:#fff;border:.6mm solid var(--ink);border-radius:99mm;padding:.2mm 2.6mm .2mm .6mm}
-.bk svg{width:7.5mm;height:7.5mm}.bk.in{background:#FFE27A}
-/* 5 晚餐任務＋自評＋歌 */
+.lines b.ex{color:#8A8FA8}
+/* 3 Boxy 的祕密：第一個字母 → SHARE */
+.secret{display:grid;gap:2.2mm}
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:2.4mm}
+.st{position:relative;margin:0;display:flex;flex-direction:column;align-items:center;background:#fff;border:.8mm solid var(--ink);border-radius:4.5mm;padding:1mm 1mm 1.4mm;min-width:0}
+.st>i{position:absolute;left:-1.2mm;top:-1.2mm;width:8mm;height:8mm;border-radius:50%;background:var(--lav);border:.7mm solid var(--ink);display:grid;place-items:center;font:800 12.5pt/1 var(--e);font-style:normal;padding-top:.4mm}
+.st svg{width:13mm;height:13mm}
+.st figcaption{font:700 15pt/1.1 var(--w);white-space:nowrap}.st u{display:inline-block;width:5mm;border-bottom:.7mm solid #E0245E;text-decoration:none;margin-right:.4mm}
+.bubrow{display:flex;align-items:center;gap:3mm}
+.bx{width:15mm;height:15mm;border-radius:50%;border:.8mm solid var(--ink);object-fit:cover;flex:none}
+.sb{margin:0;flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:1.6mm;font:800 21pt/1 var(--e);color:#4B1FA6;background:#fff;border:1mm solid var(--ink);border-radius:6mm 6mm 6mm 1mm;padding:1.6mm 4mm 1.2mm;box-shadow:0 1.2mm 0 var(--ink)}
+.sb small{flex-basis:100%;font:400 11.5pt/1.2 var(--z);color:var(--mut)}
+.lb{position:relative;width:11mm;height:11.5mm;border:.8mm solid var(--ink);border-radius:2.4mm;background:#FFF8DC;display:grid;place-items:center}
+.lb i{position:absolute;left:.8mm;top:.5mm;font:700 7.5pt/1 var(--e);font-style:normal;color:var(--mut)}.lb .ans{font:800 20pt/1 var(--e)}
+/* 4 迷宮 */
+.mzw{display:grid;gap:2mm}
+.mzrow{padding:0 16.5mm}
+.mz{position:relative;width:100%}
+.mz svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.mz path{fill:none;stroke:var(--ink);stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round}
+.mzkey{fill:none;stroke:#E0245E;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:.2 3;visibility:hidden}body.key .mzkey{visibility:visible}
+.mf{position:absolute;width:calc(100%/var(--mc));height:calc(100%/var(--mr));display:grid;place-items:center}.mf svg{width:84%;height:84%}
+.mzend{position:absolute;width:14mm;top:calc(var(--r)*100%/var(--mr) + (100%/var(--mr) - 14mm)/2);text-align:center}.mzend.a{left:-16mm}.mzend.z{right:-16mm}
+.mzend img{display:block;width:14mm;height:14mm;border-radius:50%;border:.8mm solid var(--ink);object-fit:cover}
+.mzend b{display:block;margin-top:.6mm;font:800 10.5pt/1 var(--e);color:#4B1FA6}
+.mzlist{list-style:none;margin:0;padding:0;display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:1.4mm 2mm;font:700 13.5pt/1 var(--w)}
+.mzlist li{display:flex;align-items:center;gap:1.1mm;white-space:nowrap}.mzlist .q{font:700 12.5pt/1 var(--z)}.mzlist .box{width:5.8mm;height:5.8mm}
+.box{width:6.5mm;height:6.5mm;border:.8mm solid var(--ink);border-radius:1.4mm;background:#fff;flex:none;display:grid;place-items:center;font-style:normal}.box .ans{font:800 13pt/1 var(--e)}
+/* 5 我的派對菜單＋自評＋影片 */
 .row2{display:grid;grid-template-columns:1fr 62mm;gap:3mm;flex:1;min-height:0}
-.dm{flex:1;display:flex;flex-direction:column;gap:2.4mm;justify-content:center}
-.bub.big{align-self:flex-start;font:800 23pt/1 var(--e);background:#fff;border:1mm solid var(--ink);border-radius:6mm 6mm 6mm 1mm;padding:3mm 5mm 2mm;box-shadow:0 1.2mm 0 var(--ink)}
-.ck{list-style:none;margin:0;padding:0;display:grid;gap:2mm;font:700 13.5pt/1.2 var(--z)}.ck li{display:flex;align-items:center;gap:2.4mm}
-.box{width:6.5mm;height:6.5mm;border:.8mm solid var(--ink);border-radius:1.4mm;background:#fff;flex:none}
+.dm{flex:1;display:flex;flex-direction:column;gap:1.8mm;justify-content:center}
+.mrow{position:relative;display:grid;grid-template-columns:14mm auto 1fr;align-items:center;gap:2.4mm}
+.plate{position:relative;width:14mm;height:14mm;border-radius:50%;border:.9mm solid var(--ink);background:radial-gradient(circle,#fff 0 58%,#EDE6FF 59% 100%);box-shadow:0 1mm 0 var(--ink)}
+.mrow.in .plate{background:radial-gradient(circle,#fff 0 58%,#FFD75E 59% 100%)}
+.plate i{position:absolute;left:-1.6mm;top:-1.6mm;width:7mm;height:7mm;border-radius:50%;background:var(--gold);border:.7mm solid var(--ink);display:grid;place-items:center;font:800 11pt/1 var(--e);font-style:normal;padding-top:.3mm}
+.iws{font:700 18pt/1 var(--w);white-space:nowrap}
+.mrow .lines{height:12mm}.mrow .lines::after{content:".";position:absolute;right:.6mm;bottom:2.2mm;font:700 20pt/1 var(--w)}
+.ind{margin:0;align-self:flex-start;font:700 12pt/1 var(--z);background:#FFE27A;border:.6mm solid var(--ink);border-radius:99mm;padding:1.1mm 3mm .9mm}.ind b{font:700 13pt/1 var(--w)}
+.fam{margin:.6mm 0 0;display:flex;align-items:center;gap:2mm;font:700 13pt/1 var(--z)}
 .side{display:flex;flex-direction:column;gap:3mm;min-height:0}
 .self,.song{border:1.2mm solid var(--ink);border-radius:7mm;box-shadow:0 1.6mm 0 var(--ink);padding:2.6mm 3.4mm}
 .self{background:#fff;flex:1;min-height:0}.self b{font:800 15pt/1.1 var(--z)}.self p{margin:.4mm 0 1.4mm;font:400 11.5pt/1.2 var(--z);color:var(--mut)}
@@ -221,7 +327,7 @@ body.key .mk line{visibility:visible}
 .pg{margin:0;text-align:center;font:400 9.5pt/1 var(--z);color:var(--mut)}
 .pg.two{display:flex;justify-content:space-between;align-items:flex-end;padding:0 2mm}.pg.two>span:first-child{font:700 11pt/1 var(--z);color:var(--ink)}
 .blank.sm{width:11mm;height:5mm}.blank.sm.wide{width:30mm}.blank.sm .fill{font:700 11pt/1 var(--z);bottom:.4mm}
-body.bw .page::before{display:none}body.bw .top,body.bw .task,body.bw .wd.in,body.bw .chips b,body.bw .bk.in,body.bw .song,body.bw .plate,body.bw .mc.in,body.bw .mc.in .plate{background:#fff!important}
+body.bw .page::before{display:none}body.bw .top,body.bw .task,body.bw .bankc,body.bw .we li,body.bw .lb,body.bw .song,body.bw .plate{background:#fff!important}body.bw .sc .ph img,body.bw .peek img,body.bw .bx,body.bw .mzend img{filter:grayscale(1)}
 .notes{max-width:210mm;margin:0 auto;padding:0 12px 40px;font:400 15px/1.7 var(--z)}.notes h2{font:800 18px/1.3 var(--z)}.notes li{margin:2px 0}
 @page{size:A4;margin:0}
 @media print{html{background:#fff}.bar,.notes{display:none}.pages{padding:0;gap:0;zoom:1!important}.page{box-shadow:none;break-after:page}.page:last-child{break-after:auto}}
@@ -231,11 +337,11 @@ NOTES = '''
 <section class="notes" aria-label="給老師">
 <h2>給老師</h2>
 <ul>
- <li>這張學習單只練兩件事：11 個食物單字，和 <b>I want some ___.</b>。單字都寫成句子裡的寫法，不解釋文法。</li>
- <li>五關對應這節課的三個目標：聽得懂（第 1、2 關）、說得出來（第 3、4 關）、用得出去（第 5 關對家人說）。</li>
+ <li>這張學習單跟著課堂上的兩樣東西走：音樂影片 Boxy The Lost Lunch Box，和 Wordwall 的 10 個食物字。句子只有一個：<b>I want some ___.</b></li>
+ <li>第 1 關的五張圖是影片的畫面（蓋子還沒掀開）；學生靠記得的歌或掃 QR code 再看一次來作答。第 2 關和課堂上的 Wordwall 是同一批字。</li>
+ <li>第 3 關的答案是 SHARE（Let's share the food!），第 4 關正確的路上有 dumplings、chicken、naan。第 5 關是學生自己的選擇，寫完唸給家人聽。</li>
  <li>最後的三個圈圈和課堂上的三色鈕一樣：我會說了／有點會／還需要幫忙。結果用來決定下一節怎麼教，不算成績。</li>
- <li>解答：第 2 關、第 3 關有標準答案（按「顯示解答」或下載解答 PDF）；第 4、5 關是學生自己的選擇。</li>
- <li>Word 檔裡每一關的標題和說明是文字，可以直接改；題目本身是圖片。</li>
+ <li>解答：按「顯示解答」或下載解答 PDF。Word 檔裡每一關的標題和說明是文字，可以直接改；題目本身是圖片。</li>
 </ul>
 </section>'''
 

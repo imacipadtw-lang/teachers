@@ -188,7 +188,7 @@ pic(para(R, after=0, align=WD_ALIGN_PARAGRAPH.CENTER), 'song', w=62)
 # footer
 fp = sec.footer.paragraphs[0]
 fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-add(fp, '© 2026 土城國小英語課　本學習單的文字與圖案皆為原創繪製。', size=8, color=MUT)
+add(fp, '© 2026 土城國小英語課　影片與學習單皆為本校自製。', size=8, color=MUT)
 
 # Word 的結構要照固定順序排，不然有些版本打不開
 TCPR = ['cnfStyle', 'tcW', 'gridSpan', 'hMerge', 'vMerge', 'tcBorders', 'shd', 'noWrap', 'tcMar', 'textDirection', 'tcFitText', 'vAlign', 'hideMark']
