@@ -273,6 +273,9 @@ a.ext{display:block;text-align:center;text-decoration:none}
 .sig b{font-size:54px;white-space:nowrap}
 /* AI 回饋的星星 */
 .stars3{color:#FFB300;letter-spacing:.08em;-webkit-text-stroke:3px var(--ol);paint-order:stroke fill}
+.teams2{position:absolute;left:96px;top:296px;margin:0;display:flex;align-items:center;gap:16px;font:800 40px/1 var(--f);color:var(--ol)}
+.teams2 b{padding:8px 22px 4px;border-radius:999px;border:5px solid var(--ol);box-shadow:0 5px 0 var(--ol)}.teams2 .ta{background:#FF8AC0}.teams2 .tb{background:#5FE6D2}
+.teams2 i{font-style:normal;color:#E06400;margin:0 10px}.teams2 span.named{display:inline-flex;gap:14px;font:900 34px/1 var(--z)}.teams2 span.named em{font-style:normal}
 .eggs{position:absolute;left:1120px;top:150px;display:flex;gap:10px;font-size:120px;line-height:1}
 .eggs span{display:block;animation:hop 1.4s cubic-bezier(.3,.6,.4,1) infinite;animation-delay:calc(var(--i)*-.3s);transform-origin:50% 92%}
 @media (prefers-reduced-motion:reduce){.pal,.eggs span{animation:none}}
@@ -305,7 +308,7 @@ a.ext{display:block;text-align:center;text-decoration:none}
  </section>
 
  <!-- 3 the picture book, each child with the AI reader (21:00-25:00) -->
- <section class="slide" data-st="1" data-at="60" data-timer="210" data-go="2" data-host="none" data-say="" data-note="AI 共學｜每人一台 iPad 自己讀立體繪本：AI 唸一句、學生跟一句，中英對照隨時可開；同一個句子在故事裡反覆出現（可預測的重複句型：Brewer &amp; Lichtenstein, 1982；自我調整學習：Zimmerman, 2002）">
+ <section class="slide" data-st="1" data-at="60" data-timer="210" data-go="2" data-host="none" data-say="" data-note="AI 共學｜每人一台 iPad 自己讀立體繪本：AI 唸一句、學生跟一句，中英對照隨時可開；同一個句子在故事裡反覆出現，學生把整句當成一個語塊記起來（語塊學習：Myles, Hooper &amp; Mitchell, 1998；自我調整學習：Zimmerman, 2002）">
   <div class="tag zhfirst">AI 共學 <b>READ WITH AI</b></div>
   <h2 class="ttl">Story <span class="em">Time!</span></h2>
   <ol class="how">
@@ -331,7 +334,7 @@ a.ext{display:block;text-align:center;text-decoration:none}
  </section>
 
  <!-- 5 on my own: Party Menu (28:00-31:00) -->
- <section class="slide" data-st="3" data-at="480" data-timer="150" data-go="2" data-host="none" data-say="" data-note="學生自學｜每個人自己決定帶哪三樣食物，最後一格留給印度食物；選好以後 iPad 把三句 I want some ___. 唸出來，學生跟著說（選擇與自主：Deci &amp; Ryan, 2000；跨文化理解：英-E-C3）">
+ <section class="slide" data-st="3" data-at="480" data-timer="150" data-go="2" data-host="none" data-say="" data-note="學生自學｜每個人自己決定帶哪三樣食物，最後一格留給印度食物；選好以後 iPad 把三句 I want some ___. 唸出來，學生跟著說（自主與選擇：Ryan &amp; Deci, 2000；跨文化理解：英-E-C3）">
   <div class="tag zhfirst">學生自學 <b>ON MY OWN</b></div>
   <h2 class="ttl sm">Plan the <span class="em">Party Menu!</span></h2>
   <div class="rules rv" data-s="1"><span class="pill">選 3 樣食物</span><span class="pill india">1 樣來自印度 <img data-ph="naan" alt=""><img data-ph="curry" alt=""><img data-ph="samosa" alt=""></span></div>
@@ -344,7 +347,7 @@ a.ext{display:block;text-align:center;text-decoration:none}
  </section>
 
  <!-- 6 AI as the partner: the recorder (31:00-35:00) -->
- <section class="slide" data-st="4" data-at="660" data-timer="210" data-go="3" data-host="none" data-say="" data-note="AI 互學｜把自己菜單上的三句說給 AI 聽，AI 馬上給星星、指出哪個字要再說一次，學生依回饋重錄；每個人都有回應的對象，也都有自己的進度（即時回饋：Hattie &amp; Timperley, 2007；輸出假說：Swain, 1985）">
+ <section class="slide" data-st="4" data-at="660" data-timer="210" data-go="3" data-host="none" data-say="" data-note="AI 互學｜把自己菜單上的三句說給 AI 聽，AI 馬上給星星、指出哪個字要再說一次，學生依回饋重錄；每個人都有回應的對象，也都有自己的進度（語音辨識回饋對發音的後設分析：Ngo, Chen &amp; Lai, 2024；回饋：Hattie &amp; Timperley, 2007）">
   <div class="tag zhfirst">AI 互學 <b>TALK TO AI</b></div>
   <h2 class="ttl">Say it to <span class="em">AI!</span></h2>
   <div class="talk">
@@ -357,17 +360,18 @@ a.ext{display:block;text-align:center;text-decoration:none}
  </section>
 
  <!-- 7 game: Speed Round, the whole class (35:00-38:30) -->
- <section class="slide" data-st="5" data-at="900" data-lab="speed" data-labname="Speed Round" data-labsec="195" data-host="fire" data-say="Speed!" data-note="教師導學・總結延伸｜每個人都要開口的表現任務；次數最少的人先被抽到，說不出來時全班一起接住（輸出假說：Swain, 1985；低焦慮環境：Krashen, 1982）">
+ <section class="slide" data-st="5" data-at="900" data-lab="speed" data-labname="Speed Round" data-labsec="195" data-host="fire" data-say="Speed!" data-note="教師導學・總結延伸｜每個人都要開口的表現任務：兩隊輪流、隊裡次數最少的人先被抽到；說對了才有一次抓寶的機會，說不出來時全班一起接住（輸出假說：Swain, 1985；低焦慮環境：Krashen, 1982；遊戲化的即時回饋：Sailer &amp; Homner, 2020）">
   <div class="speedlines" aria-hidden="true"></div>
   <div class="tag zhfirst">教師導學 <b>GAME TIME</b></div>
   <h2 class="ttl">Speed <span class="em">Round!</span></h2>
   <div class="eggs" aria-hidden="true"><span style="--i:0">🥚</span><span style="--i:1">🐣</span><span style="--i:2">🐥</span></div>
-  <ol class="how">
-   <li class="rv" data-s="1"><i>1</i>抽到你的號碼，站起來！</li>
+  <p class="teams2 rv" data-s="1"><b class="ta">A 隊</b><span data-seats="1,3,5">1 · 3 · 5</span><i>VS</i><b class="tb">B 隊</b><span data-seats="2,4,6">2 · 4 · 6</span></p>
+  <ol class="how" style="top:380px;gap:16px">
+   <li class="rv" data-s="1"><i>1</i>扭蛋抽到你，站起來！</li>
    <li class="rv" data-s="1"><i>2</i>10 秒內說 <span class="key">I want some ___.</span></li>
-   <li class="rv" data-s="2"><i>3</i>說對了，孵出一顆蛋寶寶！</li>
+   <li class="rv" data-s="2"><i>3</i>說對了就能抓寶，先抓到 3 隻的隊獲勝！</li>
   </ol>
-  <button class="cta rv" data-s="3" data-open style="top:770px">▶ 開始！</button>
+  <button class="cta rv" data-s="3" data-open style="top:790px">▶ 開始！</button>
  </section>
 
  <!-- 8 self-check: three colour buttons on the iPad (38:30) -->

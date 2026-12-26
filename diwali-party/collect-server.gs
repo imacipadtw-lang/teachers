@@ -1,4 +1,4 @@
-/* Lunch Box Lab 收成果（自動收集）— Google Apps Script（115.12.21 第 2 版）
+/* Lunch Box Lab 收成果（自動收集）＋全班即時進度 — Google Apps Script（115.12.26 第 3 版）
  * 學生的 iPad 每有新成果就自動送來（不用按任何按鈕）；老師的「收成果」頁每 10 秒來取一次。
  * 存在老師自己的 Google 雲端硬碟資料夾「Lunch Box Lab 收成果」：一台裝置一個檔（最新的一次蓋掉舊的）。
  * 不收學生姓名（只有組別、座號、裝置代號）。
@@ -8,6 +8,9 @@
  * LINE 通知（可不設定）：在收成果頁登入後，貼上老師自己官方帳號的 Channel access token 和自己的 LINE 使用者 ID。
  *   有新成果時，等最後一筆進來後安靜 3 分鐘，才把這一批整理成一則摘要傳到老師自己的 LINE（兩則至少隔 10 分鐘）；
  *   摘要只有組別、座號、句數與星星，不含姓名、不含錄音。token 和 ID 只存在這個專案的指令碼屬性，不在任何網頁裡。
+ * 全班即時進度（115.12.26）：每台 iPad 每 5 秒送一次自己的進度（座號＋做到哪裡，不含姓名），順便問有沒有被歸零；
+ *   管理員在任何一頁右下角的進度小卡按「管理員」、輸入數字密碼，就看到六位學生的即時進度，可以個別歸零或全部歸零。
+ *   進度只放在這個專案的暫存區（6 小時自動消失），不寫進雲端硬碟。數字密碼只擋學生誤按，不是安全機制。
  * 安裝：script.google.com → 新專案 → 貼上這整份 → 部署 → 新增部署作業 → 網頁應用程式
  *       執行身分「我」、存取權「所有人」→ 部署 → 授權 → 複製網址貼到收成果頁。 */
 var FOLDER_NAME = 'Lunch Box Lab 收成果';
@@ -16,7 +19,10 @@ var PAGE_URL = 'https://imacipadtw-lang.github.io/teachers/diwali-party/collect.
 var LINE_QUIET_MIN = 3;    // 最後一筆成果進來後安靜幾分鐘才傳
 var LINE_GAP_MIN = 10;     // 兩則 LINE 至少隔幾分鐘（官方帳號每則都算訊息數）
 var TOKEN_DAYS = 180;      // 輸入一次密碼，這台裝置可以看多久
-var VER = 2;
+var VER = 3;
+var ADMIN_PIN_HASH = 'Zut1z+9HztZ/MUw1LJl+F1/Fa+cbAzlC8KSA/sx9O1c=';   // 管理員數字密碼的雜湊（要換密碼：在指令碼屬性加 ADMIN_PIN_HASH）
+var PROG_TTL = 21600;      // 進度在暫存區留 6 小時
+var PROG_SEATS = ['1', '2', '3', '4', '5', '6', 'T'];   // T＝老師的電腦（Speed Round 的分數）
 
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function props_() { return PropertiesService.getScriptProperties(); }
@@ -150,8 +156,33 @@ function doPost(e) {
   } finally { lock.releaseLock(); }
   return out_({ ok: true });
 }
+function pinOk_(h) { return String(h || '') === (prop_('ADMIN_PIN_HASH') || ADMIN_PIN_HASH); }
+function progAll_() {
+  var ca = CacheService.getScriptCache(), seats = {};
+  PROG_SEATS.forEach(function (k) { var v = ca.get('P' + k); if (v) { try { seats[k] = JSON.parse(v); } catch (e) { } } });
+  return seats;
+}
 function op_(d) {
   var op = d.op;
+  /* ---- 全班即時進度 ---- */
+  if (op === 'prog') {
+    var seat = String(d.seat || ''); if (PROG_SEATS.indexOf(seat) < 0) return out_({ ok: false, err: 'seat' });
+    var ca = CacheService.getScriptCache(), now = Date.now();
+    if (d.st && typeof d.st === 'object') { var js = JSON.stringify(d.st); if (js.length <= 4000) ca.put('P' + seat, JSON.stringify({ at: now, dev: String(d.dev || '').replace(/[^a-z0-9]/g, '').slice(0, 16), st: d.st }), PROG_TTL); }
+    return out_({ ok: true, now: now, reset: Math.max(Number(ca.get('R' + seat) || 0), Number(ca.get('Rall') || 0)) });
+  }
+  if (op === 'progall' || op === 'progreset') {
+    if (tooMany_()) return out_({ ok: false, err: 'wait' });
+    if (!pinOk_(d.pin)) { failed_(); return out_({ ok: false, err: 'pin' }); }
+    var cb = CacheService.getScriptCache(), t = Date.now();
+    if (op === 'progreset') {
+      var who = String(d.seat || '');
+      if (who === 'all') { cb.put('Rall', String(t), PROG_TTL); PROG_SEATS.forEach(function (k) { cb.remove('P' + k); }); }
+      else if (PROG_SEATS.indexOf(who) >= 0) { cb.put('R' + who, String(t), PROG_TTL); cb.remove('P' + who); }
+      else return out_({ ok: false, err: 'seat' });
+    }
+    return out_({ ok: true, now: t, seats: progAll_() });
+  }
   if (op === 'setpw') {
     if (prop_('PW_HASH')) return out_({ ok: false, err: 'set' });
     var pw = String(d.pw || ''); if (pw.length < 6) return out_({ ok: false, err: 'short' });
