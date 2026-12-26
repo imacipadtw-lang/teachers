@@ -163,14 +163,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sig b{display:block;font:800 60px/1.05 var(--f)}
 .sig em{display:block;font:900 32px/1.3 var(--z);font-style:normal;color:#6A5B8F}
 .sig:nth-child(2).show{transition-delay:.1s}.sig:nth-child(3).show{transition-delay:.2s}
-/* thumb signals (115.12.13): up = 會了／數得出來, sideways = 有點熟, down = 還不熟／數不出來 */
-.th{display:inline-grid;place-items:center;width:104px;height:104px;border-radius:50%;background:#fff;border:6px solid var(--ol)}
-.th svg{width:66px;height:66px}
-.th.side svg{transform:rotate(90deg)}.th.down svg{transform:scaleY(-1)}
-.sig{position:relative}.sig .th{position:absolute;right:36px;top:96px}
-.col h3{font-size:58px;white-space:nowrap}
-.col h3 .th{width:68px;height:68px;border-width:5px;vertical-align:-12px;margin-right:8px}.col h3 .th svg{width:42px;height:42px}
-
 /* how-to lists */
 .how{position:absolute;left:96px;top:330px;margin:0;padding:0;list-style:none;display:grid;gap:22px;width:1300px}
 .how li{position:relative;padding:14px 30px 8px 132px;font:800 66px/1.15 var(--f);background:rgba(255,255,255,.1);border:4px solid rgba(255,255,255,.28);border-radius:34px;min-height:112px}
@@ -187,26 +179,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pill{display:inline-flex;align-items:center;gap:14px;height:124px;font:800 68px/1 var(--f);background:#fff;color:var(--ol);border:6px solid var(--ol);border-radius:999px;padding:8px 44px 0;box-shadow:0 10px 0 var(--ol)}
 .pill.india{background:var(--gold);padding-right:22px}
 .pill img{width:104px;height:104px;margin-top:-10px;filter:drop-shadow(0 4px 0 rgba(0,0,0,.25))}
-.roles{position:absolute;left:96px;top:520px;width:1728px;display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
-.role{background:#fff;color:var(--ol);border:6px solid var(--ol);border-radius:40px;box-shadow:0 12px 0 var(--ol);padding:30px 26px 22px;min-height:336px;display:flex;flex-direction:column;gap:6px}
-.role b{font:800 76px/1 var(--f);color:#D81B7A}.role:nth-child(2) b{color:#E06400}.role:nth-child(3) b{color:#0B8F7F}
-.role span{font:800 52px/1.12 var(--f)}
-.role .ex{margin-top:6px;font:800 30px/1.3 var(--z);font-style:normal;color:#3A2E6B;background:#F3EEFF;border-radius:18px;padding:10px 14px}
-.role span{font-size:46px}.role b{font-size:64px;white-space:nowrap}
-/* 角色卡：左上是會轉的 3D 小人（roles3d.js），右邊是名字和工作 */
-.role{display:grid;grid-template-columns:180px minmax(0,1fr);grid-template-rows:auto 1fr auto;column-gap:16px;row-gap:12px;padding-top:24px}
-.role .rhd{grid-column:2;display:flex;flex-direction:column;justify-content:center;gap:8px;min-width:0}
-.role .ex,.role em{grid-column:1/-1}
-.rfig{grid-column:1;grid-row:1;width:180px;height:200px;padding:0;border:0;border-radius:30px;cursor:grab;touch-action:none;display:grid;place-items:center;background:radial-gradient(ellipse 62% 56% at 50% 56%,#fff 0 46%,var(--tint) 100%);box-shadow:inset 0 -6px 0 rgba(43,29,80,.08)}
-.rfig:active{cursor:grabbing}.rfig:focus-visible{outline:6px solid #FFD23F;outline-offset:3px}
-.rfig canvas{width:100%;height:100%;display:block}
-.rfig .fb{font-size:104px;line-height:1}.rfig.gl .fb{display:none}
-.role:nth-child(1) .rfig{--tint:#FFD3E8}.role:nth-child(2) .rfig{--tint:#FFDDBD}.role:nth-child(3) .rfig{--tint:#C8F0E8}
-.role .ex u{text-decoration:none;color:#12A56B}
-.rex{position:absolute;left:110px;top:448px;margin:0;font:800 36px/1 var(--z);color:#FFF3C4}.rex b{color:#7CF0B8}
-.role em{margin-top:auto;font:900 32px/1 var(--z);font-style:normal;color:#6A5B8F}
-.role:nth-child(2).show{transition-delay:.1s}.role:nth-child(3).show{transition-delay:.2s}
-
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-12px) rotate(2deg)}}
 /* speech bubbles */
 .talk{position:absolute;left:96px;top:330px;width:1320px;display:grid;gap:30px}
 .bub{position:relative;justify-self:start;max-width:1180px;background:#fff;color:var(--ol);border:6px solid var(--ol);border-radius:44px;box-shadow:0 10px 0 var(--ol);padding:44px 44px 16px 44px;font:800 74px/1.1 var(--f)}
@@ -216,35 +189,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bub small{display:block;font:800 34px/1.5 var(--f);color:#6A5B8F}
 .blank{display:inline-block;width:230px;height:16px;border-bottom:9px dashed var(--pink);margin:0 6px;vertical-align:4px;font-style:normal}
 
-/* countable or not */
-.col{position:absolute;top:318px;width:690px;height:486px;background:#fff;color:var(--ol);border:6px solid var(--ol);border-radius:44px;box-shadow:0 12px 0 var(--ol);padding:22px 26px;text-align:center}
-.col.yes{left:96px}.col.no{left:826px}
-.col h3{margin:0;font:800 76px/1 var(--f)}
-.col h3 b{display:inline-block;margin-left:14px;padding:6px 26px 0;border-radius:999px;border:5px solid var(--ol);color:#fff;background:#12A56B}
-.col.no h3 b{background:#E0407F}
-.plates{display:flex;justify-content:center;gap:16px;margin:16px 0 4px}
-.plates figure{margin:0;width:196px}
-.plates img{display:block;width:176px;height:176px;margin:0 auto;animation:bob 3.2s ease-in-out infinite;animation-delay:calc(var(--i,0)*-.8s)}
-.plates figcaption{font:800 38px/1.2 var(--f);white-space:nowrap}
-.plates figcaption b{color:#12A56B}
-@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-12px) rotate(2deg)}}
-.col p{margin:10px 0 0;font:800 52px/1.1 var(--f);background:#F3EEFF;border-radius:22px;padding:10px 8px 4px}
-.col p b{color:#12A56B}.col p s{color:#E0407F;text-decoration-thickness:6px}
-/* 「數得出來嗎？」那一頁的第 3 步：數不出來的，加上量詞就能數（英文、中文都寫出來） */
-.mw{position:absolute;left:96px;top:250px;width:1426px;height:568px;z-index:3;background:#FFF8E1;color:var(--ol);border:6px solid var(--ol);border-radius:44px;box-shadow:0 12px 0 var(--ol);padding:20px 20px 14px;text-align:center}
-.mw h3{margin:0;font:800 56px/1.1 var(--f);white-space:nowrap}
-.mw h3 b{display:inline-block;margin:0 8px;padding:4px 24px 0;border-radius:999px;border:5px solid var(--ol);background:var(--gold)}
-.mwrow{display:flex;justify-content:space-between;margin:12px 0 6px}
-.mwrow figure{margin:0;width:194px;display:flex;flex-direction:column;align-items:center}
-.mwrow figure>span{display:block;width:138px;height:138px;animation:bob 3.2s ease-in-out infinite;animation-delay:calc(var(--i,0)*-.5s)}
-.mwrow figcaption{font:800 34px/1.12 var(--f);white-space:nowrap}
-.mwrow figcaption b,.mw p b{color:#C2410C}
-.mwrow figcaption small{display:block;margin-top:6px;font:800 33px/1.1 var(--z);color:#4A3B7A}
-.mwrow figcaption small b{color:#C2410C}
-.mw p{margin:10px 0 0;font:800 44px/1.15 var(--f);background:#fff;border:4px solid var(--ol);border-radius:22px;padding:10px 10px 4px;white-space:nowrap}
-.mw p small{font:800 33px/1 var(--z);color:#4A3B7A;margin-left:22px}
-.mw p.why{margin:8px 0 0;background:none;border:0;padding:0;font:800 29px/1.35 var(--z);color:#4A3B7A;white-space:normal}
-.mw p.why b{color:#C2410C}.mw p.why s{color:#E0407F;text-decoration-thickness:4px}
 /* iPad 掃描用的 QR code：每一頁右上角都有，點一下（或按 Q）放大 */
 #kq{position:absolute;right:14px;top:14px;width:104px;z-index:6;background:#fff;border:5px solid var(--ol);border-radius:18px;padding:6px 6px 2px;box-shadow:0 6px 0 var(--ol);display:flex;flex-direction:column;align-items:center;line-height:0;cursor:pointer}
 #kq[hidden],#kqbig[hidden]{display:none}
@@ -258,15 +202,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 #kq-close{font:800 min(4vmin,2.4vw)/1 var(--z);padding:1.6vmin 4.6vmin 1.1vmin;border-radius:999px;border:.5vmin solid var(--ol);background:var(--gold);color:var(--ol);box-shadow:0 .7vmin 0 var(--ol);cursor:pointer}
 #lab-qr{background:#fff;color:var(--ol);gap:8px;padding:2px 14px 0 4px!important;font-size:16px!important}
 #lab-qr span{display:block;width:38px;line-height:0;border-radius:6px;overflow:hidden}#lab-qr svg{width:100%;height:auto;display:block}
-
-/* team vs team */
-.vs{position:absolute;left:96px;top:312px;display:flex;align-items:center;gap:30px}
-.team{width:420px;text-align:center;border:6px solid var(--ol);border-radius:36px;box-shadow:0 10px 0 var(--ol);padding:16px 10px 8px;color:var(--ol)}
-.team.a{background:var(--pink);color:#fff}.team.b{background:var(--teal)}
-.team b{display:block;font:800 72px/1 var(--f)}.team span{font:800 48px/1.2 var(--f)}
-.team span.named{display:flex;justify-content:center;gap:4px 18px;flex-wrap:wrap;font:800 40px/1.25 var(--z)}.team span.named em{font-style:normal;white-space:nowrap}
-.vs i{font:800 92px/1 var(--f);font-style:normal;color:var(--gold);paint-order:stroke fill;-webkit-text-stroke:12px var(--ol);animation:vs 1s ease-in-out infinite}
-@keyframes vs{50%{transform:scale(1.18) rotate(-6deg)}}
 
 /* small cheering crew + speed lines: motion on the hook slides only; work slides stay calm (Mayer's coherence principle) */
 .crew{position:absolute;display:flex;gap:4px;align-items:flex-end}
@@ -418,7 +353,7 @@ a.ext{display:block;text-align:center;text-decoration:none}
 .eggs{position:absolute;left:1120px;top:150px;display:flex;gap:10px;font-size:120px;line-height:1}
 .eggs span{display:block;animation:hop 1.4s cubic-bezier(.3,.6,.4,1) infinite;animation-delay:calc(var(--i)*-.3s);transform-origin:50% 92%}
 @media (prefers-reduced-motion:reduce){.pal,.eggs span{animation:none}}
-@media (prefers-reduced-motion:reduce){.glow::before,.glow img,.slide.on .parade span>svg,.peek i::after,#wipe.go,.crew span,.speedlines,.racer,.halftone,#rangoli,.parade span,.plates img,.cta.show,.vs i,.lamp.lit .fl,#timer.run,.finale.show,#rail.party .lamp{animation:none}}
+@media (prefers-reduced-motion:reduce){.glow::before,.glow img,.slide.on .parade span>svg,.peek i::after,#wipe.go,.crew span,.speedlines,.racer,.halftone,#rangoli,.parade span,.cta.show,.vs i,.lamp.lit .fl,#timer.run,.finale.show,#rail.party .lamp{animation:none}}
 </style>
 </head><body>
 <div id="stage" aria-live="off">

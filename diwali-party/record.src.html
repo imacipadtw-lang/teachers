@@ -166,7 +166,7 @@ td.iss{min-width:220px}td.iss b{color:#C22B10}td.iss u{color:#A65F00;text-decora
 
 <main id="teacher" class="tv" hidden>
  <div class="top"><div><a class="back" href="#">‹ 回錄音站</a><h1>錄音站｜老師看結果</h1></div></div>
- <p>這台 iPad 上的錄音與電腦給的分數。「第一次」與「最後」不同，代表看了 AI 的回饋後有再錄；「錄了幾次」包含第一次。</p>
+ <p>這台 iPad 上的錄音與 AI 給的分數。「第一次」與「最後」不同，代表看了 AI 的回饋後有再錄；「錄了幾次」包含第一次。</p>
  <div class="tvset"><label for="tvSens">發音回饋的鬆緊</label><select id="tvSens"><option value="-1">寬鬆（少挑一點）</option><option value="0">標準</option><option value="1">嚴格（多挑一點）</option></select>
   <label for="tvPa">逐音回饋</label><select id="tvPa"><option value="on">開</option><option value="off">關（只用語音辨識）</option></select><span id="tvEng"></span></div>
  <div id="tvbody"></div>
@@ -188,7 +188,7 @@ td.iss{min-width:220px}td.iss b{color:#C22B10}td.iss u{color:#A65F00;text-decora
 <script src="../pron/lex-diwali.js"></script>
 <script>
 const PHOTOS=/*{{PHOTOS}}*/{};
-/* 13 個字：護照 Level 19 的 10 個字＋Ankita 帶來的 3 個印度食物。plural＝句子裡要說的形式（數得出來加 s）。 */
+/* 13 個字：護照 Level 19 的 10 個字＋Ankita 帶來的 3 個印度食物。say＝句子裡的寫法。 */
 const FOODS=[
  {id:'rice',say:'rice',zh:'米飯',count:false,ph:'rice'},
  {id:'cream',say:'cream',zh:'奶油',count:false,ph:'cream'},
@@ -224,9 +224,7 @@ function scoreOne(text,f){
  const hit=(g,x)=>{const fs=forms(g);return fs.includes(x)||fs.includes(x.replace(/'?e?s$/,''))||fs.includes(x.replace(/'?s$/,''));};
  const mine=f;let said=w.find(x=>hit(mine,x)),other=null,plural=null;
  if(said){pts+=40;
-  const pl=/s$/.test(said)&&!/ss$/.test(said);
-  plural=(f.count===pl);
-  if(plural)pts+=20;
+  plural=true;pts+=20;   /* 字尾有沒有 s 都算說對 */
  }else{for(const g of FOODS){if(g.id===f.id)continue;const h=w.find(x=>hit(g,x));if(h){other=g;break;}}}
  return {pts,said,other,plural,miss,text:norm(text)};
 }
@@ -242,26 +240,26 @@ const TIP={R:'舌頭往後捲，不要碰到上面。',L:'舌尖頂住上排牙�
  S:'牙齒輕輕合起來，吹氣 sss。',Z:'嘴型跟 s 一樣，喉嚨要震動。',SH:'嘴巴嘟起來，像請人安靜的 shhh。',CH:'嘴巴嘟起來，短短的 ch。',F:'上排牙齒輕碰下嘴唇，吹氣。',
  K:'短短的 k，要聽得到。',G:'短短的 g，喉嚨要震動。',T:'舌尖彈一下。',D:'舌尖彈一下，喉嚨要震動。',P:'嘴唇彈開。',B:'嘴唇彈開，喉嚨要震動。',HH:'輕輕呵氣。',W:'嘴巴先嘟圓，再打開。',
  AE:'嘴巴張大，嘴角往兩邊拉。',IH:'短短的，嘴巴放鬆。',IY:'嘴角往兩邊拉，拉長一點。',EY:'像注音「ㄟ」。',AY:'像「愛」。',UW:'嘴巴嘟圓，拉長一點。',AH:'輕輕的「ㄜ」。',AA:'嘴巴張大，「啊」。',EH:'像注音「ㄝ」。',ER:'舌頭捲起來，像「ㄦ」。',OW:'像「歐」。'};
-/* 電腦聽到的音，寫成孩子看得懂的樣子 */
+/* AI 聽到的音，寫成孩子看得懂的樣子 */
 const HEARD={L:'l',R:'r',N:'n',M:'m',NG:'ng',S:'s',SH:'sh',Z:'z',ZH:'zh',IY:'長長的 ee',IH:'短短的 i',EH:'e（ㄝ）',AE:'a（ㄝ再張大）',AA:'啊',AH:'ㄜ',AO:'ㄛ',W:'w',V:'v',D:'d',T:'t',K:'k',G:'g',B:'b',P:'p',F:'f',CH:'ch',JH:'j',EY:'ㄟ',OW:'歐',UW:'oo',UH:'短短的 u',ER:'er',AY:'愛',AW:'ㄠ',OY:'ㄛㄧ',HH:'h',Y:'y',TH:'th',DH:'th'};
 /* 引擎的結果 → 只留畫面與老師要看的欄位 */
 function paSlim(pa){if(!pa)return null;if(!pa.ok)return {ok:false,why:pa.why};
  return {ok:true,mismatch:!!pa.mismatch,fit:Math.round(pa.fit*100)/100,ms:pa.ms,words:pa.words.map(w=>({text:w.text,said:w.said,heard:w.heard,form:w.form,q:Math.round(w.q*100)/100,
   phones:w.phones.map(x=>({p:x.p,g:x.g,s:x.status,k:x.kind,h:x.heard,q:Math.round(x.q*100)/100}))}))};}
-/* 分數：I 10、want 15、some 15、食物 40（每個音清楚的比例）、加不加 s 20。有明顯不對的音或 s 用錯，最多 89 分（兩顆星），改好才有三顆。 */
+/* 分數：I 10、want 15、some 15、食物 40（每個音清楚的比例）、食物說出來了 20。有明顯不對的音，最多 89 分（兩顆星），改好才有三顆。
+   115.12.26：字尾有沒有 s 不扣分、也不提醒（這節課只教單字和 I want some ___.）。 */
 function paScore(pa){if(!pa||!pa.ok||pa.mismatch)return 0;const W=pa.words,wt=[10,15,15,40];let pts=0;
  W.forEach((w,i)=>{pts+=wt[i]*(w.said==='missing'||w.said==='rival'?0:w.q);});
- const food=W[3];if(food.said==='canon')pts+=20;
+ const food=W[3];if(food.said==='canon'||food.said==='form')pts+=20;
  pts=Math.round(pts);
  const bad=W.some(w=>(w.said==='canon'||w.said==='form')&&w.phones.some(x=>x.s==='bad'));
- if(bad||food.said==='form')pts=Math.min(pts,89);
+ if(bad)pts=Math.min(pts,89);
  return pts;}
 /* 要告訴孩子的事，最重要的排最前面 */
 function paIssues(pa,f){const out=[];if(!pa||!pa.ok)return out;const W=pa.words,food=W[3];
- if(food.said==='rival')out.push({sev:3,t:'電腦聽到的比較像 '+food.heard+'，你選的是 '+f.say+'。再說一次 '+f.say+'。',w:3});
+ if(food.said==='rival')out.push({sev:3,t:'AI 聽到的比較像 '+food.heard+'，你選的是 '+f.say+'。再說一次 '+f.say+'。',w:3});
  const miss=W.filter((w,i)=>i<3&&w.said==='missing').map(w=>w.text);
  if(miss.length)out.push({sev:3,t:'少了 '+miss.join('、')+'。說完整的句子：I want some '+f.say+'.'});
- if(food.said==='form')out.push(f.count?{sev:3,t:'字尾的 s 要說出來：'+f.say+'。',w:3}:{sev:3,t:'這一句是 '+f.say+'，後面不用加 s。',w:3});
  W.forEach((w,wi)=>{if(w.said!=='canon'&&w.said!=='form')return;
   w.phones.forEach((x,pi)=>{if(x.s!=='bad'&&x.s!=='warn')return;
    const g=x.g||('/'+(Pron.IPA[x.p]||x.p)+'/'),where=pi===w.phones.length-1&&w.phones.length>1?'最後的 ':pi===0&&w.phones.length>1?'開頭的 ':'';
@@ -273,7 +271,7 @@ function paIssues(pa,f){const out=[];if(!pa||!pa.ok)return out;const W=pa.words,
  return out.sort((a,b)=>b.sev-a.sev||(b.w===3)-(a.w===3));}
 function paFeedback(pa,f,voicedMs){
  if(!pa||!pa.ok)return {cls:'fix',t:pa&&pa.why==='silent'||voicedMs<400?'沒有聽到聲音。靠近一點、大聲一點，再錄一次。':'太短了。說完整的句子：I want some '+f.say+'.'};
- if(pa.mismatch)return {cls:'fix',t:'電腦沒聽清楚。靠近一點、慢慢說：I want some '+f.say+'.'};
+ if(pa.mismatch)return {cls:'fix',t:'AI 沒聽清楚。靠近一點、慢慢說：I want some '+f.say+'.'};
  const is=paIssues(pa,f);
  if(!is.length)return {cls:'good',t:'Nice job! 每一個音都很清楚。',snd:'c17'};
  const top=is[0],rest=is.slice(1,3);
@@ -283,18 +281,17 @@ function paWords(pa){
  return '<div class="pa" aria-hidden="true">'+pa.words.map(w=>{
   if(w.said==='missing')return '<span class="w miss">'+esc(w.text)+'</span>';
   if(w.said==='rival')return '<span class="w other">'+esc(w.text)+'？</span>';
-  return '<span class="w'+(w.said==='form'?' fix':'')+'">'+w.phones.map(x=>x.g?'<i class="'+x.s+'">'+esc(x.g)+'</i>':'').join('')+'</span>';}).join('')+'</div>'+
+  return '<span class="w">'+w.phones.map(x=>x.g?'<i class="'+x.s+'">'+esc(x.g)+'</i>':'').join('')+'</span>';}).join('')+'</div>'+
   '<div class="key" aria-hidden="true"><b class="k1">綠色</b> 清楚　<b class="k2">橘色</b> 再注意　<b class="k3">紅色</b> 要重說</div>';}
 function feedback(r,f,mode,voicedMs){
  if(mode==='voice'){
-  if(voicedMs>=1200)return {cls:'good',t:'錄到了！聲音清楚。（這台機器不能辨識英語，只檢查有沒有說完整）'};
+  if(voicedMs>=1200)return {cls:'good',t:'錄到了！聲音清楚。（這台平板的 AI 聽不懂英語，只檢查有沒有說完整）'};
   if(voicedMs>=500)return {cls:'fix',t:'有一點短，說完整的句子：I want some '+f.say+'.'};
   return {cls:'fix',t:'沒有聽到聲音。靠近一點、大聲一點，再錄一次。'};
  }
- if(!r||r.pts===0)return {cls:'fix',t:'電腦沒聽清楚。靠近一點、大聲一點，再錄一次。'};
- if(!r.said&&r.other)return {cls:'fix',t:'電腦聽到的是 '+r.other.say+'，你選的是 '+f.say+'。再說一次 '+f.say+'。'};
- if(!r.said)return {cls:'fix',t:'電腦沒聽到 '+f.say+'。再說一次：I want some '+f.say+'.'};
- if(r.plural===false)return f.count?{cls:'fix',t:'字尾的 s 要說出來：'+f.say+'。'}:{cls:'fix',t:'這一句是 '+f.say+'，後面不用加 s。'};
+ if(!r||r.pts===0)return {cls:'fix',t:'AI 沒聽清楚。靠近一點、大聲一點，再錄一次。'};
+ if(!r.said&&r.other)return {cls:'fix',t:'AI 聽到的是 '+r.other.say+'，你選的是 '+f.say+'。再說一次 '+f.say+'。'};
+ if(!r.said)return {cls:'fix',t:'AI 沒聽到 '+f.say+'。再說一次：I want some '+f.say+'.'};
  if(r.miss.length)return {cls:'fix',t:'少了 '+r.miss.join('、')+'。說完整的句子：I want some '+f.say+'.'};
  return {cls:'good',t:'Nice job! 說得很完整。',snd:'c17'};
 }
@@ -345,7 +342,7 @@ async function load(){takes=await DB.all();
   render();}
 
 function modeText(){const ps=paState();
- return ps==='ready'?'🤖 AI 會聽你的發音，告訴你哪裡要再練。':ps==='loading'?'發音回饋準備中… '+Math.round((Pron.state.progress||0)*100)+'%（第一次開要等一下，可以先選食物）':SR?'電腦會聽你說的英語，給你星星。':'這台機器不能辨識英語：電腦只檢查有沒有說完整，老師會再聽。';}
+ return ps==='ready'?'🤖 AI 會聽你的發音，告訴你哪裡要再練。':ps==='loading'?'發音回饋準備中… '+Math.round((Pron.state.progress||0)*100)+'%（第一次開要等一下，可以先選食物）':SR?'電腦會聽你說的英語，給你星星。':'這台平板的 AI 聽不懂英語：電腦只檢查有沒有說完整，老師會再聽。';}
 function render(){
  $('#tA').setAttribute('aria-pressed',String(team==='A'));$('#tB').setAttribute('aria-pressed',String(team==='B'));
  $('#mode').textContent=modeText();
@@ -405,7 +402,7 @@ function paintRes(el,t){
   return;}
  const fb=feedback(t.r,f,t.mode,t.voiced);
  el.innerHTML=head+
-  (t.mode==='asr'?'<div class="heard">電腦聽到：'+(t.r&&t.r.text?'「'+esc(t.r.text)+'」':'（沒聽清楚）')+'</div>':'')+
+  (t.mode==='asr'?'<div class="heard">AI 聽到：'+(t.r&&t.r.text?'「'+esc(t.r.text)+'」':'（沒聽清楚）')+'</div>':'')+
   '<div class="fb '+fb.cls+'">'+esc(fb.t)+'</div>';
 }
 function unpublish(){const p=pubInfo();if(p&&p.ok)LS.set('dp.rec.pub.'+team,Object.assign(p,{ok:false}));}
@@ -490,7 +487,7 @@ function teacher(){
  const rows=takes.filter(t=>t.blob).sort((a,b)=>(a.team+a.slot).localeCompare(b.team+b.slot));
  if(!rows.length){$('#tvbody').innerHTML='<p class="empty">這台 iPad 還沒有錄音。</p>';return;}
  const fmt=p=>p==null?'—':p+' 分（'+'★'.repeat(stars(p))+'☆'.repeat(3-stars(p))+'）';
- let h='<div class="tbl"><table><thead><tr><th>第幾句</th><th>食物</th><th>第一次</th><th>最後</th><th>錄了幾次</th><th>電腦的回饋（最後一次）</th><th>第一次的回饋</th><th>聽</th></tr></thead><tbody>';
+ let h='<div class="tbl"><table><thead><tr><th>第幾句</th><th>食物</th><th>第一次</th><th>最後</th><th>錄了幾次</th><th>AI 的回饋（最後一次）</th><th>第一次的回饋</th><th>聽</th></tr></thead><tbody>';
  rows.forEach((t,i)=>{const f=BY[t.food];h+='<tr><td>'+t.slot+'</td><td>'+esc(f.say)+'</td><td>'+fmt(t.first)+'</td><td'+(t.pts>t.first?' class="up"':'')+'>'+fmt(t.pts)+(t.pts>t.first?' ↑':'')+'</td><td>'+t.tries+'</td><td class="iss">'+
   (t.mode==='pa'?tvIssues(t.pa,f):t.mode==='asr'?'聽到：'+esc(t.r&&t.r.text||'（沒聽清楚）'):'不能辨識，只看音量')+'</td><td class="iss">'+(t.mode==='pa'&&t.tries>1?tvIssues(t.pa0,f):'')+'</td><td><button class="btn small" data-i="'+i+'">▶</button></td></tr>';});
  h+='</tbody></table></div>';

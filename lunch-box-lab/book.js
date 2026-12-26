@@ -78,13 +78,13 @@
   const HIDE = (zh, w) => ['找一找', `風景裡還藏著哪一種食物？（${zh}）`, w];
   const ASK = [
     [['指認', '桌上有哪些食物？指一個你知道的。', 'rice, apples, fish, noodles, samosas'], ['故事', '小猴子的什麼東西不見了？', 'his lunch box'], ['猜一猜', '書名是「我也要一些！」你猜是誰說的？', '（自由猜，不公布答案）']],
-    one('老鼠', 'rice', 'I want some rice.').concat([['想一想', '下的雪是什麼做的？數得出來嗎？要不要加 s？', 'No. rice'], HIDE('看天上的雲', 'cream')]),
-    one('猴子', 'apples', 'I want some apples.').concat([['想一想', 'apples 為什麼有 s？', 'Yes, I can count it. apples'], ['猜一猜', '樹叢裡是誰在動？', '（自由猜）'], HIDE('看地上的蘑菇', 'hamburgers')]),
+    one('老鼠', 'rice', 'I want some rice.').concat([HIDE('看天上的雲', 'cream')]),
+    one('猴子', 'apples', 'I want some apples.').concat([['猜一猜', '樹叢裡是誰在動？', '（自由猜）'], HIDE('看地上的蘑菇', 'hamburgers')]),
     one('貓', 'fish', 'I want some fish.').concat([HIDE('看水母', 'cake'), ['故事', '魚太大、太快了！貓說什麼？', 'Help!'], ['猜一猜', '藏寶箱剛剛是不是偷看了我們一眼？', '（先不說破）']]),
     one('狗', 'noodles', 'I want some noodles.').concat([HIDE('看月亮', 'dumplings'), ['故事', '小猴子說 I miss you, Boxy. 他的心情怎麼樣？', '（用中文說也可以）'], ['猜一猜', '雪屋、樹叢、藏寶箱、太空艙，有哪裡一樣？', '（都有一雙眼睛，自由猜）']]),
     one('大象', 'samosas', 'I want some samosas.').concat([HIDE('看太陽、飛毯、池塘、仙人掌', 'eggs, naan, curry, chicken'), ['猜一猜', '紅布下面的東西在動。接下來誰會說話？', '（停在這裡，留懸念）']]),
     [['指認', '一路上躲著的是誰？指給我看。', 'Boxy'], ['句子', 'Boxy 怎麼說？', 'I want some, too!'], ['故事', '小猴子很害怕，他還是做了什麼？', 'He pulled the cloth away.'], ['想一想', 'Boxy 是走丟了嗎？他為什麼跟著大家？', 'He was hungry!']],
-    [['句子', '你想給 Boxy 什麼？先說整句，再按食物。', 'I want some ___.'], ['想一想', '你選的食物數得出來嗎？要不要加 s？', 'cake／eggs'], ['留一題', '換你畫一頁：誰、在哪裡、要什麼？', 'I want some ___.']]
+    [['句子', '你想給 Boxy 什麼？先說整句，再按食物。', 'I want some ___.'], ['留一題', '換你畫一頁：誰、在哪裡、要什麼？', 'I want some ___.']]
   ];
 
   let CH = null, chTry = false, nYes = 0;   /* 立體的答題回饋（book-cheer.js） */
@@ -312,7 +312,7 @@
   $('tray').onclick = e => { const b = e.target.closest('button'); if (b) feed(b.dataset.f, b); };
 
   /* ---------- 老師提問、QR ---------- */
-  function ask() { const c = CLUES[page], more = c ? [['單複數', `找一找：1 ${stem(c[0][2])} 和 3 ${F[c[1][2]].say} 差在哪裡？some ${F[c[2][2]].say} 呢？`, `一個不加 s；三個要加 s；${F[c[2][2]].say} 數不出來，不加 s`]] : [];
+  function ask() { const more = [];
     $('ask').innerHTML = `<h2>第 ${page + 1} 頁可以問</h2><ol>` + ASK[page].concat(more).map(a => `<li><b>${a[0]}</b>${a[1]}<q>${a[2]}</q></li>`).join('') + '</ol>'; }
   function drawer(id, v) { ['ask', 'qr'].forEach(x => { const on = x === id && v; $(x).hidden = !on; $(x + '-b').setAttribute('aria-expanded', String(on)); }); }
   $('ask-b').onclick = () => { ask(); drawer('ask', $('ask').hidden); };
@@ -344,7 +344,7 @@
   addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey || (e.target.closest && e.target.closest('input,textarea'))) return; const k = e.key, onB = e.target.tagName === 'BUTTON' || e.target.tagName === 'A';
     if (!open) return; if (!$('win').hidden) { if (k === 'Escape') GM.close(); return; } if (k === 'Escape' && !$('veil').hidden && !GM.S.on) { $('veil').click(); return; } if (k === 'ArrowRight' || k === 'PageDown' || (k === ' ' && !onB)) { e.preventDefault(); Q && Q.held && !Q.ok ? reveal() : go(1); } else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); go(-1); }
-    else if (/^r$/i.test(k)) again(false); else if (/^t$/i.test(k)) $('ask-b').click(); else if (/^[123]$/.test(k)) setMode(['listen', 'say', 'find'][k - 1]); else if (k === ',' || k === '[') $('rl').click(); else if (k === '.' || k === ']') $('rr').click(); else if (/^o$/i.test(k)) $('tour').click(); else if (k === 'Escape') drawer('', false);
+    else if (/^r$/i.test(k)) again(false); else if (/^t$/i.test(k)) $('ask-b').click(); else if (/^[12]$/.test(k)) setMode(['listen', 'say'][k - 1]); else if (k === ',' || k === '[') $('rl').click(); else if (k === '.' || k === ']') $('rr').click(); else if (/^o$/i.test(k)) $('tour').click(); else if (k === 'Escape') drawer('', false);
   });
 
   /* ---------- 沒有 3D 的裝置：同一個故事，平面圖 ---------- */
@@ -360,7 +360,7 @@
   /* ---------- 開始 ---------- */
   $('defs').innerHTML = art('rice');   /* 食物圖共用的漸層放在一個不會隱藏的地方，藏起來時別張圖才不會變空白 */
   const first = Math.max(0, Math.min(7, (parseInt(q.get('p'), 10) || 1) - 1)), m0 = q.get('m');
-  document.body.classList.add('closed'); setMode(['listen', 'say', 'find'].includes(m0) ? m0 : 'listen', true); preload();
+  document.body.classList.add('closed'); setMode(['listen', 'say'].includes(m0) ? m0 : 'listen', true);   /* 115.12.26：找一找（問數不數得出來）拿掉，只留聽故事、一起唸 */ preload();
   const cb = { event, page: p => { if (open) enter(p); }, flip: () => fx.flip(), tap, frame: tick };
   const boot = import(new URL('book3d.js', document.baseURI).href).then(m => { api = m.create($('stage'), cb); api.S.free = mode === 'find'; if (first && !open) api.goto(first, true); })
     .catch(e => { if (window.console) console.warn('改用平面圖：' + e.message); api = flat($('stage')); setInterval(tick, 60); }).then(() => { size(); window.BOOK.api = api; window.BOOK.loaded = true; });

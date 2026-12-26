@@ -161,10 +161,6 @@ function bar(parts,empty){const tot=parts.reduce((x,p)=>x+p.n,0);if(!tot)return 
 function liveHtml(use){
   const takes=[];use.forEach(x=>(x.takes||[]).forEach(t=>takes.push(t)));
   let low=0,mid=0,na=0;takes.forEach(t=>{const j=t.j1;if(!j)na++;else if(j.volumeOnly){j.heard?na++:low++;}else if(!j.heard||!j.complete)low++;else mid++;});
-  const sK=takes.filter(t=>t.j1&&t.j1.s),sOk=sK.filter(t=>t.j1.s==='ok').length;
-  const fixed=takes.filter(t=>t.j0&&t.j0.s==='wrong'&&t.j1&&t.j1.s==='ok').length;
-  const first=sK.filter(t=>t.j1.s==='ok'&&(t.j0?t.j0.s:(t.tries===1?t.j1.s:null))==='ok').length;
-  const still=sK.length-sOk,okOther=Math.max(0,sOk-fixed-first);
   const pts=takes.filter(t=>typeof t.pts==='number'),avg=pts.length?(pts.reduce((a,t)=>a+STAR(t.pts),0)/pts.length):0;
   const L=use.map(x=>x.lbl).filter(Boolean);
   const sp=L.map(l=>l.speed||{}).sort((a,b)=>Object.values(b).reduce((x,y)=>x+(y.t||0),0)-Object.values(a).reduce((x,y)=>x+(y.t||0),0))[0]||{};
@@ -177,24 +173,16 @@ function liveHtml(use){
   let h='<div class="kpis">'+
     k(use.length+' 台','交來成果的裝置',use.map(x=>x.who==='這台'?'這台':x.who==='T'?'老師電腦':/^\d$/.test(x.who)?x.who+' 號':x.who?x.who+' 組':'iPad').join('、'))+
     k(pct(mid,mid+low),'句子完整（錄音站）',(mid+low)?mid+'／'+(mid+low)+' 句':'')+
-    k(pct(sOk,sK.length),'加不加 s 正確',sK.length?sOk+'／'+sK.length+' 句'+(fixed?'，經提醒改對 '+fixed:''):'')+
     k(spoke+'／6','Speed Round 開口',spT?'說對 '+spOk+'／'+spT+' 次':'')+
     k(pts.length?'★ '+avg.toFixed(1):'—','平均星星（滿分 3）',pts.length?pts.length+' 句的平均':'')+
     '</div><div class="lgrid">';
-  h+='<div><h3>目標三：說出 I want some ___.（錄音站）</h3>'+bar([{n:mid,label:'基礎：能自行說出完整句子',c:'m'},{n:low,label:'待加強',c:'r'},{n:na,label:'只能聽音量、無法判讀',c:'n'}],'還沒有錄音')+'</div>';
-  h+='<div><h3>目標二：加不加 s</h3>'+bar([{n:first,label:'第一次就說對',c:'g'},{n:okOther,label:'說對',c:'m'},{n:fixed,label:'經提醒改對',c:'y'},{n:still,label:'仍說錯',c:'r'}],'還沒有可判讀的句子')+'</div>';
+  h+='<div><h3>說出 I want some ___.（錄音站，AI 互學）</h3>'+bar([{n:mid,label:'基礎：能自行說出完整句子',c:'m'},{n:low,label:'待加強',c:'r'},{n:na,label:'只能聽音量、無法判讀',c:'n'}],'還沒有錄音')+'</div>';
   h+='<div><h3>Speed Round：每一位（十秒內說出）</h3>'+(spT?'<div class="seats">'+seats.map(x=>{const c=!x.t?'':x.ok===x.t?'g':x.ok?'m':'r';
       const nm=(H.nameOf&&H.nameOf(x.n))||'';return '<div class="seat '+c+'"><b>'+x.n+' 號</b>'+(nm?'<span class="nm"> '+esc(nm)+'</span>':'')+'<br>'+(x.t?'說對 '+x.ok+'／'+x.t:'還沒輪到')+'</div>';}).join('')+'</div>':'<p class="lv-none">還沒有開始 Speed Round</p>')+'</div>';
-  const groups=['A','B'].map(g=>{const T=takes.filter(t=>t.team===g),J=T.map(t=>t.j1).filter(j=>j&&!j.volumeOnly),c=J.filter(j=>j.heard&&j.complete).length,S=T.filter(t=>t.j1&&t.j1.s),so=S.filter(t=>t.j1.s==='ok').length;
-    return {g,n:T.length,c,J:J.length,so,S:S.length};}).filter(x=>x.n);
-  h+='<div><h3>兩組比一比（組間互學）</h3>'+(groups.length?groups.map(x=>{const a=x.J?Math.round(x.c*100/x.J):0,b=x.S?Math.round(x.so*100/x.S):0;
-      return '<div class="grow"><b>'+x.g+' 組</b><span class="track" role="img" aria-label="'+x.g+' 組句子完整 '+a+'%"><span class="fill" style="width:'+a+'%"></span></span><span>'+a+'%</span></div>'+
-        '<div class="grow"><span></span><span class="track" role="img" aria-label="'+x.g+' 組加不加 s 正確 '+b+'%"><span class="fill" style="width:'+b+'%;background:#1B6E3A"></span></span><span>'+b+'%</span></div>';}).join('')+
-      '<p class="legend"><i class="dot m"></i>句子完整　<i class="dot g"></i>加不加 s 正確（各組 '+groups.map(x=>x.g+' '+x.n+' 句').join('、')+'）</p>':'<p class="lv-none">兩組都還沒有錄音</p>')+'</div>';
   if(Object.keys(bx).length)h+='<div><h3>目標一：自評（課前 → 下課前）・SEL 自我覺察</h3>'+bar([{n:cb[3],label:'課前 會了',c:'g'},{n:cb[2],label:'有點熟',c:'m'},{n:cb[1],label:'還不熟',c:'r'}])+(Object.keys(po).length?bar([{n:cp[3],label:'下課前 會了',c:'g'},{n:cp[2],label:'有點熟',c:'m'},{n:cp[1],label:'還不熟',c:'r'}])+'<p class="legend">進步的字：'+upN+' 個</p>':'<p class="lv-none">下課前還沒有再比一次</p>')+'</div>';
-  const need={};takes.forEach(t=>{const j=t.j1;if(!j)return;(j.miss||[]).forEach(w=>need['少了 '+w]=(need['少了 '+w]||0)+1);(j.sounds||[]).forEach(w=>need[w]=(need[w]||0)+1);if(j.s==='wrong'){const f=H.food(t.food),w=String(t.food||'')+(f.count?' 要加 s':' 不加 s');need[w]=(need[w]||0)+1;}});
+  const need={};takes.forEach(t=>{const j=t.j1;if(!j)return;(j.miss||[]).forEach(w=>need['少了 '+w]=(need['少了 '+w]||0)+1);(j.sounds||[]).forEach(w=>need[w]=(need[w]||0)+1);});
   const top=Object.entries(need).sort((a,b)=>b[1]-a[1]).slice(0,6);
-  h+='<div><h3>全班要再練的地方</h3>'+(top.length?'<div class="chips">'+top.map(([w,n])=>'<span class="chip">'+esc(w)+(n>1?'（'+n+'）':'')+'</span>').join('')+'</div>':'<p class="lv-none">目前沒有電腦能確定要再練的地方</p>')+'</div>';
+  h+='<div><h3>全班要再練的地方</h3>'+(top.length?'<div class="chips">'+top.map(([w,n])=>'<span class="chip">'+esc(w)+(n>1?'（'+n+'）':'')+'</span>').join('')+'</div>':'<p class="lv-none">目前沒有 AI 能確定要再練的地方</p>')+'</div>';
   h+='</div><p class="legend" style="color:var(--mute)">數字只作形成性參考、不作成績；判讀限制同下方說明。大螢幕顯示時不顯示學生名字。</p>';
   return h;
 }

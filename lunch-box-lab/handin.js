@@ -51,7 +51,7 @@
     });
   }
   const toData = b => new Promise(res => { if (!b) return res(''); const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => res(''); fr.readAsDataURL(b); });
-  /* 一次錄音的判讀：句子完整嗎、加不加 s 對嗎、哪些音要再注意（只取電腦能可靠判斷的部分） */
+  /* 一次錄音的判讀：句子完整嗎、哪些音要再注意（只取 AI 能可靠判斷的部分）。115.12.26：字尾的 s 不判、不提。 */
   function judge(t, which) {
     const pa = which === 0 ? t.pa0 : t.pa;
     if (t.mode === 'pa' && pa) {
@@ -94,42 +94,35 @@
   function sentenceLevel(j) {
     if (!j) return { k: 'na', t: '無法判讀' };
     if (j.volumeOnly) return j.heard ? { k: 'na', t: '有說完（這台機器只能聽音量）' } : { k: 'low', t: '待加強：聲音太短' };
-    if (!j.heard) return { k: 'low', t: '待加強：電腦沒有聽到完整的句子' };
+    if (!j.heard) return { k: 'low', t: '待加強：AI 沒有聽到完整的句子' };
     if (!j.complete) return { k: 'low', t: '待加強：' + (j.rival ? '食物說成別的字' : '少了 ' + j.miss.join('、')) };
     return { k: 'mid', t: '基礎：看著句型提示，能自行說出完整句子' };
   }
   function report(subs, opt) {
     opt = opt || {};
-    const all = []; subs.forEach(s => (s.takes || []).forEach(t => all.push(t)));
-    all.sort((a, b) => (a.team + a.slot).localeCompare(b.team + b.slot));
+    const whoTxt = w => w === 'T' ? '老師電腦' : /^\d$/.test(String(w || '')) ? seatTxt(+w) : '這台平板';
+    const all = []; subs.forEach(s => (s.takes || []).forEach(t => all.push(Object.assign({ who: s.who }, t))));
+    all.sort((a, b) => (String(a.who) + a.slot).localeCompare(String(b.who) + b.slot));
     let h = '<section class="hi-rep">';
-    h += '<h2>形成性評量說明：組間互學（錄音站）</h2>';
+    h += '<h2>形成性評量說明：AI 互學（錄音站）</h2>';
     h += '<p class="hi-lead">依回饋的三個問題整理——要去哪裡、現在在哪裡、下一步怎麼做（Hattie &amp; Timperley, 2007）；結果用來調整下一節課的教學，不作為成績（Black &amp; Wiliam, 1998）。規準對應教案「捌、學習評量」。</p>';
     h += '<h3>一、要去哪裡（學習目標與規準）</h3><ul>' +
-      '<li><b>目標三（應用）</b>說出 I want some ___.：待加強＝需跟隨全班才能說出；基礎＝看著句型提示能自行說出；精熟＝不看提示、十秒內說出，名詞形式正確。</li>' +
-      '<li><b>目標二（了解）</b>加 s 的規則：待加強＝隨意選擇；基礎＝經提問 Can you count it? 後能改對；精熟＝能說出規則，第一次就說對。</li>' +
-      '<li><b>目標五（評鑑）</b>聽了另一組的回應後，能修正自己的句子。</li></ul>';
+      '<li><b>說出 I want some ___.</b>：待加強＝句子不完整，需跟著示範才能說出；基礎＝看著句型提示能自己說出完整句子；精熟＝不看提示、十秒內說出（以 Speed Round 與離場句確認）。</li>' +
+      '<li><b>依 AI 的回饋再說一次</b>：看了星星和提醒以後願意重錄，而且說得更清楚（SEL 自我管理）。</li></ul>';
     if (!all.length) { h += '<p class="hi-empty">還沒有錄音資料。</p></section>'; return h; }
     /* 現在在哪裡 */
     const n = all.length;
     const J = all.map(t => t.j1 || {});
     const complete = J.filter(j => j.complete).length;
-    const sKnown = all.filter(t => t.j1 && t.j1.s);
-    const sOk = sKnown.filter(t => t.j1.s === 'ok').length;
-    const sFirstWrongFixed = all.filter(t => t.j0 && t.j0.s === 'wrong' && t.j1 && t.j1.s === 'ok');
-    const sFirstOk = all.filter(t => (t.j0 ? t.j0.s : (t.tries === 1 && t.j1 ? t.j1.s : null)) === 'ok').length;
-    const sStillWrong = all.filter(t => t.j1 && t.j1.s === 'wrong');
     const redo = all.filter(t => (t.tries || 0) > 1);
     const up = redo.filter(t => t.first != null && t.pts > t.first);
     h += '<h3>二、現在在哪裡（本節課的證據）</h3>';
     h += '<ul><li>共錄了 ' + n + ' 句，其中 <b>' + complete + ' 句完整</b>（四個字都說出來、食物沒有說成別的字）。</li>';
-    if (sKnown.length) h += '<li>加不加 s：最後一次 <b>' + sOk + '／' + sKnown.length + ' 句正確</b>；第一次就說對 ' + sFirstOk + ' 句' + (sFirstWrongFixed.length ? '；經提醒後改對 ' + sFirstWrongFixed.length + ' 句（' + sFirstWrongFixed.map(t => food(t.food).say).join('、') + '）' : '') + '。</li>';
-    h += '<li>重錄：' + redo.length + ' 句有再錄，' + up.length + ' 句分數提高' + (up.length ? '（' + up.map(t => t.team + ' 組 ' + food(t.food).say + ' ' + t.first + '→' + t.pts).join('、') + '）' : '') + '。</li></ul>';
-    h += '<div class="hi-tbl"><table><thead><tr><th>組別</th><th>句子</th><th>第一次→最後</th><th>錄幾次</th><th>目標三（錄音站證據）</th><th>目標二：加不加 s</th><th>要再注意的音</th>' + (opt.audio ? '<th>聽</th>' : '') + '</tr></thead><tbody>';
+    h += '<li>重錄：' + redo.length + ' 句有再錄，' + up.length + ' 句分數提高' + (up.length ? '（' + up.map(t => food(t.food).say + ' ' + t.first + '→' + t.pts).join('、') + '）' : '') + '。</li></ul>';
+    h += '<div class="hi-tbl"><table><thead><tr><th>誰</th><th>句子</th><th>第一次→最後</th><th>錄幾次</th><th>說出句子（錄音站證據）</th><th>要再注意的音</th>' + (opt.audio ? '<th>聽</th>' : '') + '</tr></thead><tbody>';
     all.forEach((t, i) => {
       const f = food(t.food), j = t.j1, lv = sentenceLevel(j);
-      const s2 = !j || !j.s ? '—' : j.s === 'ok' ? (t.j0 && t.j0.s === 'wrong' ? '基礎：經提醒後改對' : '說對' + (f.count ? '（可數，加 s）' : '（數不出來，不加 s）')) : '待加強：' + (f.count ? '要加 s' : '不用加 s');
-      h += '<tr><td>' + esc(teamTxt(t.team)) + '</td><td>I want some ' + esc(f.say) + '.<br><small>' + esc(f.zh) + '</small></td><td>' + (t.first == null ? '—' : t.first) + ' → ' + (t.pts == null ? '—' : t.pts) + ' <small>' + starTxt(t.pts) + '</small>' + (t.first != null && t.pts > t.first ? ' <b class="hi-up">↑</b>' : '') + '</td><td>' + (t.tries || 0) + '</td><td class="lv ' + lv.k + '">' + esc(lv.t) + '</td><td>' + esc(s2) + '</td><td>' + esc(j && j.sounds && j.sounds.length ? j.sounds.slice(0, 3).join('、') : '—') + '</td>' +
+      h += '<tr><td>' + esc(whoTxt(t.who)) + '</td><td>I want some ' + esc(f.say) + '.<br><small>' + esc(f.zh) + '</small></td><td>' + (t.first == null ? '—' : t.first) + ' → ' + (t.pts == null ? '—' : t.pts) + ' <small>' + starTxt(t.pts) + '</small>' + (t.first != null && t.pts > t.first ? ' <b class="hi-up">↑</b>' : '') + '</td><td>' + (t.tries || 0) + '</td><td class="lv ' + lv.k + '">' + esc(lv.t) + '</td><td>' + esc(j && j.sounds && j.sounds.length ? j.sounds.slice(0, 3).join('、') : '—') + '</td>' +
         (opt.audio ? '<td>' + (t.audio ? '<audio controls preload="none" src="' + t.audio + '"></audio>' : '—') + '</td>' : '') + '</tr>';
     });
     h += '</tbody></table></div>';
@@ -137,27 +130,25 @@
     const next = [];
     const lowT = all.filter(t => !(t.j1 && t.j1.complete) && !(t.j1 && t.j1.volumeOnly));
     if (lowT.length) next.push('<b>句子不完整（' + lowT.length + ' 句）</b>：下一節開頭再用句型卡 I want some ___. 示範—全班跟讀—個別說，逐步撤除提示（漸進釋責，Pearson &amp; Gallagher, 1983）。');
-    if (sStillWrong.length) next.push('<b>加不加 s 仍說錯（' + sStillWrong.map(t => food(t.food).say).join('、') + '）</b>：用 Can you count it? 對照一樣數得出來、一樣數不出來的食物，再帶量詞（a bowl of rice → two bowls of rice），請學生自己說出規則。');
-    if (sFirstWrongFixed.length) next.push('<b>經提醒後能改對</b>：已達目標二「基礎」；下一步請學生不經提醒、先說出規則再說句子，朝「精熟」前進。');
     const snd = {}; all.forEach(t => [t.j0, t.j1].forEach(j => j && (j.sounds || []).forEach(x => { snd[x] = (snd[x] || 0) + 1; })));
     const topS = Object.entries(snd).sort((a, b) => b[1] - a[1]).slice(0, 4);
     if (topS.length) next.push('<b>最常被提醒的音</b>：' + topS.map(x => esc(x[0]) + '（' + x[1] + ' 次）').join('、') + '。暖身時用十秒示範與跟讀，請以教師聆聽確認。');
-    if (redo.length && !up.length) next.push('<b>重錄但分數沒有提高</b>：互評時請另一組說出「哪一個字」要改，回饋要具體，修正才有方向。');
-    if (!lowT.length && !sStillWrong.length) next.push('<b>錄音站的句子都完整、名詞形式正確</b>：已有目標三「基礎」的證據；精熟（不看提示、十秒內）請以 Speed Round 與離場句確認，可延伸為兩樣食物：I want some rice and samosas.');
+    if (redo.length && !up.length) next.push('<b>重錄但分數沒有提高</b>：請學生先按「再聽一次示範」，只改 AI 提醒的那一個字，再錄一次。');
+    if (!lowT.length) next.push('<b>錄音站的句子都完整</b>：已有「基礎」的證據；精熟（不看提示、十秒內）請以 Speed Round 與離場句確認，可延伸為兩樣食物：I want some rice and samosas.');
     h += '<h3>三、下一步（教學調整）</h3><ol>' + next.map(x => '<li>' + x + '</li>').join('') + '</ol>';
-    h += '<p class="hi-note"><b>判讀限制：</b>電腦的分數只作形成性參考。較能相信的是：少字、說成別的食物、加不加 s、字尾 k／s／sh 沒說；r／l、m／n、母音不準可能抓不到，請以教師聆聽為準。錄音站畫面上有句型提示，所以只能作為目標三「基礎」的證據。</p>';
+    h += '<p class="hi-note"><b>判讀限制：</b>AI 的分數只作形成性參考。較能相信的是：少字、說成別的食物；r／l、m／n、母音不準可能抓不到，請以教師聆聽為準。錄音站畫面上有句型提示，所以只能作為「基礎」的證據。</p>';
     h += '</section>';
     return h;
   }
   /* Lunch Box Lab 的紀錄（Speed Round、Spin 自評、Party Menu） */
   function lblReport(subs) {
     const L = subs.map(s => s.lbl).filter(Boolean); if (!L.length) return '';
-    let h = '<section class="hi-rep"><h2>形成性評量說明：教師導學與組內共學（Lunch Box Lab）</h2>';
+    let h = '<section class="hi-rep"><h2>形成性評量說明：教師導學與學生自學（Lunch Box Lab）</h2>';
     /* Speed Round：取開口次數最多的那份（通常是老師的電腦） */
     const sp = L.map(l => l.speed || {}).sort((a, b) => Object.values(b).reduce((s, x) => s + (x.t || 0), 0) - Object.values(a).reduce((s, x) => s + (x.t || 0), 0))[0] || {};
     const spN = Object.values(sp).reduce((s, x) => s + (x.t || 0), 0);
     if (spN) {
-      h += '<h3>Speed Round（目標三：十秒內說出）</h3><div class="hi-tbl"><table><thead><tr><th>座號</th><th>說對／輪到</th><th>表現</th></tr></thead><tbody>';
+      h += '<h3>Speed Round（十秒內說出 I want some ___.）</h3><div class="hi-tbl"><table><thead><tr><th>座號</th><th>說對／輪到</th><th>表現</th></tr></thead><tbody>';
       [1, 2, 3, 4, 5, 6].forEach(n => {
         const x = sp[n] || { ok: 0, t: 0 };
         const lv = !x.t ? '還沒輪到：下一節優先請他開口' : x.ok === x.t ? '每次都在十秒內說對' : x.ok ? '有說對，也有需要再練的一次' : '十秒內還說不出來：先看句型提示跟讀';
@@ -171,7 +162,7 @@
     const ws = Object.keys(bx).filter(w => po[w]);
     if (Object.keys(bx).length) {
       const upW = ws.filter(w => po[w] > bx[w]), still = Object.keys(bx).filter(w => (po[w] || bx[w]) === 1);
-      h += '<h3>全班自評（Spin 課前→下課前，目標一）</h3><p>課前比了 ' + Object.keys(bx).length + ' 個字' + (ws.length ? '，下課前再比 ' + ws.length + ' 個：' + (upW.length ? '進步 ' + upW.map(w => w + '（' + MK[bx[w]] + '→' + MK[po[w]] + '）').join('、') : '沒有變化') : '，下課前還沒有再比') + '。' + (still.length ? '仍「還不熟」：' + esc(still.join('、')) + '，下一節 Wordwall 與暖身優先複習。' : '') + '</p>';
+      h += '<h3>全班自評（Spin 課前→下課前，目標一）</h3><p>課前比了 ' + Object.keys(bx).length + ' 個字' + (ws.length ? '，下課前再比 ' + ws.length + ' 個：' + (upW.length ? '進步 ' + upW.map(w => w + '（' + MK[bx[w]] + '→' + MK[po[w]] + '）').join('、') : '沒有變化') : '，下課前還沒有再比') + '。' + (still.length ? '仍「還不熟」：' + esc(still.join('、')) + '，下一節暖身優先複習。' : '') + '</p>';
     }
     /* Party Menu 第一次就選對（目標二） */
     const pm = L.filter(l => l.party && l.party.foods);

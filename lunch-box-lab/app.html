@@ -526,8 +526,7 @@ try{var a=+sessionStorage.getItem('lbl.arrive');sessionStorage.removeItem('lbl.a
 <header class="bar"><div class="bar-in">
   <a class="brand" href="#home"><span class="medal"><span class="coin" aria-hidden="true"><i class="cn-e"></i><i class="cn-e"></i><i class="cn-e"></i><i class="cn-e"></i><i class="cn-f"></i><i class="cn-b"></i></span><span class="medal-tag"><span class="mt-go">回到首頁</span><span class="mt-here">土城國小</span></span></span><span class="brand-t">Lunch Box Lab</span></a>
   <nav class="nav" id="nav">
-    <a href="#home">首頁</a><a href="book.html">繪本</a><a href="#spin">Spin</a><a href="#party">Party Menu</a><a href="#speed">Speed</a>
-    <a href="#catch">Catch</a><a href="#pack">Pack</a><a href="#build">Build It</a><a href="#card">結果卡</a><a href="#impostor">Impostor</a><a href="#teacher">教師工具</a><a href="#words">單字設定</a><a href="#guide">使用說明</a>
+    <a href="#home">首頁</a><a href="book.html">繪本</a><a href="#party">Party Menu</a><a href="#speed">Speed Round</a><a href="#spin">轉一轉</a><a href="#teacher">教師工具</a>
   </nav>
   <a class="mini" id="mini" href="#teacher" hidden></a>
   <button class="handin" id="handin" type="button" title="把這台的成果交給老師">📤 交給老師</button>
@@ -658,7 +657,7 @@ let viewTimers=[];
 const later=(fn,ms)=>{const id=setTimeout(fn,ms);viewTimers.push(id);return id;};
 const clearView=()=>{viewTimers.forEach(clearTimeout);viewTimers=[];};
 /* the lesson mission stays visible on every practice screen, so the work keeps its real purpose */
-const MISSION_VIEWS=['catch','party','pack','impostor','build','check'];
+const MISSION_VIEWS=['catch','party','pack','impostor','build'];
 const head=(t,sub)=>`<div class="vhead"><h1>${t}</h1>${sub?`<p>${sub}</p>`:''}${MISSION_VIEWS.includes(curView)?'<p class="mission" lang="en">🎯 Mission: Bring food to Ankita’s Diwali party!</p>':''}</div>`;
 /* food pictures: the original clay-style characters from chars.js for the 13 lesson words, emoji for anything else */
 const PHOTOS=window.LBL_PHOTOS||{};
@@ -680,7 +679,7 @@ const tile=(k,emoji)=>{if(S.icons==='emoji'&&emoji)return emoji;if(S.icons==='ph
 function setFace(container,w,mouth){try{const el=container.querySelector('.ico,.emo');if(!el)return;
   if(el.classList.contains('pimg')){/* photos have no face: react with a little motion instead */el.classList.remove('pop','shake');void el.offsetWidth;el.classList.add(mouth==='flat'?'shake':'pop');return;}
   el.outerHTML=pic(w,el.className.match(/ico-(\w+)/)[1],{mouth});}catch(e){}}
-const STAMPS=[['catch','Catch','fish','🎧'],['party','Party Menu','samosa','🎉'],['pack','Pack the Box','box','🍱'],['impostor','Impostor','samosa','🕵️'],['build','Build It','hamburger','🧱'],['check','Check','egg','✅']];
+const STAMPS=[['catch','Catch','fish','🎧'],['party','Party Menu','samosa','🎉'],['pack','Pack the Box','box','🍱'],['impostor','Impostor','samosa','🕵️'],['build','Build It','hamburger','🧱']];
 function toast(t){try{const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600);}catch(e){}}
 /* a small window in the middle of the screen; one at a time; Enter, Space, Esc or a tap outside closes it */
 function popup(inner,kind,label,okText){
@@ -696,7 +695,7 @@ function popup(inner,kind,label,okText){
 function closePopup(){const d=document.getElementById('popup');if(d&&d._close)d._close();}
 /* the QR code on every page, for iPads.  A game page gives that page; the other pages give the pupils' entry page
    (with this device's Wordwall link and seat names, the same link as the QR code on the lesson's entry page). */
-const SITE='https://imacipadtw-lang.github.io/teachers/',QR_PAGES=['spin','impostor','party','speed','catch','pack','build','check','card'];
+const SITE='https://imacipadtw-lang.github.io/teachers/',QR_PAGES=['spin','impostor','party','speed','catch','pack','build','card'];
 const qrMemo={};
 function qrSvg(text){if(qrMemo[text])return qrMemo[text];try{const q=new QRCode(document.createElement('div'),{text,width:64,height:64,correctLevel:QRCode.CorrectLevel.M}),m=q._oQRCode,n=m.getModuleCount();let d='';
   for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(m.isDark(r,c))d+=`M${c+2} ${r+2}h1v1h-1z`;
@@ -730,25 +729,6 @@ function confetti(n=150){
       if(t<3)requestAnimationFrame(f);else c.remove();};
     requestAnimationFrame(f);}catch(e){}
 }
-/* Why -s, or why not, as a small scene.  Things you can count line up and are counted 1 2 3, then the word gets its ending.
-   Things you cannot count come as amounts (a little, some, a lot); the counter gives up and the s bounces off. */
-function countFx(w){
-  const f=form(w),en=(w.en||'').trim(),tail=f.toLowerCase().startsWith(en.toLowerCase())?f.slice(en.length):'';
-  const it=(cls,tag)=>`<span class="cx-it ${cls}">${pic(w,'cx')}${tag}</span>`;
-  if(w.count)return `<div class="cx cx-yes" role="img" aria-label="${esc(en)} 可以一個一個數：一、二、三，所以說 ${esc(f)}">
-    <div class="cx-row">${[1,2,3].map(i=>it('cx-n'+i,`<b class="cx-num">${i}</b>`)).join('')}</div>
-    <p class="cx-word">${tail?`<span>${esc(en)}</span><i class="cx-s">${esc(tail)}</i>`:`<span>${esc(en)}</span><i class="cx-arrow">→</i><i class="cx-s">${esc(f)}</i>`}</p>
-    <p class="cx-cap">一個、兩個、三個，<b>數得出來</b></p></div>`;
-  return `<div class="cx cx-no" role="img" aria-label="${esc(en)} 只能說多或少，不能一個一個數，所以不加 s">
-    <div class="cx-row">${[['a','一點點'],['b','一些'],['c','很多']].map(([c,t])=>it('cx-'+c,`<b class="cx-amt">${t}</b>`)).join('')}<span class="cx-q">1？2？</span></div>
-    <p class="cx-word"><span>${esc(en)}</span><i class="cx-s cx-off">s</i></p>
-    <p class="cx-cap">只能說多還是少，<b>數不出來</b></p>${measureOf(w)?`<p class="cx-mw">要數，就加量詞：a <b>${measureOf(w)[0]}</b> of ${esc(en)} 一<b>${measureOf(w)[1]}</b>${measureOf(w)[2]}</p>`:''}</div>`;
-}
-/* things you cannot count get a measure word when you do want to count them (a bowl of rice, two bowls of rice) */
-const MEASURE={rice:['bowl','碗','飯'],cream:['cup','杯','奶油'],cake:['piece','塊','蛋糕'],fish:['piece','塊','魚'],chicken:['piece','塊','雞肉'],naan:['piece','片','烤餅'],curry:['bowl','碗','咖哩']};
-const measureOf=w=>MEASURE[(w.en||'').trim().toLowerCase()]||null;
-const countSfx=w=>{if(w.count)tone([[660,.25,.12],[784,.55,.12],[988,.85,.2]]);else tone([[330,.3,.18,'triangle',.14],[262,.5,.26,'triangle',.12]]);};
-const rule=w=>w.count?`${esc(w.en)} 數得出來，要說 <b>${esc(form(w))}</b>（${suffix(w)==='複數'?'用複數':'加 '+suffix(w)}）。`:`${esc(w.en)} 數不出來，不加 a／an，也不加 -s。`;
 const oldBrowser=!(window.CSS&&CSS.supports&&CSS.supports('aspect-ratio','1')&&CSS.supports('gap','1px'));
 const compatNote=()=>oldBrowser?`<p class="note">這台裝置的瀏覽器較舊，畫面可能跑版。建議用 iPadOS 15 以上，或改用電腦。</p>`:'';
 const exampleNote=()=>S.example?`<p class="note">單字已是英語護照 512–523 的食物字＋naan／curry／samosa，全部都有示範語音。</p>`:'';
@@ -899,7 +879,7 @@ function home(){
   <div class="hsheet" data-sheet="more" id="hs-more"><div class="hs-head"><h2>延伸練習、老師的工具、離線版</h2><button type="button" class="btn hs-x">✕ 回到舞臺</button></div>
   <h2 class="sec">延伸練習</h2>
   <div class="bento rack">
-    <a class="cell" href="${BOOK_URL}"><span class="pic">${tile('box','📖')}</span><div class="s-t"><h2>立體繪本</h2><p>I Want Some, Too!：聽、一起唸、找一找。</p></div></a>
+    <a class="cell" href="${BOOK_URL}"><span class="pic">${tile('box','📖')}</span><div class="s-t"><h2>立體繪本</h2><p>I Want Some, Too!：聽故事、一起唸。</p></div></a>
     <a class="cell" href="#catch"><span class="pic">${tile('fish','🎧')}</span><div class="s-t"><h2>Catch</h2><p>只聽不看字，點對的食物。</p></div></a>
     <a class="cell" href="#pack"><span class="pic">${tile('box','🍱')}</span><div class="s-t"><h2>Pack the Box</h2><p>聽整句，把食物裝進便當。</p></div></a>
     <a class="cell" href="#build"><span class="pic">${tile('hamburger','🧱')}</span><div class="s-t"><h2>Build It</h2><p>點字卡，把句子排回來。</p></div></a>
@@ -1475,47 +1455,6 @@ function build(){
   round();
 }
 
-/* ---------- check (exit ticket) ---------- */
-function makeCheck(){
-  const ws=shuffle(words());const items=[];
-  ws.slice(0,3).forEach(w=>items.push({type:'sort',w}));
-  ws.slice(3).filter(w=>w.en.trim()).slice(0,3).forEach(w=>{
-    const good=`I like ${form(w)}.`;
-    const set=new Set([good,`I like ${w.count?w.en.trim():w.en.trim()+'s'}.`,`I like ${art(form(w))} ${form(w)}.`]);
-    items.push({type:'choice',w,good,opts:shuffle([...set])});
-  });
-  return items;
-}
-function check(){
-  if(words().length<6){app.innerHTML=`<div class="view">${head('Check 離場檢核','')}<p class="note">至少要有 6 個單字。請到 <a href="#words">單字設定</a> 加字。</p></div>`;return;}
-  const items=makeCheck();let k=0,ok=0;
-  const q=()=>{
-    clearView();stopVoice();
-    if(k>=items.length)return end();
-    const it=items[k];const n=k+1;
-    const body=it.type==='sort'
-      ?`<div class="qpic">${pic(it.w,'q')}</div><p class="prompt">${esc(it.w.en)}　Can you count it? 數得出來嗎？</p>
-        <div class="row center k-opts"><button class="btn big" data-a="1">數得出來（用複數）</button><button class="btn big" data-a="0">數不出來</button></div>`
-      :`<div class="qpic">${pic(it.w,'q')}</div><p class="prompt">我喜歡${esc(it.w.zh)}。選對的英文句子：</p>
-        <div class="row center k-opts" style="flex-direction:column;align-items:stretch;max-width:520px;margin:0 auto;width:100%">${it.opts.map((o,i)=>`<button class="btn big" data-o="${i}">${esc(o)}</button>`).join('')}</div>`;
-    app.innerHTML=`<div class="view checkv">${head('Check 離場檢核','6 題，做完會產生你的結果卡。')}
-      <div class="hud"><span>第 ${n}/${items.length} 題</span></div>${body}<div class="explain" id="k-fb" hidden></div></div>`;
-    if(it.type==='sort')say('Can you count it?');
-    const done=(right,btn,goodBtn)=>{
-      if(right)ok++;right?sfx.good():sfx.bad();setFace($('.qpic'),it.w,right?'open':'flat');$$('[data-a],[data-o]').forEach(b=>b.disabled=true);
-      btn.classList.add(right?'good':'bad');if(goodBtn)goodBtn.classList.add('good');
-      const fb=$('#k-fb');fb.hidden=false;later(()=>countSfx(it.w),right?500:650);
-      fb.innerHTML=`<p class="feedback ${right?'good':'bad'}">${right?'✅ 對了':'❌ 再想想'}</p>${countFx(it.w)}
-        <div class="row center"><button class="btn primary" id="k-next">${n>=items.length?'產生結果卡':'下一題 →'}</button></div>`;
-      $('#k-next').onclick=()=>{k++;q();};
-    };
-    if(it.type==='sort'){$$('[data-a]').forEach(b=>b.onclick=()=>{const right=(b.dataset.a==='1')===!!it.w.count;done(right,b,$(`[data-a="${it.w.count?1:0}"]`));});}
-    else{$$('[data-o]').forEach(b=>b.onclick=()=>{const right=it.opts[+b.dataset.o]===it.good;done(right,b,$(`[data-o="${it.opts.indexOf(it.good)}"]`));later(()=>say(it.good),450);});}
-  };
-  const end=()=>{S.scores.checkLast=ok;S.scores.checkTotal=items.length;save();if(ok>=5){sfx.win();confetti();stamp('check');}location.hash='#card';};
-  q();
-}
-
 /* ---------- result card ---------- */
 function card(){
   const sc=S.scores;const d=new Date();const date=`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`;
@@ -1533,7 +1472,6 @@ function card(){
         <div class="stat"><b>${sc.packLast!=null?sc.packLast+'★':'—'}</b><span>Pack the Box</span></div>
         <div class="stat"><b>${val(sc.buildLast,6)}</b><span>Build It</span></div>
         <div class="stat"><b>${val(sc.impostorLast,8)}</b><span>Impostor</span></div>
-        <div class="stat"><b>${val(sc.checkLast,sc.checkTotal||6)}</b><span>Check</span></div>
       </div>
       <h3>今日印章 Stamps　<span class="muted" style="font-size:14px">${Object.keys(S.stamps).length}/${STAMPS.length}</span></h3>
       <div class="stamps">${STAMPS.map(([k,name,ph,em])=>`<div class="stampwrap"><div class="stamp ${S.stamps[k]?'on':''}" role="img" aria-label="${esc(name)}${S.stamps[k]?'：已拿到':'：還沒拿到'}">${S.stamps[k]?tile(ph,em):'?'}</div><span>${esc(name)}</span></div>`).join('')}</div>
@@ -1551,7 +1489,7 @@ function card(){
   </div>`;
   const SELF={'✔':'✔ 會了，可以教別人','△':'△ 大部分會','?':'? 還需要幫忙'};
   const cardText=()=>[`Lunch Box Lab 結果卡　${date}　座號 ${S.seat||'—'}${S.seat&&fullNameOf(S.seat)?' '+fullNameOf(S.seat):''}`,
-    `Catch 最高分 ${val(sc.catchBest)}｜Party Menu ${val(sc.partyFirst,sc.partyTotal||3)}｜Pack the Box ${sc.packLast!=null?sc.packLast+'★':'—'}｜Build It ${val(sc.buildLast,6)}｜Impostor ${val(sc.impostorLast,8)}｜Check ${val(sc.checkLast,sc.checkTotal||6)}`,
+    `Catch 最高分 ${val(sc.catchBest)}｜Party Menu ${val(sc.partyFirst,sc.partyTotal||3)}｜Pack the Box ${sc.packLast!=null?sc.packLast+'★':'—'}｜Build It ${val(sc.buildLast,6)}｜Impostor ${val(sc.impostorLast,8)}`,
     `印章：${STAMPS.filter(x=>S.stamps[x[0]]).map(x=>x[1]).join('、')||'—'}（${Object.keys(S.stamps).length}/${STAMPS.length}）`,
     `想再練：${S.mywords.length?S.mywords.join(', '):'—'}`,`自評：${SELF[S.self]||'—'}`,`下一步：${S.next||'—'}`].join('\n');
   $('#cd-copy').onclick=()=>{const t=cardText();const ta=$('#cd-text');const fallback=()=>{ta.hidden=false;ta.value=t;ta.focus();ta.select();$('#cd-msg').textContent='請長按上面的文字選取，再複製。';};
@@ -1666,26 +1604,26 @@ function wordsView(){
     <td><input type="text" class="picin" id="w-pic-${i}" value="${esc(w.pic)}" aria-label="第 ${i+1} 個字的圖"></td>
     <td><input type="text" id="w-en-${i}" value="${esc(w.en)}" aria-label="第 ${i+1} 個字的英文" autocapitalize="off" spellcheck="false"></td>
     <td><input type="text" id="w-zh-${i}" value="${esc(w.zh)}" aria-label="第 ${i+1} 個字的中文"></td>
-    <td><input type="checkbox" id="w-ct-${i}" ${w.count?'checked':''} aria-label="第 ${i+1} 個字可數"></td>
-    <td><input type="text" id="w-pl-${i}" value="${esc(w.pl)}" ${w.count?'':'disabled'} placeholder="${w.count?esc(autoPlural(w.en)):'不用填'}" aria-label="第 ${i+1} 個字的複數" autocapitalize="off" spellcheck="false"></td>
+    <td><input type="checkbox" id="w-ct-${i}" ${w.count?'checked':''} aria-label="第 ${i+1} 個字在句子裡換一個寫法"></td>
+    <td><input type="text" id="w-pl-${i}" value="${esc(w.pl)}" ${w.count?'':'disabled'} placeholder="${w.count?esc(autoPlural(w.en)):'不用填'}" aria-label="第 ${i+1} 個字在句子裡的寫法" autocapitalize="off" spellcheck="false"></td>
     <td><span class="pv" id="w-pv-${i}">${preview(w)}</span></td>
     <td><button class="btn ghost" data-del="${i}" aria-label="刪除第 ${i+1} 個字">刪除</button></td></tr>`;
-  app.innerHTML=`<div class="view">${head('單字設定','換成英語護照的字。勾選「可數」的字，句子會自動用複數（apple→apples、cherry→cherries、sandwich→sandwiches）；不規則的複數請自己填。改完立刻生效，存在這台裝置。')}
+  app.innerHTML=`<div class="view">${head('單字設定','換成英語護照的字。句子裡的寫法和單字不一樣時（例如 egg → eggs），打勾並填上句子裡的寫法。改完立刻生效，存在這台裝置。')}
   ${exampleNote()}
   <div class="row"><span class="muted">遊戲裡的圖：</span><div class="seg" role="group" aria-label="圖示樣式"><button id="ic-clay" aria-pressed="${(S.icons||'clay')==='clay'}">黏土角色</button><button id="ic-photo" aria-pressed="${S.icons==='photo'}">實物照片</button><button id="ic-emoji" aria-pressed="${S.icons==='emoji'}">Emoji</button></div><span class="muted">13 個護照字都有實物照片；自己新加的字會用下表的 emoji。</span></div>
-  <div class="tablewrap"><table><thead><tr><th>圖</th><th>英文（單數）</th><th>中文</th><th>可數</th><th>複數</th><th>句子預覽</th><th><span class="sronly">操作</span></th></tr></thead>
+  <div class="tablewrap"><table><thead><tr><th>圖</th><th>英文</th><th>中文</th><th>換寫法</th><th>句子裡的寫法</th><th>句子預覽</th><th><span class="sronly">操作</span></th></tr></thead>
   <tbody id="w-body">${S.words.map(row).join('')}</tbody></table></div>
   <div class="row"><button class="btn primary" id="w-add">＋ 新增一個字</button><button class="btn ghost" id="w-reset">恢復護照單字</button><span class="muted" id="w-count"></span></div>
   <p class="muted">提示：圖可以直接貼 emoji。學生 iPad 和大螢幕是分開存的，換字後請在每台裝置都設定一次，或用同一台大螢幕示範。</p>
   <details class="panel" id="w-bulk"><summary>一次貼上整份單字表</summary>
-    <p>每行一個字，用逗號隔開：<b>英文, 中文, 圖, 可數(y/n), 複數</b>。圖、可數、複數可以省略或換順序（沒寫 y 就當作不可數）。複數會自動算（cherry→cherries、sandwich→sandwiches），特殊的再自己寫。</p>
+    <p>每行一個字，用逗號隔開：<b>英文, 中文, 圖, 換寫法(y/n), 句子裡的寫法</b>。後面三項可以省略或換順序（沒寫 y 就照原樣放進句子）。</p>
     <p class="muted">例：<code>apple, 蘋果, 🍎, y</code>　<code>rice, 米飯, 🍚, n</code>　<code>noodle, 麵, 🍜, y, noodles</code></p>
     <textarea id="w-text" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="單字表"></textarea>
     <div class="row"><button class="btn" id="w-export">把目前清單放進來</button><button class="btn primary" id="w-append">加到清單後面</button><button class="btn warn" id="w-replace">取代整個清單</button></div>
     <p id="w-msg" aria-live="polite"></p>
   </details>
   </div>`;
-  const count=()=>{$('#w-count').textContent=`目前 ${words().length} 個字（Catch 至少 4 個，Check 至少 6 個）`;};
+  const count=()=>{$('#w-count').textContent=`目前 ${words().length} 個字（Catch 至少 4 個）`;};
   $('#ic-photo').onclick=()=>{S.icons='photo';save();wordsView();};$('#ic-clay').onclick=()=>{S.icons='clay';save();wordsView();};$('#ic-emoji').onclick=()=>{S.icons='emoji';save();wordsView();};
   count();
   S.words.forEach((w,i)=>{
@@ -1860,7 +1798,7 @@ function guide(){
 }
 
 /* ---------- router ---------- */
-const VIEWS={home,spin,catch:catchView,party,pack,speed,impostor,build,check,card,teacher,words:wordsView,guide,evidence,self:selfView};
+const VIEWS={home,spin,catch:catchView,party,pack,speed,impostor,build,card,teacher,words:wordsView,guide,evidence,self:selfView};
 function route(){
   clearView();stopVoice();viewKeys=null;closePopup();
   let name=(location.hash||'#home').slice(1);if(!Object.prototype.hasOwnProperty.call(VIEWS,name))name='home';
