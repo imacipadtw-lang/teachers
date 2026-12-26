@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Noto+Sans+TC:wght@500;700;900&display=swap" media="print" onload="this.media='all'">
 <style>
 /* 說課簡報（115.12.26 重做）：像一般簡報一樣一頁一頁按，沒有逐步出現、沒有要操作的東西。
-   說課只有 10 分鐘（14:10–14:20），重點是兩位老師怎麼協同；115.12.26 晚上加回 SEL、SDG、研究數據與參考文獻，共 11 頁、照著唸約 6 分半。
+   說課只有 10 分鐘（14:10–14:20），重點是兩位老師怎麼協同；115.12.26 晚上加回 SEL、SDG、研究數據與參考文獻，共 11 頁、照著唸約 6 分 50 秒。第 4 頁是課程架構圖（make_architecture.py 產生的 download/architecture.svg）。
    每一頁左上角是校徽（表示著作權）。
    每一頁的字就是可以照著講的話；完整講稿在 talk.html?notes（手機直接開就是講稿）。
    亮色、乾淨、字大；一個 1920×1080 的舞臺等比例縮放。改這個檔以後執行 python3 build.py。 */
@@ -99,6 +99,12 @@ h2{margin:0;font:900 84px/1.16 var(--f);letter-spacing:-.005em}
 .refs h2{font-size:58px}
 .reflist{margin:24px 0 0;padding:0;list-style:none;columns:2;column-gap:56px;font:500 24px/1.4 var(--f);color:#2E2A47}
 .reflist li{break-inside:avoid;margin:0 0 11px;padding-left:1.6em;text-indent:-1.6em}.reflist cite{font-style:italic}
+/* 課程架構圖（115.12.26 深夜：管理者說「這張圖非常棒，請放在簡報裡」）：download/architecture.svg，build.py 嵌進來，裁掉圖自己的標題那一段 */
+.slide.arch{padding:0}
+.arch .archt{position:absolute;left:440px;right:50px;top:36px;margin:0;font:900 42px/1.25 var(--f);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arch .archt span{margin-left:24px;font:700 28px/1.25 var(--f);color:var(--mut)}
+.arch .fig{position:absolute;left:40px;right:40px;top:108px;bottom:116px}
+.arch .fig svg{display:block;width:100%;height:100%}
 /* 底下：進度、頁碼、上一頁／下一頁 */
 #bar{position:absolute;left:0;bottom:0;height:10px;width:0;background:linear-gradient(90deg,#6B3FE0,#E6257F,#E8590C);transition:width .3s}
 #nav{position:absolute;right:56px;bottom:36px;display:flex;align-items:center;gap:14px;z-index:5}
@@ -119,7 +125,46 @@ body.notes #notes{display:block;max-width:820px;margin:0 auto;padding:max(18px,e
 #notes p{margin:0 0 10px}#notes .me{display:block;color:#B54708;font-size:16px}
 #notes .qa{border-radius:14px;background:#FFF8E1;padding:12px 14px;margin:0 0 12px}#notes .qa b{display:block}
 body.notes #brand{display:none}
-@media print{#nav,#bar{display:none}}
+/* ---- 演講者視窗（talk.html?presenter，115.12.26 深夜；管理者：「講稿在我的電腦能看到，大螢幕不會看到講稿，跟 PPT 的演講者視窗一樣」）
+   這個視窗：現在這一頁、下一頁、講稿、計時。大螢幕：另開一個只有簡報的視窗（?slides&aud），兩邊用 BroadcastChannel 同步（同一台電腦、同一個瀏覽器）。
+   小預覽是同一份簡報放在 iframe 裡（?slides&embed，off=1 是下一頁），它們只聽、不發。講稿只在這個視窗，簡報視窗的網頁裡看不到。 ---- */
+#pres{display:none}
+body.presenter{background:#16132B;color:#fff}
+body.presenter #stage{display:none}
+body.presenter #pres{display:grid;position:fixed;inset:0;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;padding:10px 14px 12px;font-family:var(--f)}
+.ph{display:flex;align-items:center;gap:14px;min-width:0}
+#p-pg{font:900 24px/1 var(--f);color:#FFD75E;white-space:nowrap}
+#p-ttl{font:900 22px/1.2 var(--f);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ph .sp{flex:1}
+.ph small{font:700 15px/1.2 var(--f);color:#B9B3DA;white-space:nowrap}
+#p-timer{font:800 32px/1 var(--e);min-width:4.4em;height:50px;border-radius:14px;border:3px solid #FFD75E;background:#211C3F;color:#fff;cursor:pointer;font-variant-numeric:tabular-nums}
+#p-timer.warn{background:#F59F00;border-color:#F59F00;color:#16132B}#p-timer.over{background:#E03131;border-color:#E03131;color:#fff}
+#p-clock{font:800 22px/1 var(--e);color:#B9B3DA;font-variant-numeric:tabular-nums}
+.pm{display:grid;grid-template-columns:minmax(240px,38%) minmax(0,1fr);gap:14px;min-height:0}
+.pl{display:grid;grid-template-rows:minmax(0,1.6fr) auto minmax(0,1fr);gap:6px;min-height:0}
+.pvw{position:relative;min-height:0;border-radius:12px;overflow:hidden;background:#000;border:3px solid #3B3760}
+.pvw.cur{border-color:#FFD75E}
+.pvw iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+.pvw.nxt{width:66%}
+.plab{margin:0;font:800 15px/1.2 var(--f);color:#B9B3DA}
+.pr{min-height:0;display:flex;flex-direction:column;background:#211C3F;border-radius:16px;padding:12px 20px 14px;overflow:auto}
+.pr .pt{display:flex;align-items:center;gap:10px;margin:0 0 8px;font:800 16px/1.2 var(--f);color:#FFD75E}
+.pr .pt .sp{flex:1}.pr .pt button{height:34px;min-width:44px;border-radius:10px;border:2px solid #5B5590;background:#16132B;color:#fff;font:800 16px/1 var(--f);cursor:pointer}
+#p-notes p{margin:0 0 .7em;font:600 var(--pfs,25px)/1.55 var(--f);color:#fff}
+.pf{display:flex;align-items:center;gap:12px;min-width:0}
+.pf button{height:54px;border-radius:999px;border:3px solid #fff;background:#16132B;color:#fff;font:900 22px/1 var(--f);padding:0 26px;cursor:pointer;white-space:nowrap}
+.pf button:disabled{opacity:.35;cursor:default}
+.pf #p-next{background:#FFD75E;border-color:#FFD75E;color:#16132B;padding:0 40px}
+.pf #p-open{border-color:#5FE6D2;color:#5FE6D2;font-size:18px;height:46px}
+.pf .mid{flex:1;min-width:0;font:700 14.5px/1.4 var(--f);color:#B9B3DA}
+.pf .mid b{color:#fff}#p-link.ok{color:#5FE6D2}
+@media (max-width:820px){.pm{grid-template-columns:1fr}.pl{display:none}.pf .mid{display:none}}
+/* 小預覽、簡報視窗 */
+body.embed{background:#16132B}body.embed #nav,body.embed #bar{display:none}
+body.embed.past #stage{visibility:hidden}body.embed.past::after{content:"（最後一頁了）";position:fixed;inset:0;display:grid;place-items:center;color:#B9B3DA;font:800 9vmin/1 var(--f)}
+#fsask{position:fixed;inset:0;z-index:60;border:0;background:rgba(22,19,43,.9);color:#fff;font:900 5.4vmin/1.6 var(--f);cursor:pointer;white-space:pre-line}
+#notes .pbtn{display:inline-block;margin:10px 0 0;padding:10px 20px;border-radius:999px;background:#16132B;color:#fff;font:900 18px/1.2 var(--f);text-decoration:none}
+@media print{#nav,#bar,#pres{display:none}}
 </style></head><body>
 
 <div id="stage">
@@ -170,24 +215,145 @@ body.notes #brand{display:none}
  </aside>
 </section>
 
-<section class="slide" data-t="後 20 分鐘的流程">
- <p class="kick">後 20 分鐘</p>
- <h2>一步一步，孩子只要照著號碼按</h2>
- <div class="flow">
-  <div class="card b5"><span class="num">20:00</span><span class="tag">教師導學</span><h3>今天的任務</h3><p>對 Ankita 說 I want some ___.</p><small>1 分鐘</small></div>
-  <div class="card b1"><span class="num">21:00</span><span class="tag">AI 共學</span><h3>① 繪本</h3><p>AI 唸一句，孩子跟一句</p><small>4 分鐘</small></div>
-  <div class="card b4"><span class="num">25:00</span><span class="tag">學生自學</span><h3>② Wordwall</h3><p>自己把英文字和中文配對</p><small>3 分鐘</small></div>
-  <div class="card b5"><span class="num">28:00</span><span class="tag">教師導學</span><h3>③ 聽歌按答案</h3><p>先教錯最多的字，再看音樂影片</p><small>3 分鐘</small></div>
-  <div class="card b2"><span class="num">31:00</span><span class="tag">AI 互學</span><h3>④ 說給 AI 聽</h3><p>選三樣食物，AI 馬上回饋</p><small>4 分鐘</small></div>
-  <div class="card b5"><span class="num">35:00</span><span class="tag">教師導學</span><h3>Speed Round</h3><p>兩隊輪流說，說對了抓寶</p><small>3 分 30 秒</small></div>
-  <div class="card b6"><span class="num">38:30</span><span class="tag">自評</span><h3>三色鈕</h3><p>再對 Ankita 說一句</p><small>1 分 30 秒</small></div>
- </div>
- <p class="lead" style="font-size:42px">學生的 iPad 上只有幾個大按鈕。我說按 1，就按 1。</p>
+<section class="slide arch" data-t="課程架構">
+ <h2 class="archt">課程架構<span>一個任務：對 Ankita 說出 I want some ___.　一個句型・11 個食物字詞</span></h2>
+ <div class="fig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="76 186 1768 872" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="arch-t arch-d" class="arch arch-light" font-family="'Noto Sans TC','PingFang TC','Microsoft JhengHei',system-ui,sans-serif">
+<title id="arch-t">課程架構：Food for Ankita's Diwali Party</title>
+<desc id="arch-d">40 分鐘的流程：外師 20 分鐘介紹排燈節；中師 20 分鐘依序為教師導學、AI 共學、學生自學（Wordwall）、教師導學、AI 互學、教師導學。下方是四學的調整、自主學習歷程，以及學習證據即時彙整後調整教學的循環。</desc>
+<defs><marker id="ah-light" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#55555e"/></marker></defs>
+
+<text x="90" y="108" font-size="64" font-weight="800" fill="#1d1d1f" text-anchor="start">課程架構</text>
+<text x="390" y="104" font-size="28" font-weight="500" fill="#55555e" text-anchor="start">Food for Ankita&#x27;s Diwali Party｜五年級英語｜40 分鐘・中外師協同・每人一台 iPad</text>
+<text x="90" y="162" font-size="30" font-weight="700" fill="#1d1d1f" text-anchor="start">一個任務：對 Ankita 說出 I want some ___.　　一個句型・11 個食物字詞</text>
+<rect x="90" y="232" width="250" height="350" rx="22" fill="#ececf0" stroke="#d2d2d8" stroke-width="2"/>
+<text x="215" y="286" font-size="26" font-weight="700" fill="#55555e" text-anchor="middle">0:00-20:00</text>
+<text x="215" y="342" font-size="34" font-weight="800" fill="#b8400b" text-anchor="middle">外師主教</text>
+<text x="215" y="402" font-size="30" font-weight="800" fill="#1d1d1f" text-anchor="middle">認識排燈節</text>
+<text x="215" y="454" font-size="24" font-weight="500" fill="#55555e" text-anchor="middle">和元宵節比一比</text>
+<text x="215" y="492" font-size="24" font-weight="500" fill="#55555e" text-anchor="middle">交棒：</text>
+<text x="215" y="530" font-size="24" font-weight="700" fill="#1d1d1f" text-anchor="middle">What do you want?</text>
+<text x="215" y="560" font-size="22" font-weight="500" fill="#55555e" text-anchor="middle">中師協助</text>
+<rect x="372" y="232" width="196" height="350" rx="22" fill="#f5f5f7" stroke="#a85a00" stroke-width="4"/>
+<rect x="372" y="232" width="196" height="58" rx="22" fill="#a85a00"/><rect x="372" y="262" width="196" height="28" fill="#a85a00"/>
+<text x="470.1428571428571" y="272" font-size="27" font-weight="800" fill="#ffffff" text-anchor="middle">教師導學</text>
+<text x="470.1428571428571" y="330" font-size="22" font-weight="700" fill="#55555e" text-anchor="middle">20:00・1 分</text>
+<text x="470.1428571428571" y="382" font-size="31" font-weight="800" fill="#1d1d1f" text-anchor="middle">任務與目標</text>
+<text x="470.1428571428571" y="436" font-size="22" font-weight="500" fill="#1d1d1f" text-anchor="middle">聽・說・用</text>
+<text x="470.1428571428571" y="472" font-size="22" font-weight="500" fill="#1d1d1f" text-anchor="middle">三張目標卡</text>
+<line x1="394" y1="514" x2="546" y2="514" stroke="#d2d2d8" stroke-width="2" stroke-dasharray="4 6"/>
+<text x="470.1428571428571" y="544" font-size="18" font-weight="700" fill="#55555e" text-anchor="middle">證據</text>
+<text x="470.1428571428571" y="574" font-size="21" font-weight="800" fill="#a85a00" text-anchor="middle">—</text>
+<rect x="582" y="232" width="196" height="350" rx="22" fill="#f5f5f7" stroke="#1a7a35" stroke-width="4"/>
+<rect x="582" y="232" width="196" height="58" rx="22" fill="#1a7a35"/><rect x="582" y="262" width="196" height="28" fill="#1a7a35"/>
+<text x="680.4285714285713" y="272" font-size="27" font-weight="800" fill="#ffffff" text-anchor="middle">AI 共學</text>
+<text x="680.4285714285713" y="330" font-size="22" font-weight="700" fill="#55555e" text-anchor="middle">21:00・4 分</text>
+<text x="680.4285714285713" y="382" font-size="31" font-weight="800" fill="#1d1d1f" text-anchor="middle">英語繪本</text>
+<text x="680.4285714285713" y="436" font-size="22" font-weight="500" fill="#1d1d1f" text-anchor="middle">自己聽、自己翻頁</text>
+<text x="680.4285714285713" y="472" font-size="22" font-weight="500" fill="#1d1d1f" text-anchor="middle">跟著唸</text>
+<line x1="604" y1="514" x2="757" y2="514" stroke="#d2d2d8" stroke-width="2" stroke-dasharray="4 6"/>
+<text x="680.4285714285713" y="544" font-size="18" font-weight="700" fill="#55555e" text-anchor="middle">證據</text>
+<text x="680.4285714285713" y="574" font-size="21" font-weight="800" fill="#1a7a35" text-anchor="middle">讀到第幾頁</text>
+<rect x="793" y="232" width="196" height="350" rx="22" fill="#f5f5f7" stroke="#0a6aa8" stroke-width="4"/>
+<rect x="793" y="232" width="196" height="58" rx="22" fill="#0a6aa8"/><rect x="793" y="262" width="196" height="28" fill="#0a6aa8"/>
+<text x="890.7142857142857" y="272" font-size="27" font-weight="800" fill="#ffffff" text-anchor="middle">學生自學</text>
+<text x="890.7142857142857" y="330" font-size="22" font-weight="700" fill="#55555e" text-anchor="middle">25:00・3 分</text>
+<text x="890.7142857142857" y="382" font-size="31" font-weight="800" fill="#1d1d1f" text-anchor="middle">Wordwall</text>
+<text x="890.7142857142857" y="436" font-size="22" font-weight="500" fill="#1d1d1f" text-anchor="middle">英文字和中文配對</text>
+<text x="890.7142857142857" y="472" font-size="22" font-weight="500" fill="#1d1d1f" text-anchor="middle">照自己的速度</text>
+<line x1="815" y1="514" x2="967" y2="514" stroke="#d2d2d8" stroke-width="2" stroke-dasharray="4 6"/>
+<text x="890.7142857142857" y="544" font-size="18" font-weight="700" fill="#55555e" text-anchor="middle">證據</text>
+<text x="890.7142857142857" y="574" font-size="21" font-weight="800" fill="#0a6aa8" text-anchor="middle">得分・答錯的字</text>
+<rect x="1003" y="232" width="196" height="350" rx="22" fill="#f5f5f7" stroke="#a85a00" stroke-width="4"/>
+<rect x="1003" y="232" width="196" height="58" rx="22" fill="#a85a00"/><rect x="1003" y="262" width="196" height="28" fill="#a85a00"/>
+<text x="1101.0" y="272" font-size="27" font-weight="800" fill="#ffffff" text-anchor="middle">教師導學</text>
+<text x="1101.0" y="330" font-size="22" font-weight="700" fill="#55555e" text-anchor="middle">28:00・3 分</text>
+<text x="1101.0" y="382" font-size="31" font-weight="800" fill="#1d1d1f" text-anchor="middle">聽歌按答案</text>
+<text x="1101.0" y="436" font-size="22" font-weight="500" fill="#1d1d1f" text-anchor="middle">先教答錯最多的字</text>
+<text x="1101.0" y="472" font-size="22" font-weight="500" fill="#1d1d1f" text-anchor="middle">看音樂影片按答案</text>
+<line x1="1025" y1="514" x2="1177" y2="514" stroke="#d2d2d8" stroke-width="2" stroke-dasharray="4 6"/>
+<text x="1101.0" y="544" font-size="18" font-weight="700" fill="#55555e" text-anchor="middle">證據</text>
+<text x="1101.0" y="574" font-size="21" font-weight="800" fill="#a85a00" text-anchor="middle">答對題數</text>
+<rect x="1213" y="232" width="196" height="350" rx="22" fill="#f5f5f7" stroke="#8a33b8" stroke-width="4"/>
+<rect x="1213" y="232" width="196" height="58" rx="22" fill="#8a33b8"/><rect x="1213" y="262" width="196" height="28" fill="#8a33b8"/>
+<text x="1311.2857142857142" y="272" font-size="27" font-weight="800" fill="#ffffff" text-anchor="middle">AI 互學</text>
+<text x="1311.2857142857142" y="330" font-size="22" font-weight="700" fill="#55555e" text-anchor="middle">31:00・4 分</text>
+<text x="1311.2857142857142" y="382" font-size="25" font-weight="800" fill="#1d1d1f" text-anchor="middle">Menu・錄音站</text>
+<text x="1311.2857142857142" y="436" font-size="22" font-weight="500" fill="#1d1d1f" text-anchor="middle">選三樣，說給 AI 聽</text>
+<text x="1311.2857142857142" y="472" font-size="22" font-weight="500" fill="#1d1d1f" text-anchor="middle">看星星再說一次</text>
+<line x1="1235" y1="514" x2="1387" y2="514" stroke="#d2d2d8" stroke-width="2" stroke-dasharray="4 6"/>
+<text x="1311.2857142857142" y="544" font-size="18" font-weight="700" fill="#55555e" text-anchor="middle">證據</text>
+<text x="1311.2857142857142" y="574" font-size="21" font-weight="800" fill="#8a33b8" text-anchor="middle">菜單・星等</text>
+<rect x="1423" y="232" width="196" height="350" rx="22" fill="#f5f5f7" stroke="#a85a00" stroke-width="4"/>
+<rect x="1423" y="232" width="196" height="58" rx="22" fill="#a85a00"/><rect x="1423" y="262" width="196" height="28" fill="#a85a00"/>
+<text x="1521.5714285714284" y="272" font-size="27" font-weight="800" fill="#ffffff" text-anchor="middle">教師導學</text>
+<text x="1521.5714285714284" y="330" font-size="22" font-weight="700" fill="#55555e" text-anchor="middle">35:00・3.5 分</text>
+<text x="1521.5714285714284" y="382" font-size="25" font-weight="800" fill="#1d1d1f" text-anchor="middle">Speed Round</text>
+<text x="1521.5714285714284" y="436" font-size="22" font-weight="500" fill="#1d1d1f" text-anchor="middle">抽到就說一句</text>
+<text x="1521.5714285714284" y="472" font-size="22" font-weight="500" fill="#1d1d1f" text-anchor="middle">說對可以抓寶</text>
+<line x1="1445" y1="514" x2="1598" y2="514" stroke="#d2d2d8" stroke-width="2" stroke-dasharray="4 6"/>
+<text x="1521.5714285714284" y="544" font-size="18" font-weight="700" fill="#55555e" text-anchor="middle">證據</text>
+<text x="1521.5714285714284" y="574" font-size="21" font-weight="800" fill="#a85a00" text-anchor="middle">開口次數</text>
+<rect x="1634" y="232" width="196" height="350" rx="22" fill="#f5f5f7" stroke="#a85a00" stroke-width="4"/>
+<rect x="1634" y="232" width="196" height="58" rx="22" fill="#a85a00"/><rect x="1634" y="262" width="196" height="28" fill="#a85a00"/>
+<text x="1731.857142857143" y="272" font-size="27" font-weight="800" fill="#ffffff" text-anchor="middle">教師導學</text>
+<text x="1731.857142857143" y="330" font-size="22" font-weight="700" fill="#55555e" text-anchor="middle">38:30・1.5 分</text>
+<text x="1731.857142857143" y="382" font-size="25" font-weight="800" fill="#1d1d1f" text-anchor="middle">自評・對外師說</text>
+<text x="1731.857142857143" y="436" font-size="22" font-weight="500" fill="#1d1d1f" text-anchor="middle">三色鈕自評</text>
+<text x="1731.857142857143" y="472" font-size="22" font-weight="500" fill="#1d1d1f" text-anchor="middle">I want some ___!</text>
+<line x1="1656" y1="514" x2="1808" y2="514" stroke="#d2d2d8" stroke-width="2" stroke-dasharray="4 6"/>
+<text x="1731.857142857143" y="544" font-size="18" font-weight="700" fill="#55555e" text-anchor="middle">證據</text>
+<text x="1731.857142857143" y="574" font-size="21" font-weight="800" fill="#a85a00" text-anchor="middle">自評・說的句子</text>
+<text x="372" y="216" font-size="24" font-weight="700" fill="#55555e" text-anchor="start">20:00-40:00　中師主教（外師：派對主人・發音示範・裁判）</text>
+<rect x="90" y="620" width="564" height="322" rx="22" fill="#f5f5f7" stroke="#d2d2d8" stroke-width="2"/>
+<text x="120.0" y="672" font-size="30" font-weight="800" fill="#a85a00" text-anchor="start">四學的調整</text>
+<circle cx="132" cy="715" r="9" fill="#a85a00"/>
+<text x="154.0" y="724" font-size="24" font-weight="800" fill="#1d1d1f" text-anchor="start">教師導學</text>
+<text x="264.0" y="724" font-size="21" font-weight="500" fill="#55555e" text-anchor="start">三次：導入定標・點撥釐清・總結延伸</text>
+<circle cx="132" cy="771" r="9" fill="#0a6aa8"/>
+<text x="154.0" y="780" font-size="24" font-weight="800" fill="#1d1d1f" text-anchor="start">學生自學</text>
+<text x="264.0" y="780" font-size="21" font-weight="500" fill="#55555e" text-anchor="start">Wordwall，老師看結果再教</text>
+<circle cx="132" cy="827" r="9" fill="#1a7a35"/>
+<text x="154.0" y="836" font-size="24" font-weight="800" fill="#1d1d1f" text-anchor="start">組內共學 → AI 共學</text>
+<text x="403.5" y="836" font-size="21" font-weight="500" fill="#55555e" text-anchor="start">和平板上的繪本共讀</text>
+<circle cx="132" cy="883" r="9" fill="#8a33b8"/>
+<text x="154.0" y="892" font-size="24" font-weight="800" fill="#1d1d1f" text-anchor="start">組間互學 → AI 互學</text>
+<text x="403.5" y="892" font-size="21" font-weight="500" fill="#55555e" text-anchor="start">選菜單，說給 AI 聽</text>
+<text x="120.0" y="922" font-size="19" font-weight="500" fill="#55555e" text-anchor="start">四學不須全部採用，教師可依教學需求採用（教育部，2025a）</text>
+<rect x="678" y="620" width="564" height="322" rx="22" fill="#f5f5f7" stroke="#d2d2d8" stroke-width="2"/>
+<text x="708.0" y="672" font-size="30" font-weight="800" fill="#0a6aa8" text-anchor="start">自主學習歷程</text>
+<rect x="708" y="692" width="84" height="42" rx="21" fill="#0a6aa8"/>
+<text x="750.0" y="722" font-size="24" font-weight="800" fill="#ffffff" text-anchor="middle">定標</text>
+<text x="810.0" y="724" font-size="22" font-weight="500" fill="#1d1d1f" text-anchor="start">看目標卡，知道要學會什麼</text>
+<rect x="708" y="748" width="84" height="42" rx="21" fill="#0a6aa8"/>
+<text x="750.0" y="778" font-size="24" font-weight="800" fill="#ffffff" text-anchor="middle">擇策</text>
+<text x="810.0" y="780" font-size="22" font-weight="500" fill="#1d1d1f" text-anchor="start">再聽一次、看中文、跟著唸</text>
+<rect x="708" y="804" width="84" height="42" rx="21" fill="#0a6aa8"/>
+<text x="750.0" y="834" font-size="24" font-weight="800" fill="#ffffff" text-anchor="middle">監評</text>
+<text x="810.0" y="836" font-size="22" font-weight="500" fill="#1d1d1f" text-anchor="start">答題對錯、星星、個人進度、三色鈕</text>
+<rect x="708" y="860" width="84" height="42" rx="21" fill="#0a6aa8"/>
+<text x="750.0" y="890" font-size="24" font-weight="800" fill="#ffffff" text-anchor="middle">調節</text>
+<text x="810.0" y="892" font-size="22" font-weight="500" fill="#1d1d1f" text-anchor="start">看了回饋，再說一次</text>
+<text x="708.0" y="922" font-size="19" font-weight="500" fill="#55555e" text-anchor="start">教育部（2025a）；Zimmerman（2002）</text>
+<rect x="1266" y="620" width="564" height="322" rx="22" fill="#f5f5f7" stroke="#d2d2d8" stroke-width="2"/>
+<text x="1296.0" y="672" font-size="30" font-weight="800" fill="#8a33b8" text-anchor="start">學習證據 → 調整教學</text>
+<rect x="1296" y="712" width="504" height="50" rx="14" fill="#ececf0" stroke="#d2d2d8"/>
+<text x="1548.0" y="746" font-size="24" font-weight="700" fill="#1d1d1f" text-anchor="middle">Wordwall 結果・每台平板的紀錄</text>
+<line x1="1548" y1="764" x2="1548" y2="780" stroke="#55555e" stroke-width="3" marker-end="url(#ah-light)"/>
+<rect x="1296" y="784" width="504" height="50" rx="14" fill="#ececf0" stroke="#d2d2d8"/>
+<text x="1548.0" y="818" font-size="24" font-weight="700" fill="#1d1d1f" text-anchor="middle">全班即時進度（教師端）</text>
+<line x1="1548" y1="836" x2="1548" y2="852" stroke="#55555e" stroke-width="3" marker-end="url(#ah-light)"/>
+<rect x="1296" y="856" width="504" height="50" rx="14" fill="#ececf0" stroke="#d2d2d8"/>
+<text x="1548.0" y="890" font-size="24" font-weight="700" fill="#1d1d1f" text-anchor="middle">當場再教・個別協助</text>
+<text x="1296.0" y="922" font-size="19" font-weight="500" fill="#55555e" text-anchor="start">形成性評量：Black &amp; Wiliam（1998）</text>
+<text x="90" y="1004" font-size="22" font-weight="800" fill="#a85a00" text-anchor="start">研究依據</text>
+<text x="196" y="1004" font-size="20" font-weight="500" fill="#55555e" text-anchor="start">語音辨識回饋 Ngo et al. (2024)・對話式學習 Bibauw et al. (2022)・歌曲 Good et al. (2015)・遊戲化 Sailer &amp; Homner (2020)・社會情緒學習 CASEL (2020)</text>
+<text x="90" y="1044" font-size="22" font-weight="700" fill="#1d1d1f" text-anchor="start">全程融入 SEL 五大能力：自我覺察・自我管理・社會覺察・人際技巧・承擔決定</text>
+</svg></div>
  <aside>
-  <p>後 20 分鐘一共七段。</p>
-  <p>我先用一分鐘說今天的任務。接著孩子自己讀繪本，AI 唸一句、孩子跟一句。第三段是 Wordwall，每個人自己把英文字和中文配對。</p>
-  <p>第四段，我先教 Wordwall 錯最多的那個字，再全班看音樂影片，一邊聽、一邊在 iPad 上按答案。第五段，孩子選三樣要帶去派對的食物，說給 AI 聽，AI 馬上回饋。</p>
-  <p>第六段是 Speed Round，兩隊輪流說。最後孩子按三色鈕自評，再對 Ankita 老師說一句。</p>
+  <p>這一張是整節課的架構。</p>
+  <p>上面是 40 分鐘的流程：前 20 分鐘 Ankita 老師主教，後 20 分鐘我主教，一共七段。顏色代表學習方式：教師導學、AI 共學、學生自學、AI 互學。</p>
+  <p>我先說任務，孩子自己讀繪本，再做 Wordwall；我先教錯最多的字，全班看音樂影片、按答案；接著選三樣食物說給 AI 聽；最後是 Speed Round 和三色鈕自評。每一段最下面那一行，是它留下的學習證據。</p>
+  <p>下面三格是設計的想法：四學怎麼調整、孩子怎麼看自己的進度、我怎麼用這些證據當場再教。後面幾頁會一一說明。</p>
  </aside>
 </section>
 
@@ -323,9 +489,18 @@ body.notes #brand{display:none}
 <div id="nav"><button id="pv" type="button" aria-label="上一頁">◀ 上一頁</button><span id="pg">1 / 1</span><button id="nx" type="button" aria-label="下一頁">下一頁 ▶</button></div>
 </div>
 
+<div id="pres">
+ <header class="ph"><b id="p-pg"></b><span id="p-ttl"></span><span class="sp"></span><small>說課 10 分鐘</small><button id="p-timer" type="button" title="按一下：開始或暫停　按兩下：歸零">00:00</button><span id="p-clock"></span></header>
+ <div class="pm">
+  <div class="pl"><div class="pvw cur"><iframe id="p-cur" title="現在這一頁" tabindex="-1"></iframe></div><p class="plab">下一頁：<span id="p-nt"></span></p><div class="pvw nxt"><iframe id="p-nxt" title="下一頁" tabindex="-1"></iframe></div></div>
+  <div class="pr"><p class="pt"><span id="p-sec"></span><span class="sp"></span><button id="p-sm" type="button" aria-label="講稿字小一點">A−</button><button id="p-lg" type="button" aria-label="講稿字大一點">A＋</button></p><div id="p-notes"></div></div>
+ </div>
+ <footer class="pf"><button id="p-prev" type="button">◀ 上一頁</button><button id="p-open" type="button">🖥 開啟簡報視窗</button><span class="mid"><b id="p-link">簡報視窗：還沒開</b><br>電腦的顯示設定選「延伸」（Windows 按 Win＋P）→ 按「開啟簡報視窗」→ 把它拖到大螢幕，按一下就全螢幕。</span><button id="p-next" type="button">下一頁 ▶</button></footer>
+</div>
+
 <div id="notes">
  <h1>說課講稿</h1>
- <p class="how"><b>12/28（一）14:10–14:20 說課（10 分鐘）→ 14:20–15:00 觀課 → 15:00 訪談。</b><br>這份 11 頁，照著唸大約 <b id="ntotal"></b>，留了時間開電腦和回答問題；第 10 頁（參考文獻）只要停一下、不用唸。簡報只要一直按「下一頁」（或鍵盤 →、空白鍵）。灰底是那一頁畫面上的字，下面是可以照著講的話，字句都可以換成自己習慣的說法。時間不夠時，第 7、8 頁各只講第一句。<a href="talk.html?slides">開簡報</a></p>
+ <p class="how"><b>12/28（一）14:10–14:20 說課（10 分鐘）→ 14:20–15:00 觀課 → 15:00 訪談。</b><br>這份 11 頁，照著唸大約 <b id="ntotal"></b>，留了時間開電腦和回答問題；第 10 頁（參考文獻）只要停一下、不用唸。簡報只要一直按「下一頁」（或鍵盤 →、空白鍵）。灰底是那一頁畫面上的字，下面是可以照著講的話，字句都可以換成自己習慣的說法。時間不夠時，第 7、8 頁各只講第一句。<a href="talk.html?slides">開簡報</a><br><a class="pbtn" href="talk.html?presenter">🖥 演講者模式：電腦看講稿，大螢幕只看簡報</a></p>
  <div id="nlist"></div>
  <h2 style="margin-top:26px">可能被問到的問題</h2>
  <div class="qa"><b>AI 會不會取代老師或同學？</b>不會。AI 負責的是「每個孩子都要有的回應」：示範、陪讀、聽每個人說。老師負責設計、把關、看證據、走到孩子旁邊。和真人說話的機會也都在：前半段是 Ankita 老師，比賽是兩隊一起，最後每個人對 Ankita 老師說一句。</div>
@@ -443,12 +618,18 @@ window.CHARS=Object.keys(C);
 'use strict';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const stage=$('#stage'),slides=$$('.slide'),N=slides.length;let cur=0;
+/* 視窗之間同步（演講者視窗、簡報視窗、演講者視窗裡的兩個小預覽） */
+const QS=location.search,EMB=/[?&]embed\b/.test(QS),OFF=+((/[?&]off=(-?\d+)/.exec(QS)||[])[1]||0),PRES=/[?&]presenter\b/.test(QS),AUD=/[?&]aud\b/.test(QS),ME=Math.random().toString(36).slice(2);
+let ch=null,lastPong=0;try{ch=new BroadcastChannel('dp-talk');}catch(e){}
+const send=m=>{try{if(ch)ch.postMessage(m);}catch(e){}};
+if(EMB)document.body.classList.add('embed');
 /* 食物角色（和上課畫面同一批，Lunch Box Lab 的 chars.js） */
 $$('[data-char]').forEach(el=>{try{if(!window.CHAR||!(window.CHARS||[]).includes(el.dataset.char))return;el.innerHTML=window.CHAR(el.dataset.char,{size:200,face:{mouth:'smile'}});const sv=el.firstElementChild;if(sv){sv.setAttribute('width','100%');sv.setAttribute('height','100%');}}catch(e){}});
 try{$('#home').textContent=(/\.github\.io$/.test(location.hostname)?location.host+location.pathname.replace(/talk\.html.*$/,''):'imacipadtw-lang.github.io/teachers/diwali-party/');}catch(e){}
 function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform='translate(-50%,-50%) scale('+k+')';}
 addEventListener('resize',fit);fit();
-function show(i){cur=Math.max(0,Math.min(N-1,i));slides.forEach((s,k)=>{s.classList.toggle('on',k===cur);s.setAttribute('aria-hidden',String(k!==cur));});
+function show(i,quiet){cur=Math.max(0,Math.min(N-1,i));slides.forEach((s,k)=>{s.classList.toggle('on',k===cur);s.setAttribute('aria-hidden',String(k!==cur));});
+ if(!quiet&&!EMB)send({t:'go',i:cur});if(PRES)presUpd();
  $('#pg').textContent=(cur+1)+' / '+N;$('#bar').style.width=((cur+1)/N*100)+'%';$('#pv').disabled=cur===0;$('#nx').disabled=cur===N-1;
  try{history.replaceState(null,'','#'+(cur+1));}catch(e){}}
 const next=()=>show(cur+1),prev=()=>show(cur-1);
@@ -459,7 +640,8 @@ addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=
  else if(k==='ArrowLeft'||k==='Backspace'||k==='PageUp'||k==='ArrowUp'){e.preventDefault();prev();}
  else if(k==='Home')show(0);else if(k==='End')show(N-1);
  else if(k==='f'||k==='F'){const d=document;if(d.fullscreenElement)d.exitFullscreen();else if(d.documentElement.requestFullscreen)d.documentElement.requestFullscreen().catch(()=>{});}
- else if(k==='n'||k==='N')window.open('talk.html?notes','dp-notes','width=520,height=820');});
+ else if((k==='n'||k==='N')&&!PRES)window.open('talk.html?notes','dp-notes','width=520,height=820');
+ else if((k==='p'||k==='P')&&!PRES&&!EMB)window.open('talk.html?presenter#'+(cur+1),'dp-talk-pres','popup,width=1200,height=760');});
 /* 講稿頁：手機直接開（直的小螢幕）或網址加 ?notes */
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 function notes(){document.body.classList.add('notes');let chars=0;
@@ -467,8 +649,36 @@ function notes(){document.body.classList.add('notes');let chars=0;
   const ps=a?$$('p',a).map(p=>p.textContent.trim()):[],me=a?$$('.me',a).map(m=>m.textContent.trim()):[];chars+=ps.join('').length;
   return '<section><h2>第 '+(i+1)+' 頁　'+esc(s.dataset.t||'')+'<small>'+Math.max(5,Math.round(ps.join('').length/4.2))+' 秒</small></h2><div class="scr"><b>畫面上：</b>'+esc(scr.slice(0,8).join('｜'))+'</div>'+ps.map(p=>'<p>'+esc(p)+'</p>').join('')+me.map(m=>'<span class="me">'+esc(m)+'</span>').join('')+'</section>';}).join('');
  const sec=Math.round(chars/4.2);$('#ntotal').textContent=Math.floor(sec/60)+' 分 '+(sec%60)+' 秒';}
-const wantNotes=/[?&]notes\b/.test(location.search)||(!/[?&]slides\b/.test(location.search)&&matchMedia('(max-width:700px) and (orientation:portrait)').matches);
-if(wantNotes)notes();else{const m=/^#(\d+)$/.exec(location.hash);show(m?+m[1]-1:0);}
+/* ---- 演講者視窗 ---- */
+let tAcc=0,tFrom=0;const tOn=()=>tFrom>0,tSec=()=>Math.floor((tAcc+(tFrom?Date.now()-tFrom:0))/1000);
+function presUpd(){const s=slides[cur],a=$('aside',s),ps=a?$$('p',a).map(p=>p.textContent.trim()):[],nx=slides[cur+1];
+ $('#p-pg').textContent='第 '+(cur+1)+' / '+N+' 頁';$('#p-ttl').textContent=s.dataset.t||'';$('#p-nt').textContent=nx?(nx.dataset.t||''):'（最後一頁了）';
+ $('#p-sec').textContent='這一頁大約 '+Math.max(5,Math.round(ps.join('').length/4.2))+' 秒';
+ $('#p-notes').innerHTML=ps.map(p=>'<p>'+esc(p)+'</p>').join('');$('.pr').scrollTop=0;$('#p-prev').disabled=cur===0;$('#p-next').disabled=cur===N-1;}
+function presTick(){const n=tSec(),b=$('#p-timer');b.textContent=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');b.classList.toggle('warn',n>=480&&n<600);b.classList.toggle('over',n>=600);
+ const d=new Date();$('#p-clock').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+ const ok=Date.now()-lastPong<5000,l=$('#p-link');l.textContent=ok?'簡報視窗：已連線 ✓':'簡報視窗：還沒開';l.classList.toggle('ok',ok);send({t:'ping'});}
+function presenter(){document.body.classList.add('presenter');
+ const fs=d=>{let v=+(localStorage.getItem('dp.talk.fs')||25);if(d){v=Math.max(18,Math.min(44,v+d));try{localStorage.setItem('dp.talk.fs',String(v));}catch(e){}}document.documentElement.style.setProperty('--pfs',v+'px');};
+ try{fs(0);}catch(e){}$('#p-sm').onclick=()=>fs(-2);$('#p-lg').onclick=()=>fs(2);
+ $('#p-prev').onclick=prev;$('#p-next').onclick=()=>{if(!tOn()&&!tAcc)tFrom=Date.now();next();};
+ $('#p-timer').onclick=()=>{if(tOn()){tAcc+=Date.now()-tFrom;tFrom=0;}else tFrom=Date.now();presTick();};$('#p-timer').ondblclick=()=>{tAcc=0;tFrom=0;presTick();};
+ addEventListener('keydown',e=>{if(!tOn()&&!tAcc&&(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'||e.key==='Enter'||e.key==='ArrowDown'))tFrom=Date.now();},true);
+ $('#p-open').onclick=()=>{let w=null;try{w=window.open('talk.html?slides&aud=1#'+(cur+1),'dp-talk-aud','popup,width=1280,height=760,left=60,top=40');}catch(e){}
+  if(!w){$('#p-link').textContent='瀏覽器擋住了新視窗：請允許這個網站開新視窗，再按一次';return;}
+  /* 瀏覽器允許的話，直接把簡報視窗放到另一個螢幕（不允許也沒關係，自己拖過去） */
+  try{if('getScreenDetails' in window)window.getScreenDetails().then(sd=>{const o=sd.screens.find(x=>x!==sd.currentScreen);if(o){try{w.moveTo(o.availLeft,o.availTop);w.resizeTo(o.availWidth,o.availHeight);}catch(e){}}}).catch(()=>{});}catch(e){}};
+ $('#p-cur').src='talk.html?slides&embed=1';$('#p-nxt').src='talk.html?slides&embed=1&off=1';
+ setInterval(presTick,1000);presTick();}
+if(ch)ch.onmessage=ev=>{const m=ev.data||{};
+ if(m.t==='go'||(m.t==='at'&&m.to===ME)){if(EMB){const k=m.i+OFF;document.body.classList.toggle('past',k>N-1);show(k,true);}else{show(m.i,true);if(m.t==='at')send({t:'go',i:cur});}}
+ else if(m.t==='hello'&&!EMB)send({t:'at',to:m.id,i:cur});
+ else if(m.t==='ping'&&!EMB&&!PRES)send({t:'pong'});
+ else if(m.t==='pong'&&PRES)lastPong=Date.now();};
+const wantNotes=!PRES&&!EMB&&(/[?&]notes\b/.test(QS)||(!/[?&]slides\b/.test(QS)&&matchMedia('(max-width:700px) and (orientation:portrait)').matches));
+if(wantNotes)notes();else{const m=/^#(\d+)$/.exec(location.hash);if(PRES)presenter();show(m?+m[1]-1:0,true);send({t:'hello',id:ME});
+ /* 從演講者視窗開出來的簡報視窗：按一下就全螢幕 */
+ if(AUD&&document.documentElement.requestFullscreen){const b=document.createElement('button');b.id='fsask';b.type='button';b.textContent='先把這個視窗拖到大螢幕\n再按一下這裡，全螢幕顯示';b.onclick=()=>{b.remove();document.documentElement.requestFullscreen().catch(()=>{});};document.body.appendChild(b);}}
 window.__talk={show,next,prev,get cur(){return cur;},n:N};
 })();
 </script>

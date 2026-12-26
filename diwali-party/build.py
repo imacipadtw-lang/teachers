@@ -35,6 +35,11 @@ talk = rd(os.path.join(here, 'talk.src.html'))
 tk = '/*{{CHARS_JS}}*/'
 assert talk.count(tk) == 1
 talk = talk.replace(tk, rd(os.path.join(lab, 'chars.js')))
+# 第 4 頁「課程架構」：make_architecture.py 產生的白底圖，裁掉圖自己的標題（簡報那一頁上面另外寫），放大一點
+arch = rd(os.path.join(here, 'download', 'architecture.svg'))
+assert 'viewBox="0 0 1920 1080"' in arch and talk.count('<!--ARCH-->') == 1
+arch = arch.replace('viewBox="0 0 1920 1080"', 'viewBox="76 186 1768 872" width="100%" height="100%" preserveAspectRatio="xMidYMid meet"', 1).replace('<rect width="1920" height="1080" fill="#ffffff"/>', '', 1)
+talk = talk.replace('<!--ARCH-->', arch)
 open(os.path.join(here, 'talk.html'), 'w', encoding='utf-8').write(talk)
 print('built talk.html', len(talk), 'bytes')
 
