@@ -207,6 +207,7 @@
 
   function analyse(P, spec) {
     var TH = S.scorer.th, sens = spec.sens || 0;   /* sens：-1 寬鬆、0 標準、1 嚴格 */
+    var sensR = spec.sensRival != null ? spec.sensRival : sens;   /* 「說成別的字」可以另外設鬆緊（錄音站：每個音寬鬆、說成別的食物照標準） */
     var words = spec.words.map(parseWord), W = spec.words, n = words.length, wi;
     var canon = align(P, words); if (!canon) return { ok: false, why: 'short' };
     var per = canon.score / P.T, out = { ok: true, frames: P.T, ms: S.ms, words: [], fit: per };
@@ -241,7 +242,7 @@
       (w.rivals || []).forEach(function (rv) {
         var sc = tryReplace(wi, parseWord(rv)), gain = (sc - baseSc) / (words[wi].length * 6);
         if (dbg) dbg.rival.push([rv.text, +gain.toFixed(3), +(sc / P.T).toFixed(2)]);
-        if (gain > TH.rival + (rv.margin || 0) - sens * 0.3 && (!bestR || sc > bestR.sc)) bestR = { sc: sc, rv: rv };
+        if (gain > TH.rival + (rv.margin || 0) - sensR * 0.3 && (!bestR || sc > bestR.sc)) bestR = { sc: sc, rv: rv };
       });
       if (bestR) {   /* 那個字本身要說得和句子其他字差不多清楚，才說「聽起來像它」 */
         var c3 = cur.slice(); c3[wi] = parseWord(bestR.rv); var al3 = align(P, c3);
