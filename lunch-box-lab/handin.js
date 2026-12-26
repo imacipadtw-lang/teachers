@@ -332,13 +332,17 @@
     w.querySelector('[aria-pressed="true"]') ? w.querySelector('[aria-pressed="true"]').focus() : go.focus();
   }
   /* 浮動按鈕（嵌在上課簡報裡、列印時不出現） */
+  /* 115.12.26 管理者：「這些都不用傳給老師，太複雜」——學生頁面不再出現「交給老師」的按鈕。
+     收成果頁（collect.html）和自動收集的程式都還在，老師要用再把 HANDIN_UI 改回 true。 */
+  const HANDIN_UI = false;
   function fab() {
+    if (!HANDIN_UI) return;
     let inFrame = false; try { inFrame = window.self !== window.top; } catch (e) { inFrame = true; }
     if (inFrame || document.querySelector('.hi-fab')) return;
     css(); const b = document.createElement('button'); b.type = 'button'; b.className = 'hi-fab'; b.textContent = '📤 交給老師';
     b.onclick = open; document.body.appendChild(b); paint(); return b;
   }
-  function button(el) { if (!el) return; el.setAttribute('data-handin', ''); el.addEventListener('click', open); paint(); }
+  function button(el) { if (!el) return; if (!HANDIN_UI) { el.hidden = true; el.style.display = 'none'; return; } el.setAttribute('data-handin', ''); el.addEventListener('click', open); paint(); }
   window.LBLHandin = { gather, report, lblReport, fileHtml, parseFile, open, fab, button, judge, food, nameOf, seatTxt, teamTxt, CSS, VER, sync, soon, endpoint, autoWho, hasWork, CRX };
   /* 自動交出：老師的收成果頁本身不送；其他頁有設定網址就開始 */
   if (!/collect\.html$/.test(location.pathname)) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', auto); else auto(); }

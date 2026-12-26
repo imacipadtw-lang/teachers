@@ -183,6 +183,7 @@ td.iss{min-width:220px}td.iss b{color:#C22B10}td.iss u{color:#A65F00;text-decora
 <dialog id="pick"><h2>你要說哪一樣？</h2><div class="grid" id="grid"></div><div style="text-align:right;margin-top:14px"><button class="btn small" id="pickNo">取消</button></div></dialog>
 
 <script src="../lunch-box-lab/handin.js"></script>
+<script src="../lunch-box-lab/progress.js"></script>
 <script src="../pron/pron.js"></script>
 <script src="../pron/lex-diwali.js"></script>
 <script>
@@ -357,8 +358,9 @@ function render(){
  $('#add').disabled=list.length>=MAX_TURNS||!!busy;$('#add').style.display=list.length>=MAX_TURNS?'none':'';
  $('#add span').textContent=list.length>=MAX_TURNS?'三樣都選好了':'再選一樣食物';
  const p=pubInfo(),done=list.filter(t=>t.blob);
+ try{localStorage.setItem('dp.rec.sum',JSON.stringify({n:done.length,stars:done.reduce((x,t)=>x+(t.stars||0),0),max:Math.max(3,list.length)*3}));}catch(e){}   /* 右下角的學習進度小卡讀這個 */
  $('#playAll').disabled=!done.length||!!busy;
- const sd=$('#send');if(sd)sd.hidden=!(p&&p.ok&&window.LBLHandin);
+ const sd=$('#send');if(sd)sd.hidden=true;   /* 115.12.26：不用傳給老師 */
  if(p&&p.ok)$('#status').innerHTML='<b>完成 ✓</b> '+esc(p.at)+'　一共 '+p.stars+' 顆星（滿分 '+p.max+'）';
  else if(p&&!p.ok)$('#status').textContent='又錄了一次，再按「全部聽一次」。';
  else $('#status').textContent=done.length?'都說完了，按「全部聽一次」，聽聽自己說得怎麼樣。':'';

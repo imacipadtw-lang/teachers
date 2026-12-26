@@ -446,6 +446,17 @@ details.panel>summary{cursor:pointer;font-weight:800;font-size:18px}
 .pm-food.on{border-color:var(--good);background:var(--good-bg)}
 .pm-food .tag{position:absolute;top:5px;left:5px;font:800 10px/1.5 var(--body);letter-spacing:.06em;background:var(--egg);color:#24190A;border-radius:999px;padding:0 6px}
 .pm-grid.need-india .pm-food.pm-india:not(.on){border-color:var(--egg);animation:pmcall 1s ease-in-out infinite}
+.sr-eggs{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:1px;min-height:clamp(22px,calc(var(--fh,720px)*.05),40px)}
+.sr-eggs i{display:block;width:clamp(22px,calc(var(--fh,720px)*.05),40px);aspect-ratio:1}.sr-eggs svg{width:100%;height:100%;display:block}
+.sr-eggs small{font:800 13px var(--display);align-self:center}
+.sr-eggs i.new{animation:srHatch .9s cubic-bezier(.2,1.6,.4,1)}
+@keyframes srHatch{0%{transform:translateY(60%) scale(.1) rotate(-25deg)}55%{transform:translateY(-22%) scale(1.35) rotate(10deg)}100%{transform:none}}
+.sr-seat b.snum{font-size:clamp(16px,calc(var(--fh,720px)*.032),26px)!important}
+.sr-seat .sr-who .muted{font:800 clamp(16px,calc(var(--fh,720px)*.034),28px)/1.2 var(--display)!important;color:var(--ink,#24190A)!important}
+.hatchfx{position:absolute;left:50%;top:46%;width:min(46%,52vh);aspect-ratio:1;transform:translate(-50%,-50%);z-index:8;pointer-events:none;animation:hatchBig 1.6s cubic-bezier(.2,1.4,.4,1) forwards;filter:drop-shadow(0 0 18px #fff) drop-shadow(0 0 40px #FFD23F)}
+.hatchfx svg{width:100%;height:100%}
+@keyframes hatchBig{0%{transform:translate(-50%,-10%) scale(.1) rotate(-30deg);opacity:0}25%{transform:translate(-50%,-50%) scale(1.15) rotate(8deg);opacity:1}40%{transform:translate(-50%,-50%) scale(1) rotate(-6deg)}55%{transform:translate(-50%,-56%) scale(1.05) rotate(5deg)}75%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(60%,-120%) scale(.15);opacity:0}}
+@media (prefers-reduced-motion:reduce){.sr-eggs i.new,.hatchfx{animation:none}}
 .sp-clear{font-weight:900;color:#0F6B3A!important;font-size:1.15em}
 .pm-food.pm-dim{opacity:.34;filter:grayscale(.7);cursor:not-allowed}
 .pslot.india{border:4px dashed #e8862a;background:#fff3dc}
@@ -517,7 +528,7 @@ try{var a=+sessionStorage.getItem('lbl.arrive');sessionStorage.removeItem('lbl.a
   <a class="brand" href="#home"><span class="medal"><span class="coin" aria-hidden="true"><i class="cn-e"></i><i class="cn-e"></i><i class="cn-e"></i><i class="cn-e"></i><i class="cn-f"></i><i class="cn-b"></i></span><span class="medal-tag"><span class="mt-go">回到首頁</span><span class="mt-here">土城國小</span></span></span><span class="brand-t">Lunch Box Lab</span></a>
   <nav class="nav" id="nav">
     <a href="#home">首頁</a><a href="book.html">繪本</a><a href="#spin">Spin</a><a href="#party">Party Menu</a><a href="#speed">Speed</a>
-    <a href="#catch">Catch</a><a href="#pack">Pack</a><a href="#card">結果卡</a><a href="#impostor">Impostor</a><a href="#teacher">教師工具</a><a href="#words">單字設定</a><a href="#guide">使用說明</a>
+    <a href="#catch">Catch</a><a href="#pack">Pack</a><a href="#build">Build It</a><a href="#card">結果卡</a><a href="#impostor">Impostor</a><a href="#teacher">教師工具</a><a href="#words">單字設定</a><a href="#guide">使用說明</a>
   </nav>
   <a class="mini" id="mini" href="#teacher" hidden></a>
   <button class="handin" id="handin" type="button" title="把這台的成果交給老師">📤 交給老師</button>
@@ -1198,13 +1209,17 @@ Object.assign(window.LBL_CLIPS,{"Rice.": "data:audio/mpeg;base64,SUQzBAAAAAAAI1R
     w.querySelector('[aria-pressed="true"]') ? w.querySelector('[aria-pressed="true"]').focus() : go.focus();
   }
   /* 浮動按鈕（嵌在上課簡報裡、列印時不出現） */
+  /* 115.12.26 管理者：「這些都不用傳給老師，太複雜」——學生頁面不再出現「交給老師」的按鈕。
+     收成果頁（collect.html）和自動收集的程式都還在，老師要用再把 HANDIN_UI 改回 true。 */
+  const HANDIN_UI = false;
   function fab() {
+    if (!HANDIN_UI) return;
     let inFrame = false; try { inFrame = window.self !== window.top; } catch (e) { inFrame = true; }
     if (inFrame || document.querySelector('.hi-fab')) return;
     css(); const b = document.createElement('button'); b.type = 'button'; b.className = 'hi-fab'; b.textContent = '📤 交給老師';
     b.onclick = open; document.body.appendChild(b); paint(); return b;
   }
-  function button(el) { if (!el) return; el.setAttribute('data-handin', ''); el.addEventListener('click', open); paint(); }
+  function button(el) { if (!el) return; if (!HANDIN_UI) { el.hidden = true; el.style.display = 'none'; return; } el.setAttribute('data-handin', ''); el.addEventListener('click', open); paint(); }
   window.LBLHandin = { gather, report, lblReport, fileHtml, parseFile, open, fab, button, judge, food, nameOf, seatTxt, teamTxt, CSS, VER, sync, soon, endpoint, autoWho, hasWork, CRX };
   /* 自動交出：老師的收成果頁本身不送；其他頁有設定網址就開始 */
   if (!/collect\.html$/.test(location.pathname)) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', auto); else auto(); }
@@ -1213,6 +1228,7 @@ Object.assign(window.LBL_CLIPS,{"Rice.": "data:audio/mpeg;base64,SUQzBAAAAAAAI1R
   }
 })();
 </script>
+<script src="progress.js"></script>
 <style>/* home */
 /* Lunch Box Lab home — "the party table"  (2026-12-13)
    One loud thing: the stage at the top (a festival courtyard at dusk, the six stations round a turning table).
@@ -2669,6 +2685,8 @@ body.fit .pk-side .btn{min-height:44px}
       } else if (mode === 'settle') {
         const to = nearest(), d = to - ang; ang += d * Math.min(1, dt * 11); vel = 0;
         if (Math.abs(d) < 0.12) { ang = to; mode = 'rest'; }
+      } else if (mode === 'rest' && autoTurn()) {
+        ang += AUTO_V * dt;                               /* 115.12.26 管理者：「裝便當時盤子要轉」——沒人碰的時候，盤子自己慢慢轉 */
       }
       const st = Math.round(ang / step); if (st !== lastStep) { lastStep = st; if (o.tick && mode !== 'rest' && mode !== 'attract') o.tick(); }
       const want = mode === 'rest' ? 0 : clamp(-(ang - before) / dt / 30, -16, 16); lean += (want - lean) * 0.25; if (Math.abs(lean) < 0.05) lean = 0;
@@ -2677,8 +2695,11 @@ body.fit .pk-side .btn{min-height:44px}
       if (mode === 'rest' && motion() && (hopT += dt) > 2.8) { hopT = 0; const live = btns.filter(b => !b.disabled && !b.classList.contains('gone')); const b = live[(Math.random() * live.length) | 0];
         if (b) { b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop'); } }
       boxFrame(dt);
-      if (mode !== 'rest' || lean || boxBusy()) raf = requestAnimationFrame(frame);
+      if (mode !== 'rest' || lean || boxBusy() || autoTurn()) raf = requestAnimationFrame(frame);
     }
+    /* 盤子自己轉：自動測試（webdriver）底下不轉，要測就設 window.LBL_AUTOSPIN=true，和首頁的派對桌一樣；系統關掉動畫時也不轉 */
+    const AUTO_V = 14;
+    const autoTurn = () => motion() && !dragging && (window.LBL_AUTOSPIN === true || (window.LBL_AUTOSPIN !== false && !navigator.webdriver)) && !document.hidden;
     function kick() { if (!raf) { lastT = performance.now(); raf = requestAnimationFrame(frame); } }
     function turnBy(deg, ms, done) { if (!motion()) { ang += deg; ang = nearest(); layout(); if (done) done(); return; } anim = { from: ang, to: ang + deg, t0: performance.now(), ms, done }; mode = 'anim'; kick(); }
     function toFront(i, ms, done) { let d = ((-i * step - ang) % 360 + 540) % 360 - 180; turnBy(d, ms == null ? 420 : ms, done); }
@@ -3512,6 +3533,8 @@ function home(){
     <a class="cell" href="${BOOK_URL}"><span class="pic">${tile('box','📖')}</span><div class="s-t"><h2>立體繪本</h2><p>I Want Some, Too!：聽、一起唸、找一找。</p></div></a>
     <a class="cell" href="#catch"><span class="pic">${tile('fish','🎧')}</span><div class="s-t"><h2>Catch</h2><p>只聽不看字，點對的食物。</p></div></a>
     <a class="cell" href="#pack"><span class="pic">${tile('box','🍱')}</span><div class="s-t"><h2>Pack the Box</h2><p>聽整句，把食物裝進便當。</p></div></a>
+    <a class="cell" href="#build"><span class="pic">${tile('hamburger','🧱')}</span><div class="s-t"><h2>Build It</h2><p>點字卡，把句子排回來。</p></div></a>
+    <a class="cell" href="#impostor"><span class="pic">${tile('egg','🕵️')}</span><div class="s-t"><h2>Impostor</h2><p>三關：字、句型順序、綜合。</p></div></a>
     <a class="cell" href="#card"><span class="pic">${tile('apple','🪪')}</span><div class="s-t"><h2>結果卡</h2><p>分數、印章、自評、下一步。</p></div></a>
   </div>
   <h2 class="sec">老師的工具</h2>
@@ -3894,12 +3917,20 @@ function speed(){
   /* the festival night stage (speed3d.js): it only draws and moves things */
   const ST=window.LBLSpeed?window.LBLSpeed.stage($('.speedstage'),{motion:()=>!reduce&&animOn(),later,win:()=>sfx.win()}):null;
   let srPrev=null;
+  /* 115.12.26 管理者：「每抓到一個，就一個雞蛋冒出可愛的頭的一個寶貝在他的名字旁邊」「看誰先蒐集到最多」——寶寶是這裡自己畫的六種，不是別人的角色 */
+  const BABY=[['#FFD84D','#F2A900','tuft'],['#FFB7D1','#F06A9B','bunny'],['#D49A6A','#9A5F33','bear'],['#FFFFFF','#B9B2C6','cat'],['#9BE36B','#4E9E2E','frog'],['#7EDDD0','#2C9C8E','dino']];
+  const baby=i=>{const [c,d,k]=BABY[((i%6)+6)%6];const ears=k==='bunny'?`<ellipse cx="24" cy="9" rx="5" ry="12" fill="${c}" stroke="${d}" stroke-width="2"/><ellipse cx="40" cy="9" rx="5" ry="12" fill="${c}" stroke="${d}" stroke-width="2"/>`:k==='bear'?`<circle cx="19" cy="14" r="6.5" fill="${c}" stroke="${d}" stroke-width="2"/><circle cx="45" cy="14" r="6.5" fill="${c}" stroke="${d}" stroke-width="2"/>`:k==='cat'?`<path d="M17 20 L19 6 L29 14Z M47 20 L45 6 L35 14Z" fill="${c}" stroke="${d}" stroke-width="2" stroke-linejoin="round"/>`:k==='frog'?`<circle cx="23" cy="12" r="6.5" fill="${c}" stroke="${d}" stroke-width="2"/><circle cx="41" cy="12" r="6.5" fill="${c}" stroke="${d}" stroke-width="2"/>`:k==='dino'?`<path d="M22 12 L26 3 L30 11 L32 2 L34 11 L38 3 L42 12Z" fill="${d}"/>`:`<path d="M32 10 q-5 -9 -1 -9 q1 4 1 4 q0 -4 4 -5 q2 4 -4 10Z" fill="${d}"/>`;
+    return `<svg viewBox="0 0 64 64" focusable="false" aria-hidden="true">${ears}<circle cx="32" cy="28" r="17" fill="${c}" stroke="${d}" stroke-width="2.5"/><ellipse cx="25" cy="19" rx="6" ry="3.5" fill="#fff" opacity=".55"/><circle cx="25.5" cy="29" r="3.3" fill="#2A1746"/><circle cx="38.5" cy="29" r="3.3" fill="#2A1746"/><circle cx="26.6" cy="27.8" r="1.1" fill="#fff"/><circle cx="39.6" cy="27.8" r="1.1" fill="#fff"/><ellipse cx="20.5" cy="34.5" rx="3.4" ry="2" fill="#FF8FB0" opacity=".7"/><ellipse cx="43.5" cy="34.5" rx="3.4" ry="2" fill="#FF8FB0" opacity=".7"/>${k==='tuft'?'<path d="M29 34 L35 34 L32 38Z" fill="#F08A00"/>':'<path d="M28.5 35 q3.5 4 7 0" fill="none" stroke="#2A1746" stroke-width="2" stroke-linecap="round"/>'}<path d="M7 40 L14 33 L21 41 L28 33 L36 41 L43 33 L50 41 L57 37 Q60 63 32 63 Q4 63 7 40Z" fill="#FFF6DD" stroke="#9A7A3E" stroke-width="2.5" stroke-linejoin="round"/><path d="M12 50 q6 6 14 7" fill="none" stroke="#E9D7A6" stroke-width="3" stroke-linecap="round"/></svg>`;};
+  let justHatched=0;
+  const hatchFx=(seat,i)=>{if(reduce)return;const st=$('.speedstage');if(!st)return;const d=document.createElement('div');d.className='hatchfx';d.setAttribute('aria-hidden','true');d.innerHTML=baby(i);st.appendChild(d);later(()=>d.remove(),1700);};
   const srPop=(el,d)=>{if(!el||reduce)return;el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');if(d>0){const p=document.createElement('i');p.className='srplus';p.textContent='+'+d;p.setAttribute('aria-hidden','true');(el.closest('.sr-seat,.tm')||el.parentNode).appendChild(p);later(()=>p.remove(),1300);}};
   const board=()=>{const tm=$('#sr-teams');
     const all=(S.groups[0]||0)+(S.groups[1]||0);
     if(tm)tm.innerHTML=`<span class="tm tm0"><small><em>全班</em> 說對的次數</small><b class="tnum" data-k="g0">${all}</b></span>`;
-    $('#sr-board').innerHTML=[1,2,3,4,5,6].map(n=>{const x=S.speed[n]||{ok:0,t:0};const off=S.absent.includes(n);const nm=nameOf(n);
-    return `<div class="sr-seat ${off?'off':''} ${cur&&cur.seat===n&&!cur.done?'now':''}"><span class="sr-who"><span class="muted">${n} 號${off?'（缺席）':''}</span>${nm?`<span class="sr-name">${esc(nm)}</span>`:''}</span><b class="snum"><span data-k="s${n}">✓ ${x.ok}</span><small> / ${x.t}</small></b></div>`;}).join('');
+    const top=Math.max(0,...[1,2,3,4,5,6].map(n=>(S.speed[n]||{}).ok||0));
+    $('#sr-board').innerHTML=[1,2,3,4,5,6].map(n=>{const x=S.speed[n]||{ok:0,t:0};const off=S.absent.includes(n);const nm=nameOf(n);const k=Math.min(x.ok,8);
+    const eggs=Array.from({length:k},(_,i)=>`<i class="${i===x.ok-1&&justHatched===n?'new':''}">${baby(n*2+i)}</i>`).join('')+(x.ok>8?`<small>+${x.ok-8}</small>`:'');
+    return `<div class="sr-seat ${off?'off':''} ${cur&&cur.seat===n&&!cur.done?'now':''}"><span class="sr-who"><span class="muted">${top&&x.ok===top?'👑 ':''}${n} 號${off?'（缺席）':''}</span>${nm?`<span class="sr-name">${esc(nm)}</span>`:''}</span><span class="sr-eggs" aria-label="蒐集到 ${x.ok} 個寶寶">${eggs}</span><b class="snum"><span data-k="s${n}">✓ ${x.ok}</span><small> / ${x.t}</small></b></div>`;}).join('');justHatched=0;
     const now={g0:all};[1,2,3,4,5,6].forEach(n=>{now['s'+n]=(S.speed[n]||{}).ok||0;});
     if(srPrev)Object.keys(now).forEach(k=>{const d=now[k]-(srPrev[k]||0);if(d)srPop(document.querySelector(`[data-k="${k}"]`),d);});
     srPrev=now;
@@ -3950,7 +3981,7 @@ function speed(){
   const mark=ok=>{
     if(!cur||cur.done)return;cur.done=true;run++;const c=cur;
     const x=S.speed[c.seat]||(S.speed[c.seat]={ok:0,t:0});x.t++;if(ok)x.ok++;
-    if(ok){const g=c.seat%2?0:1;S.groups[g]=(S.groups[g]||0)+1;sfx.good();setFace($('#sr-pic'),c.w,'open');later(praise,250);later(()=>{if(cur===c)say(c.sentence);},1100);}
+    if(ok){const g=c.seat%2?0:1;S.groups[g]=(S.groups[g]||0)+1;justHatched=c.seat;hatchFx(c.seat,c.seat*2+x.ok-1);sfx.good();setFace($('#sr-pic'),c.w,'open');later(praise,250);later(()=>{if(cur===c)say(c.sentence);},1100);}
     else{sfx.bad();setFace($('#sr-pic'),c.w,'flat');later(()=>{if(cur===c)say(c.sentence,{slow:true});},450);}
     reveal();save();setBtns(false);board();
     if(ST)ST.mark(ok,c.seat,x.t===1&&[1,2,3,4,5,6].filter(n=>!S.absent.includes(n)).every(n=>(S.speed[n]||{}).t>0));
@@ -4039,10 +4070,12 @@ function makeBuild(){
 function build(){
   const ROUNDS=6;let r=0,ok=0,item=null,picked=[],done=false;
   if(!words().length){app.innerHTML=`<div class="view">${head('Build It 組句子','')}<p class="note">請先到 <a href="#words">單字設定</a> 加字。</p></div>`;return;}
-  const round=()=>{clearView();stopVoice();if(r>=ROUNDS)return end();r++;item=makeBuild();picked=[];done=false;if(r===1)say('Build the sentence!');render();};
+  /* 115.12.26 管理者：「不要出現可數不可數概念，只要重新組裝句子」——字卡就是 I／want／some／食物 四張，打亂了排回來，沒有陷阱卡 */
+  const mkB=()=>{const w=pick(words()),ans=['I','want','some',form(w)],tiles=ans.map((t,id)=>({t,id}));let order;do{order=shuffle(tiles.map(x=>x.id));}while(order.join()==='0,1,2,3');return {w,zh:`我想要一些${w.zh}。`,ans,tiles,order};};
+  const round=()=>{clearView();stopVoice();if(r>=ROUNDS)return end();r++;item=mkB();picked=[];done=false;if(r===1)say('Build the sentence!');render();};
   const render=()=>{
-    const left=item.tiles.filter(x=>!picked.includes(x.id));
-    app.innerHTML=`<div class="view buildv">${head('Build It 組句子','看圖和中文，點字卡排出英文句子。有些字卡是陷阱，不一定全部用到。')}
+    const left=item.order.filter(id=>!picked.includes(id)).map(id=>item.tiles[id]);
+    app.innerHTML=`<div class="view buildv">${head('Build It 組句子','看圖和中文，點字卡，把句子排回來：I want some ___.')}
     <div class="hud"><span>第 ${r}/${ROUNDS} 句</span><span>答對 <b>${ok}</b></span></div>
     <div class="qpic">${pic(item.w,'q')}</div><p class="prompt">${esc(item.zh)}</p>
     <div class="slot" id="b-slot">${picked.length?picked.map(id=>`<button class="tok" data-out="${id}">${esc(item.tiles[id].t)}</button>`).join('')+'<span class="dot">.</span>':'<span class="hint">點下面的字卡放到這裡</span>'}</div>
@@ -4050,7 +4083,7 @@ function build(){
     <div class="row center b-ctl"><button class="btn ghost" id="b-clear">清除</button><button class="btn primary" id="b-check" ${picked.length?'':'disabled'}>檢查</button></div>
     <div class="explain" id="b-fb" hidden></div></div>`;
     if(done)return;
-    $$('[data-in]').forEach(b=>b.onclick=()=>{picked.push(+b.dataset.in);sfx.tick();render();});
+    $$('[data-in]').forEach(b=>b.onclick=()=>{picked.push(+b.dataset.in);sfx.tick();render();if(picked.length===item.tiles.length)check();});
     $$('[data-out]').forEach(b=>b.onclick=()=>{picked=picked.filter(id=>id!==+b.dataset.out);render();});
     $('#b-clear').onclick=()=>{picked=[];render();};
     $('#b-check').onclick=check;
@@ -4058,8 +4091,8 @@ function build(){
   const check=()=>{
     done=true;const mine=picked.map(id=>item.tiles[id].t).join(' ');const goal=item.ans.join(' ');const right=mine===goal;if(right)ok++;right?sfx.good():sfx.bad();setFace($('.qpic'),item.w,right?'open':'flat');
     $$('.tok').forEach(b=>b.disabled=true);$('#b-check').disabled=true;$('#b-clear').disabled=true;
-    const fb=$('#b-fb');fb.hidden=false;later(()=>countSfx(item.w),right?500:650);
-    fb.innerHTML=`<p class="feedback ${right?'good':'bad'}">${right?'✅ 完全正確！':'❌ 差一點'}</p>${countFx(item.w)}<p class="say">${esc(goal)}.</p>
+    const fb=$('#b-fb');fb.hidden=false;
+    fb.innerHTML=`<p class="feedback ${right?'good':'bad'}">${right?'✅ 完全正確！':'❌ 差一點，正確的順序是：'}</p><p class="say">${esc(goal)}.</p>
       <div class="row center"><button class="btn" id="b-say">🔊 聽一次</button>${slowBtn('b-slow')}<button class="btn primary" id="b-next">${r>=ROUNDS?'看結果':'下一句 →'}</button></div>`;
     $('#b-say').onclick=()=>say(goal);$('#b-slow').onclick=()=>say(goal,{slow:true});$('#b-next').onclick=round;later(()=>say(goal),450);
   };
@@ -4196,7 +4229,7 @@ function paintTimer(){
 function teacher(){
   const total=()=>S.phases.reduce((a,p)=>a+(+p.min||0),0);
   app.innerHTML=`<div class="view">${head('教師工具','一節課 40 分鐘分段計時（每段時間可改）、隨機抽座號。')}
-   <p class="panel" style="margin:0 0 12px"><b>收全班的成果：</b>學生在 iPad 按「📤 交給老師」傳檔案過來，再到 <a href="../diwali-party/collect.html">收成果（形成性評量）</a> 加入檔案；這台電腦的 Speed Round 紀錄會自動算進去。</p>
+   <p class="panel" style="margin:0 0 12px"><b>看每個人的成果：</b>錄音站的星星和 AI 的提醒都在學生自己的平板上（錄音站網址後面加 #teacher 可以看整理好的表）。</p>
   <div class="tgrid">
     <section class="panel timer" aria-label="分段計時">
       <p class="phase-name" id="t-name"></p><div class="clock" id="t-clock" role="timer"></div><p class="center muted" id="t-note"></p>
@@ -4491,7 +4524,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__lblInstal
 addEventListener('hashchange',route);
 if(T.running){syncTimer();if(T.running)startTicking();}
 $('#qrchip').onclick=qrBox;
-{const hb=$('#handin');if(hb){let inF=false;try{inF=window.self!==window.top;}catch(e){inF=true;}if(inF||!window.LBLHandin)hb.hidden=true;else window.LBLHandin.button(hb);}}
+{const hb=$('#handin');if(hb){let inF=false;try{inF=window.self!==window.top;}catch(e){inF=true;}hb.hidden=true;hb.style.display='none';   /* 115.12.26：不用傳給老師 */}}
 route();
 /* the opening film (welcome.mp4), then the cut into the home page: only when the home page is opened fresh, in its own
    window, from the site or a local server.  Coming from the entry page's film, only the second half of the cut. */

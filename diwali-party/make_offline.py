@@ -16,7 +16,7 @@ here = os.path.dirname(os.path.abspath(__file__))
 PAGES = ['index.html', 'class.html', 'kids.html', 'record.html', 'talk.html', 'script.html', 'plan.html', 'padlet.html', 'collect.html', 'links.html', 'worksheet.html']
 ONE = ['seatnames.js', 'roles3d.js', 'download/architecture.svg', 'download/architecture.pdf', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'welcome.mp4', 'welcome.jpg']
 DIRS = {'voice': ('.mp3',), 'talk-assets': ('.jpg', '.png', '.webp'), 'vendor': ('.js',)}
-PRON = ['../lunch-box-lab/handin.js', '../pron/pron.js', '../pron/lex-diwali.js', '../pron/ort.wasm.min.js']
+PRON = ['../lunch-box-lab/handin.js', '../lunch-box-lab/progress.js', '../lunch-box-lab/chars.js', '../pron/pron.js', '../pron/lex-diwali.js', '../pron/ort.wasm.min.js']
 
 files = [f for f in PAGES + ONE if os.path.isfile(os.path.join(here, f))]
 missing = [f for f in PAGES + ONE if f not in files]

@@ -145,6 +145,8 @@
       } else if (mode === 'settle') {
         const to = nearest(), d = to - ang; ang += d * Math.min(1, dt * 11); vel = 0;
         if (Math.abs(d) < 0.12) { ang = to; mode = 'rest'; }
+      } else if (mode === 'rest' && autoTurn()) {
+        ang += AUTO_V * dt;                               /* 115.12.26 管理者：「裝便當時盤子要轉」——沒人碰的時候，盤子自己慢慢轉 */
       }
       const st = Math.round(ang / step); if (st !== lastStep) { lastStep = st; if (o.tick && mode !== 'rest' && mode !== 'attract') o.tick(); }
       const want = mode === 'rest' ? 0 : clamp(-(ang - before) / dt / 30, -16, 16); lean += (want - lean) * 0.25; if (Math.abs(lean) < 0.05) lean = 0;
@@ -153,8 +155,11 @@
       if (mode === 'rest' && motion() && (hopT += dt) > 2.8) { hopT = 0; const live = btns.filter(b => !b.disabled && !b.classList.contains('gone')); const b = live[(Math.random() * live.length) | 0];
         if (b) { b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop'); } }
       boxFrame(dt);
-      if (mode !== 'rest' || lean || boxBusy()) raf = requestAnimationFrame(frame);
+      if (mode !== 'rest' || lean || boxBusy() || autoTurn()) raf = requestAnimationFrame(frame);
     }
+    /* 盤子自己轉：自動測試（webdriver）底下不轉，要測就設 window.LBL_AUTOSPIN=true，和首頁的派對桌一樣；系統關掉動畫時也不轉 */
+    const AUTO_V = 14;
+    const autoTurn = () => motion() && !dragging && (window.LBL_AUTOSPIN === true || (window.LBL_AUTOSPIN !== false && !navigator.webdriver)) && !document.hidden;
     function kick() { if (!raf) { lastT = performance.now(); raf = requestAnimationFrame(frame); } }
     function turnBy(deg, ms, done) { if (!motion()) { ang += deg; ang = nearest(); layout(); if (done) done(); return; } anim = { from: ang, to: ang + deg, t0: performance.now(), ms, done }; mode = 'anim'; kick(); }
     function toFront(i, ms, done) { let d = ((-i * step - ang) % 360 + 540) % 360 - 180; turnBy(d, ms == null ? 420 : ms, done); }
