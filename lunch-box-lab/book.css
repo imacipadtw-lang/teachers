@@ -12,6 +12,15 @@ body{background:var(--night);color:var(--paper);font:700 17px/1.4 var(--z);-webk
 .b:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
 .b.gold,.b[aria-pressed=true]{background:var(--gold)}
 .b.ico{width:44px;padding:0;font-size:22px}
+/* 左上角：校徽（著作權）＋下面的 HOME（115.12.26 管理者：每一頁校徽下面都要有可愛的 HOME） */
+.bk-home{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:#fff;flex:none}
+.bk-home img{width:44px;height:auto;display:block;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}
+.bk-home span{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.bk-home small{font:900 11px/1 system-ui,sans-serif;color:#fff;text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.6);white-space:nowrap}
+.bk-home b{display:inline-flex;align-items:center;gap:3px;height:27px;padding:0 9px 0 7px;border-radius:999px;border:3px solid #24190A;background:linear-gradient(180deg,#FFF3B0,#FFC531);color:#24190A;box-shadow:0 3px 0 #24190A;font:800 13px/1 var(--f);letter-spacing:.03em;white-space:nowrap}
+.bk-home b i{font-style:normal;font-size:1.15em}
+.bk-home:active b{transform:translateY(3px);box-shadow:0 0 0 #24190A}
+.bk-home:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:12px}
 .b.big{font-size:28px;min-height:68px;padding:0 40px}
 :focus-visible{outline:4px solid #fff;outline-offset:2px}
 /* 上 */

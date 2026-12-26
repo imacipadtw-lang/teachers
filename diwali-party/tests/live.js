@@ -63,6 +63,8 @@ const NAMES = { 1: '王小明', 2: '陳小華', 3: '林小美', 4: '張小安', 
   ok(/讀到第 8 頁/.test(await adm.textContent('.dpv')), '學生往下做，管理員畫面要跟著變');
   await adm.click('.dpv-card [data-rs="5"]'); await adm.click('.dpv-card [data-rs="5"]');
   await kid.waitForFunction(() => !localStorage.getItem('dp.me') && !localStorage.getItem('dp.book.v1'), null, { timeout: 15000 }).catch(() => { });
+  /* 那台 iPad 清掉以後會自己重新載入：等它載入完再看（不然剛好撞上換頁） */
+  await kid.waitForTimeout(900); await kid.waitForLoadState('load').catch(() => { });
   ok(await kid.evaluate(() => !localStorage.getItem('dp.me') && !localStorage.getItem('dp.book.v1') && !localStorage.getItem('dp.rec.sum')), '管理員按 5 號歸零，那台 iPad 要自己清掉');
   await kid.waitForSelector('.dpp-seats', { timeout: 8000 }).catch(() => { }); ok(await kid.$('.dpp-seats'), '歸零後那台回到「我是幾號？」');
   await kid.click('.dpp-seats [data-n="5"]'); await kid.waitForTimeout(7000);

@@ -217,6 +217,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ext{position:absolute;right:104px;top:520px;width:380px;font:800 46px/1 var(--f);color:var(--ol);background:#fff;border:6px solid var(--ol);border-radius:999px;padding:22px 10px 14px;box-shadow:0 10px 0 var(--ol)}
 a.ext{display:block;text-align:center;text-decoration:none}
 .ext.unset{font:900 26px/1.3 var(--z);background:#FFE0EF}
+.ext.boostb{top:150px;right:96px;width:auto;padding:20px 34px 12px;font:900 40px/1.1 var(--z);background:#FFE27A;text-align:center}.ext.boostb small{display:block;font:700 24px/1.3 var(--z);color:#5B3A00;margin-top:4px}
 .srcline{position:absolute;left:100px;top:286px;margin:0;font:800 34px/1 var(--f);color:var(--mut)}
 .srcline b{color:#fff}
 .srcline .zh{font-size:26px;margin-left:12px}
@@ -413,7 +414,7 @@ a.ext{display:block;text-align:center;text-decoration:none}
  </section>
 
  <!-- 5 the music video: sing and tap (28:00-31:00) -->
- <section class="slide" data-st="3" data-at="480" data-page="song.html" data-labname="3 聽歌按答案" data-labsec="150" data-host="wave" data-say="Sing with me!" data-note="教師導學・點撥釐清｜先教 Wordwall 最多人錯的字，再放音樂影片 Boxy The Lost Lunch Box，大螢幕用歌唱模式（動作提示＋跟唱歌詞），全班跟著唱、跟著做動作；每個人在自己的 iPad 按聽到的字，按下去馬上知道對不對，老師當場看到誰還聽不出來（歌曲幫助記住外語句子：Ludke, Ferreira &amp; Overy, 2014；形成性評量：Black &amp; Wiliam, 1998）">
+ <section class="slide" data-st="3" data-at="480" data-page="song.html" data-labname="3 聽歌按答案" data-labsec="150" data-host="wave" data-say="Sing with me!" data-note="教師導學・點撥釐清｜先看 Wordwall 結果頁，按「🎯 錯最多的字」，點出錯最多的三個字（或把結果貼上），全班在大螢幕聽聲音戳氣球再練一次（約半分鐘），再放音樂影片 Boxy The Lost Lunch Box，大螢幕用歌唱模式（動作提示＋跟唱歌詞），全班跟著唱、跟著做動作；每個人在自己的 iPad 按聽到的字，按下去馬上知道對不對，老師當場看到誰還聽不出來（歌曲幫助記住外語句子：Ludke, Ferreira &amp; Overy, 2014；形成性評量：Black &amp; Wiliam, 1998）">
   <div class="tag zhfirst">教師導學 <b>SING &amp; TAP</b></div>
   <h2 class="ttl">Sing <span class="em">&amp;</span> Tap!</h2>
   <ol class="how" style="top:296px;gap:12px">
@@ -422,6 +423,7 @@ a.ext{display:block;text-align:center;text-decoration:none}
    <li class="rv" data-s="1"><i>3</i>聽到什麼字，就按什麼字 <span class="zh">綠色＝對了</span></li>
    <li class="rv tip" data-s="1"><i>★</i>看大螢幕：跟著做動作、大聲唱</li>
   </ol>
+  <button class="ext boostb" data-demo="boost.html" data-demoname="再練一次">🎯 錯最多的字<small>先再練一次</small></button>
   <button class="cta rv" data-s="2" data-open style="top:796px;font-size:66px;padding:22px 56px 12px">▶ 放影片！</button>
  </section>
 
@@ -811,9 +813,9 @@ const help=$('#help');$('#b-help').onclick=e=>{e.stopPropagation();help.hidden=f
 /* iPad 掃描用的 QR code（學生入口 kids.html，帶這台電腦存的 Wordwall 連結和座號姓名；姓名只在這條連結裡，不會上傳） */
 const kq=$('#kq'),kqbig=$('#kqbig');
 (function(){
- const WW='https://wordwall.net/play/125078/397/409?wwmethod=link';
+ const WW='https://wordwall.net/play/125078/397/255?wwmethod=link';
  function link(){let u=/\.github\.io$/.test(location.hostname)?new URL('kids.html',location.href).href.split('#')[0]:'https://imacipadtw-lang.github.io/teachers/diwali-party/kids.html';const h=[];
-  try{const o=JSON.parse(localStorage.getItem('dp.links')||'{}')||{},w=o.wordwall||o.w||'';if(/^https:\/\/([a-z0-9-]+\.)*wordwall\.net\//i.test(w)&&w!==WW)h.push('w='+encodeURIComponent(w));if(/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(o.c||''))h.push('c='+encodeURIComponent(o.c));}catch(e){}
+  try{const o=JSON.parse(localStorage.getItem('dp.links')||'{}')||{},w=o.wordwall||o.w||'';if(/^https:\/\/([a-z0-9-]+\.)*wordwall\.net\//i.test(w)&&w!==WW&&!/wordwall\.net\/play\/125078\/397\/409/.test(w))h.push('w='+encodeURIComponent(w));if(/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(o.c||''))h.push('c='+encodeURIComponent(o.c));}catch(e){}
   try{const o=JSON.parse(localStorage.getItem('lunchboxlab.names.v1')||'{}')||{},a=[1,2,3,4,5,6].map(n=>String(o[n]||'').replace(/[<>&"'`\\\s,]/g,'').slice(0,6));
    if(a.some(Boolean)){const by=new TextEncoder().encode(a.join(','));let bin='';by.forEach(b=>bin+=String.fromCharCode(b));h.push('n='+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''));}}catch(e){}
   return u+(h.length?'#'+h.join('&'):'');}

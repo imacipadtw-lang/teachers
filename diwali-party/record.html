@@ -156,7 +156,7 @@ td.iss{min-width:220px}td.iss b{color:#C22B10}td.iss u{color:#A65F00;text-decora
 </style></head><body>
 <main id="kid">
  <div class="top">
-  <div><a class="back" href="kids.html">‹ 學生入口</a><h1>Party Menu 錄音站 🎤</h1></div>
+  <div><h1>Party Menu 錄音站 🎤</h1></div>
   <div class="team" role="group" aria-label="我們是哪一組" hidden><button id="tA" aria-pressed="false">A 組</button><button id="tB" aria-pressed="false">B 組</button></div>
  </div>
  <p class="hint" id="hint">按 <b>🎤</b> 說一句 → 按 <b>■ 停止</b> → 看 AI 給的星星。</p>
@@ -534,4 +534,6 @@ window.__rec={score,scoreOne,stars,feedback,FOODS,paScore,paIssues,paFeedback,pa
 (function(){try{var h=location.hostname;if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol)||!(/\.github\.io$/.test(h)||h==='localhost'||h==='127.0.0.1'))return;
 navigator.serviceWorker.register('sw.js').catch(function(){});navigator.serviceWorker.register('../lunch-box-lab/sw.js').catch(function(){});}catch(e){}})();</script>
 <script src="crestmark.js" data-push="#kid .top>div:first-child,#teacher .top>div:first-child"></script>
+<script src="../lunch-box-lab/bgm.js" data-theme="record" data-mic="stop" data-while="main#kid:not([hidden])"></script>
+<style>/* 校徽下面多了 HOME：三格說明和提示往右讓開 */#kid .hw3,#kid .hint,#kid .mode{margin-left:var(--tcW,0px)}@media print{#kid .hw3,#kid .hint,#kid .mode{margin-left:0}}</style>
 </body></html>

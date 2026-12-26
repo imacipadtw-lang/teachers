@@ -210,7 +210,7 @@
     play(P.food ? P.who + '_' + k : k ? 'boxy_' + k : P.cover ? 'title' : 'boxy_too', { words: 1, slow, end: cb });
   }
   const hunting = () => mode === 'find' && open ? GM.target(page) : null;
-  function setReady(v) { ready = v; document.querySelector('button[data-mode=find]').classList.toggle('invite', v && mode !== 'find' && page >= 1 && page <= 5); $('next').classList.toggle('nudge', v && page < 7 && !hunting()); if (api) api.hint(v && mode === 'find' && !lit[page] && !CLUES[page]); }
+  function setReady(v) { ready = v; { const fb = document.querySelector('button[data-mode=find]'); if (fb) fb.classList.toggle('invite', v && mode !== 'find' && page >= 1 && page <= 5); }   /* 「找一找」的按鈕 115.12.26 拿掉了：沒有就不動它（之前這裡出錯，整本沒有聲音、沒有字） */ $('next').classList.toggle('nudge', v && page < 7 && !hunting()); if (api) api.hint(v && mode === 'find' && !lit[page] && !CLUES[page]); }
   function enter(p) {
     page = p; hush(); GM.stop(); $('bub').hidden = true; $('count').hidden = true; setReady(false); pick = null; fed = 0; document.body.dataset.page = p; amb(p); clue(); cueOff(); if (api.front) api.front();
     $('tale').hidden = true; $('sent').hidden = false; $('sent').classList.remove('nar'); $('line').dataset.who = ''; $('reveal').hidden = true; $('again').hidden = $('slow').hidden = true; $('tray').hidden = !(PAGES[p].end && mode === 'find');

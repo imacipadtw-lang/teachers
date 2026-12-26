@@ -76,6 +76,8 @@ REFS = [
       text='Bibauw, S., Van den Noortgate, W., François, T., & Desmet, P. (2022). Dialogue systems for language learning: A meta-analysis. Language Learning & Technology, 26(1), 1-24. https://hdl.handle.net/10125/73488'),
  dict(key=('Black & Wiliam', '1998'), doi='10.1080/0969595980050102', cr=dict(family=['Black', 'Wiliam'], volume='5', issue='1', page='7-74', year=1998),
       text='Black, P., & Wiliam, D. (1998). Assessment and classroom learning. Assessment in Education: Principles, Policy & Practice, 5(1), 7-74. https://doi.org/10.1080/0969595980050102'),
+ dict(key=('Chen et al.', '2020'), doi='10.1007/s11423-020-09801-5', cr=dict(family=['Chen', 'Chen', 'Jia', 'An'], volume='68', issue='4', page='1769-1789', year=2020),
+      text='Chen, Z., Chen, W., Jia, J., & An, H. (2020). The effects of using mobile devices on language learning: A meta-analysis. Educational Technology Research and Development, 68(4), 1769-1789. https://doi.org/10.1007/s11423-020-09801-5'),
  dict(key=('CASEL', '2020'), text="Collaborative for Academic, Social, and Emotional Learning. (2020). CASEL'S SEL framework: What are the core competence areas and where are they promoted? https://casel.org/casel-sel-framework-11-2020/"),
  dict(key=('Durlak et al.', '2011'), doi='10.1111/j.1467-8624.2010.01564.x', cr=dict(family=['Durlak', 'Weissberg', 'Dymnicki', 'Taylor', 'Schellinger'], volume='82', issue='1', page='405-432', year=2011),
       text="Durlak, J. A., Weissberg, R. P., Dymnicki, A. B., Taylor, R. D., & Schellinger, K. B. (2011). The impact of enhancing students' social and emotional learning: A meta-analysis of school-based universal interventions. Child Development, 82(1), 405-432. https://doi.org/10.1111/j.1467-8624.2010.01564.x"),
@@ -105,6 +107,8 @@ REFS = [
  dict(key=('United Nations', '2015'), text='United Nations. (2015). Transforming our world: The 2030 Agenda for Sustainable Development (A/RES/70/1). https://sdgs.un.org/2030agenda'),
  dict(key=('Wiliam', '2011'), text='Wiliam, D. (2011). Embedded formative assessment. Solution Tree Press.'),
  dict(key=('Willis', '1996'), text='Willis, J. (1996). A framework for task-based learning. Longman.'),
+ dict(key=('Xu et al.', '2026'), doi='10.1515/iral-2024-0213', cr=dict(family=['Xu', 'Yu', 'Liu'], volume='64', issue='2', page='905-937', year=2026),   # 2025 年 3 月先在線上刊出，2026 年收進第 64 卷第 2 期
+      text='Xu, G., Yu, A., & Liu, L. (2026). A meta-analysis examining AI-assisted L2 learning. International Review of Applied Linguistics in Language Teaching, 64(2), 905-937. https://doi.org/10.1515/iral-2024-0213'),
  dict(key=('Zimmerman', '2002'), doi='10.1207/s15430421tip4102_2', cr=dict(family=['Zimmerman'], volume='41', issue='2', page='64-70', year=2002),
       text='Zimmerman, B. J. (2002). Becoming a self-regulated learner: An overview. Theory Into Practice, 41(2), 64-70. https://doi.org/10.1207/s15430421tip4102_2'),
 ]

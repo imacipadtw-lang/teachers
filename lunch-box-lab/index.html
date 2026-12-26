@@ -58,6 +58,11 @@ a{color:var(--sky)}
 .medal-tag{margin-top:-11px;position:relative;z-index:1;font:900 12px/1 var(--body);letter-spacing:.04em;color:#FFF7E0;background:#3A1640;border:2px solid #F6CC5B;border-radius:999px;padding:4px 8px 5px;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.25)}
 .mt-here{display:none}
 body.at-home .mt-go{display:none}body.at-home .mt-here{display:inline}
+/* 校徽下面的 HOME（115.12.26 管理者：每一頁校徽下面都要有可愛的 HOME）。從學生入口進來的分頁（body.tokids）：HOME 回學生入口，在首頁也看得到 */
+body.tokids.at-home .mt-go{display:inline}body.tokids.at-home .mt-here{display:none}
+body:not(.at-home) .medal-tag,body.tokids .medal-tag{background:linear-gradient(180deg,#FFF3B0,#FFC531);color:#24190A;border:2.5px solid #24190A;box-shadow:0 3px 0 #24190A;font:800 13px/1 var(--display);padding:5px 9px 4px 7px;letter-spacing:.03em}
+.mt-go i{font-style:normal;margin-right:2px}
+.brand:active .medal-tag{transform:translateY(2px);box-shadow:0 1px 0 #24190A}
 @media (hover:hover){.brand:hover .medal-tag{background:#F6CC5B;color:#3A1640}}
 .brand:focus-visible{outline:3px solid #FFF7E0;outline-offset:4px;border-radius:12px}
 @keyframes coinspin{0%,72%{transform:rotateY(0)}100%{transform:rotateY(360deg)}}
@@ -302,7 +307,7 @@ button[data-del]{white-space:nowrap}
 .ct-three i:nth-child(2){animation-delay:.15s}.ct-three i:nth-child(3){animation-delay:.3s}
 .ct-three svg{width:100%;height:100%;display:block}
 .ct-s{margin:0;font:900 clamp(18px,calc(var(--fh,720px)*.04),32px)/1.2 var(--display)}
-@media (prefers-reduced-motion:reduce){.tq.turn,.tq-slots i.new,.gc-knob,.gc-b,.ct-mon.got,.ct-three i{animation:none}}
+@media (prefers-reduced-motion:reduce){.tq.turn,.tq-slots i.new,.ct-mon.got,.ct-three i{animation:none}}
 
 .sr-seat.now{outline:3px solid var(--egg)}
 .sr-seat.roll{outline:4px solid var(--egg);transform:scale(1.06);transition:transform .08s}
@@ -312,7 +317,7 @@ button[data-del]{white-space:nowrap}
 @keyframes srLand{0%{transform:scale(.6) rotate(-8deg)}35%{transform:scale(1.35) rotate(4deg)}60%{transform:scale(.92) rotate(-2deg)}80%{transform:scale(1.08)}100%{transform:scale(1)}}
 #sr-draw.rolling{animation:srShake .25s linear infinite}
 @keyframes srShake{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
-@media (prefers-reduced-motion:reduce){.seatbadge.sr-hop,.seatbadge.sr-land,#sr-draw.rolling{animation:none}}
+@media (prefers-reduced-motion:reduce){.seatbadge.sr-hop,#sr-draw.rolling{animation:none}}
 @media (max-height:900px){.speedv .vhead p{display:none}}
 /* Pack the Box */
 .packwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
@@ -593,18 +598,19 @@ html.arriving body::before{content:"";position:fixed;left:0;top:0;right:0;bottom
 .pm-many .emo{font-size:48px}
 .pm-no{display:inline-grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:var(--nori);color:var(--tray);font-size:16px}
 .pm-reply{font-family:var(--display);font-weight:800;font-size:clamp(22px,3.6vw,32px);text-align:center;color:var(--sky)}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){*:not(.gc):not(.gc *):not(#sr-seat){transition:none!important;animation:none!important}}
 </style>
 
 <script>/* came from the entry page's film: keep the window gold from the first paint (intro.js opens it) */
 try{var a=+sessionStorage.getItem('lbl.arrive');sessionStorage.removeItem('lbl.arrive');if(a&&Date.now()-a<20000&&(!location.hash||location.hash==='#home')){document.documentElement.className+=' arriving';setTimeout(function(){document.documentElement.classList.remove('arriving');},7000);}}catch(e){}</script>
 <header class="bar"><div class="bar-in">
-  <a class="brand" href="#home"><span class="medal"><span class="coin" aria-hidden="true"><i class="cn-e"></i><i class="cn-e"></i><i class="cn-e"></i><i class="cn-e"></i><i class="cn-f"></i><i class="cn-b"></i></span><span class="medal-tag"><span class="mt-go">回到首頁</span><span class="mt-here">土城國小</span></span></span><span class="brand-t">Lunch Box Lab</span></a>
+  <a class="brand" href="#home"><span class="medal"><span class="coin" aria-hidden="true"><i class="cn-e"></i><i class="cn-e"></i><i class="cn-e"></i><i class="cn-e"></i><i class="cn-f"></i><i class="cn-b"></i></span><span class="medal-tag"><span class="mt-go"><i aria-hidden="true">🏠</i>HOME</span><span class="mt-here">土城國小</span></span></span><span class="brand-t">Lunch Box Lab</span></a>
   <nav class="nav" id="nav">
     <a href="#home">首頁</a><a href="book.html">繪本</a><a href="#party">Party Menu</a><a href="#speed">Speed Round</a><a href="#spin">轉一轉</a><a href="#teacher">教師工具</a>
   </nav>
   <a class="mini" id="mini" href="#teacher" hidden></a>
   <button class="handin" id="handin" type="button" title="把這台的成果交給老師">📤 交給老師</button>
+  <button class="mute" id="bgm-b" data-bgm-btn type="button" aria-label="背景音樂：開" title="背景音樂">🎵</button>
   <button class="mute" id="mute" aria-label="關閉聲音" title="聲音開關">🔊</button>
   <button class="qrchip" id="qrchip" type="button" aria-label="iPad 掃我（QR code，點一下放大）" title="iPad 掃我（點一下放大）" hidden><span class="qr-card"><span id="qr-mini"></span><span class="qr-lab">iPad 掃我</span></span></button>
 </div></header>
@@ -1293,6 +1299,7 @@ Object.assign(window.LBL_CLIPS,{"Rice.": "data:audio/mpeg;base64,SUQzBAAAAAAAI1R
 })();
 </script>
 <script src="progress.js"></script>
+<script src="bgm.js" data-theme="lbl"></script>
 <style>/* home */
 /* Lunch Box Lab home — "the party table"  (2026-12-13)
    One loud thing: the stage at the top (a festival courtyard at dusk, the six stations round a turning table).
@@ -3303,8 +3310,9 @@ const S=load();
 if(S.example){S.words=DEFAULT_WORDS.map(w=>({...w}));S.example=false;S.boxes={};S.post={};save();}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 /* Wordwall assignment link: the one saved in the lesson site's teacher settings on this device, else the default */
-const WW_DEFAULT='https://wordwall.net/play/125078/397/409?wwmethod=link';
-function wwLink(){try{const o=JSON.parse(localStorage.getItem('dp.links')||'{}')||{},w=o.w||o.wordwall||'';if(/^https:\/\/([a-z0-9-]+\.)*wordwall\.net\//i.test(w))return w;}catch(e){}return WW_DEFAULT;}
+const WW_DEFAULT='https://wordwall.net/play/125078/397/255?wwmethod=link';
+function wwLink(){try{const o=JSON.parse(localStorage.getItem('dp.links')||'{}')||{},w=o.w||o.wordwall||'';if(/^https:\/\/([a-z0-9-]+\.)*wordwall\.net\//i.test(w)&&!WW_OLD.test(w))return w;}catch(e){}return WW_DEFAULT;}
+const WW_OLD=/wordwall\.net\/play\/125078\/397\/409/;   /* 115.12.26 管理者換了指派作業連結：裝置上存著舊的那一條就不用它 */
 /* seat names: typed in by the teacher and kept only in this browser (never in this file, never uploaded) */
 const NAMES_KEY='lunchboxlab.names.v1';
 const cleanName=v=>String(v??'').replace(/[<>&"'`\\\s]/g,'').slice(0,6);
@@ -3348,6 +3356,8 @@ const art=t=>/^[aeiou]/i.test(String(t).trim())?'an':'a';
 function suffix(w){const en=w.en.trim(),f=form(w);
   if(f===en+'s')return '-s';if(f===en+'es')return '-es';if(/y$/i.test(en)&&f===en.slice(0,-1)+'ies')return '-ies';return '複數';}
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* 這個分頁是從學生入口（kids.html）進來的：左上角的 HOME 回學生入口，不是回 Lunch Box Lab 首頁 */
+try{if(sessionStorage.getItem('dp.home')==='kids'&&window.self===window.top){document.body.classList.add('tokids');const b=document.querySelector('a.brand');if(b){b.href='../diwali-party/kids.html';b.setAttribute('aria-label','HOME：回學生入口');}}}catch(e){}
 const app=$('#app');
 let viewTimers=[];
 const later=(fn,ms)=>{const id=setTimeout(fn,ms);viewTimers.push(id);return id;};
@@ -3399,7 +3409,7 @@ function qrSvg(text){if(qrMemo[text])return qrMemo[text];try{const q=new QRCode(
 function qrTarget(){
   if(QR_PAGES.includes(curView)){const a=$('#nav a[href="#'+curView+'"]');return {url:SITE+'lunch-box-lab/#'+curView,what:(a?a.textContent.trim():curView)+'（這一頁）'};}
   let u=SITE+'diwali-party/kids.html';const h=[];
-  try{const o=JSON.parse(localStorage.getItem('dp.links')||'{}')||{},w=o.wordwall||o.w||'';if(/^https:\/\/([a-z0-9-]+\.)*wordwall\.net\//i.test(w)&&w!==WW_DEFAULT)h.push('w='+encodeURIComponent(w));if(/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(o.c||''))h.push('c='+encodeURIComponent(o.c));}catch(e){}
+  try{const o=JSON.parse(localStorage.getItem('dp.links')||'{}')||{},w=o.wordwall||o.w||'';if(/^https:\/\/([a-z0-9-]+\.)*wordwall\.net\//i.test(w)&&w!==WW_DEFAULT&&!WW_OLD.test(w))h.push('w='+encodeURIComponent(w));if(/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(o.c||''))h.push('c='+encodeURIComponent(o.c));}catch(e){}
   try{const a=[1,2,3,4,5,6].map(n=>fullNameOf(n).replace(/[\s,]/g,''));if(a.some(Boolean)){const by=new TextEncoder().encode(a.join(','));let bin='';by.forEach(b=>bin+=String.fromCharCode(b));h.push('n='+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''));}}catch(e){}
   return {url:u+(h.length?'#'+h.join('&'):''),what:'學生入口',list:'1 Wordwall<br>2 Party Menu<br>3 錄音站'};
 }
@@ -3437,6 +3447,7 @@ const exampleNote=()=>S.example?`<p class="note">單字已是英語護照 512–
    the device voice as the last resort (only for words that have no recording). */
 const CLIPS=window.LBL_CLIPS||{};
 let muted=false;try{muted=sessionStorage.getItem('lbl.mute')==='1';}catch(e){}
+try{if(muted)addEventListener('load',()=>{if(window.BGM)BGM.hold('mute',0);});}catch(e){}
 const buffers={};
 let actx=null,decoding=null,curSrc=null,clipEl=null;
 function clipKey(t){t=String(t).trim();if(!/[.!?]$/.test(t))t+='.';return t.charAt(0).toUpperCase()+t.slice(1);}
@@ -3474,6 +3485,7 @@ function say(t,o={}){
   ANIMEHOOK('heard',t);
   if(muted)return;
   const k=clipFor(t),uri=CLIPS[k];stopVoice();
+  try{if(window.BGM)BGM.pulse(.14,(((buffers[k]&&buffers[k].duration)||2)/(o.slow?.75:1))*1000+500);}catch(e){}
   if(uri){
     const buf=buffers[k];
     if(buf&&actx&&actx.state==='running'&&!o.slow){
@@ -4003,7 +4015,7 @@ function speed(){
      蛋掉出來以後自己在畫面上跑跳幾下，才回到中間搖一搖、打開。抽到誰的規則沒有改（在 draw() 裡）。 */
   const rnd=(a,b)=>a+Math.random()*(b-a);
   const gacha=(seat,done,pool)=>{
-    if(quick()){done();return;}
+    if(navigator.webdriver&&!window.LBL_ROLL){done();return;}   /* 只有自動測試跳過。115.12.26 管理者：「不要馬上出現該學生，要隨機跳動後出現一個名字」——電腦的動畫效果關掉、或教師工具把特效關掉時，以前會直接跳出名字，現在照樣播 */
     const g=teamOf(seat),col=g==='A'?'#FF8AC0':'#5FE6D2';busyFx=true;setBtns(false);
     const P=(pool&&pool.length>1)?pool:[1,2,3,4,5,6].filter(n=>!S.absent.includes(n));
     show(`<div class="gc crank" aria-hidden="true" style="--hr:${Math.random()<.5?1:-1}"><div class="gc-tick" style="--c:${col}"><small>${g} 隊</small><b id="gc-tk">？</b></div><svg class="gc-m" viewBox="0 0 300 372">
@@ -4025,7 +4037,7 @@ function speed(){
     const tick=()=>{if(!rolling||!box.isConnected)return;let n=pick(P);if(P.length>1)while(n===last)n=pick(P);last=n;
       tk.textContent=seatTag(n);tk.classList.remove('tk');void tk.offsetWidth;tk.classList.add('tk');mark(n);tone([[620+(hop%3)*140,0,.04,'square',.045]]);hop++;later(tick,70+hop*hop*2.2);};
     tick();
-    later(()=>{rolling=false;mark(0);tk.textContent='？？？';box.classList.remove('crank');box.classList.add('out');tone([[392,0,.08],[330,.09,.1]]);},1300);
+    later(()=>{box.classList.remove('crank');box.classList.add('out');tone([[392,0,.08],[330,.09,.1]]);},1300);
     /* 掉出來的蛋：在畫面上跑跳四下，再回到中間 */
     let hopA=null;
     later(()=>{if(!cap.animate)return;const fr=[{left:'50%',top:'46%',transform:'translate(-50%,-50%) scale(2.4) rotate(0deg)',offset:0}];let side=Math.random()<.5?-1:1;
@@ -4036,7 +4048,7 @@ function speed(){
       fr.push({left:'50%',top:'46%',transform:'translate(-50%,-50%) scale(2.4) rotate(0deg)',offset:1});
       try{hopA=cap.animate(fr,{duration:960,fill:'forwards'});}catch(e){}},1930);
     later(()=>{if(hopA){try{hopA.cancel();}catch(e){}}box.classList.add('shake');tone([[880,0,.05,'triangle',.07],[880,.16,.05,'triangle',.07],[880,.32,.05,'triangle',.07]]);},2900);
-    later(()=>{box.classList.add('open');sfx.chime?sfx.chime():tone([[880,0,.14],[1320,.09,.3]]);if(ST&&ST.peek)ST.peek(seat);},3450);
+    later(()=>{rolling=false;mark(0);box.classList.add('open');sfx.chime?sfx.chime():tone([[880,0,.14],[1320,.09,.3]]);if(ST&&ST.peek)ST.peek(seat);},3450);
     later(()=>{hide();busyFx=false;done();},4450);
   };
   const draw=()=>{
@@ -4046,12 +4058,12 @@ function speed(){
     if(!P.length){$('#sr-frame').textContent='全部標成缺席了';return;}
     let g=S.srTurn,pool=P.filter(n=>teamOf(n)===g);if(!pool.length){g=other(g);pool=P.filter(n=>teamOf(n)===g);}
     const cnt=n=>(S.speed[n]&&S.speed[n].t)||0,min=Math.min(...pool.map(cnt)),seat=pick(pool.filter(n=>cnt(n)===min));
-    $('#sr-frame').textContent='🥚 ...';gacha(seat,()=>go(seat),pool);
+    $('#sr-frame').textContent='🥚 ...';{const sb=$('#sr-seat');sb.textContent='？ 號';sb.classList.remove('sr-land');}gacha(seat,()=>go(seat),pool);
   };
   const go=seat=>{
     const goal=ws.filter(w=>S.boxes[w.en]===1);const w=(goal.length&&Math.random()<.6)?pick(goal):pick(ws);
     cur={seat,w,sentence:`I want some ${form(w)}.`,done:false,lastTick:0};
-    $('#sr-seat').textContent=seatTag(seat);
+    {const sb=$('#sr-seat');sb.textContent=seatTag(seat);sb.classList.remove('sr-land');void sb.offsetWidth;sb.classList.add('sr-land');}
     $('#sr-pic').innerHTML=pic(w,'stage');$('#sr-pic').classList.remove('pop');void $('#sr-pic').offsetWidth;$('#sr-pic').classList.add('pop');
     $('#sr-frame').textContent='I want some ___.';sfx.tick();setBtns(true);board();if(ST)ST.draw(seat);countdown();
   };
@@ -4585,7 +4597,7 @@ addEventListener('storage',e=>{
 const muteBtn=$('#mute');
 const paintMute=()=>{muteBtn.textContent=muted?'🔇':'🔊';muteBtn.setAttribute('aria-label',muted?'打開聲音':'關閉聲音');muteBtn.setAttribute('aria-pressed',String(muted));
   const n=$('#mute-note');if(n)n.hidden=!muted;};
-function setMuted(v){muted=v;try{sessionStorage.setItem('lbl.mute',v?'1':'0');}catch(e){}if(v)stopVoice();paintMute();}
+function setMuted(v){muted=v;try{if(window.BGM)BGM.hold('mute',v?0:null);}catch(e){}try{sessionStorage.setItem('lbl.mute',v?'1':'0');}catch(e){}if(v)stopVoice();paintMute();}
 muteBtn.onclick=()=>setMuted(!muted);
 delete S.mute;
 paintMute();

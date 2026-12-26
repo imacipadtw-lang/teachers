@@ -2,7 +2,7 @@
    Scope: this folder only.  To switch it off, replace this file with one that only unregisters itself.
    The opening film (welcome.mp4) is saved whole when this file is installed; a player asks for it in pieces (Range), so
    without a network the pieces are cut from the saved copy. */
-const C = 'lbl-shell-v6', FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './welcome.jpg', './welcome.mp4'];
+const C = 'lbl-shell-v7', FILES = ['./', './index.html', './bgm.js', './crest.webp', './manifest.webmanifest', './icon-192.png', './icon-512.png', './welcome.jpg', './welcome.mp4'];
 /* the picture book (book.html) is a page of its own: saved under its own name, so it never replaces the home page */
 const BOOK = ['./book.html', './progress.js', './book.css', './book.js', './book3d.js', './book-cheer.js', './book-game.js', './chars.js', './vendor/three.module.min.js', './vendor/qrcode.min.js',
   ...['boxy_apple', 'boxy_cake', 'boxy_chicken', 'boxy_cream', 'boxy_curry', 'boxy_diwali', 'boxy_dumpling', 'boxy_egg', 'boxy_fish', 'boxy_hamburger', 'boxy_naan', 'boxy_noodle', 'boxy_rice', 'boxy_samosa', 'boxy_too', 'cat_fish', 'count', 'dog_noodle', 'elephant_samosa', 'monkey_apple', 'mouse_rice', 'some_cat', 'some_dog', 'title',

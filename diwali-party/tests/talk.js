@@ -8,7 +8,7 @@ const bad = []; const ok = (c, m) => { if (!c) bad.push(m); };
   for (const vp of [{ width: 1280, height: 720 }, { width: 1024, height: 768 }, { width: 1920, height: 1080 }]) {
     const p = await (await b.newContext({ viewport: vp })).newPage(); p.on('pageerror', e => errs.push(e.message));
     await p.goto(B + 'talk.html?slides'); await p.waitForTimeout(900);
-    const n = await p.evaluate(() => window.__talk.n); ok(n === 11, '應該 11 頁，實際 ' + n);
+    const n = await p.evaluate(() => window.__talk.n); ok(n === 12, '應該 12 頁，實際 ' + n);
     for (let i = 0; i < n; i++) {
       ok(await p.evaluate(() => window.__talk.cur) === i, vp.width + '：第 ' + (i + 1) + ' 下應該在第 ' + (i + 1) + ' 頁');
       const o = await p.evaluate(() => { const st = document.querySelector('#stage').getBoundingClientRect(), nav = document.querySelector('#nav').getBoundingClientRect(), sl = document.querySelector('.slide.on'), out = [];
@@ -32,8 +32,8 @@ const bad = []; const ok = (c, m) => { if (!c) bad.push(m); };
   const p = await (await b.newContext({ viewport: { width: 390, height: 800 } })).newPage(); p.on('pageerror', e => errs.push(e.message));
   await p.goto(B + 'talk.html'); await p.waitForTimeout(700);
   ok(await p.evaluate(() => document.body.classList.contains('notes')), '手機直接開要是講稿');
-  ok(await p.evaluate(() => document.querySelectorAll('#nlist section').length) === 11, '講稿要有 11 頁');
-  ok(/\d+ 分/.test(await p.textContent('#ntotal')), '講稿要估時間'); const tt = await p.textContent('#ntotal'); console.log('講稿大約', tt); ok(+(/(\d+) 分/.exec(tt) || [0, 99])[1] <= 6, '說課只有 10 分鐘，講稿不可以超過 6 分多：' + tt);
+  ok(await p.evaluate(() => document.querySelectorAll('#nlist section').length) === 12, '講稿要有 12 頁');
+  ok(/\d+ 分/.test(await p.textContent('#ntotal')), '講稿要估時間'); const tt = await p.textContent('#ntotal'); console.log('講稿大約', tt); ok(+(/(\d+) 分/.exec(tt) || [0, 99])[1] <= 7, '說課只有 10 分鐘：講稿 8 分鐘內（另外示範短片約 1 分鐘、留 1 分鐘彈性）：' + tt);
   ok(await p.evaluate(() => { const b = document.querySelector('#brand img'); return !b || getComputedStyle(document.querySelector('#brand')).display === 'none'; }), '講稿頁不用校徽');
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '講稿不可以左右捲');
   if (errs.length) bad.push('頁面錯誤：' + errs.slice(0, 3).join(' | '));

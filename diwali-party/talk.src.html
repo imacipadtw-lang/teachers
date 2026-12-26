@@ -97,14 +97,23 @@ h2{margin:0;font:900 84px/1.16 var(--f);letter-spacing:-.005em}
 .stat .card .tag{margin-top:auto;font-size:25px;padding:9px 16px 8px;white-space:nowrap}
 /* 參考文獻 */
 .refs h2{font-size:58px}
-.reflist{margin:24px 0 0;padding:0;list-style:none;columns:2;column-gap:56px;font:500 24px/1.4 var(--f);color:#2E2A47}
-.reflist li{break-inside:avoid;margin:0 0 11px;padding-left:1.6em;text-indent:-1.6em}.reflist cite{font-style:italic}
+.lead.more{font-size:27px!important;opacity:.92;margin-top:18px}
+.stat .card p b{color:var(--amber,#F6C453)}
+.reflist{margin:20px 0 0;padding:0;list-style:none;columns:2;column-gap:56px;font:500 21px/1.36 var(--f);color:#2E2A47}
+.reflist li{break-inside:avoid;margin:0 0 8px;padding-left:1.6em;text-indent:-1.6em}.reflist cite{font-style:italic}
 /* 課程架構圖（115.12.26 深夜：管理者說「這張圖非常棒，請放在簡報裡」）：download/architecture.svg，build.py 嵌進來，裁掉圖自己的標題那一段 */
 .slide.arch{padding:0}
 .arch .archt{position:absolute;left:440px;right:50px;top:36px;margin:0;font:900 42px/1.25 var(--f);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .arch .archt span{margin-left:24px;font:700 28px/1.25 var(--f);color:var(--mut)}
 .arch .fig{position:absolute;left:40px;right:40px;top:108px;bottom:116px}
 .arch .fig svg{display:block;width:100%;height:100%}
+/* 示範短片（115.12.26 管理者：「把範例放進簡報，自動跑，像短影片，不要我一個一個按」）：翻到這一頁就自己播，播完停在最後一格；點影片可以暫停／繼續 */
+.demo .fig{display:flex;align-items:center;justify-content:center}
+.demo video{display:block;height:100%;max-width:100%;aspect-ratio:16/9;border-radius:22px;border:5px solid var(--ink,#24190A);background:#1B1035;box-shadow:0 14px 0 rgba(36,25,10,.18);cursor:pointer}
+.demo .demob{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:132px;height:132px;border-radius:50%;border:6px solid #24190A;background:#FFC531;color:#24190A;font:900 68px/1 var(--f);cursor:pointer;box-shadow:0 8px 0 #24190A}
+.demo .demob[hidden]{display:none}
+.demo .demobar{position:absolute;left:50%;bottom:-18px;transform:translateX(-50%);width:min(1522px,100%);height:8px;border-radius:99px;background:rgba(36,25,10,.14);overflow:hidden}
+.demo .demobar i{display:block;height:100%;width:0;background:#E08A00}
 /* 底下：進度、頁碼、上一頁／下一頁 */
 #bar{position:absolute;left:0;bottom:0;height:10px;width:0;background:linear-gradient(90deg,#6B3FE0,#E6257F,#E8590C);transition:width .3s}
 #nav{position:absolute;right:56px;bottom:36px;display:flex;align-items:center;gap:14px;z-index:5}
@@ -221,8 +230,17 @@ body.embed.past #stage{visibility:hidden}body.embed.past::after{content:"（最�
  <aside>
   <p>這一張是整節課的架構。</p>
   <p>上面是 40 分鐘的流程：前 20 分鐘 Ankita 老師主教，後 20 分鐘我主教，一共七段。顏色代表學習方式：教師導學、AI 共學、學生自學、AI 互學。</p>
-  <p>我先說任務，孩子自己讀繪本，再做 Wordwall；我先教錯最多的字，全班看音樂影片、按答案；接著選三樣食物說給 AI 聽；最後是 Speed Round 和三色鈕自評。每一段最下面那一行，是它留下的學習證據。</p>
+  <p>我先說任務，孩子自己讀繪本，再做 Wordwall；錯最多的字馬上變成新遊戲，再看音樂影片、按答案；接著選三樣食物說給 AI 聽；最後是 Speed Round 和三色鈕自評。每一段最下面那一行，是它留下的學習證據。</p>
   <p>下面三格是設計的想法：四學怎麼調整、孩子怎麼看自己的進度、我怎麼用這些證據當場再教。後面幾頁會一一說明。</p>
+ </aside>
+</section>
+
+<section class="slide arch demo" data-t="這節課，學生這樣學">
+ <h2 class="archt">這節課，學生這樣學<span>示範操作畫面・約 1 分鐘</span></h2>
+ <div class="fig"><video id="demov" src="video/demo.mp4" poster="video/demo.jpg" muted playsinline preload="metadata" aria-label="示範短片：學生入口、繪本、音樂影片、Party Menu、錄音站、Speed Round、三色鈕自評"></video><button type="button" id="demob" class="demob" aria-label="再播一次" hidden>↻</button><div class="demobar" aria-hidden="true"><i id="demop"></i></div></div>
+ <aside>
+  <p>這一段大約一分鐘，是平板和大螢幕上實際的操作畫面。</p>
+  <p>孩子讀繪本、做 Wordwall、看音樂影片；再選三樣食物說給 AI 聽，AI 馬上給回饋；最後是扭蛋抽人和三色鈕自評。</p>
  </aside>
 </section>
 
@@ -230,7 +248,7 @@ body.embed.past #stage{visibility:hidden}body.embed.past::after{content:"（最�
  <p class="kick">科技輔助自主學習</p>
  <h2>「有人陪我學、有人回應我」，<span class="hl">交給 AI 夥伴</span></h2>
  <div class="cols c4">
-  <div class="card b4"><span class="tag">學生自學</span><h3>自己做</h3><p>Wordwall：照自己的速度配對。我看結果，先教錯最多的字。</p></div>
+  <div class="card b4"><span class="tag">學生自學</span><h3>自己做</h3><p>Wordwall：照自己的速度配對。我看結果，把錯最多的字馬上做成新的小遊戲。</p></div>
   <div class="card b1"><span class="tag">AI 共學</span><h3>有人陪我</h3><p>繪本：AI 唸一句，我跟一句；聽不懂就按中文。</p></div>
   <div class="card b2"><span class="tag">AI 互學</span><h3>有人回應我</h3><p>我說一句，AI 給星星和提醒，我再說一次。</p></div>
   <div class="card b5"><span class="tag">教師導學</span><h3>老師帶全班</h3><p>定目標、依結果再教、用音樂影片和比賽做總結。</p></div>
@@ -239,7 +257,7 @@ body.embed.past #stage{visibility:hidden}body.embed.past::after{content:"（最�
  <p class="src">教育部（2025a）《中小學數位教學指引 3.0 版》頁 26：四學沒有固定順序，也不須全部採用，教師依教學需求安排。</p>
  <aside>
   <p>這一段是科技輔助自主學習。教育部的數位教學指引說，四學沒有固定順序，也不必全部採用。</p>
-  <p>學生自學是 Wordwall：孩子照自己的速度做，我馬上看到哪個字錯最多，再決定教什麼。</p>
+  <p>學生自學是 Wordwall：孩子照自己的速度做，我馬上看到哪個字錯最多，那幾個字立刻變成新的小遊戲再練一次。</p>
   <p>我們班只有六位孩子，合作的經驗還在累積。所以這一節，我把「有人陪我學」「有人回應我」交給 AI 夥伴，我叫它 AI 共學、AI 互學。這是我依本班需要做的調整。</p>
   <p>孩子不直接操作生成式 AI 工具，AI 的回應都在我設計的範圍裡。</p>
  </aside>
@@ -284,20 +302,22 @@ body.embed.past #stage{visibility:hidden}body.embed.past::after{content:"（最�
 </section>
 
 <section class="slide" data-t="研究依據">
- <p class="kick">這樣設計的依據</p>
+ <p class="kick">這樣設計的依據：國際期刊的後設分析</p>
  <h2>研究怎麼說：<span class="hl">五個數字</span></h2>
  <div class="cols c5 stat">
-  <div class="card b2"><em>效果量 g</em><strong>0.69</strong><p>語音辨識的即時回饋，對英語發音有中等程度的幫助。</p><small>15 篇研究的後設分析<br>Ngo, Chen &amp; Lai（2024）</small><span class="tag">→ 錄音站</span></div>
-  <div class="card b1"><em>效果量 d</em><strong>0.58</strong><p>和對話系統練習，對第二語言能力有中等程度的幫助。</p><small>17 篇研究的後設分析<br>Bibauw et al.（2022）</small><span class="tag">→ AI 互學</span></div>
-  <div class="card b4"><em>效果量</em><strong>0.523</strong><p>行動載具融入教學，對學習成效有中等程度的幫助。</p><small>110 篇研究的後設分析<br>Sung, Chang &amp; Liu（2016）</small><span class="tag">→ 一人一台 iPad</span></div>
-  <div class="card b5"><em>效果量 g</em><strong>0.49</strong><p>遊戲化對認知學習成果，有小幅而穩定的正向效果。</p><small>後設分析<br>Sailer &amp; Homner（2020）</small><span class="tag">→ Speed Round</span></div>
-  <div class="card b6"><em>實驗結果</em><strong>唱 &gt; 唸</strong><p>用唱的學外語句子，記得比用唸的牢。</p><small>Ludke et al.（2014）<br>兒童：Good et al.（2015）</small><span class="tag">→ 音樂影片</span></div>
+  <div class="card b1"><em>效果量 d</em><strong>1.167</strong><p>用 AI 輔助學第二語言，整體是<b>大</b>效果。</p><small>15 篇研究、2,156 位學習者<br>Xu, Yu &amp; Liu（2026）</small><span class="tag">→ AI 共學・AI 互學</span></div>
+  <div class="card b2"><em>效果量 g</em><strong>1.035</strong><p>和聊天機器人練口說，外語口說表現是<b>大</b>效果。</p><small>16 篇實驗研究<br>Kansizoglu &amp; Kayhan（2026）</small><span class="tag">→ AI 當練習夥伴</span></div>
+  <div class="card b4"><em>平均效果量</em><strong>0.79</strong><p>回饋的效果，大約是一般教學效果的<b>兩倍</b>。</p><small>12 篇後設分析、196 項研究<br>Hattie &amp; Timperley（2007）</small><span class="tag">→ 每一站立即回饋</span></div>
+  <div class="card b5"><em>效果量 g</em><strong>0.722</strong><p>用行動載具學語言，整體是<b>中到大</b>的效果。</p><small>80 篇實驗研究<br>Chen, Chen, Jia &amp; An（2020）</small><span class="tag">→ 一人一台 iPad</span></div>
+  <div class="card b6"><em>平均效果量</em><strong>0.69</strong><p>教中小學生自主學習的策略，學習表現<b>明顯進步</b>。</p><small>84 篇介入研究<br>Dignath &amp; Büttner（2008）</small><span class="tag">→ 四學・自主學習</span></div>
  </div>
- <p class="lead" style="font-size:36px">這些是研究的整體結果，不是本班的數據。本班學得怎麼樣，看課堂上的學習證據。</p>
+ <p class="lead more">還有：數位遊戲學第二語言單字是大效果（Tsai &amp; Tsai, 2018）；語音辨識回饋對發音 g = 0.69（Ngo et al., 2024）；用唱的比用唸的記得牢（Ludke et al., 2014）。</p>
+ <p class="lead" style="font-size:32px">這些是研究的整體結果，不是本班的數據。本班學得怎麼樣，看課堂上的學習證據。</p>
  <aside>
-  <p>這樣設計的依據，我整理成五個數字。</p>
-  <p>語音辨識的即時回饋，對英語發音有中等程度的幫助，這是錄音站的依據。和對話系統練習，對第二語言能力也有中等程度的幫助。</p>
-  <p>行動載具融入教學，110 篇研究的整體效果是中等。遊戲化對學習有小幅而穩定的幫助，這是 Speed Round 的依據。用唱的學外語句子，記得比用唸的牢，這是音樂影片的依據。</p>
+  <p>這樣設計的依據，我整理成五個數字，都是國際期刊的後設分析。</p>
+  <p>第一，用 AI 輔助學第二語言。15 篇研究、兩千多位學習者，整體是大效果，d 是 1.167。第二，和聊天機器人練口說，16 篇實驗研究，口說表現也是大效果，g 是 1.035。我們的錄音站不是聊天機器人，是聽發音、給回饋；這兩份研究說明的是，讓 AI 當練習對象，這個方向有效。</p>
+  <p>第三，回饋。Hattie 和 Timperley 整理了 196 項研究，回饋的平均效果量是 0.79，大約是一般教學效果的兩倍。所以每一站，孩子做完馬上知道自己做得怎麼樣。</p>
+  <p>第四，用行動載具學語言，80 篇實驗研究，是中到大的效果，0.722。第五，教中小學生自主學習的策略，84 篇研究，平均 0.69，這是四學的依據。</p>
   <p>要說清楚：這些是研究的整體結果，不是我們班的數據。我們班學得怎麼樣，要看課堂上的學習證據。</p>
  </aside>
 </section>
@@ -306,7 +326,7 @@ body.embed.past #stage{visibility:hidden}body.embed.past::after{content:"（最�
  <p class="kick">學習證據與觀課焦點</p>
  <h2>等一下，想請各位看三個地方</h2>
  <div class="watch">
-  <div class="b4"><b>28:00</b><p>孩子做完 Wordwall，我先教的是哪一個字。</p></div>
+  <div class="b4"><b>28:00</b><p>Wordwall 錯最多的字，馬上變成新的小遊戲。</p></div>
   <div class="b2"><b>31:00</b><p>聽了 AI 的回饋，孩子有沒有自己再說一次。</p></div>
   <div class="b5"><b>39:00</b><p>下課前，每個孩子對 Ankita 說的那一句。</p></div>
  </div>
@@ -314,7 +334,7 @@ body.embed.past #stage{visibility:hidden}body.embed.past::after{content:"（最�
  <p class="src">形成性評量：Black &amp; Wiliam（1998）；Hattie &amp; Timperley（2007）。</p>
  <aside>
   <p>最後，等一下觀課，想請各位特別看三個地方。</p>
-  <p>28 分，孩子做完 Wordwall 以後，請看我先教的是哪一個字。</p>
+  <p>28 分，請看 Wordwall 錯最多的字，怎麼馬上變成新遊戲。</p>
   <p>31 分，請看孩子聽了 AI 的回饋以後，有沒有自己再說一次。</p>
   <p>最後一分鐘，請聽每一個孩子對 Ankita 老師說的那一句。</p>
   <p>Wordwall 的得分、繪本讀到第幾頁、錄音的星星、每個人說對幾次，都會自動記下來。這些是形成性評量，用來決定下一節怎麼教，不算成績。</p>
@@ -328,17 +348,18 @@ body.embed.past #stage{visibility:hidden}body.embed.past::after{content:"（最�
   <li>教育部（2025a）。<cite>教育部中小學數位教學指引 3.0 版</cite>。</li>
   <li>教育部（2025b）。<cite>教育部社會情緒學習中長程計畫第一期五年計畫（114-118 年）</cite>。</li>
   <li>國家教育研究院（2020）。<cite>十二年國民基本教育課程綱要　議題融入說明手冊</cite>。</li>
-  <li>Bibauw, S., Van den Noortgate, W., François, T., &amp; Desmet, P. (2022). Dialogue systems for language learning: A meta-analysis. <cite>Language Learning &amp; Technology, 26</cite>(1), 1-24.</li>
   <li>Black, P., &amp; Wiliam, D. (1998). Assessment and classroom learning. <cite>Assessment in Education: Principles, Policy &amp; Practice, 5</cite>(1), 7-74.</li>
+  <li>Chen, Z., Chen, W., Jia, J., &amp; An, H. (2020). The effects of using mobile devices on language learning: A meta-analysis. <cite>Educational Technology Research and Development, 68</cite>(4), 1769-1789.</li>
   <li>Collaborative for Academic, Social, and Emotional Learning. (2020). <cite>CASEL'S SEL framework</cite>.</li>
+  <li>Dignath, C., &amp; Büttner, G. (2008). Components of fostering self-regulated learning among students: A meta-analysis on intervention studies at primary and secondary school level. <cite>Metacognition and Learning, 3</cite>(3), 231-264.</li>
   <li>Durlak, J. A., Weissberg, R. P., Dymnicki, A. B., Taylor, R. D., &amp; Schellinger, K. B. (2011). The impact of enhancing students' social and emotional learning: A meta-analysis of school-based universal interventions. <cite>Child Development, 82</cite>(1), 405-432.</li>
-  <li>Good, A. J., Russo, F. A., &amp; Sullivan, J. (2015). The efficacy of singing in foreign-language learning. <cite>Psychology of Music, 43</cite>(5), 627-640.</li>
   <li>Hattie, J., &amp; Timperley, H. (2007). The power of feedback. <cite>Review of Educational Research, 77</cite>(1), 81-112.</li>
+  <li>Kansizoglu, N., &amp; Kayhan, S. (2026). The effects of chatbots-based interventions on foreign language speaking performance: A meta-analysis study. <cite>Turkish Online Journal of Distance Education, 27</cite>(4), 42-61.</li>
   <li>Ludke, K. M., Ferreira, F., &amp; Overy, K. (2014). Singing can facilitate foreign language learning. <cite>Memory &amp; Cognition, 42</cite>(1), 41-52.</li>
   <li>Ngo, T. T.-N., Chen, H. H.-J., &amp; Lai, K. K.-W. (2024). The effectiveness of automatic speech recognition in ESL/EFL pronunciation: A meta-analysis. <cite>ReCALL, 36</cite>(1), 4-21.</li>
-  <li>Sailer, M., &amp; Homner, L. (2020). The gamification of learning: A meta-analysis. <cite>Educational Psychology Review, 32</cite>(1), 77-112.</li>
-  <li>Sung, Y.-T., Chang, K.-E., &amp; Liu, T.-C. (2016). The effects of integrating mobile devices with teaching and learning on students' learning performance: A meta-analysis and research synthesis. <cite>Computers &amp; Education, 94</cite>, 252-275.</li>
+  <li>Tsai, Y.-L., &amp; Tsai, C.-C. (2018). Digital game-based second-language vocabulary learning and conditions of research designs: A meta-analysis study. <cite>Computers &amp; Education, 125</cite>, 345-357.</li>
   <li>United Nations. (2015). <cite>Transforming our world: The 2030 Agenda for Sustainable Development</cite> (A/RES/70/1).</li>
+  <li>Xu, G., Yu, A., &amp; Liu, L. (2026). A meta-analysis examining AI-assisted L2 learning. <cite>International Review of Applied Linguistics in Language Teaching, 64</cite>(2), 905-937.</li>
  </ol>
  <aside>
   <p>引用的文獻列在這一頁，完整的清單在教案最後。</p>
@@ -374,7 +395,7 @@ body.embed.past #stage{visibility:hidden}body.embed.past::after{content:"（最�
  <h2 style="margin-top:26px">可能被問到的問題</h2>
  <div class="qa"><b>AI 會不會取代老師或同學？</b>不會。AI 負責的是「每個孩子都要有的回應」：示範、陪讀、聽每個人說。老師負責設計、把關、看證據、走到孩子旁邊。和真人說話的機會也都在：前半段是 Ankita 老師，比賽是兩隊一起，最後每個人對 Ankita 老師說一句。</div>
  <div class="qa"><b>為什麼沒有分組討論？</b>教育部數位教學指引說，四學沒有固定順序，也不須全部採用。本班六位孩子合作經驗還在累積，這一節先讓每個人都有回應的對象（AI），確定每個人都開口；小組合作放在之後的課。Speed Round 仍是兩隊一起完成的活動。</div>
- <div class="qa"><b>Wordwall 在這節課做什麼？</b>學生自學。每個孩子照自己的速度，把 10 個英文字和中文配對；用的是指派作業，結果頁馬上看得到每個人的得分和錯最多的字，下一段我先教那個字。這是全節課唯一的外部平臺，孩子只輸入座號。</div>
+ <div class="qa"><b>Wordwall 在這節課做什麼？</b>學生自學。每個孩子照自己的速度，把 10 個英文字和中文配對；用的是指派作業，結果頁馬上看得到每個人的得分和錯最多的字；下一段我把錯最多的幾個字點進「再練一次」（或把結果貼上），馬上變成聽聲音、戳氣球的小遊戲，全班再練一次，孩子也能掃 QR code 在自己的 iPad 練。這是全節課唯一的外部平臺，孩子只輸入座號。</div>
  <div class="qa"><b>國小學生可以用生成式 AI 嗎？</b>這節課學生不直接操作生成式 AI 工具。生成式 AI 用在老師備課：做聲音、歌曲、影片，內容都經過老師檢查。孩子在 iPad 上得到的回饋，都在老師設計的範圍裡。</div>
  <div class="qa"><b>AI 聽得準嗎？</b>它不是每個音都抓得到。比較可靠的是：少說一個字、說成別的食物、明顯說錯的音。所以它只當第一次回饋，預設用「寬鬆」；最後還是由老師聽來判斷，不拿它當成績。</div>
  <div class="qa"><b>SEL 的表現怎麼看得到？要評分嗎？</b>看得到的行為：按三色鈕如實自評、看了回饋願意再說一次、菜單裡為客人選一樣印度食物、為隊友加油。我用觀察記錄，不列入成績。</div>
@@ -403,7 +424,16 @@ addEventListener('resize',fit);fit();
 function show(i,quiet){cur=Math.max(0,Math.min(N-1,i));slides.forEach((s,k)=>{s.classList.toggle('on',k===cur);s.setAttribute('aria-hidden',String(k!==cur));});
  if(!quiet&&!EMB)send({t:'go',i:cur});if(PRES)presUpd();
  $('#pg').textContent=(cur+1)+' / '+N;$('#bar').style.width=((cur+1)/N*100)+'%';$('#pv').disabled=cur===0;$('#nx').disabled=cur===N-1;
- try{history.replaceState(null,'','#'+(cur+1));}catch(e){}}
+ try{history.replaceState(null,'','#'+(cur+1));}catch(e){}
+ demoSync();}
+/* 示範短片：翻到那一頁自己從頭播（講稿視窗裡的小預覽不播），離開就停 */
+function demoSync(){const v=document.getElementById('demov');if(!v)return;const on=slides[cur].classList.contains('demo')&&!EMB&&!PRES;
+ if(on){$('#demob').hidden=true;try{v.currentTime=0;}catch(e){}const p=v.play();if(p&&p.catch)p.catch(()=>{$('#demob').hidden=false;$('#demob').textContent='▶';});}else{try{v.pause();}catch(e){}}}
+(function(){const v=document.getElementById('demov'),b=document.getElementById('demob'),bar=document.getElementById('demop');if(!v)return;
+ v.addEventListener('timeupdate',()=>{if(v.duration)bar.style.width=(v.currentTime/v.duration*100)+'%';});
+ v.addEventListener('ended',()=>{b.textContent='↻';b.hidden=false;});v.addEventListener('playing',()=>{b.hidden=true;});
+ v.addEventListener('click',e=>{e.stopPropagation();if(v.paused){const p=v.play();if(p&&p.catch)p.catch(()=>{});}else v.pause();});
+ b.addEventListener('click',e=>{e.stopPropagation();try{if(v.ended)v.currentTime=0;}catch(x){}const p=v.play();if(p&&p.catch)p.catch(()=>{});});})();
 const next=()=>show(cur+1),prev=()=>show(cur-1);
 $('#nx').onclick=e=>{e.stopPropagation();next();};$('#pv').onclick=e=>{e.stopPropagation();prev();};
 stage.addEventListener('click',e=>{if(e.target.closest('button,a'))return;const r=stage.getBoundingClientRect();((e.clientX-r.left)/r.width<.15)?prev():next();});

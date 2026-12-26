@@ -48,14 +48,17 @@ footer{margin-top:24px;font-size:13px;color:var(--mut)}
 <script>
 const G = [
   { t: '上課當天', c: '#FFC531', items: [
-    ['上課簡報', 'class.html', '大螢幕播放，整節課 37 下；每一頁右上角有給 iPad 掃的 QR code。'],
-    ['Lunch Box Lab', '../lunch-box-lab/', 'Spin、Impostor、Party Menu、Speed Round 等六站，首頁就是當天的路線。'],
-    ['學生入口', 'kids.html', '學生 iPad 開這一頁：1 Wordwall、2 Party Menu、3 錄音站。'],
-    ['錄音站', 'record.html', '組間互學：錄 I want some ___.，電腦當場給分數和回饋；老師看結果加 #teacher。'],
-    ['Wordwall 指派作業', 'https://wordwall.net/play/125078/397/409?wwmethod=link', '學生自學：輸入座號作答，會留下每個人的成績。'],
+    ['上課簡報', 'class.html', '大螢幕播放，一頁一個步驟；每一頁右上角有給 iPad 掃的 QR code。'],
+    ['Lunch Box Lab', '../lunch-box-lab/', 'Party Menu、Speed Round、轉一轉等站。'],
+    ['學生入口', 'kids.html', '學生 iPad 開這一頁：1 繪本、2 Wordwall、3 聽歌按答案、4 Party Menu、5 轉一轉，加三色鈕；每一格會標出做到哪裡。'],
+    ['繪本', '../lunch-box-lab/book.html', 'AI 共學：I Want Some, Too! 逐句朗讀的立體繪本。'],
+    ['再練一次（Wordwall 錯最多的字）', 'boost.html', '看 Wordwall 結果頁，點出（或貼上結果）錯最多的字，馬上變成聽聲音、戳氣球的小遊戲；有給 iPad 掃的 QR code。'],
+    ['聽歌按答案', 'song.html', '音樂影片 Boxy The Lost Lunch Box；大螢幕用歌唱模式，iPad 按聽到的字。'],
+    ['錄音站', 'record.html', 'AI 互學：說 I want some ___.，AI 當場給星星和回饋；老師看結果加 #teacher。'],
+    ['Wordwall 指派作業', 'https://wordwall.net/play/125078/397/255?wwmethod=link', '學生自學：輸入座號作答，會留下每個人的成績。'],
   ]},
   { t: '說課與教案', c: '#FF4FA3', items: [
-    ['說課簡報', 'talk.html', '一直按 → 或空白鍵；第 6 頁課程架構、第 7 頁社會情緒學習（SEL）。'],
+    ['說課簡報', 'talk.html', '一直按 → 或空白鍵，共 12 頁；第 5 頁是自己會播的示範短片。演講者模式：talk.html?presenter。'],
     ['說課講稿', 'talk.html?notes', '每一頁要講的話，後面有可能被問到的問題。'],
     ['教案（網頁版）', 'plan.html', '上方可以下載南投縣公版 Word／PDF、直接列印。'],
     ['正式教案（Claude 文件）', 'https://claude.ai/artifact/LMtdfCnHis1oEKgkfxQ6t2', '只有老師本人登入才能開，可匯出 Word／PDF。', 'note'],
@@ -113,5 +116,5 @@ for (const g of G) {
   box.append(s);
 }
 </script>
-<script src="crestmark.js" data-push=".wrap>.eyebrow,.wrap>h1,.wrap>.lede" data-flow="1" data-dark="1"></script>
+<script src="crestmark.js" data-push=".wrap>.eyebrow,.wrap>h1,.wrap>.lede" data-flow="1" data-dark="1" data-home="index.html"></script>
 </body></html>

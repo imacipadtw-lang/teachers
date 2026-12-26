@@ -297,6 +297,6 @@ $('#acopy').onclick=async()=>{try{const t=await (await fetch('collect-server.gs'
 openDb().then(async d=>{db=d;(await all()).forEach(x=>{if(x.src==='auto')seen[x.dev]=x.at;});render();poll();setInterval(poll,10000);setInterval(()=>{if(!document.hidden)refreshLive();},10000);});
 })();
 </script>
-<script src="crestmark.js" data-push="main>.back,main>h1" data-flow="1"></script>
+<script src="crestmark.js" data-push="main>.back,main>h1,main>.lead" data-flow="1" data-home="index.html"></script>
 </body>
 </html>

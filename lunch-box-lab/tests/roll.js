@@ -2,7 +2,9 @@
 // The machine hops, the capsules inside tumble along random paths, the name tag and the seat cards jump between the
 // seats of the team whose turn it is; the capsule that drops out runs around before it opens on the picked seat.
 // The 10-second countdown starts only after that, the draw button cannot be pressed twice, and with motion off the
-// pick is immediate. (Under automation the animation is off unless window.LBL_ROLL = true.)
+// name never shows at once: while the machine runs the badge says ？ 號 (115.12.26: 「不要馬上出現該學生，要隨機跳動後出現一個名字」).
+// The draw plays even when the computer has animations switched off or the in-app effects are off — only automation skips it
+// (unless window.LBL_ROLL = true).
 const { chromium } = require('playwright');
 const f = process.env.LBL_URL || 'file://' + require('path').resolve(__dirname, '..', 'index.html');
 const bad = []; const ok = (c, m) => { if (!c) bad.push(m); };
@@ -16,6 +18,7 @@ const bad = []; const ok = (c, m) => { if (!c) bad.push(m); };
   ok(await p.isDisabled('#sr-draw'), 'the draw button is off while the machine runs');
   ok(await p.isDisabled('#sr-ok'), 'no marking while the machine runs');
   ok(await p.$('#sr-over .gc.crank') !== null, 'the machine is on screen and hopping');
+  ok((await p.textContent('#sr-seat')).trim() === '？ 號', 'the badge hides the name while the machine runs');
   // crank phase: name tag, seat cards and the capsules inside all move
   const tags = new Set(), cards = new Set(), balls = new Set();
   for (let i = 0; i < 9; i++) {
@@ -30,6 +33,7 @@ const bad = []; const ok = (c, m) => { if (!c) bad.push(m); };
   await p.waitForSelector('#sr-over .gc.out', { timeout: 3000 }); await p.waitForTimeout(750);
   const spots = new Set(); for (let i = 0; i < 8; i++) { spots.add(await p.evaluate(() => { const r = document.querySelector('.gc-cap').getBoundingClientRect(); return Math.round((r.left + r.width / 2) / 20) + ',' + Math.round((r.top + r.height / 2) / 20); })); await p.waitForTimeout(110); }
   ok(spots.size >= 4, 'the capsule runs around before it opens (' + spots.size + ' places)');
+  ok((await p.textContent('#sr-seat')).trim() === '？ 號', 'still no name while the capsule runs');
   ok(await p.evaluate(() => { const o = document.querySelector('#sr-over').getBoundingClientRect(), r = document.querySelector('.gc').getBoundingClientRect(); return r.top >= o.top - 2 && r.bottom <= o.bottom + 2; }), 'the machine fits inside the stage');
   await p.waitForSelector('#sr-over .gc.open', { timeout: 4000 }); await p.waitForTimeout(500);
   const who = await p.textContent('.gc-who b');
@@ -42,8 +46,13 @@ const bad = []; const ok = (c, m) => { if (!c) bad.push(m); };
   await c.close();
   const c2 = await b.newContext({ viewport: { width: 1288, height: 622 }, reducedMotion: 'reduce' }); const q = await c2.newPage();
   await q.addInitScript(() => { window.LBL_ROLL = true; });
-  await q.goto(f + '#speed'); await q.waitForTimeout(500); await q.click('#sr-draw'); await q.waitForTimeout(150);
-  ok(!(await q.isDisabled('#sr-ok')), 'with motion off the pick is immediate');
+  await q.addInitScript(() => { try { localStorage.setItem('lbl.anime', 'off'); } catch (x) { } });
+  await q.goto(f + '#speed'); await q.waitForTimeout(500); await q.click('#sr-draw'); await q.waitForTimeout(250);
+  ok(await q.isDisabled('#sr-ok') && await q.$('#sr-over .gc') !== null, 'with the computer\'s animations off and the effects off, the machine still plays');
+  ok((await q.textContent('#sr-seat')).trim() === '？ 號', 'and the name is not shown at once');
+  ok(await q.evaluate(() => document.querySelector('.gc-knob').getAnimations().length > 0), 'its parts really move (the reduced-motion rule leaves the draw alone)');
+  await q.waitForFunction(() => !document.querySelector('#sr-ok').disabled, null, { timeout: 9000 });
+  ok(/^[1-6] 號/.test((await q.textContent('#sr-seat')).trim()), 'then the name appears');
   ok(!e.length, 'no page errors ' + e.join(' | '));
   await b.close();
   if (bad.length) { console.log('FAIL\n' + bad.join('\n')); process.exit(1); } console.log('roll ok');

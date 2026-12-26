@@ -9,7 +9,7 @@
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Noto+Sans+TC:wght@700;900&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="book.css">
+<link rel="stylesheet" href="book.css?v=1226b">
 </head><body>
 <div id="stage" aria-hidden="true"></div>
 <div id="defs" aria-hidden="true"></div>
@@ -19,7 +19,7 @@
 <div id="cheer-w" class="cheer-w" lang="en" role="status" hidden></div>
 
 <header class="top" id="top">
-  <a class="b ico" id="home" href="./" aria-label="回 Lunch Box Lab 首頁">⌂</a>
+  <a class="bk-home" id="home" href="./" aria-label="HOME：回主頁"><img src="crest.webp" alt="土城國小校徽" width="44" height="47"><span><small>© 土城國小</small><b><i aria-hidden="true">🏠</i>HOME</b></span></a>
   <div class="modes" role="group" aria-label="讀法">
     <button type="button" class="b" data-mode="listen" aria-pressed="true">📖 聽故事</button>
     <button type="button" class="b" data-mode="say" aria-pressed="false">🗣 一起唸</button>
@@ -29,10 +29,12 @@
     <button type="button" class="b" id="ask-b" aria-expanded="false" aria-controls="ask">老師提問</button>
     <button type="button" class="b" id="qr-b" aria-expanded="false" aria-controls="qr">QR</button>
     <button type="button" class="b ico" id="tour" aria-pressed="false" aria-label="自己轉一圈">🔄</button>
+    <button type="button" class="b ico" id="bgm-b" data-bgm-btn aria-label="背景音樂：開">🎵</button>
     <button type="button" class="b ico" id="snd" aria-label="背景聲：開">🔊</button>
     <button type="button" class="b ico" id="full" aria-label="全螢幕" hidden>⛶</button>
   </div>
 </header>
+<script>try{if(sessionStorage.getItem("dp.home")==="kids")document.getElementById("home").href="../diwali-party/kids.html";}catch(e){}</script>
 
 <div class="hud" id="hud">
   <div class="clues" id="clues" hidden role="group" aria-label="這一頁要找的寶物"></div>
@@ -78,6 +80,7 @@
 <script src="chars.js"></script>
 <script src="vendor/qrcode.min.js"></script>
 <script src="book-game.js"></script>
-<script src="book.js"></script>
+<script src="book.js?v=1226b"></script>
 <script src="progress.js"></script>
+<script src="bgm.js" data-theme="book" data-while="body.closed"></script>
 </body></html>
