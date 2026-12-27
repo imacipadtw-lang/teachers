@@ -997,7 +997,7 @@ const group = async (name, fn) => { console.log('• ' + name); try { await fn()
     const inView = (page, sel) => page.$$eval(sel, es => es.length > 0 && es.every(e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight + 1 && r.left >= 0 && r.right <= innerWidth + 1; }));
     S.shared = false;
     try {
-      const VIEWS = [['筆電 1366×650', { width: 1366, height: 650 }, ['mine', 'all', 'rules']], ['大螢幕 1920×1080', { width: 1920, height: 1080 }, ['mine', 'all', 'rules']],
+      const VIEWS = [['矮的筆電 1280×551', { width: 1280, height: 551 }, ['mine', 'all', 'rules']], ['筆電 1366×650', { width: 1366, height: 650 }, ['mine', 'all', 'rules']], ['大螢幕 1920×1080', { width: 1920, height: 1080 }, ['mine', 'all', 'rules']],
         ['平板直放 820×1100', { width: 820, height: 1100 }, ['mine', 'all', 'rules']], ['平板橫放 1024×700', { width: 1024, height: 700 }, ['mine', 'rules']], ['手機 390×760', { width: 390, height: 760 }, []]];
       for (const [tag, vp, tabs] of VIEWS) {
         S.reset({}, false); S.be.seed(CONFIG_OPEN, BIG); S.be.ctx.setup();

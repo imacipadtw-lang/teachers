@@ -484,6 +484,29 @@ th,td{padding:4px 10px}
   td .rv{display:none}
   #p-all .sect .lead{display:none}
 }
+/* 視窗很矮的電腦（例如螢幕放大 150% 的筆電，畫面約 1280×551）：往橫的排，才不用往下捲 */
+@media (min-width:901px) and (max-height:620px){
+  /* 登入頁：登入框加寬，12 位老師排成兩列 */
+  #login{padding-top:8px;padding-bottom:5vh}
+  .scene{width:min(74rem,100%);grid-template-columns:minmax(0,.7fr) minmax(0,41rem);gap:clamp(20px,3vw,44px)}
+  .names{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .steps{margin-bottom:6px}.gate .sub{margin-bottom:4px}
+  .pitch-line{font-size:2.2rem;margin-bottom:12px}
+  /* 登入後：期限那一列疊到分頁那一列的右邊，抬頭只留評量名稱，頁尾收起來（版本在登入頁看得到） */
+  .strip{height:0;position:relative;z-index:2}
+  .strip .in{justify-content:flex-end;padding-top:0;transform:translateY(8px);flex-wrap:nowrap;pointer-events:none}      /* 這一塊疊在分頁那一列上面，不可以擋到分頁按鈕 */
+  .strip .in>span{white-space:nowrap;flex-wrap:nowrap;pointer-events:auto}
+  .brand small,#app footer{display:none}
+  .top{padding-bottom:12px}.top .in{padding-top:5px;padding-bottom:2px}
+  .slot:not(.filled):not(.busy) .t .d{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .note input{padding:4px 10px}
+  #authorGrid .ph{padding-top:6px}
+  #p-all .sect .lead{display:none}
+  .slot.hard .tag{display:none}                      /* 「紙本」兩個字會把項目名稱擠成兩行；下面的「已放桌上」已經說明是紙本 */
+  .grid{gap:6px}#p-mine .sect{margin-top:6px}
+  .privacy{margin-top:6px;padding-top:6px}.ver{margin-top:4px}.gate .hint{margin-top:4px}
+}
+@media (min-width:901px) and (max-width:1140px) and (max-height:620px){#sExamBox{display:none}}
 @media (max-width:520px) and (max-height:720px){.privacy,.ver{display:none}}      /* 畫面很矮的手機：保密說明在「繳交說明」那一頁 */
 @media print{#login,#app{zoom:1!important}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -663,7 +686,7 @@ th,td{padding:4px 10px}
 <script>
 window.__examBoot = function(){
 'use strict';
-var APP_VERSION = '2026.12.27c';
+var APP_VERSION = '2026.12.27d';
 var CFG = window.EXAM_CONFIG || {};
 var $ = function(id){ return document.getElementById(id); };
 var GRADE = ['', '一','二','三','四','五','六'];
