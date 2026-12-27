@@ -508,9 +508,59 @@ th,td{padding:4px 10px}
 }
 @media (min-width:901px) and (max-width:1140px) and (max-height:620px){#sExamBox{display:none}}
 @media (max-width:520px) and (max-height:720px){.privacy,.ver{display:none}}      /* 畫面很矮的手機：保密說明在「繳交說明」那一頁 */
+/* ===================== 115.12.28 管理者：登入按鈕、統計管理分頁 ===================== */
+.btn.adminlink{width:100%;margin-top:2px;border-color:transparent;background:none;color:var(--ink-2);font-weight:500;padding:6px 16px}
+.btn.adminlink:hover{border-color:var(--line)}
+.adbar{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:0 0 8px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px 14px;display:flex;align-items:baseline;gap:8px}
+.kpi .k{color:var(--muted);font-size:.92rem}
+.kpi b{font-family:var(--kai);font-size:1.2rem;white-space:nowrap}
+.kpi.good{background:var(--leaf-soft);border-color:var(--leaf-line)}
+.adbar .sp{flex:1}
+.adbar .btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}
+.adtable td,.adtable th{vertical-align:middle}
+.adtable{min-width:0}
+.cellbtn{display:flex;align-items:center;gap:8px;width:100%;border:1px solid transparent;background:none;padding:2px 6px;border-radius:8px;text-align:left;font-weight:700;white-space:nowrap}
+.cellbtn:hover{background:var(--sky-1);border-color:var(--line)}
+.cellbtn .pips{margin:0}
+.cellbtn .sub{font-weight:500;color:var(--ink-2);font-size:.9rem}
+.adpeople{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(19rem,1fr));gap:6px}
+.adpeople li{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px 6px 3px 12px;min-width:0}
+.adpeople li.full{border-color:var(--leaf-line);background:#f7fcf8}
+.adpeople b{font-family:var(--kai);font-size:1.08rem;white-space:nowrap}
+.adpeople .n{color:var(--ink-2);font-size:.92rem;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.adpeople .btn{flex:none}
+.adpeople .pwst{margin-left:auto;font-size:.85rem;font-weight:700;border-radius:99px;padding:1px 9px;background:var(--wash);border:1px solid var(--line);color:var(--ink-2);white-space:nowrap}
+.adpeople .pwst.on{background:var(--leaf-soft);border-color:var(--leaf-line);color:var(--leaf-d)}
+.dl{margin:10px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:1rem}
+.dl dt{font-weight:700;white-space:nowrap}
+.dl dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.dl dd small{display:block;color:var(--muted);font-size:.88rem}
+.dl dd.no{color:var(--muted)}
+.dlgbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;justify-content:flex-end}
+.dlg p{margin:8px 0 0}
+.linehelp{margin:8px 0 0;padding-left:1.4em;color:var(--ink-2);font-size:.95rem}
+.linehelp li{margin:3px 0}
+.dlg .field{margin-top:12px}
+.dlg .field label{display:block;font-weight:700;margin-bottom:4px}
+.dlg .field input{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:1rem}
+.dlg .statebox{background:var(--wash);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:10px}
+.dlg .statebox.bad{background:var(--brick-soft);border-color:#e9c1b6;color:#7c2a18}
+.dlg .err{margin-top:8px}
+@media (max-width:520px){.adpeople{grid-template-columns:minmax(0,1fr)}.kpi{flex:1 1 auto;justify-content:center}.adbar .sp{display:none}.adbar .btn{flex:1 1 auto;justify-content:center}}
+@media (min-width:901px) and (max-height:620px){.adbar{margin-bottom:6px}.adpeople{margin-top:6px;gap:5px}}
+@media (min-width:901px) and (max-height:780px){#p-admin .legend{display:none}}
+/* 電腦：統計管理的標題列和數字列排同一行 */
+@media (min-width:901px){
+  #p-admin:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:start}
+  #p-admin>*{grid-column:1 / -1}
+  #p-admin>.adbar{grid-column:1;grid-row:1}
+  #p-admin>.h2row{grid-column:2;grid-row:1;margin:0}
+  #p-admin>.h2row h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}
 @media print{#login,#app{zoom:1!important}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media print{.top .who,.tabs,#toast,.pf,.btn,.tick{display:none!important}body{background:#fff}.top{background:none}.top::after{display:none}}
+@media print{.top .who,.tabs,#toast,.pf,.btn,.tick,.adpeople .pwst{display:none!important}body{background:#fff}.top{background:none}.top::after{display:none}}
 </style>
 </head>
 <body>
@@ -562,6 +612,7 @@ th,td{padding:4px 10px}
       <div class="names" id="names"></div>
       <p class="err" id="whoErr" role="alert"></p>
       <button class="btn" id="whoRetry" type="button" hidden>再試一次</button>
+      <button class="btn adminlink" id="adminBtn" type="button" hidden>管理者登入</button>
       <button class="btn back" id="whoCancel" type="button">取消，回到第一步</button>
     </section>
 
@@ -625,6 +676,7 @@ th,td{padding:4px 10px}
       <button role="tab" id="tab-mine" aria-controls="p-mine" aria-selected="true">我的繳交</button>
       <button role="tab" id="tab-all" aria-controls="p-all" aria-selected="false" tabindex="-1">繳交進度</button>
       <button role="tab" id="tab-rules" aria-controls="p-rules" aria-selected="false" tabindex="-1">繳交說明</button>
+      <button role="tab" id="tab-admin" aria-controls="p-admin" aria-selected="false" tabindex="-1" hidden>統計管理</button>
     </div>
 
     <section id="p-mine" role="tabpanel" aria-labelledby="tab-mine" tabindex="0">
@@ -669,9 +721,27 @@ th,td{padding:4px 10px}
         <li><b>保密：</b>檔案由這個頁面直接送進教務組的雲端資料夾，不需要再用 LINE 或 Email 傳送。其他老師只看得到各個項目交了沒有，看不到檔名與內容。這個網址<span id="rSharedWord" hidden>與共用密碼</span>只提供本校同仁使用。</li>
       </ol>
     </section>
+
+    <!-- 管理者（教務組）才看得到：每份試卷的檔名與時間、每位老師的進度與個人密碼狀態、LINE 通知設定 -->
+    <section id="p-admin" role="tabpanel" aria-labelledby="tab-admin" tabindex="0" hidden>
+      <div class="h2row"><h2>統計管理</h2><span class="upd" id="adUpd"></span><button class="btn small" id="adRefresh" type="button">更新</button></div>
+      <div class="adbar" id="adBar"></div>
+      <div class="tablewrap" tabindex="0" role="region" aria-label="每份試卷的繳交情形（可以左右捲動）"><table class="adtable">
+        <thead><tr id="adHead"></tr></thead>
+        <tbody id="adBody"></tbody>
+      </table></div>
+      <ul class="adpeople" id="adPeople" aria-label="每位老師的進度與個人密碼"></ul>
+      <p class="legend">點表格裡的一格，可以看那份試卷的檔名、版次與時間。這一頁只有管理者看得到。</p>
+    </section>
   </main>
   <footer id="foot"></footer>
 </div>
+
+<dialog id="adDlg" aria-labelledby="adDlgTitle"><div class="dlg">
+  <h2 id="adDlgTitle" tabindex="-1"></h2>
+  <div id="adDlgBody"></div>
+  <div class="dlgbtns" id="adDlgBtns"></div>
+</div></dialog>
 
 <dialog id="pickDlg" aria-labelledby="pickTitle"><div class="dlg">
   <h2 id="pickTitle">這個檔案是哪一項？</h2>
@@ -686,13 +756,13 @@ th,td{padding:4px 10px}
 <script>
 window.__examBoot = function(){
 'use strict';
-var APP_VERSION = '2026.12.27d';
+var APP_VERSION = '2026.12.28a';
 var CFG = window.EXAM_CONFIG || {};
 var $ = function(id){ return document.getElementById(id); };
 var GRADE = ['', '一','二','三','四','五','六'];
 var SUBJECT_ORDER = ['國語文','數學','自然科學','社會','英語文'];
 // me＝這次登入的老師，由後端依登入憑證告訴網頁；gen 每次登入、登出加一，用來丟掉上一位老師還沒回來的回覆
-var state = { token:null, cfg:null, status:{files:{},notes:{}}, me:null, busy:{}, fresh:{}, drafts:{}, lobby:null, names:[], pick:null, create:false, gen:0, peek:{} };
+var state = { token:null, cfg:null, status:{files:{},notes:{}}, me:null, busy:{}, fresh:{}, drafts:{}, lobby:null, names:[], pick:null, create:false, gen:0, peek:{}, admin:false, ad:null };
 
 /* ---------- 與後端溝通（教務組的 Google Apps Script） ---------- */
 var API = (function(){
@@ -816,7 +886,7 @@ $('loginForm').addEventListener('submit', function(ev){
 function openStart(msg, quiet){
   var gen = state.gen;
   state.open = true; $('names').textContent = ''; $('whoLead').textContent = '載入中…'; $('whoErr').textContent = msg || '';
-  $('whoRetry').hidden = true; $('whoCancel').hidden = true;
+  $('whoRetry').hidden = true; $('whoCancel').hidden = true; $('adminBtn').hidden = true;
   step('who');
   call('login', '').then(function(res){
     if (gen !== state.gen || state.token) return;       // 這段時間已經登入，或又登出了一次
@@ -840,15 +910,31 @@ function showWho(msg, quiet){
   });
   $('whoLead').textContent = !state.names.length ? '教務組還沒有放上這次的命審題名單，放好以後就可以登入。' : state.open ? OPEN_LEAD : '點選自己的姓名，下一步輸入個人密碼。';
   $('whoErr').textContent = msg || '';
-  $('whoRetry').hidden = true; $('whoCancel').hidden = !!state.open;
+  $('whoRetry').hidden = true; $('whoCancel').hidden = !!state.open; $('adminBtn').hidden = !state.lobby;
   $('mine1').value = ''; $('mine2').value = '';
   step('who'); if (!quiet) $('whoTitle').focus();
+}
+/* 管理者登入：只輸入密碼（就是管理者自己的個人密碼）。登入後多一個「統計管理」分頁 */
+$('adminBtn').addEventListener('click', function(){ showAdminLogin(''); });
+function showAdminLogin(msg){
+  state.pick = null; state.create = false; state.adminMode = true;
+  $('mineUser').value = '';
+  $('mineTitle').textContent = '管理者登入';
+  $('mineLead').textContent = '輸入管理者（教務組）自己的個人密碼，和平常點姓名登入是同一組。';
+  $('mine1Label').textContent = '管理者密碼';
+  $('mine1').setAttribute('autocomplete', 'current-password');
+  $('mine2Box').hidden = true; $('mine2').disabled = true; $('mine2').required = false;
+  $('mineHint').textContent = '登入後多一個「統計管理」分頁。還沒有設定過個人密碼的話，先回上一步點自己的姓名設定一組。';
+  $('mine1').value = ''; $('mine2').value = '';
+  $('mineErr').textContent = msg || '';
+  mineBusy(false);
+  step('mine'); $('mine1').focus();
 }
 $('whoCancel').addEventListener('click', function(){ logout(''); });
 
 /* 第三步：個人密碼。create＝這個姓名還沒有個人密碼，請老師設定一組 */
 function showMine(name, create, msg){
-  state.pick = name; state.create = create;
+  state.pick = name; state.create = create; state.adminMode = false;
   $('mineUser').value = name;
   $('mineTitle').textContent = name + ' 老師';
   $('mineLead').textContent = create ? (state.open ? '第一次使用：設定一組自己的密碼就可以進入，以後都用這一組登入。' : '這個姓名還沒有個人密碼，設定一組就可以進入。') : '輸入您的個人密碼。';
@@ -873,6 +959,16 @@ $('mineForm').addEventListener('submit', function(ev){
   ev.preventDefault();
   if (state.mineBusy || !state.lobby) return;
   var name = state.pick, create = state.create, pw1 = $('mine1').value;
+  if (state.adminMode){
+    mineBusy(true); $('mineErr').textContent = '';
+    call('adminEnter', state.lobby, { password:pw1 }).then(function(res){
+      mineBusy(false);
+      if (res && res.ok && res.token && res.me){ state.token = res.token; store('tk', res.token); state.viaAdmin = true; enter(res, true); return; }
+      if (res && res.expired) return logout(res.error);
+      $('mineErr').textContent = (res && res.error) || '沒有登入成功，請再試一次。'; $('mine1').focus(); $('mine1').select();
+    }).catch(function(e){ mineBusy(false); $('mineErr').textContent = e.message + '。'; });
+    return;
+  }
   if (create && pw1 !== $('mine2').value){ $('mineErr').textContent = '兩次輸入的不一樣，再輸入一次就可以了。'; $('mine2').value = ''; $('mine2').focus(); return; }
   mineBusy(true); $('mineErr').textContent = '';
   call('enter', state.lobby, { name:name, password:pw1, create:create }).then(function(res){
@@ -892,6 +988,8 @@ function logout(msg){
   state.gen++; forget();
   state.me = null; state.cfg = null; state.status = {files:{},notes:{}}; state.busy = {}; state.fresh = {}; state.drafts = {}; state.noteBusy = false; state.peek = {}; state.openCard = null;
   state.lobby = null; state.names = []; state.pick = null; state.mineBusy = false;
+  state.admin = false; state.ad = null; state.adminMode = false; state.viaAdmin = false; adBusy = false;
+  $('tab-admin').hidden = true; $('adRefresh').disabled = false; $('adminBtn').hidden = true; dlgClose();
   pendingPick = null;                      // 選檔視窗還開著就登出了：之後才選的檔案不會用下一位老師的身分送出
   refreshing = false; $('refreshBtn').disabled = false;
   wipe();
@@ -905,7 +1003,7 @@ function logout(msg){
 }
 /* 登出以後，畫面上不留上一位老師的任何資料（同一台電腦可能換別的老師使用） */
 function wipe(){
-  ['authorGrid','reviewGrid','people','matrix','matrixHead','names','whoName','myCount','sAll','hSchool','hExam','foot','pickName','pickChoices','mineTitle']
+  ['authorGrid','reviewGrid','people','matrix','matrixHead','names','whoName','myCount','sAll','hSchool','hExam','foot','pickName','pickChoices','mineTitle','adBar','adHead','adBody','adPeople','adUpd','adDlgTitle','adDlgBody','adDlgBtns']
     .forEach(function(id){ $(id).textContent = ''; });
   $('toast').hidden = true; $('toast').textContent = '';
   document.title = '定期評量試卷繳交';
@@ -962,8 +1060,10 @@ function enter(res, focus){
   state.cfg = res.config; state.status = res.status || {files:{},notes:{}}; state.me = res.me;
   $('pw').value = ''; $('mine1').value = ''; $('mine2').value = ''; $('names').textContent = ''; mask();
   $('login').hidden = true; $('app').hidden = false; $('demoBar').hidden = !CFG.preview;
-  head(); stampNow(); showTab('mine'); render();
-  if (focus) $('tab-mine').focus();
+  state.ad = null; setAdmin(!!res.admin);
+  var first = state.viaAdmin && state.admin ? 'admin' : 'mine'; state.viaAdmin = false;
+  head(); stampNow(); showTab(first); render();
+  if (focus) $('tab-' + first).focus();
 }
 /* 抬頭、期限、說明裡會跟著「設定」分頁變動的文字 */
 function head(){
@@ -992,22 +1092,26 @@ function head(){
 }
 
 /* ---------- 分頁 ---------- */
-var TABS = ['mine','all','rules'];
+var TABS = ['mine','all','rules','admin'];
+function tabsNow(){ return TABS.filter(function(k){ return !$('tab-' + k).hidden; }); }      // 目前看得到的分頁（統計管理只有管理者有）
 function showTab(k, focus){
+  if ($('tab-' + k).hidden) k = 'mine';
   TABS.forEach(function(j){
     var on = j === k, t = $('tab-' + j);
     t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; $('p-' + j).hidden = !on;
   });
   if (focus) $('tab-' + k).focus();
   if (k === 'all') refresh(true);
+  if (k === 'admin') loadAdmin(true);
 }
 TABS.forEach(function(k, i){
   $('tab-' + k).addEventListener('click', function(){ showTab(k); });
   $('tab-' + k).addEventListener('keydown', function(ev){
     var d = ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowLeft' ? -1 : 0;
-    if (ev.key === 'Home') { ev.preventDefault(); showTab(TABS[0], true); }
-    else if (ev.key === 'End') { ev.preventDefault(); showTab(TABS[TABS.length - 1], true); }
-    else if (d) { ev.preventDefault(); showTab(TABS[(i + d + TABS.length) % TABS.length], true); }
+    var now = tabsNow(), at = now.indexOf(k);
+    if (ev.key === 'Home') { ev.preventDefault(); showTab(now[0], true); }
+    else if (ev.key === 'End') { ev.preventDefault(); showTab(now[now.length - 1], true); }
+    else if (d) { ev.preventDefault(); showTab(now[(at + d + now.length) % now.length], true); }
   });
 });
 
@@ -1018,7 +1122,7 @@ function render(focusKey){
   var a = document.activeElement, typing = a && a.tagName === 'INPUT' && a.type === 'text' ? a.getAttribute('data-key') : null;
   var caret = typing ? [a.selectionStart, a.selectionEnd] : null;
   $('whoName').textContent = state.me ? state.me + ' 老師' : '';
-  renderMine(); renderAll();
+  renderMine(); renderAll(); renderAdmin();
   var k = typing || focusKey;
   if (k){
     var f = document.querySelector('[data-key="' + k.replace(/["\\]/g, '\\$&') + '"]');
@@ -1220,6 +1324,230 @@ function renderAll(){
   });
 }
 
+/* ---------- 管理者：統計管理 ----------
+   只有管理者（試算表「設定」分頁的「管理者」）登入時才有這個分頁；資料由後端另外給（op: data）。 */
+var SITE = location.origin + location.pathname;      // 通知裡附的網址（只有網址，沒有任何個人資料）
+var adBusy = false;
+function setAdmin(on){
+  state.admin = on; $('tab-admin').hidden = !on;
+  if (!on){ state.ad = null; if ($('tab-admin').getAttribute('aria-selected') === 'true') showTab('mine'); dlgClose(); }
+}
+function adminCall(req){ req.site = SITE; req.app = 'exam'; return call('admin', state.token, req); }
+/* 後端回覆以後的共同處理：成功回傳 true */
+function adDone(res, gen, quiet){
+  if (gen !== state.gen) return false;
+  adBusy = false; $('adRefresh').disabled = false;
+  if (res && res.expired){ logout(res.error); return false; }
+  if (!res || !res.ok){ if (!quiet) toast((res && res.error) || '沒有成功，請再試一次。', true); return false; }
+  state.cfg = res.config; state.status = res.status; if (res.adminData) state.ad = res.adminData;
+  setAdmin(!!res.admin);
+  var d = new Date(); $('adUpd').textContent = '更新於 ' + d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2);
+  head(); render();
+  return true;
+}
+function loadAdmin(quiet){
+  if (!state.token || !state.admin || adBusy) return;
+  var gen = state.gen; adBusy = true; $('adRefresh').disabled = true;
+  adminCall({ op:'data' }).then(function(res){ adDone(res, gen, quiet); })
+    .catch(function(e){ if (gen !== state.gen) return; adBusy = false; $('adRefresh').disabled = false; if (!quiet) toast('統計資料沒有更新成功：' + e.message + '。', true); });
+}
+$('adRefresh').addEventListener('click', function(){ loadAdmin(false); });
+
+function kpi(k, v, good){ var d = el('span', 'kpi' + (good ? ' good' : '')); d.appendChild(el('span', 'k', k)); d.appendChild(el('b', '', v)); return d; }
+function actBtn(text, fn, id){ var b = el('button', 'btn small', text); b.type = 'button'; if (id) b.id = id; b.addEventListener('click', fn); return b; }
+function linkBtn(text, url){
+  if (!/^https:\/\/(docs|drive)\.google\.com\//.test(url || '')) return document.createTextNode('');
+  var a = el('a', 'btn small', text); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a;
+}
+function lineWord(l){ return !l || !l.installed ? '尚未安裝' : !l.ready ? '尚未設定' : l.on ? '開啟中' : '已暫停'; }
+function adPaper(id){ return state.ad.papers.filter(function(x){ return x.id === id; })[0]; }
+function renderAdmin(){
+  var ad = state.ad;
+  if (!state.admin || !ad || !state.cfg) return;
+  var papers = state.cfg.papers, full = 0, need = 0, done = 0;
+  papers.forEach(function(p){ var g = progress(p); need += g.need; done += g.done; if (g.need && g.done === g.need) full++; });
+  var bar = $('adBar'); bar.textContent = '';
+  bar.appendChild(kpi('已交齊', full + ' / ' + papers.length + ' 份', papers.length && full === papers.length));
+  bar.appendChild(kpi('已收', done + ' / ' + need + ' 項'));
+  bar.appendChild(kpi('已設定密碼', ad.accounts.filter(function(a){ return a.set; }).length + ' / ' + ad.accounts.length + ' 位'));
+  bar.appendChild(el('span', 'sp'));
+  bar.appendChild(actBtn('複製尚待繳交名單', copyTodo, 'adCopy'));
+  bar.appendChild(linkBtn('收件資料夾', ad.links && ad.links.folder));
+  bar.appendChild(linkBtn('試算表', ad.links && ad.links.sheet));
+  bar.appendChild(actBtn('LINE 通知：' + lineWord(ad.line), openLine, 'adLine'));
+
+  // 年級 × 領域：每一格是一份試卷，點了看明細
+  var subjects = SUBJECT_ORDER.filter(function(s){ return papers.some(function(p){ return p.subject === s; }); });
+  papers.forEach(function(p){ if (subjects.indexOf(p.subject) < 0) subjects.push(p.subject); });
+  var grades = []; papers.forEach(function(p){ if (grades.indexOf(p.grade) < 0) grades.push(p.grade); }); grades.sort();
+  var hd = $('adHead'); hd.textContent = '';
+  var h0 = el('th', '', '年級'); h0.scope = 'col'; hd.appendChild(h0);
+  subjects.forEach(function(sj){ var th = el('th', '', sj); th.scope = 'col'; hd.appendChild(th); });
+  var tb = $('adBody'); tb.textContent = '';
+  grades.forEach(function(g){
+    var tr = el('tr'); var th = el('th', '', GRADE[g] + '年級'); th.scope = 'row'; tr.appendChild(th);
+    subjects.forEach(function(sub){
+      var p = papers.filter(function(x){ return x.grade === g && x.subject === sub; })[0];
+      if (!p){ tr.appendChild(el('td', 'na', '—')); return; }
+      var pr = progress(p), f = filesOf(p), td = el('td', pr.done === pr.need ? 'full' : '');
+      var b = el('button', 'cellbtn'); b.type = 'button'; b.setAttribute('data-key', 'ad|' + p.id);
+      b.appendChild(el('span', '', p.author));
+      var pips = el('span', 'pips'), labels = [];
+      slotsFor(p).filter(function(x){ return x.required; }).forEach(function(x){
+        pips.appendChild(el('i', f[x.id] ? 'on' : '')); labels.push(x.label + (f[x.id] ? '已收到' : '尚未收到'));
+      });
+      pips.setAttribute('aria-hidden', 'true');
+      b.appendChild(pips);
+      b.setAttribute('aria-label', pname(p) + '，命題 ' + p.author + '：' + labels.join('、') + '。看明細');
+      b.addEventListener('click', function(){ openPaper(p); });
+      td.appendChild(b); tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+
+  // 每位老師：自己命題的項目交了幾項、個人密碼設定了沒有、重設
+  var ul = $('adPeople'); ul.textContent = '';
+  ad.accounts.forEach(function(a){
+    var n = 0, d = 0, mine = papers.filter(function(p){ return p.author === a.name; });
+    mine.forEach(function(p){ var g = progress(p); n += g.need; d += g.done; });
+    var li = el('li', n && d === n ? 'full' : '');
+    li.appendChild(el('b', '', a.name));
+    li.appendChild(el('span', 'n', mine.length ? '已交 ' + d + ' / ' + n + ' 項' : '只有審題'));
+    var st = el('span', 'pwst' + (a.set ? ' on' : ''), a.set ? '密碼已設定' : '密碼未設定'); if (a.set && a.at) st.title = '設定時間：' + a.at;
+    li.appendChild(st);
+    var rb = el('button', 'btn small', '重設'); rb.type = 'button'; rb.disabled = !a.set || a.name === state.me;
+    rb.setAttribute('aria-label', '重設 ' + a.name + ' 老師的個人密碼'); rb.setAttribute('data-key', 'rs|' + a.name);
+    if (a.name === state.me) rb.title = '自己的個人密碼請在試算表的選單重設';
+    rb.addEventListener('click', function(){ askReset(a.name); });
+    li.appendChild(rb);
+    ul.appendChild(li);
+  });
+}
+
+/* 對話框（明細、重設確認、LINE 通知設定共用） */
+function dlgOpen(title, build){
+  var d = $('adDlg'), body = $('adDlgBody'), btns = $('adDlgBtns');
+  $('adDlgTitle').textContent = title; body.textContent = ''; btns.textContent = '';
+  build(body, btns);
+  if (!d.open) d.showModal();
+  $('adDlgTitle').focus();
+}
+function dlgClose(){ var d = $('adDlg'); if (d.open) d.close(); $('adDlgTitle').textContent = ''; $('adDlgBody').textContent = ''; $('adDlgBtns').textContent = ''; }
+function closeBtn(text){ var b = el('button', 'btn', text || '關閉'); b.type = 'button'; b.addEventListener('click', dlgClose); return b; }
+$('adDlg').addEventListener('cancel', function(ev){ ev.preventDefault(); dlgClose(); });
+function ddRow(dl, k, v, small, cls){ dl.appendChild(el('dt', '', k)); var dd = el('dd', cls || '', v); if (small) dd.appendChild(el('small', '', small)); dl.appendChild(dd); }
+
+function openPaper(p){
+  var a = adPaper(p.id) || { slots:{}, note:'' };
+  dlgOpen(pname(p), function(body, btns){
+    var dl = el('dl', 'dl');
+    ddRow(dl, '命題', p.author + ' 老師');
+    if (p.reviewer) ddRow(dl, '審題', p.reviewer + ' 老師');
+    if (a.recusal && a.recusal !== '無') ddRow(dl, '迴避情形', a.recusal);
+    slotsFor(p).forEach(function(x){
+      var hit = a.slots[x.id];
+      if (!hit){ ddRow(dl, x.label, x.required ? '尚未繳交' : '（選交，沒有）', '', 'no'); return; }
+      var who = fmtTime(hit.at) + (hit.by ? '　' + hit.by + ' 老師' : '');
+      if (hit.hard) ddRow(dl, x.label, '紙本已放教務組桌上', who);
+      else ddRow(dl, x.label, hit.name || '已繳交', '第 ' + hit.v + ' 版' + (hit.size ? '・' + hit.size : '') + '　' + who);
+    });
+    ddRow(dl, '印製備註', a.note || '（沒有）', '', a.note ? '' : 'no');
+    body.appendChild(dl);
+    body.appendChild(el('p', 'hint', '檔案在教務組的雲端硬碟「收件資料夾」裡，依年級分資料夾。'));
+    btns.appendChild(closeBtn());
+  });
+}
+
+function askReset(name){
+  dlgOpen('重設個人密碼', function(body, btns){
+    body.appendChild(el('p', '', '「' + name + '」老師下次登入時，會請他重新設定一組個人密碼；用舊密碼登入中的裝置會被登出。'));
+    body.appendChild(el('p', 'hint', '已經繳交的檔案與紀錄都不受影響。試卷繳交、作業繳交用的是同一組密碼，會一起重設。'));
+    var go = el('button', 'btn primary', '確定重設'); go.type = 'button';
+    go.addEventListener('click', function(){
+      var gen = state.gen; go.disabled = true;
+      adminCall({ op:'reset', name:name }).then(function(res){
+        if (!adDone(res, gen)){ go.disabled = false; return; }
+        dlgClose(); toast('已重設：' + name + ' 老師下次登入時重新設定個人密碼。');
+      }).catch(function(e){ if (gen !== state.gen) return; go.disabled = false; toast('沒有重設成功：' + e.message + '。', true); });
+    });
+    btns.appendChild(closeBtn('取消')); btns.appendChild(go);
+  });
+}
+
+/* 複製尚待繳交名單（可以貼到 LINE）：照名單順序，只列還有項目的老師 */
+function todoText(){
+  var c = state.cfg, lines = [];
+  teachers().forEach(function(n){
+    var todo = pending(n);
+    if (!todo.length) return;
+    lines.push(n + ' 老師：' + todo.map(function(x){ return gname(x.p) + x.p.subject + '（' + x.items.join('、') + '）'; }).join('；'));
+  });
+  var title = (c.exam ? c.exam.replace(/（.*?）/g, '') : '定期評量') + '試卷：尚待繳交的項目' + (c.deadline ? '（繳交期限 ' + fmtDate(c.deadline) + '）' : '');
+  return lines.length ? title + '\n' + lines.join('\n') : title + '\n目前都已經交齊。';
+}
+function copyText(text, okMsg){
+  var done = function(){ toast(okMsg); };
+  var manual = function(){
+    dlgOpen('請自行複製', function(body, btns){
+      var ta = el('textarea'); ta.value = text; ta.readOnly = true; ta.rows = 10; ta.style.cssText = 'width:100%;font:inherit;border:1.5px solid var(--line);border-radius:12px;padding:10px';
+      ta.setAttribute('aria-label', '要複製的文字'); body.appendChild(ta); btns.appendChild(closeBtn());
+      setTimeout(function(){ ta.focus(); ta.select(); }, 0);
+    });
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, manual); else manual();
+}
+function copyTodo(){ copyText(todoText(), '已複製，可以貼到 LINE。'); }
+
+/* LINE 通知設定：金鑰只送給後端存進 Apps Script 的指令碼屬性，網頁不保留，後端也不會再傳回來 */
+function openLine(){
+  var l = state.ad && state.ad.line || {};
+  dlgOpen('LINE 通知', function(body, btns){
+    var send = function(req, btn){
+      var gen = state.gen; btn.disabled = true; req.op = 'line';
+      return adminCall(req).then(function(res){
+        if (gen !== state.gen) return;
+        if (res && !res.ok && !res.expired){ btn.disabled = false; var er = body.querySelector('.err'); if (er) er.textContent = res.error || '沒有成功，請再試一次。'; else toast(res.error || '沒有成功，請再試一次。', true); return; }
+        if (!adDone(res, gen)) return;
+        openLine(); if (res.lineMsg) toast(res.lineMsg);
+      }).catch(function(e){ if (gen !== state.gen) return; btn.disabled = false; toast('沒有成功：' + e.message + '。', true); });
+    };
+    body.appendChild(el('p', '', '有老師繳交時，用學校的 LINE 官方帳號傳訊息給您本人（別人收不到）。距離上一則超過 ' + (l.gap || 10) + ' 分鐘就馬上傳，這段時間內的其他繳交合併成下一則，比較省則數。'));
+    if (!l.installed){
+      body.appendChild(el('p', 'statebox', '後端還沒有放進 LINE 通知的程式（LINE通知.gs），或還沒有完成 Google 授權。放好以後這裡就可以設定。'));
+      btns.appendChild(closeBtn()); return;
+    }
+    if (!l.ready){
+      var ol = el('ol', 'linehelp');
+      ['用電腦開啟 LINE Developers（developers.line.biz/console），點學校官方帳號的 Channel。', '「Messaging API」分頁最下面的 Channel access token（long-lived）：整段複製，貼到下面第一格。', '「Basic settings」分頁最下面的 Your user ID（U 開頭）：複製，貼到第二格。', '您的 LINE 要先把這個官方帳號加為好友。']
+        .forEach(function(t){ ol.appendChild(el('li', '', t)); });
+      body.appendChild(ol);
+      var f1 = el('div', 'field'), i1 = el('input'); i1.type = 'password'; i1.id = 'lnToken'; i1.autocomplete = 'off'; i1.spellcheck = false;
+      var l1 = el('label', '', 'Channel access token'); l1.htmlFor = 'lnToken'; f1.appendChild(l1); f1.appendChild(i1); body.appendChild(f1);
+      var f2 = el('div', 'field'), i2 = el('input'); i2.type = 'text'; i2.id = 'lnTo'; i2.autocomplete = 'off'; i2.spellcheck = false; i2.placeholder = 'U 開頭，共 33 個字';
+      var l2 = el('label', '', '我的使用者 ID（Your user ID）'); l2.htmlFor = 'lnTo'; f2.appendChild(l2); f2.appendChild(i2); body.appendChild(f2);
+      var er = el('p', 'err'); er.setAttribute('role', 'alert'); body.appendChild(er);
+      var go = el('button', 'btn primary', '傳測試訊息並儲存'); go.type = 'button';
+      go.addEventListener('click', function(){
+        er.textContent = '';
+        if (!i1.value.replace(/\s/g, '') || !i2.value.replace(/\s/g, '')){ er.textContent = '兩格都要貼上。'; return; }
+        send({ act:'set', token:i1.value, to:i2.value }, go).then(function(){ i1.value = ''; i2.value = ''; });
+      });
+      btns.appendChild(closeBtn('取消')); btns.appendChild(go); return;
+    }
+    var box = el('div', 'statebox' + (l.error ? ' bad' : ''));
+    box.appendChild(el('div', '', '目前：' + (l.on ? '開啟中' : '已暫停') + (l.last ? '　上一則：' + fmtTime(l.last) : '') + (l.pending ? '　還沒傳的：' + l.pending + ' 筆' : '')));
+    if (l.error) box.appendChild(el('div', '', '最近一次沒有傳成功：' + l.error));
+    if (l.timer === false) box.appendChild(el('div', '', '後端沒有「定時執行」的授權：合併起來的通知會等到下一次有人開網頁時才傳出。'));
+    body.appendChild(box);
+    var mk = function(text, req, cls){ var b = el('button', 'btn' + (cls ? ' ' + cls : ''), text); b.type = 'button'; b.addEventListener('click', function(){ send(req, b); }); return b; };
+    btns.appendChild(mk('移除設定', { act:'clear' }));
+    btns.appendChild(mk(l.on ? '暫停通知' : '恢復通知', { act: l.on ? 'off' : 'on' }));
+    if (l.pending) btns.appendChild(mk('現在傳', { act:'flush' }));
+    btns.appendChild(mk('傳一則測試訊息', { act:'test' }));
+    btns.appendChild(closeBtn());
+  });
+}
+
 /* ---------- 紙本打勾 ---------- */
 function mark(p, s, done){
   var key = p.id + '|' + s.id, label = pname(p) + '「' + s.label + '」', gen = state.gen;
@@ -1341,7 +1669,7 @@ function refresh(quiet){
     if (res && res.expired) return logout(res.error || '登入已逾時，請重新登入。');   // 逾時、名單上已經沒有這位老師、或教務組重設了個人密碼
     if (res && res.ok && !Object.keys(state.busy).length && !$('pickDlg').open){
       var a = document.activeElement, key = a && a.getAttribute && a.getAttribute('data-key');
-      state.cfg = res.config; state.status = res.status; if (res.me) state.me = res.me; head();
+      state.cfg = res.config; state.status = res.status; if (res.me) state.me = res.me; setAdmin(!!res.admin); head();
       render(key);
     }
   }).catch(function(e){ if (gen !== state.gen) return; refreshing = false; $('refreshBtn').disabled = false; if (!quiet) toast('進度沒有更新成功：' + e.message + '。', true); });

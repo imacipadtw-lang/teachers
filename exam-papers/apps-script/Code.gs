@@ -12,11 +12,16 @@
  * ・老師上傳的檔案存進「部署者自己的雲端硬碟」的收件資料夾。
  *   繳交網頁沒有下載功能，回給網頁的資料也不含任何檔案連結。
  * ・命題自我檢核表、審題表是紙本：老師放到教務組桌上後在網頁打勾，不上傳檔案。
+ * ・管理者（115.12.28）：「設定」分頁的「管理者」填教務組的姓名（可以不只一位）。管理者用自己的個人密碼登入，
+ *   多一個「統計管理」分頁：每份試卷的檔名與時間、每位老師的進度、重設老師的個人密碼、LINE 通知設定。
+ * ・同一個專案裡可以再放兩個檔案（都可以不放，這支程式照常運作）：
+ *   「作業繳交.gs」（倉庫的 homework-submit/apps-script/Homework.gs）＝作業繳交網頁的後端，和這裡共用老師的個人密碼；
+ *   「LINE通知.gs」（倉庫的 exam-papers/apps-script/Notify.gs）＝有人繳交時用官方 LINE 通知管理者。
  * ・安裝步驟見同一個資料夾上一層的 README.md。
  *   改了這支程式要「部署 → 管理部署作業 → 編輯 → 新版本 → 部署」，存檔不等於部署。
  */
 
-var BACKEND_VER = '2026.12.27';
+var BACKEND_VER = '2026.12.28';
 var TZ = 'Asia/Taipei';
 
 /* 試算表分頁（名稱請勿更改） */
@@ -74,6 +79,8 @@ var NEW_SHEET_NAME = '定期評量試卷繳交_資料表';
 
 var YES_RE = /^(要|需要|是|開|開啟|啟用|Y|YES|TRUE|ON|1)$/i;      // 「設定」分頁的「登入要共用密碼」寫這些＝要；其他（不用、留白、沒有這一列）＝不用
 var LOGIN_ROW_TIP = '不用＝老師打開網頁就點選自己的姓名，第一次使用時自己設定個人密碼，以後都用那一組登入。要＝點選姓名之前，先輸入「登入密碼」那一列的共用密碼。改了立刻生效。';
+var ADMIN_ROW_TIP = '教務組（管理者）的姓名，和名單上的寫法一樣；不只一位用「、」隔開。管理者用自己的個人密碼登入後，多一個「統計管理」分頁。留白＝不開放。改了立刻生效。';
+var ADMIN_KEY = 'pf|#admin';     // 「管理者登入」按鈕輸入錯誤的次數（和每個姓名的次數分開算）
 var NOT_READY = { ok: false, error: '系統還在準備中，請通知教務組。' };
 var EXPIRED = { ok: false, expired: true, error: '登入已逾時或已失效，請重新登入。' };
 var BUSY = { ok: false, error: '同一時間有其他老師正在繳交，請稍候幾秒再試一次。' };
@@ -87,12 +94,23 @@ var API = {
   status: function (a) { return apiStatus_(a[0]); },
   upload: function (a) { return apiUpload_(a[0], a[1]); },
   mark:   function (a) { return apiMark_(a[0], a[1]); },
-  note:   function (a) { return apiNote_(a[0], a[1]); }
+  note:   function (a) { return apiNote_(a[0], a[1]); },
+  adminEnter: function (a) { return apiAdminEnter_(a[0], a[1]); },
+  admin:  function (a) { return apiAdmin_(a[0], a[1]); }
 };
+var FAILED = { ok: false, error: '系統暫時無法處理，請稍後再試；若持續發生請通知教務組。' };
 
 function doPost(e) {
   var body;
   try { body = JSON.parse(e.postData.contents); } catch (err) { return json_({ ok: false, error: '請求格式不正確。' }); }
+  // 作業繳交：fn 以「hw.」開頭的，交給同一個專案裡的「作業繳交.gs」（沒有放那個檔案就當成不支援）
+  if (body && typeof body === 'object' && typeof body.fn === 'string' && body.fn.indexOf('hw.') === 0 && typeof hwPost_ === 'function') {
+    try { return json_(hwPost_(body)); }
+    catch (err) {
+      try { console.error('[' + body.fn + '] ' + (err && err.stack || err)); } catch (e2) { }
+      return json_(FAILED);
+    }
+  }
   if (!body || typeof body !== 'object' || typeof body.fn !== 'string' || !Object.prototype.hasOwnProperty.call(API, body.fn)) {
     return json_({ ok: false, error: '不支援的操作。' });
   }
@@ -102,7 +120,7 @@ function doPost(e) {
   } catch (err) {
     // 細節只留在 Apps Script 的執行紀錄，不回給網頁
     try { console.error('[' + body.fn + '] ' + (err && err.stack || err)); } catch (e2) { }
-    return json_({ ok: false, error: '系統暫時無法處理，請稍後再試；若持續發生請通知教務組。' });
+    return json_(FAILED);
   }
 }
 
@@ -139,6 +157,7 @@ function setup() {
   try { ss.setSpreadsheetTimeZone(TZ); } catch (err) { }
   ensureTabs_(ss);
   addLoginRow_(ss);
+  addAdminRow_(ss);
   secret_();
   var c = { ss: ss, cfg: readConfig_(ss), papers: readPapers_(ss) };
   var acct = syncAccounts_(ss, c.papers);
@@ -153,6 +172,7 @@ function setup() {
     .concat(space && !space.low ? ['雲端硬碟剩餘空間：約 ' + space.text] : [])
     .concat([
       '名單：' + c.papers.length + ' 份試卷、' + acct.total + ' 位老師（已經設定個人密碼 ' + acct.set + ' 位）',
+      '管理者：' + (c.cfg.admins.length ? c.cfg.admins.length + ' 位' : '還沒有指定（「設定」分頁的「管理者」）'),
       '收件資料夾：' + folder.getUrl(),
       '試算表：' + ss.getUrl()
     ]);
@@ -367,6 +387,7 @@ function apiEnter_(lobby, req) {
 function apiStatus_(token) {
   var c = auth_(token);
   if (!c) return EXPIRED;
+  notifyNudge_();
   return bundle_(c, latest_(c.ss, false));
 }
 
@@ -419,6 +440,7 @@ function apiUpload_(token, req) {
     ].map(text_));
     var st = latest_(c.ss, true);
     safeSummary_(c, st);
+    notify_('exam', teacher, grade + paper.subject + '：' + slot.label + '（第 ' + version + ' 版）');
     return bundle_(c, st, { version: version });
   } finally {
     lock.releaseLock();
@@ -452,6 +474,7 @@ function apiMark_(token, req) {
     ].map(text_));
     var st = latest_(c.ss, true);
     safeSummary_(c, st);
+    if (req.done) notify_('exam', teacher, GRADE_NAME[paper.grade] + '年級' + paper.subject + '：' + slot.label + '（紙本，已放桌上）');
     return bundle_(c, st);
   } finally {
     lock.releaseLock();
@@ -480,10 +503,161 @@ function apiNote_(token, req) {
     if (i >= 0) sh.getRange(i + 2, 1, 1, row.length).setValues([row]); else sh.appendRow(row);
     var st = latest_(c.ss, true);
     safeSummary_(c, st);
+    if (text) notify_('exam', teacher, GRADE_NAME[paper.grade] + '年級' + paper.subject + '　印製備註：' + (text.length > 60 ? text.slice(0, 60) + '…' : text));
     return bundle_(c, st);
   } finally {
     lock.releaseLock();
   }
+}
+
+
+/* ============================== 管理者（教務組） ============================== */
+
+/** 有人繳交時通知管理者：專案裡有「LINE通知.gs」而且設定好了才會傳；這裡出任何錯都不影響老師的繳交 */
+function notify_(app, who, text) {
+  try { if (typeof lineQueue_ === 'function') lineQueue_(app, who, text); }
+  catch (err) { try { console.error('[通知] ' + (err && err.stack || err)); } catch (e2) { } }
+}
+
+/** 有老師讀取狀態時順便看一下有沒有到時間還沒傳的通知（很快；沒有 LINE 通知的程式就什麼都不做） */
+function notifyNudge_() {
+  try { if (typeof lineNudge_ === 'function') lineNudge_(); }
+  catch (err) { try { console.error('[通知] ' + (err && err.stack || err)); } catch (e2) { } }
+}
+
+function isAdmin_(c) { return !!c.me && c.cfg.admins.indexOf(c.me) >= 0; }
+
+/**
+ * 登入頁的「管理者登入」按鈕：只輸入密碼，和「設定」分頁「管理者」那幾位的個人密碼比對（試卷繳交、作業繳交共用）。
+ * 回傳 { ok, name, hash } 或 { ok: false, error … }。管理者一樣可以點自己的姓名登入，效果相同。
+ */
+function adminMatch_(c, pw) {
+  var admins = c.cfg.admins;
+  if (!admins.length) return { ok: false, noAdmin: true, error: '還沒有指定管理者，請教務組在試算表「設定」分頁的「管理者」填上姓名。' };
+  var acct = readAccounts_(c.ss);
+  var ready = admins.filter(function (n) { return acct['n:' + n] && acct['n:' + n].hash; });
+  if (!ready.length) return { ok: false, unset: true, error: '管理者還沒有設定個人密碼：先點選自己的姓名登入一次、設定密碼，之後就可以用這個按鈕。' };
+  var cache = CacheService.getScriptCache();
+  var paused = { ok: false, locked: true, error: '管理者密碼輸入錯誤的次數較多，先暫停 10 分鐘。' };
+  if (Number(cache.get(ADMIN_KEY) || 0) >= MAX_NAME_FAILS) return paused;
+  var hit = '';
+  var gate = LockService.getScriptLock();
+  if (!gate.tryLock(25000)) return BUSY;
+  try {
+    var fails = Number(cache.get(ADMIN_KEY) || 0);
+    if (fails >= MAX_NAME_FAILS) return paused;
+    if (pw) ready.forEach(function (n) { if (!hit && checkPw_(n, pw, acct['n:' + n].hash)) hit = n; });
+    if (hit) cache.remove(ADMIN_KEY); else cache.put(ADMIN_KEY, String(fails + 1), FAIL_SECONDS);
+  } finally {
+    gate.releaseLock();
+  }
+  if (!hit) return { ok: false, error: '管理者密碼不正確，請再試一次。' };
+  return { ok: true, name: hit, hash: acct['n:' + hit].hash };
+}
+
+function apiAdminEnter_(lobby, req) {
+  var c = ctx_();
+  if (!c || !checkLobby_(lobby, c.cfg)) return EXPIRED;
+  req = req && typeof req === 'object' ? req : {};
+  var hit = adminMatch_(c, personalPw_(req.password));
+  if (!hit.ok) return hit;
+  c.me = hit.name;
+  return bundle_(c, latest_(c.ss, false), { token: makeToken_(c.cfg, hit.name, hit.hash) });
+}
+
+/** 每位老師的個人密碼設定了沒有、什麼時候設定的（看不到密碼） */
+function acctList_(ss, names) {
+  var sh = ss.getSheetByName(TAB.ACCT);
+  var n = sh ? sh.getLastRow() : 0;
+  var when = {};
+  var acct = readAccounts_(ss);
+  if (n > 1) grid_(sh, 2, n, ACCT_HEAD.length).forEach(function (r, i) {
+    var name = clean_(r[0]);
+    if (name && acct['n:' + name] && acct['n:' + name].row === i + 2) when['n:' + name] = timeStr_(r[2]);
+  });
+  return names.map(function (name) {
+    var a = acct['n:' + name], set = !!(a && a.hash);
+    return { name: name, set: set, at: set ? (when['n:' + name] || '') : '' };
+  });
+}
+
+/** 管理者替老師重設個人密碼（和試算表選單「重設老師的個人密碼」同一件事）。自己的不能在網頁上重設 */
+function adminReset_(c, name) {
+  name = clean_(name);
+  if (!name) return { ok: false, error: '請選擇要重設的老師。' };
+  if (name === c.me) return { ok: false, error: '自己的個人密碼請在試算表的選單「試卷繳交 → 重設老師的個人密碼」重設。' };
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(25000)) return BUSY;
+  var hit;
+  try {
+    hit = readAccounts_(c.ss)['n:' + name];
+    if (hit && hit.hash) saveAccount_(c.ss, name, hit.row, '');
+  } finally {
+    lock.releaseLock();
+  }
+  if (!hit) return { ok: false, error: '名單上沒有這位老師。' };
+  try { CacheService.getScriptCache().remove(nameKey_(name)); } catch (err) { }
+  return { ok: true, was: !!hit.hash };
+}
+
+/** LINE 通知的狀態與設定（試卷繳交、作業繳交共用）。專案裡沒有「LINE通知.gs」時回報還沒安裝 */
+function lineInfo_() {
+  if (typeof lineState_ !== 'function') return { installed: false, ready: false, on: false };
+  try { return lineState_(); } catch (err) { return { installed: true, ready: false, on: false, error: '讀不到 LINE 通知的設定。' }; }
+}
+/** 通知裡附的「統計管理」網址：管理者打開統計管理時，由網頁帶過來記下 */
+function lineSiteNote_(app, site) {
+  try { if (typeof lineSite_ === 'function' && typeof lineProps_ === 'function') lineSite_(lineProps_(), { app: app, site: site }); } catch (err) { }
+}
+function adminLine_(req) {
+  if (typeof lineAdmin_ !== 'function') return { ok: false, error: 'LINE 通知的程式還沒有放進這個專案（LINE通知.gs）。' };
+  return lineAdmin_(req);
+}
+
+/** 管理者才看得到的資料：每份試卷每個項目的檔名、時間、版次、備註，每位老師的個人密碼狀態，試算表與收件資料夾的網址 */
+function adminData_(c) {
+  var st = latest_(c.ss, false);
+  var folderUrl = '';
+  try { folderUrl = folder_(c.cfg).getUrl(); } catch (err) { }
+  return {
+    papers: c.papers.map(function (p) {
+      var f = st.files[p.id] || {}, slots = {};
+      SLOTS.forEach(function (s) {
+        var e = f[s.id];
+        if (!e || !slotApplies_(s, p)) return;
+        slots[s.id] = e.hard ? { hard: true, at: e.at, by: e.by } : { at: e.at, by: e.by, name: e.name, size: e.size, v: e.v };
+      });
+      return { id: p.id, grade: p.grade, subject: p.subject, author: p.author, reviewer: p.reviewer, recusal: p.recusal, slots: slots, note: st.notes[p.id] || '' };
+    }),
+    accounts: acctList_(c.ss, teacherNames_(c.papers)),
+    admins: c.cfg.admins,
+    links: { sheet: c.ss.getUrl(), folder: folderUrl },
+    line: lineInfo_()
+  };
+}
+
+/** 管理者的動作：op＝data（統計資料）、reset（重設老師的個人密碼）、line（LINE 通知設定） */
+function apiAdmin_(token, req) {
+  var c = auth_(token);
+  if (!c) return EXPIRED;
+  if (!isAdmin_(c)) return { ok: false, error: '這一頁只有管理者可以使用。' };
+  req = req && typeof req === 'object' ? req : {};
+  lineSiteNote_('exam', req.site);
+  var extra = {};
+  if (req.op === 'reset') {
+    var r = adminReset_(c, req.name);
+    if (!r.ok) return r;
+    extra.reset = { name: clean_(req.name), was: r.was };
+  } else if (req.op === 'line') {
+    var l = adminLine_(req);
+    if (!l.ok) return l;
+    extra.lineMsg = l.msg || '';
+  } else if (req.op !== 'data') {
+    return { ok: false, error: '不支援的操作。' };
+  }
+  var out = bundle_(c, latest_(c.ss, false), extra);
+  out.adminData = adminData_(c);
+  return out;
 }
 
 
@@ -535,7 +709,7 @@ function tokenName_(token, c) {
   if (Number(p[1]) < Date.now()) return '';
   var name = '';
   try { name = decodeURIComponent(p[2]); } catch (err) { return ''; }
-  if (!name || teacherNames_(c.papers).indexOf(name) < 0) return '';
+  if (!name || (teacherNames_(c.papers).indexOf(name) < 0 && c.cfg.admins.indexOf(name) < 0)) return '';
   var acct = readAccounts_(c.ss)['n:' + name];
   if (!acct || !acct.hash) return '';
   return sign_('T|' + p[1] + '|' + name + '|' + acct.hash, c.cfg) === p[3] ? name : '';
@@ -693,7 +867,7 @@ function ss_(create) {
 }
 
 function readConfig_(ss) {
-  var cfg = { shared: false, password: '', school: '', term: '', exam: '', examStart: '', examEnd: '', deadline: '', titleSample: '', folder: DEFAULT_FOLDER, maxMb: 20, hours: 12 };
+  var cfg = { shared: false, admins: [], password: '', school: '', term: '', exam: '', examStart: '', examEnd: '', deadline: '', titleSample: '', folder: DEFAULT_FOLDER, maxMb: 20, hours: 12 };
   var sh = ss.getSheetByName(TAB.CONFIG);
   var n = sh ? sh.getLastRow() : 0;
   if (!n) return cfg;
@@ -704,6 +878,7 @@ function readConfig_(ss) {
     var v = r[1];
     switch (key) {
       case '登入要共用密碼': cfg.shared = YES_RE.test(half_(cell_(v)).replace(/\s/g, '')); break;
+      case '管理者': cfg.admins = adminList_(v); break;
       case '登入密碼': cfg.password = isDate_(v) ? '' : String(v == null ? '' : v).replace(/^'/, ''); break;
       case '學校名稱': cfg.school = cell_(v); break;
       case '學期': cfg.term = cell_(v); break;
@@ -719,6 +894,16 @@ function readConfig_(ss) {
   });
   if (cfg.examStart && !cfg.examEnd) cfg.examEnd = cfg.examStart;
   return cfg;
+}
+
+/** 「管理者」那一格：姓名用頓號、逗號或空白隔開；多打的「老師」兩個字會去掉；最多 10 位 */
+function adminList_(v) {
+  var seen = {}, out = [];
+  clean_(v).split(/[、,，;；\/\s]+/).forEach(function (n) {
+    n = n.replace(/老師$/, '');
+    if (n && !seen['n:' + n] && out.length < 10) { seen['n:' + n] = true; out.push(n); }
+  });
+  return out;
 }
 
 /** 讀「命審題名單」：年級｜領域｜命題教師｜審題教師｜迴避情形。空白列、看不懂年級的列會略過；同年級同領域重複時取第一列。 */
@@ -894,6 +1079,7 @@ function publicConfig_(c) {
 
 function bundle_(c, st, extra) {
   var out = { ok: true, me: c.me, config: publicConfig_(c), status: publicStatus_(st, c) };
+  if (isAdmin_(c)) out.admin = true;
   if (extra) Object.keys(extra).forEach(function (k) { out[k] = extra[k]; });
   return out;
 }
@@ -971,6 +1157,16 @@ function addLoginRow_(ss) {
   sh.appendRow(['登入要共用密碼', '不用', LOGIN_ROW_TIP].map(text_));
 }
 
+/** 舊的「設定」分頁沒有「管理者」這一列：補在最下面（留白），教務組才看得到、填得到 */
+function addAdminRow_(ss) {
+  var sh = ss.getSheetByName(TAB.CONFIG);
+  var n = sh ? sh.getLastRow() : 0;
+  if (!n) return;
+  var has = grid_(sh, 1, n, 1).some(function (r) { return half_(cell_(r[0])).replace(/[\s:：]/g, '') === '管理者'; });
+  if (has) return;
+  sh.appendRow(['管理者', '', ADMIN_ROW_TIP].map(text_));
+}
+
 function ensureTabs_(ss) {
   var existing = ss.getSheets();
   var blank = existing.length === 1 && existing[0].getLastRow() === 0 && !isOurTab_(existing[0].getName()) ? existing[0] : null;
@@ -990,7 +1186,8 @@ function ensureTabs_(ss) {
       ['收件資料夾名稱', DEFAULT_FOLDER, '老師上傳的檔案會放進您雲端硬碟裡這個名稱的資料夾。'],
       ['單檔上限MB', '20', '1 到 30。'],
       ['登入有效小時', '12', '登入後多久要重新輸入密碼（1 到 168）。'],
-      ['登入要共用密碼', '不用', LOGIN_ROW_TIP]
+      ['登入要共用密碼', '不用', LOGIN_ROW_TIP],
+      ['管理者', '', ADMIN_ROW_TIP]
     ];
     cf.getRange(1, 1, rows.length, 3).setValues(rows.map(function (r) { return r.map(text_); }));
     cf.getRange(1, 1, 1, 3).setFontWeight('bold');

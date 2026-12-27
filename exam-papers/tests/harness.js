@@ -4,6 +4,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const makeGasEnv = require('./gas-mock.js');
 
 const CODE = path.join(__dirname, '..', 'apps-script', 'Code.gs');
+const EXTRA = [path.join(__dirname, '..', 'apps-script', 'Notify.gs'), path.join(__dirname, '..', '..', 'homework-submit', 'apps-script', 'Homework.gs')];
 const PASSWORD = 'test-1234';
 // 測試用的個人密碼（每位假老師一組，照規則：6 個字以上、和共同密碼不相近）
 const pwFor = name => 'pw-' + name + '-2468';
@@ -46,6 +47,8 @@ function makeBackend(opt) {
   const ctx = Object.assign({}, env.globals, { console: { log() { }, error(m) { errors.push(String(m)); }, warn() { } } });
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(opt.code || CODE, 'utf8'), ctx, { filename: 'Code.gs' });
+  // 同一個 Apps Script 專案裡的另外兩個檔案（LINE 通知、作業繳交）：opt.all 或環境變數 EXAM_ALL=1 時一起載入
+  if (opt.all || (opt.all !== false && process.env.EXAM_ALL === '1')) EXTRA.forEach(f => vm.runInContext(fs.readFileSync(f, 'utf8'), ctx, { filename: path.basename(f) }));
   const be = {
     env, ctx, errors,
     book() { return env.active || env.books[env.props.SHEET_ID]; },
@@ -86,4 +89,4 @@ function makeBackend(opt) {
 
 function b64(text) { return Buffer.from(text, 'utf8').toString('base64'); }
 
-module.exports = { makeBackend, PASSWORD, ROSTER, CONFIG, CONFIG_OPEN, b64, CODE, pwFor };
+module.exports = { makeBackend, PASSWORD, ROSTER, CONFIG, CONFIG_OPEN, b64, CODE, EXTRA, pwFor };

@@ -93,12 +93,14 @@ async function drop(page, cardText, files) {
 const rowText = (page, key) => page.evaluate(k => { const e = document.querySelector(`[data-key="${k}"]`); return e ? e.closest('li').textContent : null; }, key);
 const cards = (page, grid) => page.$$eval(`#${grid} .paper h3`, hs => hs.map(h => h.textContent.replace(/\s/g, '')).join());
 const frames = page => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));   // 等兩個畫面更新（排在下一個畫面才做的事都做完了）
-const group = async (name, fn) => { console.log('• ' + name); try { await fn(); } catch (e) { check(name + '（執行中斷）', false, String(e && e.stack || e).split('\n').slice(0, 14).join(' | ')); } };
+const ONLY = process.env.ONLY || '';      // 只跑名稱裡有這幾個字的那幾組（除錯用）：ONLY=管理者 node tests/test.js
+const group = async (name, fn) => { if (ONLY && name.indexOf(ONLY) < 0) return; console.log('• ' + name); try { await fn(); } catch (e) { check(name + '（執行中斷）', false, String(e && e.stack || e).split('\n').slice(0, 14).join(' | ')); } };
 
 (async () => {
   await S.ready;
   browser = await chromium.launch();
 
+  const axeFile = [path.join(__dirname, 'node_modules/axe-core/axe.min.js'), path.join(process.env.NODE_PATH || '', 'axe-core/axe.min.js')].find(p => fs.existsSync(p));
   await group('還沒設定後端網址', async () => {
     for (const [mode, text] of [['empty', '系統準備中'], ['missing', '系統準備中'], ['bad', '後端網址格式不對']]) {
       S.config = mode; S.log.length = 0;
@@ -1088,6 +1090,92 @@ const group = async (name, fn) => { console.log('• ' + name); try { await fn()
     const said = (gs.match(/error: '[^']*'/g) || []).concat(gs.match(/return '(?:個人密碼|這組密碼)[^']*'/g) || []).join('\n');
     check('後端回給老師看的訊息也沒有', said.length > 200 && words.every(w => !said.includes(w)), words.filter(w => said.includes(w)));
     await page.done();
+  });
+
+  await group('管理者登入、統計管理、有人繳交時的 LINE 通知', async () => {
+    const ADMIN = '王曉明', ADMIN_CFG = CONFIG_OPEN.concat([['管理者', ADMIN, '']]);
+    S.shared = false;
+    try {
+      S.reset({ all: true }, false); S.be.seed(ADMIN_CFG); S.be.ctx.setup(); S.be.shared = '';
+      S.be.as(ADMIN); const li = S.be.as('李大華');
+      const seeded = S.be.post('upload', [li, { paperId: 'g2-國語文', slot: 'paper', name: '二年級國語.docx', b64: Buffer.from('PK\u0003\u0004 假的內容').toString('base64') }]);
+      check('（準備）李大華先交一份試卷', seeded.ok === true, seeded.error);
+      let page = await open();
+      await page.waitForSelector('#names button');
+      check('選姓名那一步有「管理者登入」', await page.isVisible('#adminBtn'));
+      await page.click('#names button:has-text("李大華")'); await page.waitForSelector('#mineForm:not([hidden])');
+      await typeMine(page, pwFor('李大華')); await page.waitForSelector('#app:not([hidden])');
+      check('一般老師登入：沒有「統計管理」分頁', await page.isHidden('#tab-admin'));
+      check('回給一般老師的資料沒有管理者的內容', page.bodies.join('').indexOf('"accounts"') < 0 && page.bodies.join('').indexOf('"links"') < 0);
+      await page.click('#logoutBtn'); await page.waitForSelector('#names button');
+      await page.click('#adminBtn');
+      check('管理者登入只問密碼', await page.isVisible('#mine1') && await page.isHidden('#mine2') && /管理者登入/.test(await page.$eval('#mineTitle', e => e.textContent)));
+      await page.fill('#mine1', pwFor('李大華')); await page.click('#mineBtn');
+      await page.waitForFunction(() => document.getElementById('mineErr').textContent.trim() !== '');
+      check('一般老師的密碼不能當管理者登入', await page.isHidden('#app'));
+      await page.fill('#mine1', pwFor(ADMIN)); await page.click('#mineBtn');
+      await page.waitForSelector('#app:not([hidden])');
+      check('管理者：上方是自己的姓名、多一個「統計管理」分頁', await page.isVisible('#tab-admin') && /王曉明/.test(await page.$eval('header.top', e => e.textContent)));
+      await page.click('#tab-admin'); await page.waitForSelector('#adBody tr');
+      const bar = (await page.$eval('#adBar', e => e.textContent)).replace(/\s+/g, ' ');
+      check('數字列：已交齊、已收、已設定密碼', /已交齊\s*0 \/ \d+ 份/.test(bar) && /已收\s*1 \/ \d+ 項/.test(bar) && /已設定密碼\s*2 \/ \d+ 位/.test(bar), bar);
+      await page.click('#adBody .cellbtn[data-key="ad|g2-國語文"]'); await page.waitForSelector('dialog[open]');
+      const dlg = (await page.$eval('dialog[open]', e => e.textContent)).replace(/\s+/g, ' ');
+      check('點一格看明細：寫得出檔名、第幾版、誰交的', /二年級國語\.docx/.test(dlg) && /第 1 版/.test(dlg) && /李大華/.test(dlg), dlg);
+      check('明細裡沒有檔案連結（網站不提供下載）', (await page.$$('dialog[open] a[href]')).length === 0);
+      await page.click('dialog[open] .dlgbtns .btn:text-is("關閉")');
+      check('自己那一列不能在網頁重設', await page.$eval('#adPeople li:has-text("王曉明") button', b => b.disabled));
+      await page.click('#adPeople li:has-text("李大華") button'); await page.waitForSelector('dialog[open]');
+      await page.click('dialog[open] .dlgbtns .btn.primary');
+      await page.waitForFunction(() => /李大華[^重]*密碼未設定/.test(document.getElementById('adPeople').textContent.replace(/\s+/g, ' ')));
+      check('重設老師的個人密碼：那位老師變成未設定', S.be.post('enter', [S.be.login('').lobby, { name: '李大華', password: pwFor('李大華') }]).ok !== true);
+      await page.click('#adLine'); await page.waitForSelector('dialog[open]');
+      check('LINE 通知：token 那一格是密碼格', await page.$eval('#lnToken', i => i.type === 'password'));
+      const sent0 = S.be.env.fetches.length;
+      await page.fill('#lnToken', 'T'.repeat(120)); await page.fill('#lnTo', 'U' + 'b2'.repeat(16));
+      await page.click('dialog[open] .dlgbtns .btn.primary');
+      await page.waitForFunction(() => /LINE 通知：開啟中/.test(document.getElementById('adBar').textContent));
+      check('設定時先傳一則測試訊息，成功才開啟', S.be.env.fetches.length === sent0 + 1);
+      check('token 沒有回到網頁', page.bodies.join('').indexOf('T'.repeat(60)) < 0);
+      await page.click('dialog[open] .dlgbtns .btn:text-is("關閉")');
+      const m = await page.evaluate(() => ({ over: document.documentElement.scrollHeight - innerHeight, wide: document.documentElement.scrollWidth - innerWidth }));
+      check('統計管理：一個畫面看完（1280×900）', m.over <= 1 && m.wide <= 1, m);
+      await page.done();
+      // 老師上傳 → 管理者的 LINE 收到一則（寫誰、哪一份、哪一項；沒有檔名）
+      S.be.env.props.LINE_LAST = '0';
+      page = await open();
+      await page.waitForSelector('#names button');
+      await page.click('#names button:has-text("陳小美")'); await page.waitForSelector('#mineForm:not([hidden])');
+      await typeMine(page, pwFor('陳小美')); await page.waitForSelector('#app:not([hidden])');
+      const n0 = S.be.env.fetches.length;
+      await choose(page, '三年級英語文 試卷：選擇檔案', '機密檔名.docx'); await waitToast(page, /已收到/);
+      const last = S.be.env.fetches[S.be.env.fetches.length - 1];
+      check('有老師上傳：傳一則 LINE（誰、哪一份、哪一項）', S.be.env.fetches.length === n0 + 1 && /陳小美/.test(last.payload) && /三年級英語文/.test(JSON.parse(last.payload).messages[0].text), { n0, now: S.be.env.fetches.length, props: Object.keys(S.be.env.props).filter(k => /^LINE/.test(k) && k !== 'LINE_TOKEN').map(k => k + '=' + String(S.be.env.props[k]).slice(0, 60)), last: last && last.payload });
+      check('LINE 訊息裡沒有檔名', last.payload.indexOf('機密檔名') < 0);
+      await page.done();
+      // 很矮的筆電
+      const sp = await open({ viewport: { width: 1280, height: 551 } });
+      await sp.waitForSelector('#adminBtn:not([hidden])'); await sp.click('#adminBtn'); await sp.fill('#mine1', pwFor(ADMIN)); await sp.click('#mineBtn');
+      await sp.waitForSelector('#app:not([hidden])'); await sp.click('#tab-admin'); await sp.waitForSelector('#adBody tr'); await sp.waitForTimeout(250);
+      const m2 = await sp.evaluate(() => ({ over: document.documentElement.scrollHeight - innerHeight, wide: document.documentElement.scrollWidth - innerWidth, zoom: Number(document.getElementById('app').style.zoom || 1) }));
+      check('統計管理：矮的筆電 1280×551 一個畫面', m2.over <= 1 && m2.wide <= 1 && m2.zoom >= 0.85, m2);
+      if (axeFile) {
+        await sp.addScriptTag({ path: axeFile });
+        const r = await sp.evaluate(async () => (await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] } })).violations.map(v => v.id + '：' + v.nodes.length + ' 處 ' + v.nodes[0].html.slice(0, 90)));
+        check('統計管理：無障礙 0 項問題', r.length === 0, r);
+        await sp.click('#adLine'); await sp.waitForSelector('dialog[open]');
+        const r2 = await sp.evaluate(async () => (await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] } })).violations.map(v => v.id + '：' + v.nodes.length + ' 處 ' + v.nodes[0].html.slice(0, 90)));
+        check('LINE 通知對話框：無障礙 0 項問題', r2.length === 0, r2);
+      }
+      await sp.done();
+      // 沒有指定管理者
+      S.reset({ all: true }, 'open'); S.be.shared = ''; S.be.as(ADMIN);
+      const np = await open();
+      await np.waitForSelector('#adminBtn:not([hidden])'); await np.click('#adminBtn'); await np.fill('#mine1', pwFor(ADMIN)); await np.click('#mineBtn');
+      await np.waitForFunction(() => document.getElementById('mineErr').textContent.trim() !== '');
+      check('試算表沒有指定管理者：進不去，並說明原因', await np.isHidden('#app') && /管理者/.test(await np.$eval('#mineErr', e => e.textContent)), await np.$eval('#mineErr', e => e.textContent));
+      await np.done();
+    } finally { S.shared = true; }
   });
 
   const axePath = [path.join(__dirname, 'node_modules/axe-core/axe.min.js'), path.join(process.env.NODE_PATH || '', 'axe-core/axe.min.js')].find(p => fs.existsSync(p));

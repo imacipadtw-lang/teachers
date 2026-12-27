@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<!--
+  著作權所有 (c) 2026 imacipadtw-lang，保留一切權利。All rights reserved.
+  未經書面授權，禁止重製、下載保存、修改、改作、轉載、於其他網域架設，
+  禁止提供給任何 AI／大型語言模型／程式產生工具用於訓練、分析、改寫或仿製。詳見倉庫 LICENSE。
+
+  作業繳交（作業抽查）：這個網頁本身不含密碼、教師姓名與學生資料；
+  登入後的資料都由教務組的 Google Apps Script 後端提供（見 apps-script/Homework.gs）。
+-->
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, noai, noimageai">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffdf85">
+<title>作業繳交</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 字型不擋畫面：學校網路連不到字型時，先用系統字型顯示 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&display=swap" media="print" onload="this.media='all'">
+<style>
+/* 115.12.27 新版面「晨光裡的土城」：顏色取自校徽（天空、山、葉子、金色外框），標題用楷體（像試卷抬頭）。
+   功能、欄位、登入步驟都沒有改；只換外觀與說明文字。 */
+:root{
+  --sky-0:#f3f9fd; --sky-1:#e4f3fc; --sky-2:#cbe8f9; --sky-3:#9fd4f3;
+  --card:#fff; --line:#cfe1ec; --line-soft:#e5eff6; --wash:#f3f9fd;
+  --ink:#123a52; --ink-2:#2c5469; --muted:#4f6b7c;
+  --leaf:#1f7a3c; --leaf-d:#17622f; --leaf-soft:#e2f4e5; --leaf-line:#a8d8b3;
+  --sun:#f6c443; --sun-soft:#fff3cc; --sun-line:#efd58c; --sun-ink:#6b4a00;
+  --brick:#b3432b; --brick-soft:#fbe9e3;
+  --kai:"LXGW WenKai TC","BiauKai","DFKai-SB","標楷體",serif;
+  --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --shadow:0 1px 2px rgba(18,58,82,.05),0 10px 26px rgba(18,58,82,.08);
+  /* 山的剪影（照校徽那一排山重新畫的）：登入頁最下面一大片，登入後抬頭下緣一小排 */
+  --ridge:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 160' preserveAspectRatio='none'%3E%3Cpath fill='%23d3ecdc' d='M0 160V96L60 70l50 22 60-48 45 36 45-22 70 42 70-48 50 32 70-54 55 46 65-22 60 42 70-56 50 38 60-18 70 42 70-54 55 38 55-24 70 34v64z'/%3E%3Cpath fill='%23a8d8b3' d='M0 160v-40l80-24 70 28 90-36 70 30 90-18 70 28 90-36 80 30 90-24 70 28 90-32 70 26 90-20 70 26 80-6v40z'/%3E%3C/svg%3E");
+  --ridge-s:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 28' preserveAspectRatio='none'%3E%3Cpath fill='%23f3f9fd' d='M0 28V18l30-8 25 6 30-12 25 10 30-6 35 12 35-14 30 9 35-13 30 11 35-6 30 12 35-14 25 9 35-5 35 11 35-14 25 9 40 3v10z'/%3E%3C/svg%3E");
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--sky-0);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;min-height:100vh}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #1d6fb8;outline-offset:2px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- 登入：天空、山、校徽 ---------- */
+#login{max-width:none;margin:0;min-height:100vh;display:grid;place-items:center;padding:36px 24px 128px;
+  background:var(--ridge) repeat-x bottom center/1200px 132px,linear-gradient(180deg,var(--sky-2) 0%,var(--sky-1) 58%,#f8fcff 100%)}
+.scene{width:min(1040px,100%);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:64px;align-items:center}
+/* 左邊：一句話＋交卷三步驟（網頁原始碼裡排在登入框後面，鍵盤與報讀軟體先到登入框） */
+.pitch{order:-1}
+.pitch-line{font-family:var(--kai);font-weight:700;font-size:clamp(2.2rem,4.5vw,3.5rem);line-height:1.28;letter-spacing:.03em;margin:0 0 30px}
+.pitch-steps{list-style:none;margin:0;padding:0;display:grid;gap:18px;counter-reset:ps;max-width:27em}
+.pitch-steps li{counter-increment:ps;display:grid;grid-template-columns:42px minmax(0,1fr);column-gap:14px;align-items:start}
+.pitch-steps li::before{content:counter(ps);grid-row:1/3;width:42px;height:42px;border-radius:50%;background:#fff;border:2px solid var(--ink);display:grid;place-items:center;font-family:var(--kai);font-weight:700;font-size:1.3rem;line-height:1}
+.pitch-steps b{grid-column:2;font-size:1.1rem;line-height:1.45}
+.pitch-steps span{grid-column:2;color:var(--ink-2);font-size:.98rem}
+.gate{width:100%;background:var(--card);border-radius:26px;box-shadow:0 2px 4px rgba(18,58,82,.05),0 24px 60px rgba(18,58,82,.17);padding:28px 34px 22px;position:relative}
+/* 校徽＋標題。校徽是一枚立體徽章：正面、背面各一張圖，中間七層金色圓片當厚度；.crest 管透視，.crest-tilt 跟著游標傾斜（點一下轉一圈），.crest-coin 自己慢慢擺動、浮動 */
+.mast{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-items:center}
+.mast h1,.mast .sub{grid-column:1/-1}
+.crest{--tx:0;--ty:0;grid-column:1;grid-row:1;position:relative;width:136px;height:136px;margin:-10px 0 6px -10px;perspective:560px;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.crest-shadow{position:absolute;left:25%;right:25%;bottom:0;height:9px;border-radius:50%;background:radial-gradient(closest-side,rgba(18,58,82,.24),rgba(18,58,82,0));animation:crShade 5.6s ease-in-out infinite}
+.crest-tilt,.crest-coin{position:absolute;left:0;top:0;width:100%;height:100%;transform-style:preserve-3d}
+.crest-tilt{transform:rotateX(calc(var(--ty)*-16deg)) rotateY(calc(var(--tx)*20deg));transition:transform .28s ease-out}
+.crest-tilt.spin{animation:crSpin 1.25s cubic-bezier(.45,0,.2,1.28) 1}
+.crest-coin{animation:crSway 7.5s ease-in-out infinite,crFloat 5.6s ease-in-out infinite}
+.crest-coin>*{position:absolute;left:0;top:0;width:100%;height:100%}
+.crest-coin>svg{display:block;overflow:visible;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.crest-front{transform:translateZ(4px)}
+.crest-back{transform:rotateY(180deg) translateZ(4px)}
+.crest-coin>i{left:8.333%;top:8.333%;width:83.334%;height:83.334%;border-radius:50%;background:linear-gradient(100deg,#b0750e,#f1c455 42%,#d89c26 62%,#a66c09)}
+.crest-coin>i:nth-of-type(1){transform:translateZ(-3px)}.crest-coin>i:nth-of-type(2){transform:translateZ(-2px)}.crest-coin>i:nth-of-type(3){transform:translateZ(-1px)}.crest-coin>i:nth-of-type(4){transform:translateZ(0)}
+.crest-coin>i:nth-of-type(5){transform:translateZ(1px)}.crest-coin>i:nth-of-type(6){transform:translateZ(2px)}.crest-coin>i:nth-of-type(7){transform:translateZ(3px)}
+.cr-far,.cr-mid,.cr-near,.cr-pop,.cr-gloss{transition:transform .28s ease-out}
+.cr-far{transform:translate(calc(var(--tx)*-1.8px),calc(var(--ty)*-1.3px))}
+.cr-mid{transform:translate(calc(var(--tx)*.9px),calc(var(--ty)*.6px))}
+.cr-near{transform:translate(calc(var(--tx)*2.2px),calc(var(--ty)*1.5px))}
+.cr-pop{transform:translate(calc(var(--tx)*3.4px),calc(var(--ty)*2.4px))}
+.cr-gloss{transform:translate(calc(var(--tx)*-7px),calc(var(--ty)*-6px))}
+.cr-star{transform-box:fill-box;transform-origin:center;animation:crTwinkle 3s ease-in-out infinite}
+.cr-star.s2{animation-delay:-1.5s}.cr-star.s3{animation-delay:-.8s}
+@keyframes crSway{0%,100%{transform:rotateY(-11deg) rotateX(3deg)}50%{transform:rotateY(11deg) rotateX(-3deg)}}
+@keyframes crFloat{0%,100%{translate:0 0}50%{translate:0 -5px}}
+@keyframes crShade{0%,100%{transform:scale(1)}50%{transform:scale(.8)}}
+@keyframes crSpin{from{transform:rotateX(calc(var(--ty)*-16deg)) rotateY(calc(var(--tx)*20deg))}to{transform:rotateX(calc(var(--ty)*-16deg)) rotateY(calc(var(--tx)*20deg + 360deg))}}
+@keyframes crTwinkle{0%,100%{transform:scale(1)}50%{transform:scale(.35) rotate(45deg)}}
+@media (prefers-reduced-motion:reduce){.crest{cursor:default}}
+/* 校徽旁邊的一句話（config.js 的 notice，例如繳交日期）：一個小對話框 */
+.say{grid-column:2;grid-row:1;justify-self:start;position:relative;margin:0 0 10px 2px;padding:10px 16px;border-radius:16px;background:var(--sun-soft);border:1.5px solid var(--sun-line);color:var(--ink);
+  font-weight:700;font-size:1rem;line-height:1.45;box-shadow:0 2px 0 rgba(197,133,22,.16);text-wrap:balance;overflow-wrap:anywhere}
+.say::before{content:"";position:absolute;left:-7.5px;top:50%;width:12px;height:12px;margin-top:-6px;background:var(--sun-soft);border-left:1.5px solid var(--sun-line);border-bottom:1.5px solid var(--sun-line);border-radius:0 0 0 3px;transform:rotate(45deg)}
+.gate h1{font-family:var(--kai);font-weight:700;font-size:1.95rem;line-height:1.3;margin:0 0 2px;letter-spacing:.03em}
+.gate .sub{color:var(--muted);font-size:.95rem;margin:0 0 16px}
+.field label{display:block;font-weight:700;font-size:.92rem;margin-bottom:6px}
+.pw{display:flex;gap:8px}
+.pw input{flex:1;min-width:0;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:1.1rem;letter-spacing:.08em}
+.pw input:focus{border-color:var(--ink);outline:none;box-shadow:0 0 0 3px rgba(29,111,184,.2)}
+.pw input:disabled{background:var(--wash)}
+.hint{color:var(--muted);font-size:.86rem;margin:8px 0 0}
+.err{color:var(--brick);font-weight:500;font-size:.92rem;min-height:1.5em;margin:10px 0 0}
+.notice{background:var(--sun-soft);color:var(--sun-ink);border-radius:12px;padding:10px 14px;font-size:.92rem;font-weight:500;margin:0 0 16px}
+.btn{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 16px;font-weight:700;transition:transform .08s,background .15s,border-color .15s}
+.btn:hover{border-color:var(--ink-2)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.btn.primary:hover{background:var(--leaf-d);border-color:var(--leaf-d)}
+.btn.wide{width:100%;padding:14px;font-size:1.08rem;margin-top:16px;border-radius:14px}
+.btn.ghost{background:transparent}
+.btn.small{padding:6px 13px;font-size:.88rem;white-space:nowrap;border-radius:10px}
+.btn[disabled]{background:var(--line-soft);border-color:var(--line);color:var(--muted);cursor:default}
+.privacy{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);color:var(--muted);font-size:.84rem;display:flex;gap:8px}
+.ver{color:var(--muted);font-size:.75rem;text-align:center;margin:14px 0 0}
+/* 登入的三個步驟：共用密碼 → 選姓名 → 個人密碼 */
+.steps{list-style:none;display:flex;gap:6px;margin:0 0 18px;padding:0;font-size:.8rem;font-weight:700;color:var(--muted)}
+.steps li{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:6px;border:1px solid var(--line);border-radius:99px;background:var(--wash);white-space:nowrap}
+.steps li i{font-style:normal;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1px solid var(--line);font-size:.72rem;flex:none}
+.steps li[aria-current]{background:var(--ink);border-color:var(--ink);color:#fff}
+.steps li[aria-current] i{border-color:#fff;color:var(--ink)}
+.steps li.done{background:var(--leaf-soft);border-color:var(--leaf-line);color:var(--leaf-d)}
+.steps li.done i{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.gate h2{font-family:var(--sans);font-weight:700;font-size:1.15rem;margin:0 0 2px}
+.gate h2:focus{outline:none}
+.gate .field + .field{margin-top:14px}
+.gate .names{margin:14px 0 4px}
+.btn.back{width:100%;margin-top:10px;border-color:transparent;background:none;color:var(--ink-2);font-weight:500}
+.btn.back:hover{border-color:var(--line)}
+.btn.back[disabled]{color:var(--muted);border-color:transparent;background:none}
+
+/* ---------- 主畫面 ---------- */
+.top{background:linear-gradient(180deg,#bde1f7,#dbeffc);color:var(--ink);position:relative;padding-bottom:20px}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:26px;background:var(--ridge-s) repeat-x bottom left/600px 26px;pointer-events:none}
+.top .in{max-width:1080px;margin:0 auto;padding:18px 20px 12px;display:flex;flex-wrap:wrap;gap:12px 14px;align-items:center}
+.emblem{flex:none;width:58px;height:58px;display:block;filter:drop-shadow(0 2px 3px rgba(18,58,82,.22))}
+.brand{flex:1;min-width:220px}
+.brand small{display:block;color:var(--ink-2);font-size:.86rem;letter-spacing:.05em}
+.brand h1{font-family:var(--kai);font-size:1.6rem;font-weight:700;letter-spacing:.03em;line-height:1.4;margin:0;display:flex;flex-wrap:wrap;column-gap:.5em}
+.who{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chip{background:#fff;border:1.5px solid var(--line);color:var(--ink);border-radius:99px;padding:7px 16px;font-weight:700}
+.chip.plain{background:none;border-color:transparent;padding-left:2px;padding-right:2px}
+button.chip:hover{border-color:var(--ink-2)}
+.strip .in{max-width:1080px;margin:0 auto;padding:14px 20px 0;display:flex;flex-wrap:wrap;gap:10px;font-size:.95rem}
+.strip .in>span{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.strip .k{color:var(--muted)}
+.strip strong{font-weight:700}
+.pill{display:inline-block;border-radius:99px;padding:2px 11px;font-size:.84rem;font-weight:700;background:var(--sun-soft);color:var(--sun-ink);border:1px solid var(--sun-line)}
+#app main{max-width:1080px;margin:0 auto;padding:18px 20px 40px}
+.tabs{display:inline-flex;gap:4px;max-width:100%;margin-bottom:20px;padding:5px;background:var(--sky-1);border:1px solid var(--line);border-radius:99px;overflow-x:auto}
+.tabs button{border:0;background:none;padding:9px 20px;font-weight:700;color:var(--ink-2);border-radius:99px;white-space:nowrap}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(18,58,82,.18)}
+.demo{background:var(--sun-soft);color:var(--sun-ink);text-align:center;font-size:.88rem;font-weight:700;padding:6px 12px}
+h2{font-family:var(--kai);font-weight:700;font-size:1.45rem;line-height:1.35;margin:0 0 4px;letter-spacing:.02em}
+.lead{color:var(--muted);margin:0 0 16px;font-size:.95rem;max-width:68ch}
+.h2row{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.h2row h2{margin:0;flex:1}
+.upd{color:var(--muted);font-size:.8rem}
+.overall{display:flex;align-items:center;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 20px;margin-bottom:22px}
+.overall.full{background:var(--leaf-soft);border-color:var(--leaf-line)}
+.bar{flex:1;height:12px;background:var(--line-soft);border-radius:99px;overflow:hidden}
+.overall.full .bar{background:#fff}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#57b85c,var(--leaf));border-radius:99px;transition:width .5s}
+.overall b{font-family:var(--kai);font-size:1.2rem;white-space:nowrap}
+.sect{margin-top:34px}
+.empty{background:var(--card);border:1.5px dashed var(--line);border-radius:18px;padding:28px;text-align:center;color:var(--muted)}
+
+/* ---------- 試卷卡 ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px;align-items:start}
+.paper{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden;position:relative;transition:border-color .15s,box-shadow .15s}
+.paper.over{border-color:var(--leaf);box-shadow:0 0 0 4px rgba(31,122,60,.2),var(--shadow)}
+.paper.done{border-color:var(--leaf-line)}
+.ph{display:flex;gap:12px;align-items:center;padding:16px 18px 12px;border-bottom:1px dashed var(--line)}
+/* 年級：一枚金色的小圓牌（和校徽的金邊同一個顏色） */
+.gbadge{width:48px;height:48px;border-radius:50%;background:var(--sun);color:var(--ink);box-shadow:inset 0 0 0 3px rgba(255,255,255,.55),0 1px 0 #c38213;display:grid;place-items:center;font-family:var(--kai);font-weight:700;font-size:1.4rem;line-height:1;flex:none}
+.ph h3{margin:0;font-family:var(--kai);font-weight:700;font-size:1.25rem;line-height:1.3}
+.ph .meta{color:var(--muted);font-size:.84rem}
+.ph .cnt{margin-left:auto;font-weight:700;font-size:.9rem;color:var(--muted);white-space:nowrap}
+.paper.done .cnt{visibility:hidden}
+.stamp{position:absolute;right:14px;top:12px;border:2.5px solid var(--leaf);color:var(--leaf);border-radius:10px;padding:1px 9px;font-family:var(--kai);font-weight:700;font-size:.95rem;transform:rotate(6deg);background:rgba(255,255,255,.94)}
+.stamp.fresh{animation:pop .35s ease-out}
+@keyframes pop{from{transform:rotate(6deg) scale(1.6)}to{transform:rotate(6deg) scale(1)}}
+.slots{list-style:none;margin:0;padding:6px 10px}
+.slot{display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:10px}
+.slot + .slot{border-top:1px solid var(--line-soft)}
+.dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none;font-size:.85rem;font-weight:700;color:transparent;background:#fff}
+.slot.filled .dot{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.slot.busy .dot{border-color:var(--ink);border-top-color:transparent;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.slot .t{flex:1;min-width:0}
+.slot .t b{font-weight:700;font-size:.97rem}
+.slot .t .opt{font-weight:400;color:var(--muted);font-size:.78rem;margin-left:6px}
+.tag{display:inline-block;font-weight:700;font-size:.72rem;color:var(--ink-2);background:var(--wash);border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-left:6px;vertical-align:1px}
+.slot .t .d{display:block;color:var(--muted);font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot.hard .t .d{white-space:normal}
+.slot.filled .t .d{color:var(--leaf)}
+.slot.filled .t .d + .d{color:var(--muted)}
+.tick{display:flex;align-items:center;gap:7px;font-weight:700;font-size:.88rem;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:6px 11px;cursor:pointer;white-space:nowrap;flex:none}
+.tick:hover{border-color:var(--ink-2)}
+.tick input{width:20px;height:20px;margin:0;accent-color:var(--leaf);cursor:pointer}
+.tick.on{border-color:var(--leaf-line);background:var(--leaf-soft);color:var(--leaf-d)}
+.tick.wait{background:var(--line-soft);color:var(--muted);cursor:default}
+.pf{padding:10px 18px 16px;border-top:1px dashed var(--line);background:var(--wash)}
+.pf .drop{color:var(--muted);font-size:.84rem;margin:0 0 8px}
+@media (hover:none){.pf .drop{display:none}}
+.note{display:flex;gap:8px}
+.note input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;font-size:.9rem}
+
+/* ---------- 繳交進度 ---------- */
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;align-items:start}
+.person{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px}
+.person.full{border-color:var(--leaf-line);background:#f7fcf8}
+.person header{display:flex;align-items:center;gap:8px}
+.person header b{font-family:var(--kai);font-weight:700;font-size:1.12rem}
+.person .me{font-size:.72rem;font-weight:700;color:#fff;background:var(--ink);border-radius:99px;padding:0 8px}
+.person .st{margin-left:auto;font-size:.82rem;font-weight:700;border-radius:99px;padding:2px 10px;background:var(--wash);color:var(--ink-2);border:1px solid var(--line)}
+.person.full .st{background:var(--leaf-soft);color:var(--leaf-d);border-color:var(--leaf-line)}
+.todo{list-style:none;margin:8px 0 2px;padding:0;font-size:.88rem}
+.todo li{padding:5px 0;border-top:1px solid var(--line-soft);display:flex;gap:8px;align-items:baseline}
+.todo .role{flex:none;font-size:.72rem;font-weight:700;color:var(--ink-2);background:var(--wash);border:1px solid var(--line);border-radius:6px;padding:0 6px}
+.todo .what{min-width:0}
+.todo .what b{font-weight:700;margin-right:.8em}
+.todo .what span{color:var(--muted);display:inline-block}
+.tablewrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:16px}
+table{border-collapse:collapse;width:100%;min-width:680px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line-soft);text-align:left;vertical-align:top;font-size:.9rem}
+thead th{background:var(--sky-1);font-size:.84rem;color:var(--ink-2);font-weight:700}
+tbody th{font-family:var(--kai);font-weight:700;font-size:1.1rem;white-space:nowrap}
+tbody tr:last-child th,tbody tr:last-child td{border-bottom:0}
+td .n{font-weight:700}
+td .rv{color:var(--muted);font-size:.78rem}
+.pips{display:flex;gap:4px;margin-top:5px}
+.pips i{width:16px;height:6px;border-radius:3px;background:var(--line)}
+.pips i.on{background:var(--leaf)}
+td.na{color:var(--muted)}
+td.full{background:var(--leaf-soft)}
+.legend{color:var(--muted);font-size:.82rem;margin:10px 2px 0}
+
+/* ---------- 說明 ---------- */
+.rules{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 24px 10px 44px;margin:0}
+.rules li{margin:10px 0}
+.rules li::marker{font-family:var(--kai);font-weight:700;color:var(--leaf)}
+.rules code{background:var(--line-soft);padding:1px 6px;border-radius:5px;font-size:.9em;font-family:inherit}
+footer{max-width:1080px;margin:0 auto;padding:0 20px 48px;color:var(--muted);font-size:.78rem}
+
+/* ---------- 對話框 ---------- */
+dialog{border:1px solid var(--line);border-radius:22px;padding:0;width:min(560px,calc(100vw - 32px));box-shadow:0 24px 60px rgba(18,58,82,.3);color:var(--ink);background:var(--card)}
+dialog::backdrop{background:rgba(18,58,82,.5)}
+.dlg{padding:24px}
+.dlg h2{margin-bottom:6px}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin-top:14px}
+.names button{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:12px 8px;font-weight:700;font-size:1.02rem}
+.names button small{display:block;font-weight:400;color:var(--muted);font-size:.76rem}
+.names button:hover{border-color:var(--leaf);background:var(--leaf-soft)}
+.choices{display:grid;gap:8px;margin-top:14px}
+.choices button{text-align:left}
+.fname{background:var(--line-soft);border-radius:8px;padding:6px 10px;font-size:.9rem;word-break:break-all}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:14px;font-weight:500;font-size:.93rem;box-shadow:var(--shadow);max-width:calc(100vw - 32px);z-index:50}
+#toast.bad{background:var(--brick)}
+@media (max-width:900px){
+  #login{padding:28px 24px 128px;background-size:900px 116px,auto}
+  .scene{grid-template-columns:minmax(0,460px);justify-content:center;gap:30px}
+  .pitch{order:0}
+  .pitch-line{font-size:1.9rem;margin-bottom:18px}
+  .pitch-line br{display:none}
+  .pitch-steps{gap:14px}
+}
+@media (max-width:520px){
+  .grid,.people{grid-template-columns:1fr}
+  #login{padding:20px 14px 130px}
+  .gate{padding:26px 20px 20px;border-radius:22px}.top .in{padding:14px 16px 10px}#app main{padding:16px 14px 32px}footer{padding:0 14px 40px}
+  .strip .in{padding:12px 14px 0}.rules{padding-right:16px}.steps{font-size:.74rem;gap:4px}
+  .crest{width:108px;height:108px;margin:-9px 0 4px -9px}.say{font-size:.9rem;padding:8px 12px}
+  .gate h1{font-size:1.65rem}.brand h1{font-size:1.35rem}.emblem{width:48px;height:48px}
+  .tabs{display:flex}.tabs button{flex:1;padding:9px 8px}
+  .pitch-line{font-size:1.6rem}
+}
+
+/* ===================== 115.12.27 一個畫面看完、字放大 =====================
+   管理者：「盡量都做在同一頁，不需要下拉；大螢幕、電腦、手機都自動調整；字體要夠大。」
+   1. 字的大小跟著視窗（html 的 font-size）：手機、小筆電 17px，視窗越大字越大，教室大螢幕到 28px。
+   2. 每一頁排得精簡：試卷一份一列、項目橫著排；繳交進度左右兩欄；說明兩欄。
+   3. 還是比視窗高一點時，程式（fit）把整塊等比例縮小，最多縮到 0.85；再放不下才讓頁面捲動（字不會再縮小）。 */
+html{font-size:clamp(17px,calc(.45vw + .85vh + 3.6px),28px)}
+body{font-size:1rem;line-height:1.55;min-height:0}
+.hint{font-size:.94rem}.err{font-size:1rem}.notice{font-size:1rem}.privacy{font-size:.9rem}.ver{font-size:.8rem}
+.field label{font-size:1rem}.steps{font-size:.9rem}.btn.small{font-size:.94rem}
+.lead{font-size:1rem;margin:0 0 8px;max-width:none}.upd{font-size:.88rem}.legend{font-size:.9rem}
+.ph .meta{font-size:.92rem}.ph .cnt{font-size:.95rem}.slot .t .opt{font-size:.85rem}.tag{font-size:.8rem}.slot .t .d{font-size:.88rem}
+.tick{font-size:.94rem}.note input{font-size:.96rem}.person .st{font-size:.9rem}.person .me{font-size:.8rem}.todo{font-size:.95rem}.todo .role{font-size:.8rem}
+th,td{font-size:.95rem}thead th{font-size:.9rem}td .rv{font-size:.85rem}footer{font-size:.82rem}#toast{font-size:1rem}.fname{font-size:.95rem}
+.names button{font-size:1.12rem;padding:.62rem .4rem;min-height:2.9rem}.names button small{font-size:.82rem}
+/* --- 登入頁：整頁剛好一個畫面 --- */
+#login{min-height:100vh;min-height:calc(100dvh / var(--z,1));padding:clamp(10px,2.6vh,36px) 24px clamp(34px,9vh,128px);background-size:1200px clamp(64px,13vh,132px),auto}
+.scene{width:min(68rem,100%);grid-template-columns:minmax(0,1fr) minmax(0,33rem);gap:clamp(24px,4.5vw,64px)}
+.gate{padding:clamp(14px,2.4vh,28px) clamp(18px,2.2vw,34px) clamp(10px,1.8vh,22px)}
+.crest{width:clamp(80px,15.2vh,136px);height:clamp(80px,15.2vh,136px)}
+.err:empty{display:none}
+.btn.wide{margin-top:clamp(6px,1.4vh,16px);padding:clamp(9px,1.6vh,14px)}
+.btn.back{margin-top:4px;padding:6px 16px}
+.pw input{padding:clamp(9px,1.5vh,13px) 14px}
+.gate .field + .field{margin-top:10px}
+@media (max-height:720px){.privacy{font-size:.86rem;line-height:1.45}.gate h1{font-size:1.75rem}}
+@media (min-width:901px){
+  /* 設定個人密碼：兩格左右並排 */
+  #mineForm:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:12px}
+  #mineForm>*{grid-column:1 / -1}
+  #mineForm>.field{grid-column:auto}
+  #mineForm>.field + .field{margin-top:0}
+  #mineForm>.field:has(+ #mine2Box[hidden]){grid-column:1 / -1}
+  /* 我的繳交：標題和進度條排同一行 */
+  #p-mine:not([hidden]){display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:18px;align-items:center}
+  #p-mine>*{grid-column:1 / -1}
+  #p-mine>h2{grid-column:1;grid-row:1;margin:0}
+  #p-mine>.overall{grid-column:2;grid-row:1;margin:0 0 6px}
+  #p-mine>.lead{margin-bottom:6px}
+  /* 印製備註放在試卷名稱下面，右邊整塊留給繳交項目 */
+  #authorGrid .paper{grid-template-columns:15.5rem minmax(0,1fr)}
+  #authorGrid .ph{grid-row:1;align-content:end;padding-bottom:4px}
+  #authorGrid .ph .cnt{display:none}                 /* 交了幾項看右邊的格子就知道 */
+  #authorGrid .slots{grid-row:1 / span 2;grid-column:2;align-self:stretch}
+  #authorGrid .pf{grid-column:1;grid-row:2;align-self:start;padding:0 8px 8px 12px;border-right:1px dashed var(--line);height:100%}
+  #authorGrid .pf .drop{display:none}
+  #authorGrid .note{gap:5px}
+  #authorGrid .note .btn{padding:5px 9px}
+}
+.gate .sub{margin-bottom:clamp(6px,1.4vh,16px)}
+.steps{margin-bottom:clamp(8px,1.6vh,18px)}
+.names{grid-template-columns:repeat(auto-fill,minmax(5.6rem,1fr));margin-top:10px}
+.gate .names{margin:10px 0 2px}
+.privacy{margin-top:clamp(8px,1.4vh,16px);padding-top:clamp(8px,1.2vh,14px)}
+.ver{margin-top:clamp(6px,1vh,14px)}
+.pitch-line{margin-bottom:clamp(14px,3vh,30px)}
+.pitch-steps{gap:clamp(10px,2vh,18px)}.pitch-steps b{font-size:1.15rem}.pitch-steps span{font-size:1.02rem}
+#whoRetry{margin-top:6px}
+/* --- 登入後：抬頭、期限、分頁排緊一點 --- */
+#app{min-height:100vh;min-height:calc(100dvh / var(--z,1));display:flex;flex-direction:column}
+#app main{flex:1;width:100%;max-width:82rem;padding:10px 20px 6px}
+.top{padding-bottom:16px}.top .in{max-width:82rem;padding:10px 20px 4px;gap:8px 12px}
+.emblem{width:3.1rem;height:3.1rem}.brand small{font-size:.92rem}.brand h1{font-size:1.5rem;line-height:1.3}
+.strip .in{max-width:82rem;padding:6px 20px 0;font-size:1rem;gap:8px}.strip .in>span{padding:5px 14px;border-radius:12px}.pill{font-size:.9rem}
+.tabs{margin-bottom:10px;padding:4px}.tabs button{padding:7px 20px;font-size:1.02rem}
+footer{max-width:82rem;width:100%;padding:0 20px 8px}
+h2{font-size:1.4rem}
+.overall{padding:7px 18px;margin-bottom:10px;border-radius:14px}.overall b{font-size:1.15rem}
+.sect{margin-top:12px}
+.empty{padding:14px}
+/* --- 我的繳交：一份試卷一列，項目橫著排 --- */
+.grid{grid-template-columns:minmax(0,1fr);gap:10px}
+.paper{display:grid;grid-template-columns:12.5rem minmax(0,1fr);border-radius:16px}
+.ph{grid-row:1 / span 2;flex-wrap:wrap;align-content:center;padding:10px 12px 10px 14px;border-bottom:0;border-right:1px dashed var(--line);gap:6px 10px}
+.gbadge{width:2.7rem;height:2.7rem;font-size:1.3rem}
+.ph h3{font-size:1.22rem}
+.ph .cnt{margin-left:0;flex-basis:100%}
+.stamp{position:static;transform:rotate(-3deg);align-self:center;margin-left:auto;flex:none;font-size:.9rem;padding:0 7px}
+.fold{display:none}
+.stamp.fresh{animation:pop2 .35s ease-out}
+@keyframes pop2{from{transform:rotate(-3deg) scale(1.6)}to{transform:rotate(-3deg) scale(1)}}
+.paper.done .cnt{display:none}
+.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.6rem,1fr));gap:6px;padding:8px 10px 6px}
+.slot{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto;align-items:start;gap:4px 7px;padding:7px 8px;border:1px solid var(--line-soft);border-radius:12px;background:#fff}
+.slot + .slot{border-top:1px solid var(--line-soft)}
+.slot.filled{border-color:var(--leaf-line);background:#f7fcf8}
+.slot .dot{width:1.45rem;height:1.45rem;font-size:.82rem;margin-top:1px}
+.slot .t b{font-size:1rem;line-height:1.3}
+.slot>.btn,.slot>.tick{grid-column:1 / -1;justify-content:center;width:100%;text-align:center}
+.pf{grid-column:2;display:flex;align-items:center;gap:10px;padding:0 10px 8px;border-top:0;background:none}
+.pf .drop{margin:0;flex:none;font-size:.9rem}
+.pf .note{flex:1;min-width:0}
+.note input{padding:6px 10px}
+.slot.hard:not(.filled) .t .d{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* 我審題的試卷：只有審題表一項，一份一小格 */
+#reviewGrid{grid-template-columns:repeat(auto-fill,minmax(24rem,1fr))}
+#reviewGrid .paper{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+#reviewGrid .ph{grid-row:auto;border-right:0;flex-wrap:nowrap}
+#reviewGrid .ph .cnt{display:none}
+#reviewGrid .slots{display:block;padding:6px 10px}
+#reviewGrid .slot{grid-template-columns:auto auto;grid-template-rows:auto;align-items:center;border:0;background:none;padding:0}
+#reviewGrid .slot .t,#reviewGrid .slot .dot{display:none}
+#reviewGrid .slot>.tick{grid-column:auto;width:auto}
+/* --- 繳交進度：左邊每位老師，右邊各年級一覽 --- */
+.people{grid-template-columns:repeat(auto-fill,minmax(11.5rem,1fr));gap:8px}
+.person:has(.more[open]){grid-column:1 / -1}
+.person header{flex-wrap:wrap;gap:2px 8px}
+td .rv{line-height:1.3}.pips{margin-top:3px}
+.person{padding:7px 12px;border-radius:12px}
+.todo{margin:4px 0 0}.todo li{padding:3px 0}
+.more>summary{cursor:pointer;color:var(--ink-2);font-size:.92rem;font-weight:500;padding:1px 0;width:max-content;max-width:100%;border-radius:6px}
+.more>summary:hover{color:var(--ink);text-decoration:underline}
+th,td{padding:4px 10px}
+@media (min-width:1000px){
+  #p-all:not([hidden]){display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:22px;align-items:start}
+  #p-all>.h2row,#p-all>.lead,#p-all>.people{grid-column:1}
+  #p-all>.sect{grid-column:2;grid-row:1 / span 3;margin-top:0}
+  #p-all table{min-width:0}
+  .rules{columns:2;column-gap:3rem}
+  .rules li{break-inside:avoid;margin:0 0 8px}
+}
+.rules{padding:10px 24px 6px 44px}.rules li{margin:6px 0}
+/* --- 窄的畫面（手機、直放的平板） --- */
+@media (max-width:900px){
+  .scene{grid-template-columns:minmax(0,33rem);justify-content:center}
+  .pitch{display:none}                               /* 登入框裡已經寫了怎麼登入；手機上不再多一段，整頁才放得下 */
+  .paper{grid-template-columns:minmax(0,1fr)}
+  .ph{grid-row:auto;flex-wrap:nowrap;border-right:0;border-bottom:1px dashed var(--line);padding:8px 12px}
+  .ph .cnt{margin-left:auto;flex-basis:auto}
+  .pf{grid-column:1}
+  #reviewGrid{grid-template-columns:minmax(0,1fr)}
+  #reviewGrid .ph{border-bottom:0}
+}
+@media (max-width:520px){
+  #login{padding:10px 12px 40px}
+  .gate{padding:14px 16px 10px}
+  .crest{width:clamp(84px,13vh,108px);height:clamp(84px,13vh,108px)}
+  .gate h1{font-size:1.6rem}
+  .names{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .gate:has(#whoStep:not([hidden])) .privacy{display:none}      /* 選姓名那一步：保密說明留到下一步再顯示 */
+  .top .in{padding:8px 14px 2px}.brand{min-width:0}.brand h1{font-size:1.2rem}.brand small{font-size:.85rem}.emblem{width:2.6rem;height:2.6rem}
+  .strip .in{padding:4px 14px 0;gap:5px;font-size:.92rem}.strip .in>span{padding:3px 9px}
+  #app main{padding:8px 12px 4px}footer{padding:0 12px 6px}
+  .tabs button{padding:7px 6px}
+  #p-mine .lead,.pf .drop{display:none}              /* 手機：說明都在「繳交說明」那一頁 */
+  .slots{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:6px}
+  .slot{grid-template-columns:minmax(0,1fr);padding:6px 5px;gap:3px}
+  .slot .dot{display:none}
+  .slot .t b{font-size:.92rem}.slot .t .opt{display:block;margin-left:0}.tag{margin-left:2px}
+  .slot>.btn,.slot>.tick{padding:7px 2px;font-size:.9rem;gap:4px}
+  .slot.filled .t b::before{content:"✓ ";color:var(--leaf)}
+  .pf{padding:0 6px 6px}
+  .people{gap:6px}
+  .person{padding:6px 8px}.person .st{margin-left:0}
+  #p-all>.lead{display:none}
+}
+/* 視窗不高的電腦（筆電）：說明收起來（「繳交說明」那一頁都有），審題的試卷排在標題右邊 */
+@media (min-width:901px) and (max-height:780px){
+  #p-mine .lead{display:none}
+  #p-mine .sect{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:16px;align-items:center;margin-top:10px}
+  #p-mine .sect>h2{margin:0}
+  .slot{padding:5px 8px}.slots{padding:6px 10px 6px}
+  .strip .in{padding-top:4px}.tabs{margin-bottom:8px}
+  .top .in{padding-top:6px}.top{padding-bottom:14px}
+  .grid{gap:8px}.person{padding:5px 10px}th,td{padding:3px 10px}
+  #app main{padding-bottom:2px}footer{padding-bottom:4px}
+}
+/* 橫放的平板、比較窄的電腦視窗：左邊窄一點，六個項目才排得成一列 */
+@media (min-width:901px) and (max-width:1180px){
+  #authorGrid .paper{grid-template-columns:12.6rem minmax(0,1fr)}
+  #authorGrid .ph h3{font-size:1.08rem}#authorGrid .ph{gap:6px 8px;padding-left:10px}
+  .slots{grid-template-columns:repeat(auto-fit,minmax(6.2rem,1fr));gap:5px}
+  .slot .dot{display:none}
+  .slot.filled .t b::before{content:"✓ ";color:var(--leaf)}
+  .slot .t b{font-size:.95rem}
+}
+/* 平板：試卷一份一張卡，項目排成一列 */
+@media (min-width:521px) and (max-width:900px){
+  .slots{grid-template-columns:repeat(auto-fit,minmax(6.6rem,1fr))}
+  #p-mine .lead,.pf .drop,#authorGrid .ph .cnt{display:none}
+  .grid{gap:8px}.sect{margin-top:8px}.overall{margin-bottom:8px}
+  .slot .dot{display:none}
+  .slot.filled .t b::before{content:"✓ ";color:var(--leaf)}
+  .people{grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr))}
+}
+@media (max-width:520px){
+  .btn.small,.tick,.chip,.tabs button{min-height:2.6rem}
+  .btn.back{min-height:2.9rem}.gate .hint{font-size:.9rem;margin-top:6px}.privacy{font-size:.84rem;line-height:1.45}
+  #authorGrid .fold{display:inline-flex;align-items:center;margin-left:auto;flex:none}
+  #authorGrid .ph .cnt{display:none}
+  .brand small,#sExamBox{display:none}               /* 手機：學校與評量日在登入頁、繳交說明都有，這裡先收起來 */
+  .brand h1{font-size:1.12rem}
+  .brand h1 span + span{display:none}                /* 手機抬頭只留評量名稱 */
+  .slot:not(.filled):not(.busy) .t .d{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .strip .in{flex-wrap:nowrap}.strip .in>span{flex:1 1 auto;white-space:nowrap;justify-content:center}
+  #p-mine>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .overall{margin-bottom:8px}.sect{margin-top:8px}.grid{gap:8px}
+  #p-mine .sect h2{font-size:1.2rem;margin:0 0 2px}
+  footer{font-size:.76rem;padding-bottom:4px}
+  .paper.shut .slots,.paper.shut .pf{display:none}
+  .paper.shut .ph{border-bottom:0}
+  .gbadge{width:2.4rem;height:2.4rem;font-size:1.15rem}
+  .people{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .person header b{font-size:.98rem}.person .st{font-size:.8rem;padding:1px 7px}.more>summary{font-size:.85rem}
+  td .rv{display:none}
+  #p-all .sect .lead{display:none}
+}
+/* 視窗很矮的電腦（例如螢幕放大 150% 的筆電，畫面約 1280×551）：往橫的排，才不用往下捲 */
+@media (min-width:901px) and (max-height:620px){
+  /* 登入頁：登入框加寬，12 位老師排成兩列 */
+  #login{padding-top:8px;padding-bottom:5vh}
+  .scene{width:min(74rem,100%);grid-template-columns:minmax(0,.7fr) minmax(0,41rem);gap:clamp(20px,3vw,44px)}
+  .names{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .steps{margin-bottom:6px}.gate .sub{margin-bottom:4px}
+  .pitch-line{font-size:2.2rem;margin-bottom:12px}
+  /* 登入後：期限那一列疊到分頁那一列的右邊，抬頭只留評量名稱，頁尾收起來（版本在登入頁看得到） */
+  .strip{height:0;position:relative;z-index:2}
+  .strip .in{justify-content:flex-end;padding-top:0;transform:translateY(8px);flex-wrap:nowrap;pointer-events:none}      /* 這一塊疊在分頁那一列上面，不可以擋到分頁按鈕 */
+  .strip .in>span{white-space:nowrap;flex-wrap:nowrap;pointer-events:auto}
+  .brand small,#app footer{display:none}
+  .top{padding-bottom:12px}.top .in{padding-top:5px;padding-bottom:2px}
+  .slot:not(.filled):not(.busy) .t .d{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .note input{padding:4px 10px}
+  #authorGrid .ph{padding-top:6px}
+  #p-all .sect .lead{display:none}
+  .slot.hard .tag{display:none}                      /* 「紙本」兩個字會把項目名稱擠成兩行；下面的「已放桌上」已經說明是紙本 */
+  .grid{gap:6px}#p-mine .sect{margin-top:6px}
+  .privacy{margin-top:6px;padding-top:6px}.ver{margin-top:4px}.gate .hint{margin-top:4px}
+}
+@media (min-width:901px) and (max-width:1140px) and (max-height:620px){#sExamBox{display:none}}
+@media (max-width:520px) and (max-height:720px){.privacy,.ver{display:none}}      /* 畫面很矮的手機：保密說明在「繳交說明」那一頁 */
+/* ===================== 115.12.28 管理者：登入按鈕、統計管理分頁 ===================== */
+.btn.adminlink{width:100%;margin-top:2px;border-color:transparent;background:none;color:var(--ink-2);font-weight:500;padding:6px 16px}
+.btn.adminlink:hover{border-color:var(--line)}
+.adbar{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:0 0 8px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px 14px;display:flex;align-items:baseline;gap:8px}
+.kpi .k{color:var(--muted);font-size:.92rem}
+.kpi b{font-family:var(--kai);font-size:1.2rem;white-space:nowrap}
+.kpi.good{background:var(--leaf-soft);border-color:var(--leaf-line)}
+.adbar .sp{flex:1}
+.adbar .btn{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}
+.adtable td,.adtable th{vertical-align:middle}
+.adtable{min-width:0}
+.cellbtn{display:flex;align-items:center;gap:8px;width:100%;border:1px solid transparent;background:none;padding:2px 6px;border-radius:8px;text-align:left;font-weight:700;white-space:nowrap}
+.cellbtn:hover{background:var(--sky-1);border-color:var(--line)}
+.cellbtn .pips{margin:0}
+.cellbtn .sub{font-weight:500;color:var(--ink-2);font-size:.9rem}
+.adpeople{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(19rem,1fr));gap:6px}
+.adpeople li{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px 6px 3px 12px;min-width:0}
+.adpeople li.full{border-color:var(--leaf-line);background:#f7fcf8}
+.adpeople b{font-family:var(--kai);font-size:1.08rem;white-space:nowrap}
+.adpeople .n{color:var(--ink-2);font-size:.92rem;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.adpeople .btn{flex:none}
+.adpeople .pwst{margin-left:auto;font-size:.85rem;font-weight:700;border-radius:99px;padding:1px 9px;background:var(--wash);border:1px solid var(--line);color:var(--ink-2);white-space:nowrap}
+.adpeople .pwst.on{background:var(--leaf-soft);border-color:var(--leaf-line);color:var(--leaf-d)}
+.dl{margin:10px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:1rem}
+.dl dt{font-weight:700;white-space:nowrap}
+.dl dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.dl dd small{display:block;color:var(--muted);font-size:.88rem}
+.dl dd.no{color:var(--muted)}
+.dlgbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;justify-content:flex-end}
+.dlg p{margin:8px 0 0}
+.linehelp{margin:8px 0 0;padding-left:1.4em;color:var(--ink-2);font-size:.95rem}
+.linehelp li{margin:3px 0}
+.dlg .field{margin-top:12px}
+.dlg .field label{display:block;font-weight:700;margin-bottom:4px}
+.dlg .field input{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:1rem}
+.dlg .statebox{background:var(--wash);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:10px}
+.dlg .statebox.bad{background:var(--brick-soft);border-color:#e9c1b6;color:#7c2a18}
+.dlg .err{margin-top:8px}
+@media (max-width:520px){.adpeople{grid-template-columns:minmax(0,1fr)}.kpi{flex:1 1 auto;justify-content:center}.adbar .sp{display:none}.adbar .btn{flex:1 1 auto;justify-content:center}}
+@media (min-width:901px) and (max-height:620px){.adbar{margin-bottom:6px}.adpeople{margin-top:6px;gap:5px}#p-admin .legend{display:none}}
+@media print{#login,#app{zoom:1!important}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{.top .who,.tabs,#toast,.pf,.btn,.tick,.adpeople .pwst{display:none!important}body{background:#fff}.top{background:none}.top::after{display:none}}
+
+/* ===================== 作業繳交（115.12.28） =====================
+   版面、字級、登入步驟都和試卷繳交同一套；抬頭改用校徽外框的金色，兩個網頁一眼分得出來。 */
+.top{background:linear-gradient(180deg,#ffdf85,#fff2c9)}
+#login{background-image:var(--ridge),linear-gradient(180deg,#bfe2f8 0%,#e4f3fc 44%,#fff1c6 100%)}
+.tabs{background:var(--sun-soft);border-color:var(--sun-line)}
+.overall .btn{flex:none}
+/* 我的作業：一項一列 */
+.hwlist{display:grid;gap:8px}
+.item{display:grid;grid-template-columns:auto 17.5rem minmax(0,1fr) auto auto;grid-template-areas:"b t m e k";align-items:center;gap:2px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:3px 10px 3px 8px}
+.item.done{border-color:var(--leaf-line);background:#f7fcf8}
+.cbadge{grid-area:b;min-width:3.6rem;height:2.1rem;padding:0 .7rem;border-radius:99px;background:var(--sun);color:var(--ink);box-shadow:inset 0 0 0 3px rgba(255,255,255,.55),0 1px 0 #c38213;display:grid;place-items:center;font-family:var(--kai);font-weight:700;font-size:1.15rem;line-height:1;white-space:nowrap}
+.item .it{grid-area:t;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}
+.item h3{margin:0;font-family:var(--kai);font-weight:700;font-size:1.22rem;line-height:1.25}
+.item .meta{color:var(--muted);font-size:.92rem;white-space:nowrap}
+.im{grid-area:m;min-width:0;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;font-size:.96rem}
+.misslab{font-weight:700;font-size:.82rem;color:var(--sun-ink);background:var(--sun-soft);border:1px solid var(--sun-line);border-radius:6px;padding:0 6px}
+.misstxt{font-weight:700}
+.notetxt,.attxt{color:var(--muted)}
+.item>.btn{grid-area:e;padding:4px 12px}
+.item>.tick{grid-area:k;font-size:1rem;padding:4px 12px}
+/* 登記沒交的學生 */
+dialog.wide{width:min(46rem,calc(100vw - 32px))}
+.seats{display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));gap:8px;margin-top:12px}
+.seat{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:12px;padding:4px 6px 4px 12px;font-weight:700;background:#fff}
+.seat.miss{background:var(--sun-soft);border-color:var(--sun-line)}
+.seat>span{white-space:nowrap;min-width:3rem}
+.seat select{flex:1;min-width:0;font:inherit;font-weight:500;color:inherit;border:1px solid var(--line);border-radius:8px;padding:6px;background:#fff}
+/* 各班一覽 */
+.tablewrap{position:relative}      /* 表格裡給報讀軟體的文字是絕對定位：要跟著這個框一起被裁切，表格左右捲動時才不會把整頁撐寬 */
+.cls{min-width:0}
+.cls th,.cls td{text-align:center;white-space:nowrap}
+.cls thead th.grp{border-left:3px solid #fff}
+.cls td.full{font-weight:700;color:var(--leaf-d)}
+.cls td.warn .cellbtn{color:var(--sun-ink)}
+.cellbtn.c{justify-content:center;gap:4px}
+.cellbtn.wait{font-weight:500;color:var(--ink-2)}
+#p-all:not([hidden]){display:block}
+#p-all>.sect{margin-top:10px}
+.people{grid-template-columns:repeat(auto-fill,minmax(11.5rem,1fr));gap:6px}
+.person{padding:4px 10px}
+.person header{flex-wrap:nowrap}
+.person header b{white-space:nowrap}
+.person .st{white-space:nowrap}
+.person.open{grid-column:1 / -1}
+/* 電腦、平板橫放：展開的項目浮在卡片下面，不把版面往下推（整頁才維持一個畫面） */
+@media (min-width:901px){
+  .person.open{grid-column:auto;position:relative;z-index:6;border-color:var(--ink-2)}
+  .person.open .todo{position:absolute;top:calc(100% + 4px);left:-1px;margin:0;min-width:calc(100% + 2px);width:max-content;max-width:min(34rem,70vw);background:#fff;border:1px solid var(--ink-2);border-radius:12px;padding:4px 12px;box-shadow:0 10px 28px rgba(20,50,80,.22)}
+  .person.open.r .todo{left:auto;right:-1px}
+  .person.open .todo li:first-child{border-top:0}
+}
+button.peek{cursor:pointer;background:#fff}
+.person.self{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+button.peek:hover{border-color:var(--ink-2)}
+@media (min-width:1000px){.rules{columns:2;column-gap:3rem}}
+@media (max-width:900px){
+  .cls th,.cls td{padding:3px 3px;font-size:.84rem}
+  .cls th:first-child,.cls td:first-child{padding-left:8px}
+  .item{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"b t k" "m m e";padding:6px 8px;gap:4px 10px}
+  .item>.tick{padding:7px 12px}.item>.btn{padding:6px 12px}
+}
+@media (max-width:520px){
+  .hwlist{gap:6px}
+  .cbadge{min-width:3rem;height:2.2rem;font-size:1.05rem;padding:0 .5rem}
+  .item h3{font-size:1.08rem}.item .meta{font-size:.85rem}
+  .item>.tick{padding:7px 10px;font-size:.95rem}
+  #p-mine .lead{display:none}
+  .overall{flex-wrap:wrap;gap:6px 12px}.overall .bar{min-width:6rem}
+  .seats{grid-template-columns:minmax(0,1fr)}
+  .people{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .person header{flex-wrap:wrap}
+  .person .st{font-size:.8rem;padding:1px 7px;margin-left:auto}
+  .cls th,.cls td{padding:3px 6px}
+}
+@media (min-width:901px) and (max-height:780px){.kpi{padding:2px 9px;gap:6px}.kpi b{font-size:1.02rem}.adbar{gap:6px}.adbar .btn.small{padding-left:9px;padding-right:9px}.hwlist{gap:6px}#p-admin .legend,#p-all .legend{display:none}#p-admin .cls th,#p-admin .cls td{padding:1px 8px}.adpeople{gap:4px;margin-top:6px}.adpeople li{padding:1px 6px 1px 12px}.adbar{margin-bottom:6px}}
+@media (min-width:901px) and (max-height:620px){.hwlist{gap:5px}.item{padding:2px 10px 2px 8px}.cbadge{height:2rem}.cls th,.cls td{padding:2px 8px}.overall{margin-bottom:6px}.person{padding:3px 10px}}
+/* 電腦：統計管理的標題列和數字列排同一行 */
+@media (min-width:901px){
+  #p-admin:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:start}
+  #p-admin>*{grid-column:1 / -1}
+  #p-admin>.adbar{grid-column:1;grid-row:1}
+  #p-admin>.h2row{grid-column:2;grid-row:1;margin:0}
+  #p-admin>.h2row h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}
+@media print{.item>.btn,.overall .btn{display:none!important}}
+</style>
+</head>
+<body>
+<noscript><p style="padding:24px">這個網頁需要開啟 JavaScript 才能使用。請改用 Chrome、Safari 或 Edge 開啟。</p></noscript>
+
+<!-- ===================== 登入畫面 ===================== -->
+<main id="login">
+ <div class="scene">
+  <div class="gate">
+    <div class="mast">
+      <!-- 校徽（裝飾）：和試卷繳交網頁同一枚 -->
+      <div class="crest" id="crest" aria-hidden="true">
+        <span class="crest-shadow"></span>
+        <div class="crest-tilt"><div class="crest-coin">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          <svg class="crest-back" viewBox="0 0 144 144" xmlns="http://www.w3.org/2000/svg" focusable="false"><defs><radialGradient id="crBk" cx=".4" cy=".34" r=".75"><stop offset="0" stop-color="#fffdf2"/><stop offset="1" stop-color="#f3e3b6"/></radialGradient></defs><circle cx="72" cy="72" r="60" fill="url(#crRim)"/><path d="M18.9 51.6 A56.8 56.8 0 0 1 96 20.5" fill="none" stroke="#fffbe6" stroke-width="2.4" stroke-linecap="round" opacity=".9"/><circle cx="72" cy="72" r="53.8" fill="#a56c0b"/><circle cx="72" cy="72" r="53" fill="url(#crBk)"/><circle cx="72" cy="72" r="46" fill="none" stroke="#e3c377" stroke-width="1.2" stroke-dasharray=".1 5.2" stroke-linecap="round"/><path d="M0 -11.5 C2.6 -17.4 14 -16.6 14 -6.2 C14 3.4 3.6 9.6 -1.6 16 C-5.4 9 -13.8 3.6 -13.6 -5.8 C-13.4 -15.6 -2.4 -17.2 0 -11.5 Z" transform="translate(73.6 74.6) scale(2.05)" fill="#16330f" opacity=".16"/><g transform="translate(72 72) scale(2.05)"><path d="M0 -11.5 C2.6 -17.4 14 -16.6 14 -6.2 C14 3.4 3.6 9.6 -1.6 16 C-5.4 9 -13.8 3.6 -13.6 -5.8 C-13.4 -15.6 -2.4 -17.2 0 -11.5 Z" fill="url(#crLeaf)" stroke="#2c7f3c" stroke-width=".5" stroke-linejoin="round"/><path d="M0 -10.5 Q-.2 3 -1.5 15 M-.1 -6.5 Q3.5 -10.5 8 -11.2 M-.3 -1.6 Q5 -5.4 10.6 -5.6 M-.6 3.2 Q4 -.2 8.6 .4 M-.1 -6.5 Q-3.6 -10.6 -8 -11 M-.3 -1.6 Q-5.2 -5.2 -10.6 -4.8 M-.6 3.2 Q-4.6 0 -8.6 1.2 M-.9 8 Q-3.4 6 -5.6 6.4 M-.9 8 Q1.6 6 4.4 6.2" fill="none" stroke="#f1fde3" stroke-width=".8" stroke-linecap="round"/><ellipse cx="-7.4" cy="-9.4" rx="3.2" ry="1.5" transform="rotate(-38 -7.4 -9.4)" fill="#fff" opacity=".5"/></g><circle cx="72" cy="72" r="53" fill="url(#crVig)"/></svg>
+          <svg class="crest-front" viewBox="0 0 144 144" xmlns="http://www.w3.org/2000/svg" focusable="false"><defs><linearGradient id="crRim" x1=".12" y1=".08" x2=".88" y2=".95"><stop offset="0" stop-color="#fff3c2"/><stop offset=".3" stop-color="#f9cd58"/><stop offset=".68" stop-color="#e3a52c"/><stop offset="1" stop-color="#c38213"/></linearGradient><linearGradient id="crSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9bd8fa"/><stop offset="1" stop-color="#e8f7ff"/></linearGradient><linearGradient id="crLand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fef8e6"/><stop offset="1" stop-color="#f0dfb8"/></linearGradient><linearGradient id="crLeaf" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#9be27a"/><stop offset=".55" stop-color="#5dbf55"/><stop offset="1" stop-color="#379347"/></linearGradient><linearGradient id="crRoof" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a65c34"/><stop offset="1" stop-color="#7c4124"/></linearGradient><radialGradient id="crVig" cx=".5" cy=".5" r=".5"><stop offset=".82" stop-color="#4a3204" stop-opacity="0"/><stop offset="1" stop-color="#4a3204" stop-opacity=".2"/></radialGradient><clipPath id="crClip"><circle cx="72" cy="72" r="53"/></clipPath><g id="crT"><path transform="translate(0 0)" d="M61 -4Q61 -46 114 -46H463V-436H158Q104 -436 104 -479Q104 -522 158 -522H463V-759Q463 -810 508 -810Q551 -810 551 -759V-522H866Q919 -522 919 -479Q919 -436 866 -436H551V-46H909Q963 -46 963 -4Q963 39 909 39H114Q61 39 61 -4Z"/><path transform="translate(984 0)" d="M502 47Q502 25 547 -1Q642 -56 709 -135Q663 -282 654 -570H473Q437 -570 437 -539L439 -440H540Q617 -440 617 -362Q617 -139 589 -91Q562 -44 478 -44Q437 -44 437 -87Q437 -120 481 -123Q520 -126 527 -141Q540 -166 544 -330Q545 -363 514 -363H439Q439 -206 418 -128Q395 -41 345 15Q294 73 263 73Q222 73 222 30Q222 13 266 -26Q316 -71 341 -138Q364 -199 362 -399V-560Q362 -652 451 -652H651L649 -762Q648 -815 691 -815Q720 -815 727 -793Q731 -781 731 -652H915Q965 -652 965 -611Q965 -570 915 -570H732Q737 -331 764 -216Q821 -323 861 -450Q870 -481 892 -481Q937 -481 937 -445Q937 -418 888 -303Q840 -191 793 -124Q844 -13 876 -13Q896 -13 899 -106Q901 -160 932 -160Q969 -160 969 -118Q969 90 889 90Q821 90 741 -58Q693 -7 634 39Q565 91 542 91Q502 91 502 47ZM55 -103Q55 -139 105 -152L179 -173V-500H106Q58 -500 58 -539Q58 -579 106 -579H179V-765Q179 -810 218 -810Q258 -810 258 -765V-579H300Q349 -579 349 -539Q349 -500 300 -500H258V-200Q295 -213 298 -213Q339 -213 339 -174Q339 -148 316 -137Q292 -126 156 -77L109 -62L97 -60Q55 -60 55 -103ZM807 -716 790 -735Q775 -753 775 -765Q775 -798 813 -798Q832 -798 868 -757Q897 -725 897 -711Q897 -676 855 -676Q837 -676 807 -716Z"/></g></defs><circle cx="72" cy="72" r="60" fill="url(#crRim)"/><path d="M18.9 51.6 A56.8 56.8 0 0 1 96 20.5" fill="none" stroke="#fffbe6" stroke-width="2.4" stroke-linecap="round" opacity=".9"/><path d="M127.4 92.6 A58.6 58.6 0 0 1 51 126.7" fill="none" stroke="#9a6206" stroke-width="1.8" stroke-linecap="round" opacity=".4"/><circle cx="72" cy="72" r="53.8" fill="#a56c0b"/><g clip-path="url(#crClip)"><rect x="15" y="15" width="114" height="72" fill="url(#crSky)"/><g class="cr-far"><g fill="#fff" opacity=".9"><ellipse cx="103" cy="31" rx="7.5" ry="3.4"/><ellipse cx="98.5" cy="29" rx="4.2" ry="3.2"/><ellipse cx="106" cy="28.6" rx="3.4" ry="2.6"/><ellipse cx="33" cy="30.5" rx="5.2" ry="2.4"/><ellipse cx="30.4" cy="29" rx="3" ry="2.2"/></g><path d="M17 82 L31.94 48.38 Q33 46 33.82 48.47 L45 82 Z" fill="#e3bd84"/><path d="M32.79 47.43 Q33 46.26 33.82 48.47 L45 82 L35.16 82 Z" fill="#cfa467"/><path d="M29.14 54.68 L31.94 48.38 Q33 46 33.82 48.47 L36 55.01 Q34.91 57.61 33.81 54.41 Q32.57 58.21 31.41 54.61 Q30.24 57.41 29.14 54.68 Z" fill="#fff"/><path d="M29 82 L45.11 37.94 Q46 35.5 46.8 37.97 L61 82 Z" fill="#fff"/><path d="M45.82 36.93 Q46 35.76 46.8 37.97 L61 82 L48.7 82 Z" fill="#dbe9f4"/><path d="M43 82 L62.15 26.96 Q63 24.5 63.89 26.94 L84 82 Z" fill="#e3bd84"/><path d="M62.83 25.93 Q63 24.76 63.89 26.94 L84 82 L66.78 82 Z" fill="#cfa467"/><path d="M59.88 33.47 L62.15 26.96 Q63 24.5 63.89 26.94 L66.26 33.42 Q65.24 36.07 64.22 32.87 Q63.07 36.67 61.98 33.07 Q60.9 35.87 59.88 33.47 Z" fill="#fff"/><path d="M62 82 L79.93 42.37 Q81 40 81.93 42.43 L97 82 Z" fill="#fff"/><path d="M80.79 41.43 Q81 40.26 81.93 42.43 L97 82 L83.88 82 Z" fill="#dbe9f4"/><path d="M78 82 L93.97 44.89 Q95 42.5 95.92 44.93 L110 82 Z" fill="#e3bd84"/><path d="M94.79 43.93 Q95 42.76 95.92 44.93 L110 82 L97.7 82 Z" fill="#cfa467"/><path d="M91.24 51.23 L93.97 44.89 Q95 42.5 95.92 44.93 L98.37 51.38 Q97.23 53.98 96.09 50.78 Q94.81 54.58 93.6 50.98 Q92.38 53.78 91.24 51.23 Z" fill="#fff"/></g><path d="M15 79.5 Q72 73.5 129 79.5 V130 H15 Z" fill="url(#crLand)"/><path d="M15 79.5 Q72 73.5 129 79.5" fill="none" stroke="#fff" stroke-width="1.2" opacity=".8"/><g class="cr-mid"><path d="M41 85.5 C58 84.5 86 86.5 112 91.5 C88 93.5 60 91 41 85.5 Z" fill="#c9a16d"/><path d="M52 86.4 C66 86.2 88 87.8 106 90.6" fill="none" stroke="#e6c898" stroke-width=".9" stroke-linecap="round"/><ellipse cx="66" cy="80.6" rx="28" ry="2.8" fill="#7a5a1e" opacity=".2"/><path d="M46.5 80 V64 L66 46.5 L85.5 64 V80 Z" fill="#fff"/><path d="M73 52.8 L85.5 64 V80 H73 Z" fill="#e8eef5"/><path d="M46.5 64.5 L66 47 L85.5 64.5 V68 L66 50.8 L46.5 68 Z" fill="#cfd9e4" opacity=".75"/><rect x="61.6" y="33.6" width="8.8" height="10.5" rx="1.3" fill="#c6583e"/><rect x="66.6" y="33.6" width="3.8" height="10.5" rx="1.3" fill="#a8452f"/><circle cx="65.4" cy="39" r="1.5" fill="#ffe9a6"/><path d="M58.8 35.4 L66 29.4 L73.2 35.4" fill="none" stroke="url(#crRoof)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M40.5 67.4 L66 44.4 L91.5 67.4" fill="none" stroke="url(#crRoof)" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M41.6 64.6 L65 43.6" fill="none" stroke="#d08a55" stroke-width="1.3" stroke-linecap="round"/><circle cx="66" cy="58.2" r="3.6" fill="#8fd2f7" stroke="#8a4a2a" stroke-width="1.3"/><path d="M63.9 57.4 A2.3 2.3 0 0 1 66.4 55.9" fill="none" stroke="#fff" stroke-width=".9" stroke-linecap="round"/><path d="M61.8 80 V72.4 a4.2 4.2 0 0 1 8.4 0 V80 Z" fill="#cf6a40"/><path d="M66 68.3 a4.2 4.2 0 0 1 4.2 4.1 V80 H66 Z" fill="#b65632"/><circle cx="68.4" cy="75.4" r=".75" fill="#ffe9a6"/><rect x="50" y="68.6" width="6.8" height="6.6" rx="1.4" fill="#8fd2f7" stroke="#8a4a2a" stroke-width="1.2"/><rect x="75.2" y="68.6" width="6.8" height="6.6" rx="1.4" fill="#8fd2f7" stroke="#8a4a2a" stroke-width="1.2"/><path d="M51.4 71 L53.2 69.9 M76.6 71 L78.4 69.9" stroke="#fff" stroke-width=".9" stroke-linecap="round"/></g><g class="cr-near"><use href="#crT" transform="translate(37.98 110.4) scale(0.02832)" fill="#fff9ea" stroke="#fff9ea" stroke-width="85" stroke-linejoin="round"/><use href="#crT" transform="translate(38.48 113) scale(0.02832)" fill="#8f1d18"/><use href="#crT" transform="translate(38.28 112) scale(0.02832)" fill="#a3251d"/><use href="#crT" transform="translate(38.13 111.2) scale(0.02832)" fill="#b52c22"/><use href="#crT" transform="translate(37.98 110.4) scale(0.02832)" fill="#e2453a"/></g><circle cx="72" cy="72" r="53" fill="url(#crVig)"/><g class="cr-gloss"><ellipse cx="52" cy="42" rx="34" ry="18" transform="rotate(-33 52 42)" fill="#fff" opacity=".1"/><path d="M27.1 60 A46.5 46.5 0 0 1 52.4 29.9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/></g></g><g class="cr-pop"><path d="M0 -11.5 C2.6 -17.4 14 -16.6 14 -6.2 C14 3.4 3.6 9.6 -1.6 16 C-5.4 9 -13.8 3.6 -13.6 -5.8 C-13.4 -15.6 -2.4 -17.2 0 -11.5 Z" transform="translate(1.3 2.4) translate(119 75.5) rotate(-7) scale(1.06)" fill="#16330f" opacity=".24"/><g transform="translate(119 75.5) rotate(-7) scale(1.06)"><path d="M0 -11.5 C2.6 -17.4 14 -16.6 14 -6.2 C14 3.4 3.6 9.6 -1.6 16 C-5.4 9 -13.8 3.6 -13.6 -5.8 C-13.4 -15.6 -2.4 -17.2 0 -11.5 Z" fill="url(#crLeaf)" stroke="#2c7f3c" stroke-width=".8" stroke-linejoin="round"/><path d="M0 -10.5 Q-.2 3 -1.5 15" fill="none" stroke="#f1fde3" stroke-width="1" stroke-linecap="round"/><path d="M-.1 -6.5 Q3.5 -10.5 8 -11.2 M-.3 -1.6 Q5 -5.4 10.6 -5.6 M-.6 3.2 Q4 -.2 8.6 .4 M-.1 -6.5 Q-3.6 -10.6 -8 -11 M-.3 -1.6 Q-5.2 -5.2 -10.6 -4.8 M-.6 3.2 Q-4.6 0 -8.6 1.2 M-.9 8 Q-3.4 6 -5.6 6.4 M-.9 8 Q1.6 6 4.4 6.2" fill="none" stroke="#f1fde3" stroke-width=".75" stroke-linecap="round" opacity=".92"/><ellipse cx="-7.4" cy="-9.4" rx="3.2" ry="1.5" transform="rotate(-38 -7.4 -9.4)" fill="#fff" opacity=".5"/></g></g><g transform="translate(128.5 22.5) scale(1.15)"><path class="cr-star" d="M0 -5 Q.7 -.7 5 0 Q.7 .7 0 5 Q-.7 .7 -5 0 Q-.7 -.7 0 -5Z" fill="#f6c443"/></g><g transform="translate(16.5 121) scale(.8)"><path class="cr-star s2" d="M0 -5 Q.7 -.7 5 0 Q.7 .7 0 5 Q-.7 .7 -5 0 Q-.7 -.7 0 -5Z" fill="#f6c443"/></g><g transform="translate(137 37) scale(.45)"><path class="cr-star s3" d="M0 -5 Q.7 -.7 5 0 Q.7 .7 0 5 Q-.7 .7 -5 0 Q-.7 -.7 0 -5Z" fill="#f9d877"/></g></svg>
+        </div></div>
+      </div>
+      <h1>作業繳交</h1>
+      <p class="sub" id="loginSub">教務組</p>
+      <p class="say" id="loginSay" hidden></p>
+    </div>
+    <ol class="steps" aria-label="登入步驟">
+      <li id="st-who" aria-current="step"><i aria-hidden="true">1</i><span>選姓名</span><span class="sr"></span></li>
+      <li id="st-mine"><i aria-hidden="true">2</i><span>個人密碼</span><span class="sr"></span></li>
+    </ol>
+    <p class="notice" id="loginNotice" hidden></p>
+
+    <!-- 選姓名：姓名由後端提供 -->
+    <section id="whoStep" aria-labelledby="whoTitle">
+      <h2 id="whoTitle" tabindex="-1">請問您是哪一位老師？</h2>
+      <p class="hint" id="whoLead"></p>
+      <div class="names" id="names"></div>
+      <p class="err" id="whoErr" role="alert"></p>
+      <button class="btn" id="whoRetry" type="button" hidden>再試一次</button>
+      <button class="btn adminlink" id="adminBtn" type="button" hidden>管理者登入</button>
+    </section>
+
+    <!-- 個人密碼：和試卷繳交網頁同一組（還沒設定過的，第一次使用時自己設定） -->
+    <form id="mineForm" aria-labelledby="mineTitle" hidden>
+      <h2 id="mineTitle"></h2>
+      <p class="hint" id="mineLead" style="margin:0 0 14px"></p>
+      <input id="mineUser" type="text" autocomplete="username" hidden>
+      <div class="field">
+        <label for="mine1" id="mine1Label">個人密碼</label>
+        <div class="pw">
+          <input id="mine1" type="password" inputmode="text" autocomplete="current-password" autocapitalize="off" spellcheck="false" required aria-describedby="mineHint mineErr">
+          <button type="button" class="btn" id="mineToggle" aria-pressed="false">顯示</button>
+        </div>
+      </div>
+      <div class="field" id="mine2Box" hidden>
+        <label for="mine2">再輸入一次</label>
+        <div class="pw">
+          <input id="mine2" type="password" inputmode="text" autocomplete="new-password" autocapitalize="off" spellcheck="false" aria-describedby="mineErr" disabled>
+        </div>
+      </div>
+      <p class="hint" id="mineHint"></p>
+      <p class="err" id="mineErr" role="alert"></p>
+      <button class="btn primary wide" id="mineBtn" type="submit">進入</button>
+      <button class="btn back" id="mineBack" type="button">← 重新選擇姓名</button>
+    </form>
+
+    <p class="privacy"><span aria-hidden="true">🔒</span><span>用自己的個人密碼登入，和試卷繳交網頁是同一組。網頁上只有座號、沒有學生姓名；沒交的學生與原因，只有您本人和教務組看得到。</span></p>
+    <p class="ver" id="loginVer"></p>
+  </div>
+  <!-- 登入框旁邊：一句話＋三個步驟（手機不顯示） -->
+  <div class="pitch">
+    <p class="pitch-line">作業放桌上，<br>打個勾就好。</p>
+    <ol class="pitch-steps" aria-label="繳交三步驟">
+      <li><b>點選自己的姓名</b><span>密碼和試卷繳交網頁同一組；還沒設定過的，第一次自己設定。</span></li>
+      <li><b>作業放到教務組桌上</b><span>自己任教的習作、家長簽名的考卷，一班一項。</span></li>
+      <li><b>在網頁打勾</b><span>有學生沒交，按「有學生沒交」選座號和原因。</span></li>
+    </ol>
+  </div>
+ </div>
+</main>
+
+<!-- ===================== 主畫面 ===================== -->
+<div id="app" hidden>
+  <header class="top"><div class="in">
+    <img class="emblem" id="hEmblem" alt="" width="58" height="58" src="data:image/webp;base64,UklGRoIdAABXRUJQVlA4WAoAAAAQAAAAjwAAjwAAQUxQSCsEAAABDjrY/qcNo9hJShPzxu3IPdqx3PFo5duYMh8zrLgV5mNmZmZm5sR+nshBS7/59/ffkiICYgCwaRvBhNGYLMkHsBRMmp4k2V62cefpnVsPHH7yxefrWHlqJ8jGZe3CG9X0Cd3AtCUkZ2zYcfk9T375ZzcfiaGKT9aX79gwg6S0Ugc8JHXtSbc/+3texF43kMz6SDIEahHjs7eftNZoVjsSr6TfdvEjPw3Wy0THQJHBcvGRuvINpj6xVDP5a897uluIMdMJUVgIBV9Hk57Yqc3edfA3VR0am0JIVX21K9qnSCAXn/PCcM90HS+cU1umNMn6go/Ml0emJaAEqtaxr3hrtIRz48cmX0tDBlUfq4ZYoYgnT3tbdXh+OemqjA36xIanjnloUCtfeagmfeneBdf9N7JOqWX+iwvKdabksW/kWVBrMIi+Ecm0xLRZV+T6v1qFtaqfxWZpvOFx7VEtQ1JDXQ4lKfd/nXfVQgz69X6mUkaNyzPDdpJcPv0Syjl3DE2zMMvPmTI1ufje/H9Ra1FqDYvpp8orXs7/V6ux1pf9FMlz9avDa9ha4tV6auS58iPD9lMtU6KUK94YjNoefMMznQovermou6C+vGgKlOic+4q6G2pkKpP/IXGnYXco0k9ILXYMu0Qdhgmr78u64hJIkH30E1VY813WZ6dIGCYokOjsx/OeOobUEMcv4HnVYJJbOUI/Nh87JMmxnEg/pm/+O0Wfe64qpDKevD7vqpMYVMYSKY/8u5e5CcIQxyiYaPuRos9Nl7RHu5SnFn2uuvxIITL3g6wvnRXyQZXIqGcuNNJlIfQj5MLPjHRZVAsTGSX77DSNEIks+SRzHSSGYcLz3GLc7TCHCZn9kval66bEZIjcadh9kkGR8qCx3TcrpgO86vccAsaqSC2ebyQC4dkq/gp/DgVUqRTsLf9lGAz5LzI19iVGYhCXsGXsh4pVERQNfVO49pcchaFVZNLiyUaiEFUjNHmbiaAIeDY541kkL6RqcP3vJoIiENeTOwzjoEh29H8cUGuHvAcL3MP2EzgyValPtJd9icUdl236K4eC9aYdAQuEeLqxkZiho1BE0PoWNCAHtIcEqAcOowH/FBp46kU0j8UX0EDAA3gMPCl4CuH5OYzn9xSe3+N4/s7B83cgnr+T8fwfgef/LDj/h+L5Px3POQagcx4852B4zgnxnKPiOWeGcw6Pp0+Bp48Dp8+Fpw+Ip08Kp4+Mp8+OZg4B0JwGnjkWOHM+eOag4MyJ4ZmjgzNniGcOE86cKpw5XjxzznDmwOHMyePZI4CzZwFnDwXOng6ePSY4e15w9uDg7AnC2aOEs2cKZw8Xzp4ynD1uOHvucO4BQHNPApx7JODcswHnHhI097TAuccGzT0/aO5BgnNPFJp7tNDcM4bmHjYw99Shv8cPzj2HBABWUDggMBkAANBUAJ0BKpAAkAA+PRiJQyIhoReK9uAgA8SyAGgpDi7/Nv8Z9onux2B+z/jPlbC+9pn7T7oPgJ+rPuX/Qf/R9wP9a+lF5gv2a/Zf3kvSN/WP8/7BP8n/u3Wq+g9+53pp/vD8O37h/t98Bv7c5r1/afog8kv7/+On7aeuv458v/ZP7L+y39a/8f+S+OvNX1L/3Hoj/E/tD+C/wP7b/3390viD/VeDf5F+wf5v+v/uF8BH4r/KP75/Zv2p/NLjYtf/zX+q9QL10+ff47+w/u1/g/TB/ovQr6+f7T3Af5t/SP8/+Xv7/+834Qnm/sA/zz+1f7n/Cf3v9t/pa/nP+3/jPzP9uP5j/dv+X/kv9B/5P799g38k/pf+l/uf+W/7P+L//n/f+7v2cft17QP7CusyXAqEdTxrZS7/c8VPNoIlr2zdv/RA9+mG6+wdP8kRDLm/yQEiJQwDgvNQ7WCJIavqgR1V7nV4fOEWibISNf3MQfJ0TsglVYeQxABDFmljjXG+CWWaj/YXkDS6kbLN9uqOQcu+TtIjTjbzEBfON1YQ7J9lL0D3dO8IkoueF6vfQ2NwNdPz/gv7OkZq2G39C5FRGpM9fcXEfZ3+MezdTV+/AbyUFg6UKX2TS8gEuIIXTY/GVU9C0zR0wZtedfoOeVBsMuu02g3+VpvNYHI0XpGeyEG8TZt3PG/zqE+EC1q7fF60/CpadE4Olqhwmpc+7OIXxCaavmbHxBddhB3ZlVLiogIDNHbUi1np5oBspX3or6xS9M2cTAC90q0ErHvHmMGOUbte3Frz1uNKS1rYWh2Qm2E+0oQceIgxgC7oIQ1HmAJO4MQLuNpFSi9Ehp/+wVRVpEZH69ng/uDmnK4AioYuT5aSu07qtgZ7++IHpwhz8P4L83JsJPCQdB978Lrv0Fn1gAD+/2AZY/8Q/pSG0zDbLrXOb7g3AmOrlXm+zb/4NSSyJaU01UweH5kqpDXhDHZ5P6RBhUW7fDKB209ncJqq/Q6i4JYkEUxq7TxwCF0IMKRthJa47RB60zvL0Ns6fAhHs7j0NIn2hGPVk0TWEL5N97eTMIF2UbTlJ4Pm+tJ9BXhRwkANuUQTOowG2BFNG6F5WOkPzpObrO5jpNPRsv1n8w8OIJFR2rFHL9S/DVb5kNCAl/ciW8G/8inKB8gPo9ko+Fz2bX3oGAyavCW0fZ7c1BNGOyNe63YbP/AuJmxqO2EfGP3u0yIQEdGXVlIy67b/1bjaplDEOVF07/dHgV7GCe2xiNbhmwOq72pO77R9Nq2msUsNrgolvvq/psIis798ftk3tMXbm+2Iekl2wzVBYZqIYmAxJBHFfpLiYeMCv6SAW27b5Cshdk2UPl7BOuS0HwihdtgriWF2dMv4HEt58OU7csgOdVEpxkfetSUProAvrlSZyKXT3rz0OlZ6R7fXgCr5QGNmsXDgHIF0cltk/cLfNXo4Z7Kuj5oRE5Lngx4opPApChG1qbPk03ZKN9rl81VaB37vgJTFvTW+dpnoSNNGPVFOegdffsQtOtgvtY0np5E3SE4bozGetga5BQV6q2sE4WhNIq956cuX4xQM3QWu/+mNvJed/TQUeAe616pcEj/zTiaBBKbgm6/9hxDStYRHvGUVCmc9veLJCwvk+FWxneG4rvX6IeJcZqInBeCXlOGMElXEtSI1mN4UuVFnmHcbOU5iEgxNhAE8hCcvEzm1i1VZ0JtLwNuq8Xv3BBp6xINixzcw7RWMR4f+8p7jQUFTTcLzmPPZxjX49SGUMB9MuHVPxH3zoANi+bjyN0vh0fqa8nn7DEj4ZP3mwJdswv3ZddrwFAnVM9DEbC6fzH6w11GPy4/WsBzsQjNKO9f80sIj1R8/KvhbCUvxaNUuqy1A2oYTWomamDdBjVocppx4rbJ3IQDqcb/T2BpP6oVqJaEQSjfOEWwrDraJZkxHnVSw3AeZKNbSC3Bni313hsfOjL60zceqrHWIbH8VOGGW8eERKdbpqroyI/WNfca8JWbUMyXVsRt4guD3CuCNC5d/HQfLdeDx/AsM4jIdfsUOGvQjB2txU11IgkOfEss8TVvMaXZ6Jj2moU4or13yaEhO96miE2/i0Fiuy0eb7x/3DO+a3I+ANostd/G3iNJo74Wgf/5X+cjiYglw6N/6SI+grLGbr9NvjsdeZROCAwBFiL0L8XgJP7gBW7D32XQX1vp4lKY5JPpp2kzK+IL6jXlhEsV5ONSL2PxeWK77G1bKhWUXS1sGFv5ofBqCcKeIStxVlkTAGMEcIL33DLgVBZApv/wb/kIJ7/iIEXThqYFdV7YC2ysEx70N9zYAGy06B/cR/gJ9WFZXkX7h0U/jjgqabIDnRsPLsCyK5lC4vLNBRTP/CaSiQJEUgrPXt8AuB71/SU5AFOcxvWmbPr7jsrXwkCdrZrl5ythzRA9UUJ3sZtFdF3UrycIdPyrtvi7Wwq5M1KSTzavRh8/bdBLs3UNG2Mn1/U5z2ZGsrrXYKdq8GaV3AOJfWBaELCGgdwuZB5eavJkOZBS4ZbBh/U4cIE/hTHzzLJ7Q5oBRgx47QfpJCdNfpyhj1vkv6pA19WOec/NB4MVe1AB/9Ugku4MjcoO26X4iCN0i8Qiivy+32b+7AhT8edxq56KuoBGc4vULLaWOB+AcG4L+McAYpZa2pN7+OLOZXhth9HUw3a6yfVWtcxvf+j72HWno/2GrBpNF/V/lO40dkY0nV4bEq5qqJSsmjgbzfkrbL/Yzzdm7f/V+oHunug3aDRcu1OabGtv8tRKicWl4ncVnfrQhO89qDhPegVQwY9wQVrdWtW7kJD8OVX3DCanF6ZoN+7FrSRs2BMdmgGFlll6mcAl9rbEkAxSsJ99UxKquQHgulS5YJf0Wcy2LqcvASZzN3PeSBcu+p4IQZ196uQHMX8TQVhVWvph1ZDiR23HsMKwldRwivI151lz+pX7Qm6zaNTZkfqw1irRNbR7PjsQxajv4kkZkSqbS+KlPxpY177HgsZHlL9xrBa1tTlbc6MRufO+y0qYfOIn6cMLGKPPteOQ8/dXB3g/9nUltl5VO8bbdF2B1tq+XV/rHeGgHw23rNHdNuyXwcb0vfMrIPPLgsOBw5buRsyE7ItUuTCaF8Y6O7chNgiw8R+G9VEBs/vZLb/x1aBBzkh+MrZ0hBEZcRElCIiQWtyuNLHdGcY6Uxs5wqGZ7sXGmLYpbEWCtPYw0mF4antl9Of6t4zE+z4xSpqZPWywCneVZ/hVGK78OOf+g9+q8UV0Fr/aCDW42xsg6VhyajuRp80wI1bL8wB10vdI3K10WeOMLXjQMZgFYAGraF8OXtci5iW+MZx74UmePPO+rmf5pcoUij/IjgxMaZT5uhhP70GH91pZv/bzCW9eg4GWm5h0CI1eByBvN0KLoNv+Zjd1HodUhiwS2haNL2n61T2bnn9mN5VcSlrQSZBHqK/rsM3oFqIBC5zNwRlH+mxhARuzBsIXGuHPEkoU0AkxmBUern0ZDPSuxeYItB+g1pAZIvhVHWGzzVDXAM8pvkcfSiocxjFFgIjLhfNhq7GxRXg4TJSl8GEOEWXQDnSrLzQR7lEZNzA+sbtURBC5PnMSU2OuGgjZZRYZvUTiwFSCQuhLOxhePObssaOplxHOE5jDNwK+AkC/KNLRDcnMdJtHQbowsU+Smwvz34Q4N9zD37lYZbE7TICM1UQRUvbNZu9JtFuKyNicAcwt1f0v525waxxpo/WXzcO+pr5eJlk75bs0XkINCGq87181lrb8AA2Z1zePHf+32/6P4AS2rc2/1M5TDYNl7G0Zs1JQQkzt1+rjnUEm2gg5a+xASyaNQobLSFQLfTnqtpYeud8CcdzQAj/HXWxaEe224bLQTjKNbkzKkwAj8KJBTUklo7IuHiiFQU55DPBNVUbfYy5+F6ipmwXWH0qK52yd+FeO4Y6Uoq/gnq79ZQiky0VFE+7Sf/8X/5iprqevI1LfZHvhqQcsLzbkRpMXECy+06KMBUo+oQmR8HcHLVAJqfeeMI1GjC+B5X1Vc97PWPd24amLdG7Xi3WVCtoSrpT1yK29DFybjG1ttoKR55dYb9ZY8t34//2GdlE1WGn4yjh/ohNtyznm6JovrIYwkLmCLe8LQqY31JfD3mxL7L/EqokcqLMJw8HQoExNhxzoQ4cCvHyNHraTS7OObanw4TH25rQ+tMhIbKnmzKfzmtKUgdAELDOt3U6TRsyVXV3cwNnXLwYaNfXbM92Ij2c1U1FrD4ilDbRrTpWxArGgarmXoutHnL6I1dDnWstbLgDQvtCK6LFFJlRZKOolUkk/lYDouxM/+QjpjHDEPlgHpe1yzifC1+4h5jcxZrujsbN9CQBDQgaYY5kNG8+Y1xWUz41RHVEgIm7WVCYjG+zDKcpGGUL8ieOrdW4tGQWXaTxeB7OHtbeHjv6LbqzUAgo8rC8y4Y0h2BrrMIXdLmm1sW2P9jcbsEUEToelCW4MysylIrIyEp/m36D+Zski3wPi4sGvYeuB7KHrsME9o+UonL28KOJCXnWTRzdhsM8fnGAffLVsUjPaPeKRZAHqqr77zB0C8Gp4Z66S35LfVUYMhSPIC3THZXxkBuZ699ostQZjP9NasP9Fz5Vyr6XGqDbFzIfNBn8utw7CbJcqzdH1xvOpL2RqHLAHBzLzt3PYQjx0bcAa2cGVJu+kkkfm+UBMHQZTX/hs5HkT+qzCx6TRbe8jIH40JVK3GLdAFgGDwchnY6fIBa8hU89J602YUSOrYHxBE4oqFmEqql/lABgnTKbRH1/0XZLBujEQWQ5BM3Y5oe5lNIOxC7m89SJwVmBRp9ybwXXU0vYUp86Xv/tbzGgHolfPrOYlX+JMnPW+62fzxFXAgFedKH2qRG2M9U7ToE5+esNlTtmceFtFWJOclXoU6qeOkcQMy5qgJps7jAShEp5U8Rjyu3yviXbiyRgzV1js8i1lN9DLto2JmqN9Kv/wCxQV59Za9PyGJIcuqJAjWmF9OElcd4H5gdRum/w4PsZwfAefKTgeyq7RtXUWaBdZxpuQYItPSZ6ZgxfyM0rC4d1zDzmjLG3uiDqr1OUOfX2E1RrpUdxcQJ+GXABJ3dqBu1tWF/QtJ4rRLsG6L3fqhcchIBbxQEG2Ppxpz0YFmzcLP7hAZoXtymP+wWwPJIOP8cdMhc1QsLvlGwEfabhPYCnKc9RcmsSkedzHW7j53DjTz+8fZ624ikP9X/nLw/0mWjv3E/Y9vSdHWFLTcVtJIRABpChrH9GZ3kpuR2p9Zt9+sGXfJzr+6opt2/sFyl9TQldeybts5RmAqHDIkstOiBdYvN0uKuVM+/Iy1j3Vxn1hmTMOYPrQauLnCVznCJvpODVXslWwjrf9/cpTWi4q50ZVG/nyJkSM/mMJQjFNHqekBCrKU0KDAMKrpHVluHHbQK4qtMtYsqpDqPl0gINiMExkgFffz1HGiDhlNB7JDfK+kXHWXBnjn7OrjYkHAFr62tcBI1uMK6A7+FCAv7H//WAqG4bksj+3RIUnIdB0NfFmXWanmROOxGQhEkds/igWRhQYSJ+NUGDjr7XDHv6U/r6Q8KWtDQd2GDYx2p8Ijw0E8FMSoiNlIKW2D4xRg9pwc6YCdhW7vbXHz7U0Enc2pOr7DFhB7nN/MsHVAFZ1+Vzcl7m/1f3Bt8gLTxdtdnBvRP/iL6Js56yQ6CWyr86kFE85P0qPJaxzf++cuWU4nqEK4f4/OYI5cbhOtpft/3wlnZoANROk1q0X2ld2FjkHBXEGDzzcU2HUa6Ut06Vr02dic/TzRjsqb4eZrqq+xdqLXenvnMlAHu89MDpx6M4xZ38EwnNda1EDxBEwI4TcSNaySpP+JetmKrXS1CLXfobrkqyCMBJN2djumFzoX/uzPsauklUne/iRD3QL5DX0RUdOc/KMSDtg9LYvSCTeSe1o7bIHve8YuBLGGnhLIyzG6LJimARoXnDZmywqNWwXLoDiOwnE9FiricA29KwTj/YQVRWIArqtJ9aO7qoGXsRv7QZP11Eej2I7s6C0CckB+5HHocfRYdn+Be3zdbxPecOFmK5LIBGRrUac1ixg2AKPT/EGIo0zIpmjE8YECtkSk9ZLvfKgvNaxasnc42E4p7yugYqucHNH3OGLCFWA+yy8KLIisrfWHK7djNL7XGUVorc+VOsnnbCB70UzrVnb0vEqZmzCSaVzpuic4ecd6qFPE0VMk1HukKYbbOI1eN03jDuUyGeqlO3dQAMS0p9azM89Vf/fJHzc4iOv8R9zF3k0bk/QFsu6kAN8/iOn4slBNLtgRC8sl1DOE3B6v0siQp43DRkd7Tf2tdrjni7iHZnHOJ64piYjOQdOV+i72ck6OYDWMEdcm5XRbxIyujViZPJDb+gnWFPkUT9PcRUj7pgv4NwRvdt4USY9tlxS5ZoE51TiQeSXv2rrgpZLJ0/ylz/DhO4wi4tEN26+YMIWqTy6MjD0eBcY9IVUcNEAGoGwI4ydIiCfEJ3L559MMLbNFF4/ZYc95PWZlsoR+feyzP3eSNCI37H1mKt8/S5im3Fvx7YCSuqcYH2O2lXJCsVwAmZbYo9fgsveODPaLtcLPvDl7YVjTAtArx94vi3bCras5twBskRNyFKmaHlRAcUkDAHkyirCQvB/0sXe6wLengfVSAvjF9OiIzW6TsRqrGh0FssCFMCk6d/zWyUz5OasYaCxfCP1z15Uqf9KB169zj4rpajuYifREhyz6WsKMnX8jOMCPihTOax9We+JPNErlDtJNGWZbZQZOLCTZy2GNiJKLFfMtlAn+z2Y2Qhh8Ak9kqNvcCeLXpBzhkyF0B7mMauqUXniDdUztq5z8C4z2ng6G++C42ib9JtcEG9+b38Yf52I14m7Pzb/lg+pmG1oz41EvktA2dJM4r2jhntKgz5tmSJH6bPmMVGzQj7S6jZySB36t9zlsCW8VUJ1qtWqD/9ucwVX444NDkaM9orgHFya8Gs818ZIL//hWr2yN638i/CHeDPiZz5XmjNYv+nr1L0fk57JLFBugsmgPzgRXaHR1cvx5R20FjlLpX91Xfmkyt9Ct5rAdYT1EArkBnTfAVFa4qFyZsJWz/5+pkAtAJqpOmBecexnRtvYJ6w52vjb3zjkNPhziKiOEMiy9qhv5uXnR9N4ctUdcja1REi4aNyaeKB66I9XFXeaNhK/doWtpvvgf7rNuX0gNs2tvE+anSruD9Xul6gZukGCXqHK1NQEEbRX3t9FhNfr3FCTasO9jhSQB5yxxARJwMbqneKVZYqqj+/Viq3lX8l7DEgosNgL86wCEVnuOit/XlqC8ZeeZM4/bT6eJN0y0tXqUrPwOcVFzEdkB+PeyrBMCAPKfXwFsTvHpBgPwqkYidaKBT6lrDBGfCTKjVhcDMIJp7ZIEUX/2jBs9QYlF1M361KNxZksz3bX6lbXlCKkgrn5i+06jAFNMYyAnAvYFdxHcxlUJH01Za5GnaKRA9iHdM8/D3QufsNQH/WQvcowEFLwZiu3bI+4A4v2MhXI1d13o7/ZoDf052H/PemrXVyr5EGFXZPwcR1wpD5vO0l8uK/opGHAhkjAsIt4c4NYgOuurZJQUYkbKj+cFUXY97icLzuA18dxb8aRbdV31ZzWOzOi+DA+DuFtPiQhtO1HkNLUpKN8oiEtAP4J9kvx1y06nCmq9EWj97LzClb/NFhnFnCXgdcVCv0fIlDXr4w/L0HctZ5faFoxzLrmZBdKE6D0uAL/364POvqTS+wYQ7KlnK9QqfmV7lBZAAA2c7lxhpngAo4lRpC38msRkkR8rG6xrgmCMOfbGrhmj+X4cYLQxyJR0wKf4+fxHeJwcO3ul/DvB+tei27UJrgbH/t6Dq475rIS9cDAkiJb0nCOhIb09SDJAvy/7SwdFFHZkYtc8C2BB3NL7BUkhFN8okXab22zgKPhNz53MaOCS+usLNZHySCMiiGXKztaDqnV7eKTFnH+KaktRMie8CTx0dKxpOUzytDRVf2YcYL8CregamWpErvtfBPMBa/sHq9VmrGFVPwmrVgOvjsXXP1Qb4EBe9D5iNbUXVJLRmX0AvTRJCqgDPnNcCiK10+/62fPyxFk/Ro5l+9WBS0bVSqxpLxX2dBfhPugwaokx2mGQiou/GDFQa2OFyejONF/mDaPEuw5qm8m9BQiE1EwdaA6KoyIf0hAh48fJFgBy/CzfnCsxGY2XVL0qKa6l1MKMTPu1u5UiP2/1n/qdk01WIzkkmmQbN5kftC/MaU43J1tJW+HuM3TH/j9ajD7W+F1lUrSKuVGt1j4vPA1+a+HsUZ3KYTInHDtiiQU9pnZiS0q3PmiRWN1u1jRc3vT0lTa5dTDA2gACVAoeKJWJpz1txcrKInRv/50r9Cartr+3zvrkdZGuguvHLSjUjlzl97mJxfEdMLuHl6wNcgunTogAq3JHprlNlO6qRTnfBPR9NobQnLtO3Xc/yDiYlC+WENYgiOWPqeoDReKTvnJSJBJ8AyCqVkuOF8Daljtn4Ja5nE+I+vOToK26uqEig+Rv7/Te0IDSx3VwwAKaTn0H/K8jxmqOZFzDn1AB3PLf0KzRuIQB0+c5vPepYgAAAAA=">
+    <div class="brand"><small id="hSchool"></small><h1><span id="hExam"></span><span>作業繳交</span></h1></div>
+    <div class="who">
+      <span class="chip plain" id="whoName"></span>
+      <button class="chip" id="logoutBtn" type="button">登出</button>
+    </div>
+  </div></header>
+  <section class="strip" aria-label="期限與繳交數量"><div class="in">
+    <span id="sDeadlineBox"><span class="k">繳交期限</span> <strong id="sDeadline"></strong> <span class="pill" id="sLeft"></span></span>
+    <span><span class="k">全校已交</span> <strong id="sAll"></strong></span>
+  </div></section>
+  <main>
+    <div class="tabs" role="tablist" aria-label="頁面">
+      <button role="tab" id="tab-mine" aria-controls="p-mine" aria-selected="true">我的繳交</button>
+      <button role="tab" id="tab-all" aria-controls="p-all" aria-selected="false" tabindex="-1">繳交進度</button>
+      <button role="tab" id="tab-rules" aria-controls="p-rules" aria-selected="false" tabindex="-1">繳交說明</button>
+      <button role="tab" id="tab-admin" aria-controls="p-admin" aria-selected="false" tabindex="-1" hidden>統計管理</button>
+    </div>
+
+    <section id="p-mine" role="tabpanel" aria-labelledby="tab-mine" tabindex="0">
+      <div class="overall"><b id="myCount"></b><div class="bar" aria-hidden="true"><i id="myBar"></i></div><button class="btn small primary" id="allBtn" type="button" hidden></button></div>
+      <h2>我要繳交的作業</h2>
+      <p class="lead">整班的作業放到教務組桌上以後，按那一項的「已放桌上」。有學生沒交：按「有學生沒交」，選座號和原因。</p>
+      <div class="hwlist" id="myList"></div>
+    </section>
+
+    <section id="p-all" role="tabpanel" aria-labelledby="tab-all" tabindex="0" hidden>
+      <div class="h2row"><h2>繳交進度</h2><span class="upd" id="updAt"></span><button class="btn small" id="refreshBtn" type="button">更新</button></div>
+      <p class="lead">登入的老師都看得到這一頁。這裡只列出各個項目交了沒有；沒交的學生與原因只有任課老師本人和教務組看得到。</p>
+      <div class="people" id="people"></div>
+      <div class="sect">
+        <h2>各班作業一覽</h2>
+        <div class="tablewrap" tabindex="0" role="region" aria-label="各班作業一覽表（可以左右捲動）"><table class="cls">
+          <thead><tr id="matrixHead"></tr><tr id="matrixHead2"></tr></thead>
+          <tbody id="matrix"></tbody>
+        </table></div>
+        <p class="legend">每一格是負責繳交的老師；打勾、綠色代表已經放到教務組桌上。這一班沒有的項目以「—」表示。</p>
+      </div>
+    </section>
+
+    <section id="p-rules" role="tabpanel" aria-labelledby="tab-rules" tabindex="0" hidden>
+      <h2>繳交說明</h2>
+      <ol class="rules">
+        <li><b>登入：</b>點選自己的姓名，輸入個人密碼，和試卷繳交網頁是同一組。還沒設定過的話，第一次使用時自己設定一組（至少 6 個字）；忘記可以請教務組重設。用完可以按右上角的「登出」<span id="rIdleBox">；超過 <span id="rIdle"></span> 分鐘沒有操作，系統也會自動登出</span>。</li>
+        <li><b>交什麼：</b>自己任教班級的習作，以及家長簽名後繳回的考卷。要交的項目都列在「我的繳交」，一班一項。</li>
+        <li><b>怎麼交：</b>把整班的作業放到教務組桌上，再回到這裡按那一項的「已放桌上」。全部都放好了，可以按上面的「全部打勾」。</li>
+        <li><b>有學生沒交：</b>按「有學生沒交」，在那位學生的座號選原因（未寫完、請假…），需要時加一句補充說明。之後補交了，再改回「有交」。</li>
+        <li id="ruleDeadline"><b>繳交期限：</b><span id="rDeadline"></span>。</li>
+        <li><b>要拿回去、或按錯了：</b>取消打勾就可以。</li>
+        <li><b>誰看得到：</b>其他老師只看得到各個項目交了沒有。沒交學生的座號、原因與補充說明，只有您本人和教務組看得到；網頁上只有座號，沒有學生姓名。</li>
+      </ol>
+    </section>
+
+    <!-- 管理者（教務組）才看得到 -->
+    <section id="p-admin" role="tabpanel" aria-labelledby="tab-admin" tabindex="0" hidden>
+      <div class="h2row"><h2>統計管理</h2><span class="upd" id="adUpd"></span><button class="btn small" id="adRefresh" type="button">更新</button></div>
+      <div class="adbar" id="adBar"></div>
+      <div class="tablewrap" tabindex="0" role="region" aria-label="各班每一項的實交本數（可以左右捲動）"><table class="adtable cls">
+        <thead><tr id="adHead"></tr><tr id="adHead2"></tr></thead>
+        <tbody id="adBody"></tbody>
+      </table></div>
+      <ul class="adpeople" id="adPeople" aria-label="每位老師的進度與個人密碼"></ul>
+      <p class="legend">打勾的格子是已經放到教務組桌上，數字是「實交／應交」本數；還沒交的格子寫「應」幾本。點一格看沒交的學生與原因，也可以代老師登記。這一頁只有管理者看得到。</p>
+    </section>
+  </main>
+  <footer id="foot"></footer>
+</div>
+
+<dialog id="adDlg" class="wide" aria-labelledby="adDlgTitle"><div class="dlg">
+  <h2 id="adDlgTitle" tabindex="-1"></h2>
+  <div id="adDlgBody"></div>
+  <div class="dlgbtns" id="adDlgBtns"></div>
+</div></dialog>
+
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+window.__hwBoot = function(){
+'use strict';
+var APP_VERSION = '2026.12.28a';
+var CFG = window.HW_CONFIG || {};
+var $ = function(id){ return document.getElementById(id); };
+// me＝這次登入的老師，由後端依登入憑證告訴網頁；gen 每次登入、登出加一，用來丟掉上一位老師還沒回來的回覆
+var state = { token:null, cfg:null, status:{}, me:null, busy:{}, lobby:null, names:[], pick:null, create:false, gen:0, peek:{}, admin:false, ad:null };
+
+/* ---------- 與後端溝通（教務組的 Google Apps Script） ---------- */
+var API = (function(){
+  var u = String(CFG.apiUrl || '').replace(/^\s+|\s+$/g, '').replace(/(\/exec)[?#].*$/, '$1');
+  if (/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/.test(u)) return u;
+  if (/^http:\/\/(localhost|127\.0\.0\.1):\d+\/exec$/.test(u) && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return u;   // 本機自動測試
+  return '';
+})();
+function call(fn){
+  var args = Array.prototype.slice.call(arguments, 1);
+  if (!API) return Promise.reject(new Error('系統還在準備中'));
+  var ac = typeof AbortController === 'function' ? new AbortController() : null;
+  var limit = CFG.timeoutMs || 45000;
+  var timer = setTimeout(function(){ if (ac) ac.abort(); }, limit);
+  // text/plain 的 POST 不需要預檢請求；Apps Script 會轉址一次再回傳 JSON
+  return fetch(API, { method:'POST', body: JSON.stringify({ fn:fn, args:args }), headers:{ 'Content-Type':'text/plain;charset=utf-8' }, redirect:'follow', signal: ac ? ac.signal : undefined })
+    .then(function(r){ if (!r.ok) throw new Error('伺服器沒有正常回應（' + r.status + '）'); return r.text(); })
+    .then(function(t){ clearTimeout(timer); try { return JSON.parse(t); } catch(e){ throw new Error('伺服器的回應看不懂，可能是後端還沒部署好'); } })
+    .catch(function(e){
+      clearTimeout(timer);
+      if (e && e.name === 'AbortError') throw new Error('等了很久沒有回應，請確認網路後再試一次');
+      if (e && (e.name === 'TypeError' || /Failed to fetch|NetworkError|Load failed/i.test(e.message || ''))) throw new Error('連不上伺服器，請確認網路後再試一次');
+      throw e;
+    });
+}
+function store(k, v){ try{ if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); }catch(e){ return null; } }
+
+/* ---------- 小工具 ---------- */
+function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+var toastTimer;
+function toast(msg, bad){ var t = $('toast'); t.textContent = msg; t.className = bad ? 'bad' : ''; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.hidden = true; }, bad ? 7000 : 3600); }
+function parseDate(s){ var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(+m[1], +m[2]-1, +m[3]) : null; }
+function fmtDate(s){ var d = parseDate(s); return d ? (d.getMonth()+1) + '/' + d.getDate() + '（' + '日一二三四五六'.charAt(d.getDay()) + '）' : ''; }
+function fmtTime(at){ var m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(at || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] + ':' + m[4] : ''; }
+
+/* 作業繳交的資料：一項＝一個班的一種作業（it）；status[it.id]＝自己的項目有 done、at、miss、note，別人的只有 on */
+function itemsOf(name){ return state.cfg.items.filter(function(it){ return it.teacher === name; }); }
+function st(it){ return state.status[it.id] || {}; }
+function isDone(it){ var s = st(it); return !!(s.done || s.on); }
+function teachers(){ var seen = {}, out = []; state.cfg.items.forEach(function(it){ if (!seen['n:' + it.teacher]){ seen['n:' + it.teacher] = 1; out.push(it.teacher); } }); return out; }
+function classes(){ var out = []; state.cfg.items.forEach(function(it){ if (out.indexOf(it.cls) < 0) out.push(it.cls); }); return out; }
+function missList(it, miss){ return it.seats.filter(function(k){ return miss && miss[k]; }).map(function(k){ return k + ' 號（' + miss[k] + '）'; }); }
+function shortName(name, kind){ return kind && name.length > kind.length && name.slice(-kind.length) === kind ? name.slice(0, -kind.length) : name; }
+/* 各班一覽的欄：依類別（習作、考卷）分組，照名單出現的順序 */
+function columns(){
+  var kinds = [], by = {};
+  state.cfg.items.forEach(function(it){
+    if (kinds.indexOf(it.kind) < 0){ kinds.push(it.kind); by['k:' + it.kind] = []; }
+    if (by['k:' + it.kind].indexOf(it.name) < 0) by['k:' + it.kind].push(it.name);
+  });
+  return kinds.map(function(k){ return { kind:k, names:by['k:' + k] }; });
+}
+/* 畫「班級 × 項目」的表：cell(it) 回傳那一格（td） */
+function matrix(headTop, headSub, body, cell){
+  var cols = columns(), items = state.cfg.items;
+  headTop.textContent = ''; headSub.textContent = ''; body.textContent = '';
+  var h0 = el('th', '', '班級'); h0.scope = 'col'; h0.rowSpan = 2; headTop.appendChild(h0);
+  cols.forEach(function(c){
+    var th = el('th', 'grp', c.kind); th.scope = 'colgroup'; th.colSpan = c.names.length; headTop.appendChild(th);
+    c.names.forEach(function(n, i){ var t2 = el('th', i ? '' : 'grp', shortName(n, c.kind)); t2.scope = 'col'; headSub.appendChild(t2); });
+  });
+  classes().forEach(function(cl){
+    var tr = el('tr'); var th = el('th', '', cl); th.scope = 'row'; tr.appendChild(th);
+    cols.forEach(function(c){ c.names.forEach(function(n){
+      var it = items.filter(function(x){ return x.cls === cl && x.name === n; })[0];
+      tr.appendChild(it ? cell(it) : el('td', 'na', '—'));
+    }); });
+    body.appendChild(tr);
+  });
+}
+
+/* ---------- 登入：選姓名 → 個人密碼（和試卷繳交同一組） ---------- */
+$('loginSub').textContent = [CFG.schoolName, CFG.unitName || '教務組'].filter(Boolean).join('・');
+$('loginVer').textContent = '版本 ' + APP_VERSION;
+/* 網址列的小圖示：用抬頭那一張校徽（圖已經在網頁裡，不用另外下載） */
+(function(){ var l = document.createElement('link'); l.rel = 'icon'; l.type = 'image/webp'; l.href = $('hEmblem').src; document.head.appendChild(l); })();
+/* 校徽旁邊的一句話：config.js 的 notice（公開的文字，例如繳交日期）。只當文字顯示，最多 80 個字 */
+var SAY = String(CFG.notice == null ? '' : CFG.notice).replace(/\s+/g, ' ').replace(/^ | $/g, '').slice(0, 80);
+if (SAY){ $('loginSay').textContent = SAY; $('loginSay').hidden = false; }
+/* 校徽（純裝飾）：滑鼠在登入頁移動時跟著微微傾斜，點一下轉一圈。系統設定「減少動態效果」時都不動 */
+(function(){
+  var c = $('crest'), tilt = c.querySelector('.crest-tilt'), raf = 0, nx = 0, ny = 0;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function paint(){ raf = 0; c.style.setProperty('--tx', nx.toFixed(3)); c.style.setProperty('--ty', ny.toFixed(3)); }
+  function aim(x, y){ nx = Math.max(-1, Math.min(1, x)); ny = Math.max(-1, Math.min(1, y)); if (!raf) raf = requestAnimationFrame(paint); }
+  document.addEventListener('pointermove', function(e){
+    if (e.pointerType === 'touch' || $('login').hidden) return;
+    var r = c.getBoundingClientRect();
+    aim((e.clientX - r.left - r.width / 2) / 220, (e.clientY - r.top - r.height / 2) / 220);
+  }, { passive:true });
+  document.documentElement.addEventListener('pointerleave', function(){ aim(0, 0); });
+  c.addEventListener('click', function(){ tilt.classList.add('spin'); });
+  tilt.addEventListener('animationend', function(e){ if (e.target === tilt) tilt.classList.remove('spin'); });
+})();
+if (!API){
+  var raw = String(CFG.apiUrl || '').replace(/\s/g, '');
+  $('loginNotice').textContent = raw ? '網站設定裡的後端網址格式不對，請通知教務組。' : '系統準備中，教務組設定完成後就可以登入。';
+  $('loginNotice').hidden = false;
+}
+var OPEN_LEAD = '點自己的姓名，輸入個人密碼（和試卷繳交網頁同一組）。還沒設定過的話，第一次使用時自己設定一組。';
+var SHOWS = [['mineToggle', ['mine1', 'mine2']]];
+SHOWS.forEach(function(x){
+  $(x[0]).addEventListener('click', function(){
+    var show = $(x[1][0]).type === 'password';
+    x[1].forEach(function(id){ $(id).type = show ? 'text' : 'password'; });
+    this.textContent = show ? '隱藏' : '顯示';
+    this.setAttribute('aria-pressed', String(show));
+  });
+});
+/* 換步驟、登入、登出時，密碼一律改回不顯示 */
+function mask(){
+  SHOWS.forEach(function(x){
+    x[1].forEach(function(id){ $(id).type = 'password'; });
+    $(x[0]).textContent = '顯示'; $(x[0]).setAttribute('aria-pressed', 'false');
+  });
+}
+var STEPS = [['who', 'whoStep'], ['mine', 'mineForm']];
+function step(k){
+  var at = 0; STEPS.forEach(function(x, i){ if (x[0] === k) at = i; });
+  STEPS.forEach(function(x, i){
+    $(x[1]).hidden = i !== at;
+    var li = $('st-' + x[0]); li.className = i < at ? 'done' : '';
+    li.firstChild.textContent = i < at ? '✓' : String(i + 1);
+    li.lastChild.textContent = i < at ? '（已完成）' : '';
+    if (i === at) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+  });
+  mask();
+}
+/* 網頁一打開就向後端要姓名（這一步不用密碼） */
+function openStart(msg, quiet){
+  var gen = state.gen;
+  $('names').textContent = ''; $('whoLead').textContent = API ? '載入中…' : OPEN_LEAD; $('whoErr').textContent = msg || '';
+  $('whoRetry').hidden = true; $('adminBtn').hidden = true;
+  step('who');
+  if (!API) return;
+  call('hw.login').then(function(res){
+    if (gen !== state.gen || state.token) return;       // 這段時間已經登入，或又登出了一次
+    if (res && res.ok && res.lobby){ state.lobby = res.lobby; state.names = res.names || []; showWho(msg || '', quiet); return; }
+    whoFail(res && /不支援/.test(res.error || '') ? '作業繳交還在準備中，教務組設定完成後就可以登入。' : (res && res.error) || '目前連不上系統，請稍後再試。');
+  }).catch(function(e){ if (gen === state.gen && !state.token) whoFail(e.message + '。'); });
+}
+function whoFail(text){ $('whoLead').textContent = ''; $('whoErr').textContent = text; $('whoRetry').hidden = false; }
+$('whoRetry').addEventListener('click', function(){ openStart('', false); });
+
+function showWho(msg, quiet){
+  var box = $('names'); box.textContent = '';
+  state.names.forEach(function(n){
+    var b = el('button', '', n.name); b.type = 'button';
+    b.addEventListener('click', function(){ showMine(n.name, !n.set, ''); });
+    box.appendChild(b);
+  });
+  $('whoLead').textContent = !state.names.length ? '教務組還沒有放上這次的繳交名單，放好以後就可以登入。' : OPEN_LEAD;
+  $('whoErr').textContent = msg || '';
+  $('whoRetry').hidden = true; $('adminBtn').hidden = !state.lobby;
+  $('mine1').value = ''; $('mine2').value = '';
+  step('who'); if (!quiet) $('whoTitle').focus();
+}
+/* 管理者登入：只輸入密碼（就是管理者自己的個人密碼）。登入後多一個「統計管理」分頁 */
+$('adminBtn').addEventListener('click', function(){ showAdminLogin(''); });
+function showAdminLogin(msg){
+  state.pick = null; state.create = false; state.adminMode = true;
+  $('mineUser').value = '';
+  $('mineTitle').textContent = '管理者登入';
+  $('mineLead').textContent = '輸入管理者（教務組）自己的個人密碼，和平常點姓名登入是同一組。';
+  $('mine1Label').textContent = '管理者密碼';
+  $('mine1').setAttribute('autocomplete', 'current-password');
+  $('mine2Box').hidden = true; $('mine2').disabled = true; $('mine2').required = false;
+  $('mineHint').textContent = '登入後多一個「統計管理」分頁。還沒有設定過個人密碼的話，先回上一步點自己的姓名設定一組。';
+  $('mine1').value = ''; $('mine2').value = '';
+  $('mineErr').textContent = msg || '';
+  mineBusy(false);
+  step('mine'); $('mine1').focus();
+}
+/* 個人密碼。create＝這個姓名還沒有個人密碼，請老師設定一組 */
+function showMine(name, create, msg){
+  state.pick = name; state.create = create; state.adminMode = false;
+  $('mineUser').value = name;
+  $('mineTitle').textContent = name + ' 老師';
+  $('mineLead').textContent = create ? '這個姓名還沒有個人密碼：設定一組就可以進入，以後試卷繳交、作業繳交都用這一組。' : '輸入您的個人密碼（和試卷繳交網頁同一組）。';
+  $('mine1Label').textContent = create ? '設定個人密碼' : '個人密碼';
+  $('mine1').setAttribute('autocomplete', create ? 'new-password' : 'current-password');
+  $('mine2Box').hidden = !create; $('mine2').disabled = !create; $('mine2').required = create;
+  $('mineHint').textContent = create
+    ? '至少 6 個字，中文、英文、數字、符號都可以。之後登入都用這一組，其他人就不能用您的名字登入。'
+    : '忘記了，或是不記得設定過，都可以請教務組重設。';
+  $('mine1').value = ''; $('mine2').value = '';
+  $('mineErr').textContent = msg || '';
+  mineBusy(false);
+  step('mine'); $('mine1').focus();
+}
+function mineBusy(on){
+  state.mineBusy = on; $('mineBack').disabled = on;
+  var b = $('mineBtn'); b.disabled = on;
+  b.textContent = on ? (state.create ? '設定中…' : '驗證中…') : (state.create ? '設定並進入' : '進入');
+}
+$('mineBack').addEventListener('click', function(){ showWho(''); });
+$('mineForm').addEventListener('submit', function(ev){
+  ev.preventDefault();
+  if (state.mineBusy || !state.lobby) return;
+  var name = state.pick, create = state.create, pw1 = $('mine1').value;
+  if (state.adminMode){
+    mineBusy(true); $('mineErr').textContent = '';
+    call('hw.adminEnter', state.lobby, { password:pw1 }).then(function(res){
+      mineBusy(false);
+      if (res && res.ok && res.token && res.me){ state.token = res.token; store('tk', res.token); state.viaAdmin = true; enter(res, true); return; }
+      if (res && res.expired) return logout(res.error);
+      $('mineErr').textContent = (res && res.error) || '沒有登入成功，請再試一次。'; $('mine1').focus(); $('mine1').select();
+    }).catch(function(e){ mineBusy(false); $('mineErr').textContent = e.message + '。'; });
+    return;
+  }
+  if (create && pw1 !== $('mine2').value){ $('mineErr').textContent = '兩次輸入的不一樣，再輸入一次就可以了。'; $('mine2').value = ''; $('mine2').focus(); return; }
+  mineBusy(true); $('mineErr').textContent = '';
+  call('hw.enter', state.lobby, { name:name, password:pw1, create:create }).then(function(res){
+    mineBusy(false);
+    if (res && res.ok && res.token && res.me){ state.token = res.token; store('tk', res.token); enter(res, true); return; }
+    if (res && res.expired) return logout(res.error);
+    if (res && res.names) state.names = res.names;
+    var msg = (res && res.error) || '沒有登入成功，請再試一次。';
+    if (res && res.taken) return showMine(name, false, msg);     // 這個姓名已經有個人密碼：改成請他輸入
+    if (res && res.unset) return showMine(name, true, msg);      // 教務組剛重設：改成請他設定
+    if (res && res.names && !res.names.some(function(n){ return n.name === name; })) return showWho(msg);   // 名單改了
+    $('mine2').value = ''; $('mineErr').textContent = msg; $('mine1').focus(); $('mine1').select();
+  }).catch(function(e){ mineBusy(false); $('mineErr').textContent = e.message + '。'; });
+});
+
+function logout(msg){
+  state.gen++; forget();
+  state.me = null; state.cfg = null; state.status = {}; state.busy = {}; state.peek = {}; state.allBusy = false;
+  state.lobby = null; state.names = []; state.pick = null; state.mineBusy = false;
+  state.admin = false; state.ad = null; state.adminMode = false; state.viaAdmin = false; adBusy = false;
+  $('tab-admin').hidden = true; $('adRefresh').disabled = false; $('adminBtn').hidden = true; dlgClose();
+  refreshing = false; $('refreshBtn').disabled = false;
+  wipe();
+  $('app').hidden = true; $('login').hidden = false;
+  $('mine1').value = ''; $('mine2').value = ''; $('mineUser').value = '';
+  $('whoErr').textContent = ''; $('mineErr').textContent = '';
+  openStart(msg || '', false);
+}
+/* 登出以後，畫面上不留上一位老師的任何資料（同一台電腦可能換別的老師使用） */
+function wipe(){
+  ['myList','people','matrix','matrixHead','matrixHead2','names','whoName','myCount','sAll','hSchool','hExam','foot','mineTitle','adBar','adHead','adHead2','adBody','adPeople','adUpd','adDlgTitle','adDlgBody','adDlgBtns']
+    .forEach(function(id){ $(id).textContent = ''; });
+  $('toast').hidden = true; $('toast').textContent = '';
+  document.title = '作業繳交';
+}
+$('logoutBtn').addEventListener('click', function(){ logout(''); });
+
+/* 一段時間沒有操作就自動登出（辦公室共用的電腦忘了登出時，下一位使用的人看不到上一位的資料） */
+var IDLE_MS = (function(){ var m = typeof CFG.idleMinutes === 'number' ? CFG.idleMinutes : NaN; return (isFinite(m) && m >= 0 ? m : 30) * 60000; })();   // config.js 的 idleMinutes：預設 30 分鐘，0＝不自動登出
+/* 分頁關掉以後又被開回來：瀏覽器的「重新開啟已關閉的分頁」、啟動時還原上次的分頁，都會把分頁裡的登入憑證一起帶回來。
+   兩道檢查，任何一道成立就不沿用原本的登入（只有「重新整理」可以沿用）：
+   ① 載入方式：瀏覽器回報這一次載入是 reload（重新整理）才沿用；其他的都是「離開過這一頁才回來」——
+      還原的分頁、按上一頁／下一頁回來是 back_forward，從別的網址再開進來是 navigate（用真的 Chromium 試過）。
+   ② 時間：登入中在分頁裡另外記兩個時間（只有時間）——alive＝網頁還開著（每 5 秒記一次）、seen＝最近一次操作。
+      重新載入時，網頁已經超過 awayMinutes 沒有在執行（關掉過，或被瀏覽器收起來），或距離上一次操作已經超過自動登出的時間，就不沿用。
+      瀏覽器沒有回報載入方式、或把還原回報成重新整理時，靠這一道。
+   不靠「關掉那一刻」才寫紀錄：整個瀏覽器被關掉、當機、斷電的時候，那一刻不一定寫得進去（用真的瀏覽器試過）。
+   config.js 的 awayMinutes：預設 1 分鐘，0＝不檢查分頁是不是關掉過（①、②的 alive 都不看，只看上一次操作的時間） */
+var AWAY_MS = (function(){ var m = typeof CFG.awayMinutes === 'number' ? CFG.awayMinutes : NaN; return (isFinite(m) && m >= 0 ? m : 1) * 60000; })();
+var AWAY_MSG = '這個分頁關閉或離開過，系統已經先登出。重新登入就可以繼續。';
+var BEAT_MS = 5000;
+var lastAct = Date.now(), seenAt = 0;
+function cameBack(){                                // 這一次載入是不是「離開過才回來」（瀏覽器有回報載入方式，而且不是重新整理）
+  try{ var n = performance.getEntriesByType('navigation')[0]; return !!n && n.type !== 'reload'; }catch(e){ return false; }
+}
+function beat(){ if (state.token) store('alive', String(Date.now())); }      // 登入中：網頁還開著
+function touch(){                                   // 有操作：重新計時；登入中另外把時間記在這個分頁裡（最多一秒記一次）
+  lastAct = Date.now();
+  if (state.token && lastAct - seenAt >= 1000){ seenAt = lastAct; store('seen', String(lastAct)); }
+}
+function stale(){                                   // 重新載入時：原本的登入是不是放太久了（少了時間紀錄、時間不合理也算）
+  var now = Date.now(), alive = Number(store('alive')) || 0, at = Number(store('seen')) || 0;
+  return (AWAY_MS > 0 && Math.abs(now - alive) > AWAY_MS) || (IDLE_MS > 0 && Math.abs(now - at) > IDLE_MS);
+}
+function forget(){ state.token = null; store('tk', null); store('seen', null); store('alive', null); seenAt = 0; }
+['pointerdown','keydown','touchstart','wheel','mousemove','input'].forEach(function(t){ window.addEventListener(t, touch, { passive:true, capture:true }); });
+setInterval(beat, BEAT_MS);
+window.addEventListener('pagehide', beat);                                    // 重新整理、換到別的網址：離開前再記一次
+window.addEventListener('pageshow', function(ev){                             // 按「上一頁」回來，畫面是瀏覽器留著的那一份：一樣是「回到這一頁」
+  if (!ev.persisted || !state.token) return;
+  if (AWAY_MS > 0 || stale()) logout(AWAY_MSG); else beat();
+});
+function idleCheck(){
+  if (!IDLE_MS || !(state.token || state.lobby)) return false;                       // 還在第一步：畫面上沒有任何資料
+  if (state.allBusy || state.mineBusy || Object.keys(state.busy).length){ lastAct = Date.now(); return false; }   // 正在儲存或驗證：算作使用中
+  if (Date.now() - lastAct < IDLE_MS) return false;
+  logout(state.token ? '一段時間沒有操作，系統已經先登出。重新登入就可以繼續。' : '一段時間沒有操作，畫面已經回到第一步。重新登入就可以繼續。');
+  return true;
+}
+if (IDLE_MS) setInterval(idleCheck, Math.max(250, Math.min(30000, IDLE_MS / 4)));
+$('rIdleBox').hidden = !IDLE_MS; $('rIdle').textContent = Math.round(IDLE_MS / 60000);
+
+function enter(res, focus){
+  state.gen++; state.lobby = null; state.names = []; state.pick = null; seenAt = 0; touch(); beat();
+  state.cfg = res.config; state.status = res.status || {}; state.me = res.me;
+  $('mine1').value = ''; $('mine2').value = ''; $('names').textContent = ''; mask();
+  $('login').hidden = true; $('app').hidden = false;
+  state.ad = null; setAdmin(!!res.admin);
+  var first = state.admin && (state.viaAdmin || !itemsOf(state.me).length) ? 'admin' : 'mine'; state.viaAdmin = false;
+  head(); stampNow(); showTab(first); render();
+  if (focus) $('tab-' + first).focus();
+}
+/* 抬頭、期限：跟著試算表「設定」分頁 */
+function head(){
+  var c = state.cfg;
+  document.title = (c.round ? c.round + ' ' : '') + '作業繳交';
+  $('hSchool').textContent = [c.school || CFG.schoolName || '', c.term || ''].filter(Boolean).join('　');
+  $('hExam').textContent = c.round || '作業抽查';
+  var dl = parseDate(c.deadline);
+  $('sDeadlineBox').hidden = !dl; $('ruleDeadline').hidden = !dl;
+  if (dl){
+    $('sDeadline').textContent = fmtDate(c.deadline);
+    $('rDeadline').textContent = fmtDate(c.deadline);
+    var today = new Date(); today.setHours(0,0,0,0);
+    var left = Math.round((dl - today) / 86400000);
+    $('sLeft').textContent = left > 0 ? '還有 ' + left + ' 天' : left === 0 ? '今天' : '期限已過 ' + (-left) + ' 天';
+  }
+  $('foot').textContent = '這個頁面只提供本校教師繳交作業使用。網站版本 ' + APP_VERSION + (c.backend ? '・後端版本 ' + c.backend : '');
+}
+
+/* ---------- 分頁 ---------- */
+var TABS = ['mine','all','rules','admin'];
+function tabsNow(){ return TABS.filter(function(k){ return !$('tab-' + k).hidden; }); }      // 目前看得到的分頁（統計管理只有管理者有）
+function showTab(k, focus){
+  if ($('tab-' + k).hidden) k = 'mine';
+  TABS.forEach(function(j){
+    var on = j === k, t = $('tab-' + j);
+    t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; $('p-' + j).hidden = !on;
+  });
+  if (focus) $('tab-' + k).focus();
+  if (k === 'all') refresh(true);
+  if (k === 'admin') loadAdmin(true);
+}
+TABS.forEach(function(k, i){
+  $('tab-' + k).addEventListener('click', function(){ showTab(k); });
+  $('tab-' + k).addEventListener('keydown', function(ev){
+    var d = ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowLeft' ? -1 : 0;
+    var now = tabsNow(), at = now.indexOf(k);
+    if (ev.key === 'Home') { ev.preventDefault(); showTab(now[0], true); }
+    else if (ev.key === 'End') { ev.preventDefault(); showTab(now[now.length - 1], true); }
+    else if (d) { ev.preventDefault(); showTab(now[(at + d + now.length) % now.length], true); }
+  });
+});
+
+/* ---------- 畫面 ---------- */
+// 展開的老師項目：按 Esc 或點別的地方就收起來
+function closePeek(){ var any = false; for (var k in state.peek) if (state.peek[k]) any = true; if (!any) return false; state.peek = {}; return true; }
+document.addEventListener('keydown', function(ev){ if (ev.key === 'Escape' && state.token && !document.querySelector('dialog[open]') && closePeek()) render(); });
+document.addEventListener('click', function(ev){ if (!state.token || !ev.target.closest || ev.target.closest('.person')) return; if (closePeek()) render(); });
+function render(focusKey){
+  if (!state.cfg) return;
+  $('whoName').textContent = state.me ? state.me + ' 老師' : '';
+  renderMine(); renderAll(); renderAdmin();
+  focusOn(focusKey);
+}
+function focusOn(key){
+  if (!key) return;
+  var f = document.querySelector('[data-key="' + key.replace(/["\\]/g, '\\$&') + '"]');
+  if (f) f.focus();
+}
+function renderMine(){
+  var box = $('myList'); box.textContent = '';
+  var mine = itemsOf(state.me), done = 0;
+  mine.forEach(function(it){ if (isDone(it)) done++; box.appendChild(row(it)); });
+  if (!mine.length) box.appendChild(el('div', 'empty', '這次沒有安排您要繳交的作業。'));
+  $('myCount').textContent = mine.length ? '我的作業：已交 ' + done + ' / ' + mine.length + ' 項' : '我的作業：這次沒有';
+  $('myBar').style.width = mine.length ? Math.round(done / mine.length * 100) + '%' : '0%';
+  $('myBar').parentNode.parentNode.classList.toggle('full', !!mine.length && done === mine.length);      // 都交了：進度列變成綠色
+  var ab = $('allBtn'); ab.hidden = !mine.length || done === mine.length; ab.disabled = !!state.allBusy;
+  ab.textContent = state.allBusy ? '儲存中…' : '全部打勾（' + (mine.length - done) + ' 項都放好了）';
+}
+/* 一項作業一列：班級、項目、應交／實交、沒交的學生、打勾 */
+function row(it){
+  var s = st(it), busy = state.busy[it.id], miss = missList(it, s.miss), left = it.count - miss.length;
+  var a = el('article', 'item' + (s.done ? ' done' : '') + (busy ? ' busy' : ''));
+  a.appendChild(el('div', 'cbadge', it.cls));
+  var t = el('div', 'it');
+  t.appendChild(el('h3', '', it.name));
+  t.appendChild(el('div', 'meta', '應交 ' + it.count + ' 本・實交 ' + left + ' 本'));
+  a.appendChild(t);
+  var m = el('div', 'im');
+  if (miss.length){ m.appendChild(el('span', 'misslab', '沒交')); m.appendChild(el('span', 'misstxt', miss.join('、'))); }
+  if (s.note) m.appendChild(el('span', 'notetxt', '補充：' + s.note));
+  if (s.done && s.at) m.appendChild(el('span', 'attxt', fmtTime(s.at) + ' 已放桌上'));
+  a.appendChild(m);
+  var has = miss.length || s.note;
+  var eb = el('button', 'btn small', has ? '修改' : '有學生沒交'); eb.type = 'button'; eb.disabled = !!busy;
+  eb.setAttribute('aria-label', it.cls + ' ' + it.name + '：' + (has ? '修改沒交的學生與補充說明' : '有學生沒交，登記座號與原因'));
+  eb.setAttribute('data-key', it.id + '|edit');
+  eb.addEventListener('click', function(){ openMiss(it); });
+  a.appendChild(eb);
+  var lab = el('label', 'tick' + (s.done ? ' on' : '') + (busy ? ' wait' : ''));
+  var cb = el('input'); cb.type = 'checkbox'; cb.checked = !!s.done; cb.disabled = !!busy;
+  cb.setAttribute('aria-label', it.cls + ' ' + it.name + '：已放桌上'); cb.setAttribute('data-key', it.id + '|tick');
+  cb.addEventListener('change', function(){ save(it, { id:it.id, done:cb.checked, miss:s.miss || {}, note:s.note || '' }, !!s.done, it.id + '|tick'); });
+  lab.appendChild(cb); lab.appendChild(el('span', '', busy ? '儲存中…' : '已放桌上'));
+  a.appendChild(lab);
+  return a;
+}
+/* 儲存一項（打勾、沒交的學生、補充說明一起送）。成功回傳 true */
+function save(it, req, wasDone, focusKey){
+  var gen = state.gen, label = it.cls + '「' + it.name + '」';
+  if (!state.token || state.busy[it.id]) return Promise.resolve(false);
+  state.busy[it.id] = true; render();
+  return call('hw.save', state.token, req).then(function(res){
+    if (gen !== state.gen) return false;
+    delete state.busy[it.id];
+    if (res && res.expired){ logout(res.error); return false; }
+    if (!res || !res.ok){ render(focusKey); toast(label + '：' + ((res && res.error) || '沒有存好，請再試一次。'), true); return false; }
+    state.cfg = res.config; state.status = res.status; if (res.adminData) state.ad = res.adminData;
+    setAdmin(!!res.admin);
+    render(focusKey);
+    toast(req.done && !wasDone ? '已記下：' + label + '放在教務組桌上。' : !req.done && wasDone ? '已取消 ' + label + ' 的打勾。' : label + ' 已儲存。');
+    return true;
+  }).catch(function(e){ if (gen !== state.gen) return false; delete state.busy[it.id]; render(focusKey); toast(label + ' 沒有存好：' + e.message + '。', true); return false; });
+}
+/* 全部打勾：自己還沒打勾的項目一次記成已放桌上 */
+$('allBtn').addEventListener('click', function(){
+  var gen = state.gen;
+  if (!state.token || state.allBusy || Object.keys(state.busy).length) return;
+  state.allBusy = true; render();
+  call('hw.tickAll', state.token).then(function(res){
+    if (gen !== state.gen) return;
+    state.allBusy = false;
+    if (res && res.expired) return logout(res.error);
+    if (!res || !res.ok){ render(); toast((res && res.error) || '沒有存好，請再試一次。', true); return; }
+    state.cfg = res.config; state.status = res.status;
+    render(); $('tab-mine').focus();
+    toast(res.ticked ? '已記下：' + res.ticked + ' 項都放在教務組桌上。' : '都已經打勾了。');
+  }).catch(function(e){ if (gen !== state.gen) return; state.allBusy = false; render(); toast('沒有存好：' + e.message + '。', true); });
+});
+/* 登記沒交的學生：每個座號一個選單（有交／沒交的原因），加一句補充說明。base＝目前的資料（管理者代為登記時由統計資料帶入） */
+function seatForm(it, base, body){
+  var sel = {};
+  var grid = el('div', 'seats');
+  it.seats.forEach(function(k){
+    var w = el('label', 'seat'); w.appendChild(el('span', '', k + ' 號'));
+    var se = el('select');
+    var o0 = el('option', '', '有交'); o0.value = ''; se.appendChild(o0);
+    state.cfg.reasons.forEach(function(r){ var o = el('option', '', '沒交：' + r); o.value = r; se.appendChild(o); });
+    se.value = (base.miss && base.miss[k]) || '';
+    var paint = function(){ w.classList.toggle('miss', !!se.value); }; paint();
+    se.addEventListener('change', paint);
+    w.appendChild(se); grid.appendChild(w); sel[k] = se;
+  });
+  body.appendChild(grid);
+  var f = el('div', 'field'), inp = el('input'); inp.type = 'text'; inp.maxLength = 200; inp.id = 'missNote'; inp.value = base.note || ''; inp.placeholder = '例如：3 號下週一補交'; inp.autocomplete = 'off';
+  var lb = el('label', '', '補充說明（選填）'); lb.htmlFor = 'missNote'; f.appendChild(lb); f.appendChild(inp); body.appendChild(f);
+  return function(){ var miss = {}; it.seats.forEach(function(k){ if (sel[k].value) miss[k] = sel[k].value; }); return { miss:miss, note:inp.value }; };
+}
+function openMiss(it){
+  var s = st(it);
+  dlgOpen(it.cls + '　' + it.name, function(body, btns){
+    body.appendChild(el('p', '', '沒交的學生選原因，有交的不用動。之後補交了，改回「有交」就可以。'));
+    var read = seatForm(it, s, body);
+    var go = el('button', 'btn primary', '儲存'); go.type = 'button';
+    go.addEventListener('click', function(){
+      var v = read(); go.disabled = true;
+      save(it, { id:it.id, done:!!st(it).done, miss:v.miss, note:v.note }, !!st(it).done).then(function(ok){
+        if (!ok){ go.disabled = false; return; }
+        dlgClose(); focusOn(it.id + '|edit');
+      });
+    });
+    btns.appendChild(closeBtn('取消')); btns.appendChild(go);
+  });
+}
+
+/* 每位老師還有哪些項目（依班級合在一起）：照名單順序列出，不排名、不算比例 */
+function pending(name){
+  var by = {}, order = [];
+  itemsOf(name).forEach(function(it){
+    if (isDone(it)) return;
+    if (!by['c:' + it.cls]){ by['c:' + it.cls] = []; order.push(it.cls); }
+    by['c:' + it.cls].push(it.name);
+  });
+  return order.map(function(c){ return { cls:c, items:by['c:' + c] }; });
+}
+function renderAll(){
+  var items = state.cfg.items;
+  $('sAll').textContent = items.filter(isDone).length + ' / ' + items.length + ' 項';
+  var box = $('people'); box.textContent = '';
+  teachers().forEach(function(n){
+    var todo = pending(n);
+    var d = el('article', 'person' + (todo.length ? '' : ' full') + (n === state.me ? ' self' : ''));
+    var h = el('header'); h.appendChild(el('b', '', n));
+    h.appendChild(el('span', 'sr', n === state.me ? ' 老師（我）' : ' 老師'));
+    if (!todo.length) h.appendChild(el('span', 'st', '已交齊'));
+    d.appendChild(h);
+    if (todo.length){
+      // 還有哪些項目：平常收起來（整頁才放得下），按「尚待繳交」展開
+      var key = 'n:' + n, open = !!state.peek[key];
+      var pk = el('button', 'st peek', '尚待繳交 ' + (open ? '▴' : '▾')); pk.type = 'button';
+      pk.setAttribute('aria-expanded', String(open)); pk.setAttribute('aria-label', n + ' 老師：尚待繳交。' + (open ? '收起項目' : '展開看還有哪些項目')); pk.setAttribute('data-key', 'pk|' + n);
+      pk.addEventListener('click', function(){ state.peek = {}; state.peek[key] = !open; render('pk|' + n); });
+      h.appendChild(pk);
+      if (open){
+        d.className += ' open';
+        var ul = el('ul', 'todo');
+        todo.forEach(function(x){
+          var li = el('li'); li.appendChild(el('span', 'role', x.cls));
+          var w = el('div', 'what');
+          x.items.forEach(function(t, k){ w.appendChild(el('span', '', t + (k < x.items.length - 1 ? '、' : ''))); });
+          li.appendChild(w); ul.appendChild(li);
+        });
+        d.appendChild(ul);
+      }
+    }
+    box.appendChild(d);
+  });
+  // 展開的那一格在右半邊：浮出來的清單靠右對齊，才不會超出畫面
+  var op = box.querySelector('.person.open');
+  if (op){ var br = box.getBoundingClientRect(), pr = op.getBoundingClientRect(); if (pr.left + pr.width / 2 > br.left + br.width / 2) op.className += ' r'; }
+  if (!teachers().length) box.appendChild(el('div', 'empty', '教務組還沒有放上這次的繳交名單。'));
+  matrix($('matrixHead'), $('matrixHead2'), $('matrix'), function(it){
+    var on = isDone(it), td = el('td', on ? 'full' : '');
+    if (on) td.appendChild(el('span', '', '✓ '));
+    td.appendChild(el('span', on ? '' : 'w', it.teacher));
+    td.appendChild(el('span', 'sr', on ? '（已交）' : '（尚待繳交）'));
+    return td;
+  });
+}
+
+/* ---------- 管理者：統計管理 ----------
+   只有管理者（試卷繳交那一份試算表「設定」分頁的「管理者」）登入時才有這個分頁；資料由後端另外給。 */
+var SITE = location.origin + location.pathname;      // 通知裡附的網址（只有網址，沒有任何個人資料）
+var adBusy = false;
+function setAdmin(on){
+  state.admin = on; $('tab-admin').hidden = !on;
+  if (!on){ state.ad = null; if ($('tab-admin').getAttribute('aria-selected') === 'true') showTab('mine'); dlgClose(); }
+}
+function adminCall(req){ req.site = SITE; req.app = 'hw'; return call('hw.admin', state.token, req); }
+/* 後端回覆以後的共同處理：成功回傳 true */
+function adDone(res, gen, quiet){
+  if (gen !== state.gen) return false;
+  adBusy = false; $('adRefresh').disabled = false;
+  if (res && res.expired){ logout(res.error); return false; }
+  if (!res || !res.ok){ if (!quiet) toast((res && res.error) || '沒有成功，請再試一次。', true); return false; }
+  state.cfg = res.config; state.status = res.status; if (res.adminData) state.ad = res.adminData;
+  setAdmin(!!res.admin);
+  var d = new Date(); $('adUpd').textContent = '更新於 ' + d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2);
+  head(); render();
+  return true;
+}
+function loadAdmin(quiet){
+  if (!state.token || !state.admin || adBusy) return;
+  var gen = state.gen; adBusy = true; $('adRefresh').disabled = true;
+  adminCall({ op:'data' }).then(function(res){ adDone(res, gen, quiet); })
+    .catch(function(e){ if (gen !== state.gen) return; adBusy = false; $('adRefresh').disabled = false; if (!quiet) toast('統計資料沒有更新成功：' + e.message + '。', true); });
+}
+$('adRefresh').addEventListener('click', function(){ loadAdmin(false); });
+
+function kpi(k, v, good){ var d = el('span', 'kpi' + (good ? ' good' : '')); d.appendChild(el('span', 'k', k)); d.appendChild(el('b', '', v)); return d; }
+function actBtn(text, fn, id){ var b = el('button', 'btn small', text); b.type = 'button'; if (id) b.id = id; b.addEventListener('click', fn); return b; }
+function linkBtn(text, url){
+  if (!/^https:\/\/(docs|drive)\.google\.com\//.test(url || '')) return document.createTextNode('');
+  var a = el('a', 'btn small', text); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a;
+}
+function lineWord(l){ return !l || !l.installed ? '尚未安裝' : !l.ready ? '尚未設定' : l.on ? '開啟中' : '已暫停'; }
+function adItem(id){ return (state.ad.items.filter(function(x){ return x.id === id; })[0]) || { miss:{}, note:'' }; }
+function renderAdmin(){
+  var ad = state.ad;
+  if (!state.admin || !ad || !state.cfg) return;
+  var items = state.cfg.items, done = 0, missN = 0, names = teachers(), tdone = 0;
+  items.forEach(function(it){ var a = adItem(it.id); if (a.done) done++; missN += missList(it, a.miss).length; });
+  names.forEach(function(n){ if (itemsOf(n).every(function(it){ return adItem(it.id).done; })) tdone++; });
+  var bar = $('adBar'); bar.textContent = '';
+  bar.appendChild(kpi('已交', done + ' / ' + items.length + ' 項', items.length && done === items.length));
+  bar.appendChild(kpi('已交齊', tdone + ' / ' + names.length + ' 位'));
+  bar.appendChild(kpi('沒交的學生', missN + ' 人次'));
+  bar.appendChild(kpi('已設定密碼', ad.accounts.filter(function(a){ return a.set; }).length + ' / ' + ad.accounts.length + ' 位'));
+  bar.appendChild(el('span', 'sp'));
+  bar.appendChild(actBtn('複製待交名單', copyTodo, 'adCopy'));
+  bar.appendChild(actBtn('複製沒交學生', copyMiss, 'adCopyMiss'));
+  bar.appendChild(linkBtn('試算表', ad.links && ad.links.sheet));
+  bar.appendChild(actBtn('LINE 通知：' + lineWord(ad.line), openLine, 'adLine'));
+
+  matrix($('adHead'), $('adHead2'), $('adBody'), function(it){
+    var a = adItem(it.id), miss = missList(it, a.miss), left = it.count - miss.length;
+    var td = el('td', (a.done ? 'full' : '') + (miss.length ? ' warn' : ''));
+    var b = el('button', 'cellbtn c'); b.type = 'button'; b.setAttribute('data-key', 'ad|' + it.id);
+    // 還沒放到桌上的項目不寫「幾分之幾」（看起來會像已經交齊）：只寫應交幾本，顏色淡一點
+    // 報讀軟體聽到的名稱＝前面隱藏的說明＋格子裡看得到的字（名稱要包含看得到的字）
+    b.appendChild(el('span', 'sr', it.cls + ' ' + it.name + '，' + it.teacher + ' 老師：' + (a.done ? '已放桌上，實交／應交 ' : miss.length ? '尚待繳交（已先登記 ' + miss.length + ' 位沒交），實交／應交 ' : '尚待繳交，')));
+    if (a.done) b.appendChild(document.createTextNode('✓ ' + left + '/' + it.count));
+    else { b.className += ' wait'; b.appendChild(document.createTextNode(miss.length ? left + '/' + it.count : '應 ' + it.count)); }
+    b.appendChild(el('span', 'sr', ' 本。看明細'));
+    b.addEventListener('click', function(){ openItem(it); });
+    td.appendChild(b);
+    return td;
+  });
+
+  var ul = $('adPeople'); ul.textContent = '';
+  ad.accounts.forEach(function(a){
+    var mine = itemsOf(a.name), d = mine.filter(function(it){ return adItem(it.id).done; }).length;
+    var li = el('li', mine.length && d === mine.length ? 'full' : '');
+    li.appendChild(el('b', '', a.name));
+    li.appendChild(el('span', 'n', '已交 ' + d + ' / ' + mine.length + ' 項'));
+    var stt = el('span', 'pwst' + (a.set ? ' on' : ''), a.set ? '密碼已設定' : '密碼未設定'); if (a.set && a.at) stt.title = '設定時間：' + a.at;
+    li.appendChild(stt);
+    var rb = el('button', 'btn small', '重設'); rb.type = 'button'; rb.disabled = !a.set || a.name === state.me;
+    rb.setAttribute('aria-label', '重設 ' + a.name + ' 老師的個人密碼'); rb.setAttribute('data-key', 'rs|' + a.name);
+    if (a.name === state.me) rb.title = '自己的個人密碼請在試算表的選單重設';
+    rb.addEventListener('click', function(){ askReset(a.name); });
+    li.appendChild(rb);
+    ul.appendChild(li);
+  });
+}
+
+/* 對話框（明細、重設確認、LINE 通知設定共用） */
+function dlgOpen(title, build){
+  var d = $('adDlg'), body = $('adDlgBody'), btns = $('adDlgBtns');
+  $('adDlgTitle').textContent = title; body.textContent = ''; btns.textContent = '';
+  build(body, btns);
+  if (!d.open) d.showModal();
+  $('adDlgTitle').focus();
+}
+function dlgClose(){ var d = $('adDlg'); if (d.open) d.close(); $('adDlgTitle').textContent = ''; $('adDlgBody').textContent = ''; $('adDlgBtns').textContent = ''; }
+function closeBtn(text){ var b = el('button', 'btn', text || '關閉'); b.type = 'button'; b.addEventListener('click', dlgClose); return b; }
+$('adDlg').addEventListener('cancel', function(ev){ ev.preventDefault(); dlgClose(); });
+function ddRow(dl, k, v, small, cls){ dl.appendChild(el('dt', '', k)); var dd = el('dd', cls || '', v); if (small) dd.appendChild(el('small', '', small)); dl.appendChild(dd); }
+
+/* 一項的明細；管理者可以代老師登記（老師把作業交來了，但還沒有上網打勾） */
+function openItem(it){
+  var a = adItem(it.id), miss = missList(it, a.miss);
+  dlgOpen(it.cls + '　' + it.name, function(body, btns){
+    var dl = el('dl', 'dl');
+    ddRow(dl, '繳交教師', it.teacher + ' 老師');
+    ddRow(dl, '本數', '應交 ' + it.count + ' 本・實交 ' + (it.count - miss.length) + ' 本');
+    ddRow(dl, '繳交情形', a.done ? '已放教務組桌上' : '尚待繳交', a.done ? fmtTime(a.at) + (a.by && a.by !== it.teacher ? '　' + a.by + ' 老師代為登記' : '') : '', a.done ? '' : 'no');
+    body.appendChild(dl);
+    body.appendChild(el('p', 'hint', '代老師登記：沒交的學生選原因，再按下面的按鈕。'));
+    var read = seatForm(it, a, body);
+    var send = function(done, btn){
+      var v = read(); btn.disabled = true;
+      save(it, { id:it.id, done:done, miss:v.miss, note:v.note }, !!a.done).then(function(ok){
+        if (!ok){ btn.disabled = false; return; }
+        var d = new Date(); $('adUpd').textContent = '更新於 ' + d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2);
+        dlgClose(); focusOn('ad|' + it.id);
+      });
+    };
+    var keep = el('button', 'btn', '只儲存沒交的學生'); keep.type = 'button'; keep.addEventListener('click', function(){ send(!!a.done, keep); });
+    var tog = el('button', 'btn primary', a.done ? '取消打勾' : '代為打勾（已收到）'); tog.type = 'button'; tog.addEventListener('click', function(){ send(!a.done, tog); });
+    btns.appendChild(closeBtn()); btns.appendChild(keep); btns.appendChild(tog);
+  });
+}
+
+function askReset(name){
+  dlgOpen('重設個人密碼', function(body, btns){
+    body.appendChild(el('p', '', '「' + name + '」老師下次登入時，會請他重新設定一組個人密碼；用舊密碼登入中的裝置會被登出。'));
+    body.appendChild(el('p', 'hint', '已經繳交的檔案與紀錄都不受影響。試卷繳交、作業繳交用的是同一組密碼，會一起重設。'));
+    var go = el('button', 'btn primary', '確定重設'); go.type = 'button';
+    go.addEventListener('click', function(){
+      var gen = state.gen; go.disabled = true;
+      adminCall({ op:'reset', name:name }).then(function(res){
+        if (!adDone(res, gen)){ go.disabled = false; return; }
+        dlgClose(); toast('已重設：' + name + ' 老師下次登入時重新設定個人密碼。');
+      }).catch(function(e){ if (gen !== state.gen) return; go.disabled = false; toast('沒有重設成功：' + e.message + '。', true); });
+    });
+    btns.appendChild(closeBtn('取消')); btns.appendChild(go);
+  });
+}
+
+/* 複製到 LINE 用的文字：照名單順序，只列還有項目的老師 */
+function titleLine(what){ var c = state.cfg; return (c.round || '作業抽查') + '：' + what; }
+function todoText(){
+  var c = state.cfg, lines = [];
+  teachers().forEach(function(n){
+    var todo = itemsOf(n).filter(function(it){ return !adItem(it.id).done; }), by = {}, order = [];
+    if (!todo.length) return;
+    todo.forEach(function(it){ if (!by['c:' + it.cls]){ by['c:' + it.cls] = []; order.push(it.cls); } by['c:' + it.cls].push(it.name); });
+    lines.push(n + ' 老師：' + order.map(function(cl){ return cl + '（' + by['c:' + cl].join('、') + '）'; }).join('；'));
+  });
+  var title = titleLine('尚待繳交的項目' + (c.deadline ? '（繳交期限 ' + fmtDate(c.deadline) + '）' : ''));
+  return lines.length ? title + '\n' + lines.join('\n') : title + '\n目前都已經交齊。';
+}
+function missText(){
+  var lines = [], n = 0;
+  state.cfg.items.forEach(function(it){
+    var a = adItem(it.id), miss = missList(it, a.miss);
+    if (!miss.length) return;
+    n += miss.length;
+    lines.push(it.cls + ' ' + it.name + '（' + it.teacher + ' 老師）：' + miss.join('、') + (a.note ? '　補充：' + a.note : ''));
+  });
+  return lines.length ? titleLine('沒交的學生（共 ' + n + ' 人次）') + '\n' + lines.join('\n') : titleLine('沒交的學生') + '\n目前沒有登記沒交的學生。';
+}
+function copyText(text, okMsg){
+  var done = function(){ toast(okMsg); };
+  var manual = function(){
+    dlgOpen('請自行複製', function(body, btns){
+      var ta = el('textarea'); ta.value = text; ta.readOnly = true; ta.rows = 10; ta.style.cssText = 'width:100%;font:inherit;border:1.5px solid var(--line);border-radius:12px;padding:10px';
+      ta.setAttribute('aria-label', '要複製的文字'); body.appendChild(ta); btns.appendChild(closeBtn());
+      setTimeout(function(){ ta.focus(); ta.select(); }, 0);
+    });
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, manual); else manual();
+}
+function copyTodo(){ copyText(todoText(), '已複製，可以貼到 LINE。'); }
+function copyMiss(){ copyText(missText(), '已複製沒交的學生名單。'); }
+
+/* LINE 通知設定：金鑰只送給後端存進 Apps Script 的指令碼屬性，網頁不保留，後端也不會再傳回來 */
+function openLine(){
+  var l = state.ad && state.ad.line || {};
+  dlgOpen('LINE 通知', function(body, btns){
+    var send = function(req, btn){
+      var gen = state.gen; btn.disabled = true; req.op = 'line';
+      return adminCall(req).then(function(res){
+        if (gen !== state.gen) return;
+        if (res && !res.ok && !res.expired){ btn.disabled = false; var er = body.querySelector('.err'); if (er) er.textContent = res.error || '沒有成功，請再試一次。'; else toast(res.error || '沒有成功，請再試一次。', true); return; }
+        if (!adDone(res, gen)) return;
+        openLine(); if (res.lineMsg) toast(res.lineMsg);
+      }).catch(function(e){ if (gen !== state.gen) return; btn.disabled = false; toast('沒有成功：' + e.message + '。', true); });
+    };
+    body.appendChild(el('p', '', '有老師繳交時，用學校的 LINE 官方帳號傳訊息給您本人（別人收不到）。距離上一則超過 ' + (l.gap || 10) + ' 分鐘就馬上傳，這段時間內的其他繳交合併成下一則，比較省則數。'));
+    if (!l.installed){
+      body.appendChild(el('p', 'statebox', '後端還沒有放進 LINE 通知的程式（LINE通知.gs），或還沒有完成 Google 授權。放好以後這裡就可以設定。'));
+      btns.appendChild(closeBtn()); return;
+    }
+    if (!l.ready){
+      var ol = el('ol', 'linehelp');
+      ['用電腦開啟 LINE Developers（developers.line.biz/console），點學校官方帳號的 Channel。', '「Messaging API」分頁最下面的 Channel access token（long-lived）：整段複製，貼到下面第一格。', '「Basic settings」分頁最下面的 Your user ID（U 開頭）：複製，貼到第二格。', '您的 LINE 要先把這個官方帳號加為好友。']
+        .forEach(function(t){ ol.appendChild(el('li', '', t)); });
+      body.appendChild(ol);
+      var f1 = el('div', 'field'), i1 = el('input'); i1.type = 'password'; i1.id = 'lnToken'; i1.autocomplete = 'off'; i1.spellcheck = false;
+      var l1 = el('label', '', 'Channel access token'); l1.htmlFor = 'lnToken'; f1.appendChild(l1); f1.appendChild(i1); body.appendChild(f1);
+      var f2 = el('div', 'field'), i2 = el('input'); i2.type = 'text'; i2.id = 'lnTo'; i2.autocomplete = 'off'; i2.spellcheck = false; i2.placeholder = 'U 開頭，共 33 個字';
+      var l2 = el('label', '', '我的使用者 ID（Your user ID）'); l2.htmlFor = 'lnTo'; f2.appendChild(l2); f2.appendChild(i2); body.appendChild(f2);
+      var er = el('p', 'err'); er.setAttribute('role', 'alert'); body.appendChild(er);
+      var go = el('button', 'btn primary', '傳測試訊息並儲存'); go.type = 'button';
+      go.addEventListener('click', function(){
+        er.textContent = '';
+        if (!i1.value.replace(/\s/g, '') || !i2.value.replace(/\s/g, '')){ er.textContent = '兩格都要貼上。'; return; }
+        send({ act:'set', token:i1.value, to:i2.value }, go).then(function(){ i1.value = ''; i2.value = ''; });
+      });
+      btns.appendChild(closeBtn('取消')); btns.appendChild(go); return;
+    }
+    var box = el('div', 'statebox' + (l.error ? ' bad' : ''));
+    box.appendChild(el('div', '', '目前：' + (l.on ? '開啟中' : '已暫停') + (l.last ? '　上一則：' + fmtTime(l.last) : '') + (l.pending ? '　還沒傳的：' + l.pending + ' 筆' : '')));
+    if (l.error) box.appendChild(el('div', '', '最近一次沒有傳成功：' + l.error));
+    if (l.timer === false) box.appendChild(el('div', '', '後端沒有「定時執行」的授權：合併起來的通知會等到下一次有人開網頁時才傳出。'));
+    body.appendChild(box);
+    var mk = function(text, req, cls){ var b = el('button', 'btn' + (cls ? ' ' + cls : ''), text); b.type = 'button'; b.addEventListener('click', function(){ send(req, b); }); return b; };
+    btns.appendChild(mk('移除設定', { act:'clear' }));
+    btns.appendChild(mk(l.on ? '暫停通知' : '恢復通知', { act: l.on ? 'off' : 'on' }));
+    if (l.pending) btns.appendChild(mk('現在傳', { act:'flush' }));
+    btns.appendChild(mk('傳一則測試訊息', { act:'test' }));
+    btns.appendChild(closeBtn());
+  });
+}
+
+/* ---------- 更新進度 ---------- */
+var refreshing = false, lastRefresh = 0;
+function stampNow(){ var d = new Date(); $('updAt').textContent = '更新於 ' + d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2); }
+$('refreshBtn').addEventListener('click', function(){ refresh(false); });
+function refresh(quiet){
+  if (!state.token || refreshing) return;
+  var gen = state.gen;
+  refreshing = true; lastRefresh = Date.now(); $('refreshBtn').disabled = true;
+  call('hw.status', state.token).then(function(res){
+    if (gen !== state.gen) return;
+    refreshing = false; $('refreshBtn').disabled = false;
+    if (res && res.ok) stampNow();
+    if (res && res.expired) return logout(res.error || '登入已逾時，請重新登入。');   // 逾時、名單上已經沒有這位老師、或教務組重設了個人密碼
+    if (res && res.ok && !Object.keys(state.busy).length && !state.allBusy && !$('adDlg').open){
+      var a = document.activeElement, key = a && a.getAttribute && a.getAttribute('data-key');
+      state.cfg = res.config; state.status = res.status; if (res.me) state.me = res.me; setAdmin(!!res.admin); head();
+      render(key);
+    }
+  }).catch(function(e){ if (gen !== state.gen) return; refreshing = false; $('refreshBtn').disabled = false; if (!quiet) toast('進度沒有更新成功：' + e.message + '。', true); });
+}
+document.addEventListener('visibilitychange', function(){ if (!document.hidden && !idleCheck() && Date.now() - lastRefresh > 30000) refresh(true); });
+
+/* ---------- 一個畫面看完 ----------
+   版面已經排得精簡；內容還是比視窗高一點的時候，把整塊（登入頁或主畫面）等比例縮小，最多縮到 FIT_MIN。
+   再放不下就不再縮（字要夠大），讓頁面照平常捲動。config.js 寫 fit: false 可以關掉。 */
+var FIT_MIN = 0.85;
+function fit(){
+  var app = $('app'), login = $('login'), box = app.hidden ? login : app, other = app.hidden ? app : login;
+  var root = document.documentElement, z = 1, i, need, vh;
+  other.style.zoom = ''; other.style.removeProperty('--z');
+  box.style.zoom = ''; box.style.removeProperty('--z');
+  if (CFG.fit === false) return;
+  for (i = 0; i < 4; i++){
+    vh = window.innerHeight; need = root.scrollHeight;
+    if (need <= vh + 1 || z <= FIT_MIN) break;
+    z = Math.max(FIT_MIN, Math.floor(z * vh / need * 1000 - 3) / 1000);
+    box.style.zoom = String(z); box.style.setProperty('--z', String(z));
+  }
+}
+var fitRaf = 0;
+function fitSoon(){ if (!fitRaf) fitRaf = requestAnimationFrame(function(){ fitRaf = 0; fit(); }); }
+window.addEventListener('resize', fitSoon);
+window.addEventListener('orientationchange', fitSoon);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSoon);
+if (typeof MutationObserver === 'function'){
+  // 畫面內容一有變動（換步驟、列出姓名、換分頁、上傳完成、出現提示）就重新量一次；只看內容與 hidden，不看樣式（fit 自己改的是樣式）
+  var fitWatch = new MutationObserver(function(){ fit(); });
+  ['login', 'app'].forEach(function(id){ fitWatch.observe($(id), { childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:['hidden', 'class'] }); });
+}
+
+/* ---------- 啟動：同一個分頁馬上重新整理不必重打密碼；還原的分頁、按上一頁回來、從別的網址再開進來都要重新登入 ---------- */
+(function boot(){
+  var tk = API ? store('tk') : null;
+  if (tk && ((AWAY_MS > 0 && cameBack()) || stale())){ logout(AWAY_MSG); return; }      // 分頁關掉過、離開過才回來：不沿用原本的登入
+  if (!tk){ openStart('', true); return; }
+  state.token = tk; step('who'); $('whoLead').textContent = '載入中…';
+  call('hw.status', tk).then(function(res){
+    if (res && res.ok && res.me) enter(res); else { forget(); openStart('', true); }
+  }).catch(function(){ state.token = null; openStart('', true); });
+})();
+fit();
+};
+</script>
+<script>
+/* 讀取網站設定（config.js）。網址加上時間，教務組改完設定一兩分鐘內就會生效 */
+(function(){
+  if (window.HW_CONFIG) return window.__hwBoot();
+  var s = document.createElement('script');
+  s.src = 'config.js?t=' + Math.floor(Date.now() / 60000);
+  s.onload = s.onerror = function(){ window.__hwBoot(); };
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

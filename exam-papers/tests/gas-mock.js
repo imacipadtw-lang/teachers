@@ -108,7 +108,7 @@
     opt = opt || {};
     var env = {
       opt: opt, props: {}, cache: {}, skew: 0, parseLog: [], toasts: [], menus: [], alerts: [], dialogs: [], logs: [], prompts: [],
-      lockBusy: false, alertAnswer: 'YES', promptAnswer: null, drive: { folders: {}, files: [], seq: 0, limit: 16106127360, used: 5368709120, full: false }, books: {}, active: null, created: []
+      lockBusy: false, alertAnswer: 'YES', promptAnswer: null, fetches: [], fetchCode: 200, fetchDown: false, triggers: [], drive: { folders: {}, files: [], seq: 0, limit: 16106127360, used: 5368709120, full: false }, books: {}, active: null, created: []
     };
     var now = function () { return Date.now() + env.skew; };
     env.advance = function (ms) { env.skew += ms; };
@@ -377,7 +377,30 @@
         createTextOutput: function (t) { return { _text: String(t), _mime: null, setMimeType: function (m) { this._mime = m; return this; }, getContent: function () { return this._text; } }; }
       },
       HtmlService: { createHtmlOutput: function (h) { return { _html: String(h), setWidth: function () { return this; }, setHeight: function () { return this; } }; } },
-      Logger: { log: function (m) { env.logs.push(String(m)); } }
+      Logger: { log: function (m) { env.logs.push(String(m)); } },
+      /* 連到外部服務（LINE 通知用）：不會真的連出去，只記下送了什麼。env.fetchCode＝要回的狀態碼；env.fetchDown＝模擬連不上 */
+      UrlFetchApp: {
+        fetch: function (url, o) {
+          o = o || {};
+          if (env.fetchDown) throw new Error('連線逾時（模擬）');
+          var rec = { url: String(url), method: o.method, headers: o.headers || {}, contentType: o.contentType, payload: o.payload, mute: !!o.muteHttpExceptions };
+          env.fetches.push(rec);
+          var code = typeof env.fetchCode === 'function' ? env.fetchCode(rec) : env.fetchCode;
+          if (code !== 200 && !o.muteHttpExceptions) throw new Error('HTTP ' + code);
+          return { getResponseCode: function () { return code; }, getContentText: function () { return code === 200 ? '{}' : '{"message":"error"}'; } };
+        },
+        getRequest: function (url) { return { url: String(url) }; }
+      },
+      /* 時間觸發條件 */
+      ScriptApp: {
+        getProjectTriggers: function () { return env.triggers.slice(); },
+        newTrigger: function (fn) {
+          var t = { fn: String(fn), every: 0, getHandlerFunction: function () { return t.fn; } };
+          var b = { timeBased: function () { return b; }, everyMinutes: function (n) { t.every = n; return b; }, create: function () { env.triggers.push(t); return t; } };
+          return b;
+        },
+        deleteTrigger: function (t) { env.triggers = env.triggers.filter(function (x) { return x !== t; }); }
+      }
     };
     env._sha256 = sha256; env._hmac = hmacSha256; env._utf8 = utf8;
     return env;

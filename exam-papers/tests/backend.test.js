@@ -90,9 +90,10 @@ group('第一次設定（獨立專案，沒有綁試算表）', () => {
   check('沒有容量上限的帳號不寫這一行', !/剩餘空間/.test(be.ctx.setup()));
   be.env.drive.limit = 16106127360; be.env.drive.used = 5368709120;
   const cfg = be.sheet('設定');
-  const last = cfg[cfg.length - 1];
+  const last = cfg[cfg.length - 2], lastRow = cfg[cfg.length - 1];
+  check('範本最後一列：管理者（留白），說明寫出管理者用自己的個人密碼登入', lastRow[0] === '管理者' && lastRow[1] === '' && /個人密碼/.test(lastRow[2]) && /統計管理/.test(lastRow[2]), lastRow);
   check('範本的密碼欄是空白', cfg[1][0] === '登入密碼' && cfg[1][1] === '', cfg[1]);
-  check('範本最後一列：登入要共用密碼＝不用，說明寫出老師第一次使用時自己設定個人密碼', last[0] === '登入要共用密碼' && last[1] === '不用' && /第一次使用時自己設定個人密碼/.test(last[2]) && /要＝/.test(last[2]), last);
+  check('範本倒數第二列：登入要共用密碼＝不用，說明寫出老師第一次使用時自己設定個人密碼', last[0] === '登入要共用密碼' && last[1] === '不用' && /第一次使用時自己設定個人密碼/.test(last[2]) && /要＝/.test(last[2]), last);
   const open0 = be.login('');
   check('範本預設不用共用密碼：第一步直接回姓名清單（名單還沒放，所以是空的）', open0.ok === true && open0.open === true && open0.names.length === 0 && !be.env.cache.fails, open0);
   be.env.type(be.book(), '設定', [['登入要共用密碼', '要']], cfg.length);
@@ -511,7 +512,7 @@ group('只開放六個動作', () => {
     const r = be.post(fn, []);
     check('拒絕：' + JSON.stringify(fn), r.ok === false && r.error === '不支援的操作。', r);
   });
-  check('後端開放的動作就是這六個，沒有別的', Object.keys(be.ctx.API).sort().join() === 'enter,login,mark,note,status,upload', Object.keys(be.ctx.API));
+  check('後端開放的動作就是這八個，沒有別的', Object.keys(be.ctx.API).sort().join() === 'admin,adminEnter,enter,login,mark,note,status,upload', Object.keys(be.ctx.API));
   check('不是 JSON', be.raw('not json').error === '請求格式不正確。');
   check('JSON 但不是物件', be.raw('"x"').ok === false && be.raw('null').ok === false && be.raw('[]').ok === false);
   check('fn 不是字串', be.raw('{"fn":123}').ok === false && be.raw('{"fn":{"a":1}}').ok === false);
@@ -584,7 +585,7 @@ group('不用共用密碼（115.12.27 起的預設）：老師第一次登入時
   check('設定分頁沒有「登入要共用密碼」這一列時（還沒執行 setup）：照預設，不用共用密碼', bare.ok === true && bare.open === true && bare.names.length === 6, bare);
   old.ctx.setup(); old.ctx.setup();
   const rows = old.sheet('設定');
-  check('舊的設定分頁：setup 補上「登入要共用密碼｜不用」一列，只補一次', rows.length === rowsBefore + 1 && rows[rows.length - 1][0] === '登入要共用密碼' && rows[rows.length - 1][1] === '不用' && /第一次使用時自己設定個人密碼/.test(rows[rows.length - 1][2]), rows.slice(-2));
+  check('舊的設定分頁：setup 補上「登入要共用密碼｜不用」「管理者｜（留白）」兩列，只補一次', rows.length === rowsBefore + 2 && rows[rows.length - 2][0] === '登入要共用密碼' && rows[rows.length - 2][1] === '不用' && /第一次使用時自己設定個人密碼/.test(rows[rows.length - 2][2]) && rows[rows.length - 1][0] === '管理者' && rows[rows.length - 1][1] === '', rows.slice(-3));
   check('補上以後沒有任何一格被試算表自動轉換', old.env.parseLog.length === 0, old.env.parseLog);
 });
 
@@ -1034,6 +1035,76 @@ group('其他', () => {
   const r3 = up(be, tk, 'g4-國語文', 'answer', 'c.pdf', PDF);
   check('總表的欄、列不夠時自己補上', r3.ok === true && be.errors.length === 0 && be.sheet('進度總表')[0].length === 13 && be.sheet('進度總表').length >= 4, [r3.ok, be.errors, be.sheet('進度總表')[0]]);
 });
+
+group('管理者：登入、統計管理、重設老師的個人密碼', () => {
+  const withAdmin = v => CONFIG_OPEN.concat([['管理者', v, '']]);
+  // 沒有指定管理者
+  const none = ready({ all: false }, CONFIG_OPEN);
+  const tk0 = none.as('王曉明');
+  const st0 = statusOf(none, tk0);
+  check('沒有指定管理者：登入的老師沒有管理者記號', st0.ok === true && !('admin' in st0) && !('adminData' in st0), Object.keys(st0));
+  const ae0 = none.post('adminEnter', [none.login('').lobby, { password: pwFor('王曉明') }]);
+  check('沒有指定管理者：「管理者登入」進不去，也拿不到憑證', ae0.ok === false && ae0.noAdmin === true && !ae0.token && /管理者/.test(ae0.error), ae0);
+  const ad0 = none.post('admin', [tk0, { op: 'data' }]);
+  check('不是管理者：統計管理的資料拿不到', ad0.ok === false && !ad0.adminData && /只有管理者/.test(ad0.error), ad0);
+
+  // 指定了管理者（其中一位不在命審題名單上）
+  const be = ready({ all: false }, withAdmin('王曉明 老師、周主任'));
+  const names = be.login('').names.map(n => n.name);
+  check('不在命審題名單上的管理者，不會出現在姓名清單', names.indexOf('周主任') < 0 && names.length === 6, names);
+  const early = be.post('adminEnter', [be.login('').lobby, { password: 'whatever-9731' }]);
+  check('管理者還沒有設定個人密碼：「管理者登入」請他先用姓名登入一次', early.ok === false && early.unset === true && !early.token, early);
+  const tk = be.as('王曉明'), other = be.as('李大華');
+  const mine = statusOf(be, tk), theirs = statusOf(be, other);
+  check('管理者用姓名登入：多一個管理者記號；其他老師沒有', mine.admin === true && !('admin' in theirs), [mine.admin, theirs.admin]);
+  check('平常的回覆不夾帶統計管理的資料', !('adminData' in mine) && !('adminData' in theirs));
+  const ae = be.post('adminEnter', [be.login('').lobby, { password: pwFor('王曉明') }]);
+  check('「管理者登入」：只輸入密碼就進得去，身分是那位管理者', ae.ok === true && ae.me === '王曉明' && ae.admin === true && typeof ae.token === 'string' && statusOf(be, ae.token).me === '王曉明', [ae.ok, ae.me, ae.admin]);
+  check('「管理者登入」要先有第一步的憑證', be.post('adminEnter', ['', { password: pwFor('王曉明') }]).expired === true && be.post('adminEnter', ['L:1:x', { password: pwFor('王曉明') }]).expired === true);
+  const notAdminPw = be.post('adminEnter', [be.login('').lobby, { password: pwFor('李大華') }]);
+  check('別的老師的個人密碼不能當管理者密碼', notAdminPw.ok === false && !notAdminPw.token && /不正確/.test(notAdminPw.error), notAdminPw);
+  // 統計管理的資料
+  up(be, tk, 'g1-國語文', 'paper', '一年級國語試卷.docx');
+  up(be, other, 'g2-國語文', 'answer', '二年級解答.pdf', PDF);
+  mark(be, other, 'g2-國語文', 'check', true);
+  note(be, other, 'g2-國語文', '需要彩色印 2 份');
+  const d = be.post('admin', [tk, { op: 'data' }]);
+  const p2 = d.adminData && d.adminData.papers.find(p => p.id === 'g2-國語文');
+  check('統計管理：看得到每份試卷的檔名、版次、時間、勾選人與印製備註', d.ok === true && d.adminData.papers.length === 8 && p2.slots.answer.name === '二年級解答.pdf' && p2.slots.answer.v === 1 && /^\d{4}-\d\d-\d\d /.test(p2.slots.answer.at) && p2.slots.answer.by === '李大華' && p2.slots.check.hard === true && p2.note === '需要彩色印 2 份', p2);
+  check('統計管理：每位老師的個人密碼設定了沒有（沒有密碼本身、沒有驗證碼）', d.adminData.accounts.length === 6 && d.adminData.accounts.filter(a => a.set).map(a => a.name).join() === '王曉明,李大華' && /^\d{4}-/.test(d.adminData.accounts[0].at) && !/v1\$/.test(JSON.stringify(d)) && JSON.stringify(d).indexOf(pwFor('王曉明')) < 0, d.adminData.accounts);
+  check('統計管理：有試算表與收件資料夾的網址；沒有個別檔案的連結', /^https:\/\/docs\.google\.com\/spreadsheets\//.test(d.adminData.links.sheet) && /^https:\/\/drive\.google\.com\/drive\/folders\//.test(d.adminData.links.folder) && !/drive\.google\.com\/file/.test(JSON.stringify(d)), d.adminData.links);
+  check('統計管理：沒有放 LINE 通知的程式時，寫明還沒安裝', d.adminData.line.installed === false && d.adminData.line.ready === false, d.adminData.line);
+  check('一般老師的回覆仍然沒有檔案連結，也看不到別人的檔名', !/drive\.google|docs\.google/.test(JSON.stringify(statusOf(be, other))) && JSON.stringify(statusOf(be, other)).indexOf('一年級國語試卷') < 0);
+  const dOther = be.post('admin', [other, { op: 'data' }]);
+  check('其他老師呼叫統計管理：被擋下，沒有資料', dOther.ok === false && !dOther.adminData && !dOther.config, dOther);
+  check('沒有憑證呼叫統計管理：逾時', be.post('admin', ['', { op: 'data' }]).expired === true);
+  check('統計管理：不認得的動作', be.post('admin', [tk, { op: 'drop' }]).ok === false && /不支援/.test(be.post('admin', [tk, {}]).error));
+  const ln = be.post('admin', [tk, { op: 'line', act: 'test' }]);
+  check('沒有放 LINE 通知的程式：設定動作回報還沒放進專案', ln.ok === false && /LINE通知\.gs/.test(ln.error), ln);
+  // 重設老師的個人密碼
+  const rs = be.post('admin', [tk, { op: 'reset', name: '李大華' }]);
+  check('管理者重設老師的個人密碼：那位老師變成尚未設定，原本的憑證失效', rs.ok === true && rs.reset.name === '李大華' && rs.reset.was === true && acctRow(be, '李大華')[1] === '尚未設定' && acctRow(be, '李大華')[3] === '' && statusOf(be, other).expired === true && rs.adminData.accounts.find(a => a.name === '李大華').set === false, [rs.reset, acctRow(be, '李大華')]);
+  check('重設以後，那位老師可以再設定一組', be.enter('李大華', { create: true, lobby: be.login('').lobby }).ok === true);
+  const self = be.post('admin', [tk, { op: 'reset', name: '王曉明' }]);
+  check('管理者不能在網頁上重設自己的個人密碼', self.ok === false && /試算表/.test(self.error) && acctRow(be, '王曉明')[1] === '已設定' && statusOf(be, tk).ok === true, self);
+  check('重設名單上沒有的姓名：說明找不到', be.post('admin', [tk, { op: 'reset', name: '不存在' }]).ok === false && be.post('admin', [tk, { op: 'reset', name: '' }]).ok === false);
+  check('其他老師不能重設別人的密碼', be.post('admin', [be.as('李大華'), { op: 'reset', name: '陳小美' }]).ok === false);
+  // 管理者密碼輸入錯誤：次數另外算，不影響用姓名登入
+  for (let i = 0; i < 5; i++) be.post('adminEnter', [be.login('').lobby, { password: 'wrong-' + i + '-xyz' }]);
+  const locked = be.post('adminEnter', [be.login('').lobby, { password: pwFor('王曉明') }]);
+  check('管理者密碼錯 5 次：「管理者登入」先暫停，正確的密碼也進不去', locked.ok === false && locked.locked === true && !locked.token, locked);
+  check('這時候管理者仍然可以點自己的姓名登入', be.enter('王曉明', { lobby: be.login('').lobby }).ok === true);
+  be.ctx.setup();
+  check('教務組執行「檢查設定」不會改動管理者那一列', be.sheet('設定').filter(r => r[0] === '管理者').length === 1 && be.sheet('設定').find(r => r[0] === '管理者')[1] === '王曉明 老師、周主任');
+  // 管理者被拿掉：原本的憑證不再是管理者
+  be.env.type(be.book(), '設定', [['管理者', '周主任', '']], be.sheet('設定').findIndex(r => r[0] === '管理者') + 1);
+  const after = statusOf(be, tk);
+  check('把姓名從「管理者」拿掉：立刻不再是管理者', after.ok === true && !('admin' in after) && be.post('admin', [tk, { op: 'data' }]).ok === false, after.admin);
+  // 沒有放作業繳交的程式：hw. 開頭的動作一律不支援
+  const hw = be.post('hw.login', []);
+  check('沒有放「作業繳交.gs」：hw. 開頭的動作回「不支援的操作」', hw.ok === false && /不支援的操作/.test(hw.error) && !hw.names, hw);
+});
+
 
 console.log('\n後端測試：' + pass + ' 項通過' + (fail ? '，' + fail + ' 項沒過：\n  - ' + failed.join('\n  - ') : '，全部通過'));
 process.exit(fail ? 1 : 0);
