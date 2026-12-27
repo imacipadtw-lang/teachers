@@ -35,7 +35,7 @@ let bad = 0; const ok = (c, m, x) => { console.log((c ? 'ok   ' : 'FAIL ') + m +
     ok(await p.evaluate(() => document.querySelector('#end').hidden && window.__elta.cur === 50), '再按上一頁回到第 50 頁');
     const sizes = await p.evaluate(async () => { const out = []; for (let i = 1; i <= 50; i++) { const im = new Image(); im.src = 'elta/s' + String(i).padStart(2, '0') + '.jpg'; await im.decode().catch(() => {}); out.push(im.naturalWidth + 'x' + im.naturalHeight); } return [...new Set(out)]; });
     ok(sizes.length === 1 && sizes[0] === '1920x1080', '每一張都是 1920×1080', sizes);
-    ok(!/walawalkar/i.test(fs.readFileSync(path.join(__dirname, '..', 'elta.html'), 'utf8')), '網頁裡沒有作者的姓');
+    ok(!/Author|Creator|Canva/i.test(fs.readFileSync(path.join(__dirname, '..', 'elta.html'), 'utf8')), '網頁裡沒有原始檔的中繼資料');
     await p.close();
   }
   /* 放在上課簡報裡 */
