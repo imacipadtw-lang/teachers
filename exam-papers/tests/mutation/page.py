@@ -29,7 +29,7 @@ m('姓名已被設定時不改成輸入', ("if (res && res.taken) return showMin
 m('被重設時不改成設定', ("if (res && res.unset) return showMine(name, true, msg);", ""))
 m('通行證失效時不回第一步', ("if (res && res.expired) return logout(res.error);\n    if (res && res.names) state.names = res.names;", "if (res && res.names) state.names = res.names;"))
 m('登入失效時不登出（教務組重設、名單移除）', ("if (res && res.expired) return logout(res.error || '登入已逾時，請重新登入。');", ""))
-m('重新整理時不清掉失效的憑證', ("if (res && res.ok && res.me) enter(res); else { forget(); $('pw').focus(); }", "if (res && res.ok && res.me) enter(res); else { state.token = null; $('pw').focus(); }"))
+m('重新整理時不清掉失效的憑證', ("if (res && res.ok && res.me) enter(res); else { forget(); back(); }", "if (res && res.ok && res.me) enter(res); else { state.token = null; back(); }"))
 m('不會自動登出', ("if (IDLE_MS) setInterval(idleCheck,", "if (false) setInterval(idleCheck,"))
 m('停在選姓名不會回第一步', ("if (!IDLE_MS || !(state.token || state.lobby)) return false;", "if (!IDLE_MS || !state.token) return false;"))
 m('上傳到一半也會被登出', ("if (state.noteBusy || state.mineBusy || Object.keys(state.busy).length){ lastAct = Date.now(); return false; }", ""))
@@ -81,8 +81,8 @@ m('登入後不記登入憑證（重新整理要重新登入）', ("state.token 
 m('網頁多送一個 teacher 欄位', ("call('enter', state.lobby, { name:name, password:pw1, create:create })", "call('enter', state.lobby, { name:name, password:pw1, create:create, teacher:name })"))
 m('上傳後檔案留在選檔欄位裡', ("pendingPick = null; this.value = '';", "pendingPick = null;"))
 m('選檔視窗開著就登出，之後選的檔案照樣送出', ("  pendingPick = null;                      // 選檔視窗還開著就登出了", "  // 選檔視窗還開著就登出了"))
-m('重新整理時，後端沒有說是哪位老師也進入', ("if (res && res.ok && res.me) enter(res); else { forget(); $('pw').focus(); }", "if (res && res.me) enter(res); else if (res && res.ok) enter(res); else { forget(); $('pw').focus(); }"))
-m('回到選姓名時不清個人密碼欄', ("$('whoErr').textContent = msg || '';\n  $('mine1').value = ''; $('mine2').value = '';\n  step('who');", "$('whoErr').textContent = msg || '';\n  step('who');"))
+m('重新整理時，後端沒有說是哪位老師也進入', ("if (res && res.ok && res.me) enter(res); else { forget(); back(); }", "if (res && res.me) enter(res); else if (res && res.ok) enter(res); else { forget(); back(); }"))
+m('回到選姓名時不清個人密碼欄', ("$('whoCancel').hidden = !!state.open;\n  $('mine1').value = ''; $('mine2').value = '';\n  step('who');", "$('whoCancel').hidden = !!state.open;\n  step('who');"))
 
 # 登入頁的校徽與校徽旁邊的一句話（config.js 的 notice）
 m('校徽旁的一句話：用 innerHTML 放進網頁', ("$('loginSay').textContent = SAY;", "$('loginSay').innerHTML = SAY;"))
@@ -132,6 +132,18 @@ def run(args):
     fails = [l.strip()[2:] for l in out if l.strip().startswith('✗')]
     if r.returncode == 0 and last and '全部通過' in last[0]: return name, 'SURVIVED', last[0]
     return name, 'KILLED', '｜'.join(f[:46] for f in fails[:6]) + ('（共 %d 項沒過）' % len(fails)) if fails else (out[-1][:120] if out else '')
+
+# ---- 115.12.27：不用共用密碼（預設）、一個畫面看完 ----
+m('新登入：不用共用密碼時仍顯示「取消，回到第一步」', ("$('whoRetry').hidden = true; $('whoCancel').hidden = !!state.open;", "$('whoRetry').hidden = true; $('whoCancel').hidden = false;"))
+m('新登入：不用共用密碼時步驟仍顯示三步', ("var skip = state.open ? 1 : 0;", "var skip = 0;"))
+m('新登入：登出後不重新向後端要姓名', ("if (API && OPEN_HINT && !state.needPw) openStart(msg || '', false); else $('pw').focus();", "$('pw').focus();"))
+m('新登入：後端要共用密碼時不改回輸入共用密碼', ("if (res && res.needPw){ state.open = false; state.needPw = true; step('pw');", "if (false){ state.open = false; state.needPw = true; step('pw');"))
+m('新登入：向後端要姓名時多送了東西', ("call('login', '').then(function(res){", "call('login', 'x').then(function(res){"))
+m('新登入：連不上後端時沒有「再試一次」', ("$('whoErr').textContent = text; $('whoRetry').hidden = false; }", "$('whoErr').textContent = text; }"))
+m('一個畫面：內容比視窗高也不縮小', ("    box.style.zoom = String(z); box.style.setProperty('--z', String(z));", ""))
+m('一個畫面：字縮得比 0.85 還小', ("var FIT_MIN = 0.85;", "var FIT_MIN = 0.5;"))
+m('一個畫面：手機不收起其他試卷', ("ag.appendChild(card(p, 'author', p.id !== openId));", "ag.appendChild(card(p, 'author', false));"))
+m('一個畫面：繳交進度每位老師的項目預設全部展開', ("more.open = !!state.peek[key];", "more.open = true;"))
 
 only = sys.argv[1:]
 jobs = [(i, n, p) for i, (n, p) in enumerate(M) if not only or any(o in n for o in only)]

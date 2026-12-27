@@ -5,7 +5,8 @@
  *
  * ・這支程式不含任何密碼與教師姓名。登入密碼、命審題名單都寫在試算表的
  *   「設定」「命審題名單」兩個分頁，改了立即生效，不用重新部署。
- * ・登入分兩步：先輸入全校共用的密碼，再點選自己的姓名、輸入個人密碼（第一次使用時自己設定）。
+ * ・登入：老師打開網頁就點選自己的姓名，第一次使用時自己設定個人密碼，以後都用那一組登入。
+ *   「設定」分頁的「登入要共用密碼」寫「要」，就改成先輸入全校共用的密碼，才看得到姓名（115.12.22 的做法）。
  *   後端只認登入憑證上的姓名，不採用網頁送來的姓名；每位老師只拿得到自己那幾份試卷的檔名與備註，
  *   其他試卷只知道必交項目交了沒有。個人密碼不留存，試算表「老師登入」分頁只有無法還原的驗證碼。
  * ・老師上傳的檔案存進「部署者自己的雲端硬碟」的收件資料夾。
@@ -15,7 +16,7 @@
  *   改了這支程式要「部署 → 管理部署作業 → 編輯 → 新版本 → 部署」，存檔不等於部署。
  */
 
-var BACKEND_VER = '2026.12.22';
+var BACKEND_VER = '2026.12.27';
 var TZ = 'Asia/Taipei';
 
 /* 試算表分頁（名稱請勿更改） */
@@ -71,6 +72,8 @@ var EASY_PW = ['password', 'password1', 'password123', 'passw0rd', 'qwerty', 'qw
 var DEFAULT_FOLDER = '定期評量試卷（教務組收件・請勿分享）';
 var NEW_SHEET_NAME = '定期評量試卷繳交_資料表';
 
+var YES_RE = /^(要|需要|是|開|開啟|啟用|Y|YES|TRUE|ON|1)$/i;      // 「設定」分頁的「登入要共用密碼」寫這些＝要；其他（不用、留白、沒有這一列）＝不用
+var LOGIN_ROW_TIP = '不用＝老師打開網頁就點選自己的姓名，第一次使用時自己設定個人密碼，以後都用那一組登入。要＝點選姓名之前，先輸入「登入密碼」那一列的共用密碼。改了立刻生效。';
 var NOT_READY = { ok: false, error: '系統還在準備中，請通知教務組。' };
 var EXPIRED = { ok: false, expired: true, error: '登入已逾時或已失效，請重新登入。' };
 var BUSY = { ok: false, error: '同一時間有其他老師正在繳交，請稍候幾秒再試一次。' };
@@ -135,6 +138,7 @@ function setup() {
   props.setProperty('SHEET_ID', ss.getId());
   try { ss.setSpreadsheetTimeZone(TZ); } catch (err) { }
   ensureTabs_(ss);
+  addLoginRow_(ss);
   secret_();
   var c = { ss: ss, cfg: readConfig_(ss), papers: readPapers_(ss) };
   var acct = syncAccounts_(ss, c.papers);
@@ -251,16 +255,21 @@ function resetTeacherPassword() {
 function apiLogin_(password) {
   var cache = CacheService.getScriptCache();
   var locked = { ok: false, locked: true, error: '密碼輸入錯誤的次數較多，登入先暫停 10 分鐘。需要協助請洽教務組。' };
+  var c = ctx_();
+  if (!c) return NOT_READY;
+  // 「設定」分頁的「登入要共用密碼」＝不用（預設）：不用先輸入共用密碼，直接列出姓名；
+  // 老師第一次點自己的姓名時設定個人密碼，之後都用那一組登入。
+  if (!c.cfg.shared) return lobby_(c, { lobby: makeLobby_(c.cfg), open: true });
+  var want = normPw_(c.cfg.password);
+  if (!want) return NOT_READY;
+  var got = normPw_(typeof password === 'string' ? password.slice(0, 200) : '');
+  // 沒有輸入：只是網頁在問「要不要共用密碼」，不算輸入錯誤
+  if (!got) return { ok: false, needPw: true, error: '請輸入全校共用的密碼。' };
   var fails = Number(cache.get('fails') || 0);
   if (fails >= MAX_FAILS) {
     return locked;
   }
-  var c = ctx_();
-  if (!c) return NOT_READY;
-  var want = normPw_(c.cfg.password);
-  if (!want) return NOT_READY;
-  var got = normPw_(String(password == null ? '' : password).slice(0, 200));
-  if (!got || got !== want) {
+  if (got !== want) {
     // 錯誤次數一筆一筆累計（排隊）：同時送來很多組錯的密碼，也是一組一組算，不會少算。
     // 只有密碼錯的時候才排隊；密碼正確的老師不用等。
     var over = false;
@@ -278,7 +287,7 @@ function apiLogin_(password) {
 }
 
 /**
- * 只通過共同密碼時拿得到的資料：老師姓名、各有幾份、是否已經設定個人密碼。
+ * 第一步拿得到的資料：老師姓名、是否已經設定個人密碼（要共用密碼時，另外有命題、審題各幾份）。
  * 這裡沒有命審題對照，也沒有任何繳交狀態；那些要用個人密碼進入之後才有。
  */
 function lobby_(c, extra) {
@@ -287,12 +296,11 @@ function lobby_(c, extra) {
     ok: true,
     backend: BACKEND_VER,
     names: teacherNames_(c.papers).map(function (n) {
-      return {
-        name: n,
-        set: !!(acct['n:' + n] && acct['n:' + n].hash),
-        author: c.papers.filter(function (p) { return p.author === n; }).length,
-        reviewer: c.papers.filter(function (p) { return p.reviewer === n && p.author !== n; }).length
-      };
+      var one = { name: n, set: !!(acct['n:' + n] && acct['n:' + n].hash) };
+      if (!c.cfg.shared) return one;                        // 不用共用密碼：姓名清單是公開的，不附命題、審題各幾份
+      one.author = c.papers.filter(function (p) { return p.author === n; }).length;
+      one.reviewer = c.papers.filter(function (p) { return p.reviewer === n && p.author !== n; }).length;
+      return one;
     })
   };
   if (extra) Object.keys(extra).forEach(function (k) { out[k] = extra[k]; });
@@ -493,13 +501,18 @@ function sign_(text, cfg) {
   return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(text, key, Utilities.Charset.UTF_8));
 }
 
-/** 第一步的憑證：只證明「知道共同密碼」，只能拿來選姓名、輸入個人密碼，不能讀寫任何繳交資料 */
+/** 可以登入了沒有：不用共用密碼時隨時可以；要共用密碼時，「設定」分頁要先填好那一組 */
+function ready_(cfg) {
+  return !cfg.shared || !!normPw_(cfg.password);
+}
+
+/** 第一步的憑證：只能拿來選姓名、輸入個人密碼，不能讀寫任何繳交資料（要共用密碼時，另外證明「知道共用密碼」） */
 function makeLobby_(cfg) {
   var exp = String(Date.now() + LOBBY_MINUTES * 60000);
   return 'L:' + exp + ':' + sign_('L|' + exp, cfg);
 }
 function checkLobby_(token, cfg) {
-  if (typeof token !== 'string' || !normPw_(cfg.password)) return false;
+  if (typeof token !== 'string' || !ready_(cfg)) return false;
   var p = token.split(':');
   if (p.length !== 3 || p[0] !== 'L' || !/^\d{10,16}$/.test(p[1])) return false;
   if (Number(p[1]) < Date.now()) return false;
@@ -516,7 +529,7 @@ function makeToken_(cfg, name, hash) {
 }
 /** 憑證有效：回傳上面的姓名；無效、過期、姓名已不在名單上、個人密碼已重設：回傳空字串 */
 function tokenName_(token, c) {
-  if (typeof token !== 'string' || !normPw_(c.cfg.password)) return '';
+  if (typeof token !== 'string' || !ready_(c.cfg)) return '';
   var p = token.split(':');
   if (p.length !== 4 || p[0] !== 'T' || !/^\d{10,16}$/.test(p[1])) return '';
   if (Number(p[1]) < Date.now()) return '';
@@ -545,7 +558,7 @@ function personalPw_(v) {
 function pwProblem_(pw, cfg) {
   if (pw.length < PW_MIN) return '個人密碼至少 ' + PW_MIN + ' 個字。';
   if (pw.length > PW_MAX) return '個人密碼最多 ' + PW_MAX + ' 個字。';
-  var mine = normPw_(pw), shared = normPw_(cfg.password);
+  var mine = normPw_(pw), shared = cfg.shared ? normPw_(cfg.password) : '';
   if (mine && shared && (shared.indexOf(mine) >= 0 || mine.indexOf(shared) >= 0)) return '個人密碼和全校共用的密碼太接近，換一組比較安心。';
   if (easyPw_(pw)) return '這組密碼比較容易被猜到（例如 123456，或只用兩三種字重複），換一組比較安心。';
   return '';
@@ -680,7 +693,7 @@ function ss_(create) {
 }
 
 function readConfig_(ss) {
-  var cfg = { password: '', school: '', term: '', exam: '', examStart: '', examEnd: '', deadline: '', titleSample: '', folder: DEFAULT_FOLDER, maxMb: 20, hours: 12 };
+  var cfg = { shared: false, password: '', school: '', term: '', exam: '', examStart: '', examEnd: '', deadline: '', titleSample: '', folder: DEFAULT_FOLDER, maxMb: 20, hours: 12 };
   var sh = ss.getSheetByName(TAB.CONFIG);
   var n = sh ? sh.getLastRow() : 0;
   if (!n) return cfg;
@@ -690,6 +703,7 @@ function readConfig_(ss) {
     var key = half_(cell_(r[0])).replace(/[\s:：]/g, '').toUpperCase();
     var v = r[1];
     switch (key) {
+      case '登入要共用密碼': cfg.shared = YES_RE.test(half_(cell_(v)).replace(/\s/g, '')); break;
       case '登入密碼': cfg.password = isDate_(v) ? '' : String(v == null ? '' : v).replace(/^'/, ''); break;
       case '學校名稱': cfg.school = cell_(v); break;
       case '學期': cfg.term = cell_(v); break;
@@ -775,7 +789,7 @@ function teacherNames_(papers) {
 
 function checkConfig_(c) {
   var w = [];
-  if (!normPw_(c.cfg.password)) w.push('「設定」分頁還沒有填登入密碼，老師目前無法登入。');
+  if (c.cfg.shared && !normPw_(c.cfg.password)) w.push('「設定」分頁寫了登入要共用密碼，但還沒有填登入密碼，老師目前無法登入。');
   if (!c.papers.length) w.push('「命審題名單」還沒有資料。');
   if (!c.cfg.deadline) w.push('「設定」分頁的繳交期限還沒填，或寫法看不懂（請寫成 2027-01-05）。');
   if (!c.cfg.examStart) w.push('「設定」分頁的評量開始日還沒填，或寫法看不懂（請寫成 2027-01-12）。');
@@ -873,7 +887,7 @@ function publicConfig_(c) {
     backend: BACKEND_VER,
     school: f.school, term: f.term, exam: f.exam,
     examStart: f.examStart, examEnd: f.examEnd, deadline: f.deadline, titleSample: f.titleSample,
-    maxMb: f.maxMb, allowedExt: ALLOWED_EXT, slots: SLOTS,
+    shared: !!f.shared, maxMb: f.maxMb, allowedExt: ALLOWED_EXT, slots: SLOTS,
     papers: c.papers.map(function (p) { return { id: p.id, grade: p.grade, subject: p.subject, author: p.author, reviewer: p.reviewer }; })
   };
 }
@@ -947,6 +961,16 @@ function textSheet_(ss, name, head) {
   return sh;
 }
 
+/** 舊的「設定」分頁沒有「登入要共用密碼」這一列：補在最下面（寫「不用」），教務組才看得到、改得到 */
+function addLoginRow_(ss) {
+  var sh = ss.getSheetByName(TAB.CONFIG);
+  var n = sh ? sh.getLastRow() : 0;
+  if (!n) return;
+  var has = grid_(sh, 1, n, 1).some(function (r) { return half_(cell_(r[0])).replace(/[\s:：]/g, '') === '登入要共用密碼'; });
+  if (has) return;
+  sh.appendRow(['登入要共用密碼', '不用', LOGIN_ROW_TIP].map(text_));
+}
+
 function ensureTabs_(ss) {
   var existing = ss.getSheets();
   var blank = existing.length === 1 && existing[0].getLastRow() === 0 && !isOurTab_(existing[0].getName()) ? existing[0] : null;
@@ -955,7 +979,7 @@ function ensureTabs_(ss) {
     cf.getRange(1, 1, cf.getMaxRows(), 3).setNumberFormat('@');
     var rows = [
       ['項目', '內容', '說明'],
-      ['登入密碼', '', '全校老師共用的密碼（登入的第一步；第二步是每位老師自己設定的個人密碼）。比對時不分全形半形，也不看空白和「-」。改了以後，已經登入的老師要重新登入。'],
+      ['登入密碼', '', '全校老師共用的密碼：最下面「登入要共用密碼」寫「要」才會用到，寫「不用」可以留白。比對時不分全形半形，也不看空白和「-」。改了以後，已經登入的老師要重新登入。'],
       ['學校名稱', '', '顯示在網頁上方。'],
       ['學期', '', '例：115學年度第1學期'],
       ['評量名稱', '', '例：第2次定期評量（期末評量）'],
@@ -965,7 +989,8 @@ function ensureTabs_(ss) {
       ['試卷抬頭範例', '', '顯示在網頁的「繳交說明」，可以留白。'],
       ['收件資料夾名稱', DEFAULT_FOLDER, '老師上傳的檔案會放進您雲端硬碟裡這個名稱的資料夾。'],
       ['單檔上限MB', '20', '1 到 30。'],
-      ['登入有效小時', '12', '登入後多久要重新輸入密碼（1 到 168）。']
+      ['登入有效小時', '12', '登入後多久要重新輸入密碼（1 到 168）。'],
+      ['登入要共用密碼', '不用', LOGIN_ROW_TIP]
     ];
     cf.getRange(1, 1, rows.length, 3).setValues(rows.map(function (r) { return r.map(text_); }));
     cf.getRange(1, 1, 1, 3).setFontWeight('bold');

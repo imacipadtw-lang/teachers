@@ -2,7 +2,7 @@
 // 執行：node tests/backend.test.js
 // 測試資料全部是假的：姓名、共同密碼、個人密碼都不是真的。
 const crypto = require('crypto');
-const { makeBackend, PASSWORD, ROSTER, CONFIG, b64, pwFor } = require('./harness.js');
+const { makeBackend, PASSWORD, ROSTER, CONFIG, CONFIG_OPEN, b64, pwFor } = require('./harness.js');
 
 let pass = 0, fail = 0;
 const failed = [];
@@ -80,7 +80,7 @@ group('第一次設定（獨立專案，沒有綁試算表）', () => {
   check('setup 自動建立試算表', be.env.created.length === 1 && !!be.env.props.SHEET_ID);
   const names = be.book().getSheets().map(s => s.getName());
   check('範本分頁齊全，預設的空白分頁已刪除', names.join() === '設定,命審題名單,進度總表,繳交紀錄,印製備註,老師登入', names);
-  check('提醒還沒填密碼與名單', /還沒有填登入密碼/.test(msg) && /命審題名單」還沒有資料/.test(msg), msg);
+  check('提醒還沒填名單；範本預設不用共用密碼，所以不提醒密碼', !/登入密碼/.test(msg) && /命審題名單」還沒有資料/.test(msg), msg);
   check('setup 會寫出雲端硬碟剩餘空間', /雲端硬碟剩餘空間：約 10\.0 GB/.test(msg), msg);
   be.env.drive.used = be.env.drive.limit - 200 * 1048576;
   check('空間不到 500 MB 會提醒', /雲端硬碟剩餘空間只有約 200 MB/.test(be.ctx.setup()));
@@ -89,12 +89,17 @@ group('第一次設定（獨立專案，沒有綁試算表）', () => {
   be.env.drive.limit = 0; be.env.drive.used = 123;
   check('沒有容量上限的帳號不寫這一行', !/剩餘空間/.test(be.ctx.setup()));
   be.env.drive.limit = 16106127360; be.env.drive.used = 5368709120;
-  const blank = be.login('anything');
-  check('密碼空白時無法登入', be.login('').ok === false && blank.ok === false);
-  check('密碼還沒填：說明系統準備中，不算在輸入錯誤的次數裡', /準備中/.test(blank.error) && !be.env.cache.fails, [blank, be.env.cache]);
   const cfg = be.sheet('設定');
+  const last = cfg[cfg.length - 1];
   check('範本的密碼欄是空白', cfg[1][0] === '登入密碼' && cfg[1][1] === '', cfg[1]);
-  check('範本說明寫出登入分兩步', /第二步是每位老師自己設定的個人密碼/.test(cfg[1][2]), cfg[1][2]);
+  check('範本最後一列：登入要共用密碼＝不用，說明寫出老師第一次使用時自己設定個人密碼', last[0] === '登入要共用密碼' && last[1] === '不用' && /第一次使用時自己設定個人密碼/.test(last[2]) && /要＝/.test(last[2]), last);
+  const open0 = be.login('');
+  check('範本預設不用共用密碼：第一步直接回姓名清單（名單還沒放，所以是空的）', open0.ok === true && open0.open === true && open0.names.length === 0 && !be.env.cache.fails, open0);
+  be.env.type(be.book(), '設定', [['登入要共用密碼', '要']], cfg.length);
+  const blank = be.login('anything');
+  check('改成要共用密碼、密碼還沒填：無法登入', be.login('').ok === false && blank.ok === false);
+  check('密碼還沒填：說明系統準備中，不算在輸入錯誤的次數裡', /準備中/.test(blank.error) && !be.env.cache.fails, [blank, be.env.cache]);
+  check('要共用密碼卻還沒填：setup 會提醒', /寫了登入要共用密碼，但還沒有填登入密碼/.test(be.ctx.setup()));
   check('範本寫入時沒有任何一格被試算表自動轉換', be.env.parseLog.length === 0, be.env.parseLog);
   be.env.type(be.book(), '設定', [['登入密碼', 'abc-999']], 2);
   be.env.type(be.book(), '命審題名單', ROSTER);
@@ -515,6 +520,72 @@ group('只開放六個動作', () => {
   const get = be.ctx.doGet().getContent();
   check('doGet 只回一句說明', /後端運作中/.test(get) && !/王曉明|test/.test(get), get);
   check('以上都沒有引發程式錯誤', be.errors.length === 0, be.errors);
+});
+
+group('不用共用密碼（115.12.27 起的預設）：老師第一次登入時自己設定個人密碼', () => {
+  const be = ready({}, CONFIG_OPEN);
+  const first = be.login('');
+  check('第一步不用密碼：直接回姓名清單與第一步的憑證', first.ok === true && first.open === true && /^L:\d{13}:[\w-]{43}=$/.test(first.lobby) && first.names.length === 6, first);
+  check('第一步只回傳：後端版本、姓名清單、憑證、不用共用密碼', Object.keys(first).sort().join() === 'backend,lobby,names,ok,open', Object.keys(first));
+  check('姓名清單是公開的：只有姓名與設定了沒有，不附命題、審題各幾份', first.names.every(n => Object.keys(n).sort().join() === 'name,set' && n.set === false), first.names[0]);
+  check('第一步沒有命審題對照、繳交狀態與登入憑證', !/"config"|"status"|"papers"|"token"|"files"|"notes"|"author"|"reviewer"/.test(JSON.stringify(first)));
+  check('隨便打什麼、沒有打、打成別的型別，第一步都一樣通過', [undefined, null, 'whatever', 123, {}, []].every(v => be.post('login', [v]).ok === true) && be.post('login', []).ok === true);
+  check('不算在輸入錯誤的次數裡', !be.env.cache.fails, be.env.cache);
+  check('第一步的憑證不能拿來讀繳交資料', statusOf(be, first.lobby).expired === true);
+
+  const mine = 'my-own-97531';
+  const made = be.post('enter', [first.lobby, { name: '王曉明', password: mine, create: true }]);
+  check('第一次：點選姓名、自己設定個人密碼，設好就進入', made.ok === true && made.me === '王曉明' && /^T:/.test(made.token) && made.config.shared === false, made.error || Object.keys(made));
+  check('「老師登入」分頁記下已設定與時間，看不到密碼', acctRow(be, '王曉明')[1] === '已設定' && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(acctRow(be, '王曉明')[2]) && JSON.stringify(be.sheet('老師登入')).indexOf(mine) < 0, acctRow(be, '王曉明'));
+  check('登入後拿得到自己的資料', statusOf(be, made.token).me === '王曉明');
+  const again = be.login('');
+  check('再開一次：這個姓名標示已設定，其他人還沒', again.names.filter(n => n.set).map(n => n.name).join() === '王曉明');
+  check('之後登入：用自己設定的那一組', be.post('enter', [again.lobby, { name: '王曉明', password: mine }]).me === '王曉明');
+  check('別人不能再替這個姓名設定一組新的', be.post('enter', [again.lobby, { name: '王曉明', password: 'other-86420', create: true }]).taken === true);
+  check('個人密碼不對：進不去', /個人密碼不正確/.test(be.post('enter', [again.lobby, { name: '王曉明', password: 'wrong-11111' }]).error));
+  for (let i = 0; i < 4; i++) be.post('enter', [again.lobby, { name: '王曉明', password: 'wrong-' + i }]);
+  check('同一個姓名錯五次：這個姓名先暫停，正確的密碼也要等', be.post('enter', [again.lobby, { name: '王曉明', password: mine }]).locked === true);
+  check('其他老師不受影響', be.post('enter', [again.lobby, { name: '李大華', password: 'li-own-24680', create: true }]).me === '李大華');
+  check('還沒設定的姓名不能直接進入', be.post('enter', [again.lobby, { name: '陳小美', password: 'anything-1' }]).unset === true);
+  check('設定時一樣要 6 個字以上、不能太好猜', /至少 6 個字/.test(be.post('enter', [again.lobby, { name: '陳小美', password: 'ab12', create: true }]).error) && /容易被猜到/.test(be.post('enter', [again.lobby, { name: '陳小美', password: '123456', create: true }]).error));
+  check('名單上沒有的姓名不能設定', /名單上沒有這個姓名/.test(be.post('enter', [again.lobby, { name: '路人甲', password: 'abcd-97531', create: true }]).error));
+  check('沒有第一步的憑證、亂拼的憑證都不能設定', be.post('enter', ['', { name: '陳小美', password: 'abcd-97531', create: true }]).expired === true && be.post('enter', ['L:9999999999999:x', { name: '陳小美', password: 'abcd-97531', create: true }]).expired === true);
+  check('教務組重設以後，老師再設定一組新的', /再設定一組個人密碼/.test(reset(be, '李大華').msg) && be.post('enter', [be.login('').lobby, { name: '李大華', password: 'li-new-13579', create: true }]).me === '李大華', be.env.alerts);
+
+  // 試算表裡留著以前的共用密碼、但寫「不用」：個人密碼不會被拿去和它比
+  const left = ready({}, cfgWith({ '登入要共用密碼': '不用' }));
+  check('寫「不用」：就算「登入密碼」那一列有字，第一步也不用密碼', left.login('').open === true && left.login('wrong').ok === true && !left.env.cache.fails);
+  check('寫「不用」：個人密碼不會被說和共用密碼太接近', left.post('enter', [left.login('').lobby, { name: '王曉明', password: 'xxtest1234yy', create: true }]).me === '王曉明');
+  left.env.cache.fails = { v: '30', exp: Date.now() + 600000 };
+  check('共用密碼那邊的暫停不影響', left.login('').ok === true);
+
+  // 教務組隨時可以改回「要」
+  ['要', ' 要 ', '需要', '是', 'Ｙ', 'yes', 'TRUE', '1'].forEach(v => {
+    const b = ready({}, cfgWith({ '登入要共用密碼': v }));
+    const probe = b.login('');
+    check('「登入要共用密碼」寫 ' + JSON.stringify(v) + '：第一步要共用密碼', probe.ok === false && probe.needPw === true && !('names' in probe) && b.login().ok === true && !('open' in b.login()), probe);
+  });
+  ['不用', '', '否', 'no', '不要', '0', '關'].forEach(v => {
+    const b = ready({}, cfgWith({ '登入要共用密碼': v }));
+    check('「登入要共用密碼」寫 ' + JSON.stringify(v) + '：第一步不用密碼', b.login('').open === true);
+  });
+  const sw = ready({}, cfgWith({ '登入要共用密碼': '不用' }));
+  const tk = sw.post('enter', [sw.login('').lobby, { name: '王曉明', password: mine, create: true }]).token;
+  sw.env.type(sw.book(), '設定', [['登入要共用密碼', '要']], CONFIG.length);
+  const asked = sw.login('');
+  check('改成「要」立刻生效：沒有輸入只會被告知要共用密碼，拿不到姓名，也不算錯誤次數', asked.needPw === true && !asked.names && !asked.lobby && !sw.env.cache.fails, asked);
+  check('改成「要」以後：共用密碼錯了照樣累計', sw.login('wrong').ok === false && sw.env.cache.fails.v === '1', sw.env.cache);
+  check('改成「要」以後：已經設定的個人密碼照舊可以用', sw.post('enter', [sw.login().lobby, { name: '王曉明', password: mine }]).me === '王曉明' && statusOf(sw, tk).config.shared === true);
+
+  // 舊的「設定」分頁沒有這一列：setup 補在最下面，寫「不用」
+  const old = makeBackend().seed(CONFIG_OPEN);
+  const rowsBefore = old.sheet('設定').length;
+  const bare = old.login('');
+  check('設定分頁沒有「登入要共用密碼」這一列時（還沒執行 setup）：照預設，不用共用密碼', bare.ok === true && bare.open === true && bare.names.length === 6, bare);
+  old.ctx.setup(); old.ctx.setup();
+  const rows = old.sheet('設定');
+  check('舊的設定分頁：setup 補上「登入要共用密碼｜不用」一列，只補一次', rows.length === rowsBefore + 1 && rows[rows.length - 1][0] === '登入要共用密碼' && rows[rows.length - 1][1] === '不用' && /第一次使用時自己設定個人密碼/.test(rows[rows.length - 1][2]), rows.slice(-2));
+  check('補上以後沒有任何一格被試算表自動轉換', old.env.parseLog.length === 0, old.env.parseLog);
 });
 
 group('設定分頁的各種寫法', () => {

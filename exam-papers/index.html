@@ -277,6 +277,215 @@ dialog::backdrop{background:rgba(18,58,82,.5)}
   .tabs{display:flex}.tabs button{flex:1;padding:9px 8px}
   .pitch-line{font-size:1.6rem}
 }
+
+/* ===================== 115.12.27 一個畫面看完、字放大 =====================
+   管理者：「盡量都做在同一頁，不需要下拉；大螢幕、電腦、手機都自動調整；字體要夠大。」
+   1. 字的大小跟著視窗（html 的 font-size）：手機、小筆電 17px，視窗越大字越大，教室大螢幕到 28px。
+   2. 每一頁排得精簡：試卷一份一列、項目橫著排；繳交進度左右兩欄；說明兩欄。
+   3. 還是比視窗高一點時，程式（fit）把整塊等比例縮小，最多縮到 0.85；再放不下才讓頁面捲動（字不會再縮小）。 */
+html{font-size:clamp(17px,calc(.45vw + .85vh + 3.6px),28px)}
+body{font-size:1rem;line-height:1.55;min-height:0}
+.hint{font-size:.94rem}.err{font-size:1rem}.notice{font-size:1rem}.privacy{font-size:.9rem}.ver{font-size:.8rem}
+.field label{font-size:1rem}.steps{font-size:.9rem}.btn.small{font-size:.94rem}
+.lead{font-size:1rem;margin:0 0 8px;max-width:none}.upd{font-size:.88rem}.legend{font-size:.9rem}
+.ph .meta{font-size:.92rem}.ph .cnt{font-size:.95rem}.slot .t .opt{font-size:.85rem}.tag{font-size:.8rem}.slot .t .d{font-size:.88rem}
+.tick{font-size:.94rem}.note input{font-size:.96rem}.person .st{font-size:.9rem}.person .me{font-size:.8rem}.todo{font-size:.95rem}.todo .role{font-size:.8rem}
+th,td{font-size:.95rem}thead th{font-size:.9rem}td .rv{font-size:.85rem}footer{font-size:.82rem}#toast{font-size:1rem}.fname{font-size:.95rem}
+.names button{font-size:1.12rem;padding:.62rem .4rem;min-height:2.9rem}.names button small{font-size:.82rem}
+/* --- 登入頁：整頁剛好一個畫面 --- */
+#login{min-height:100vh;min-height:calc(100dvh / var(--z,1));padding:clamp(10px,2.6vh,36px) 24px clamp(34px,9vh,128px);background-size:1200px clamp(64px,13vh,132px),auto}
+.scene{width:min(68rem,100%);grid-template-columns:minmax(0,1fr) minmax(0,33rem);gap:clamp(24px,4.5vw,64px)}
+.gate{padding:clamp(14px,2.4vh,28px) clamp(18px,2.2vw,34px) clamp(10px,1.8vh,22px)}
+.crest{width:clamp(80px,15.2vh,136px);height:clamp(80px,15.2vh,136px)}
+.err:empty{display:none}
+.btn.wide{margin-top:clamp(6px,1.4vh,16px);padding:clamp(9px,1.6vh,14px)}
+.btn.back{margin-top:4px;padding:6px 16px}
+.pw input{padding:clamp(9px,1.5vh,13px) 14px}
+.gate .field + .field{margin-top:10px}
+@media (max-height:720px){.privacy{font-size:.86rem;line-height:1.45}.gate h1{font-size:1.75rem}}
+@media (min-width:901px){
+  /* 設定個人密碼：兩格左右並排 */
+  #mineForm:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:12px}
+  #mineForm>*{grid-column:1 / -1}
+  #mineForm>.field{grid-column:auto}
+  #mineForm>.field + .field{margin-top:0}
+  #mineForm>.field:has(+ #mine2Box[hidden]){grid-column:1 / -1}
+  /* 我的繳交：標題和進度條排同一行 */
+  #p-mine:not([hidden]){display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:18px;align-items:center}
+  #p-mine>*{grid-column:1 / -1}
+  #p-mine>h2{grid-column:1;grid-row:1;margin:0}
+  #p-mine>.overall{grid-column:2;grid-row:1;margin:0 0 6px}
+  #p-mine>.lead{margin-bottom:6px}
+  /* 印製備註放在試卷名稱下面，右邊整塊留給繳交項目 */
+  #authorGrid .paper{grid-template-columns:15.5rem minmax(0,1fr)}
+  #authorGrid .ph{grid-row:1;align-content:end;padding-bottom:4px}
+  #authorGrid .ph .cnt{display:none}                 /* 交了幾項看右邊的格子就知道 */
+  #authorGrid .slots{grid-row:1 / span 2;grid-column:2;align-self:stretch}
+  #authorGrid .pf{grid-column:1;grid-row:2;align-self:start;padding:0 8px 8px 12px;border-right:1px dashed var(--line);height:100%}
+  #authorGrid .pf .drop{display:none}
+  #authorGrid .note{gap:5px}
+  #authorGrid .note .btn{padding:5px 9px}
+}
+.gate .sub{margin-bottom:clamp(6px,1.4vh,16px)}
+.steps{margin-bottom:clamp(8px,1.6vh,18px)}
+.names{grid-template-columns:repeat(auto-fill,minmax(5.6rem,1fr));margin-top:10px}
+.gate .names{margin:10px 0 2px}
+.privacy{margin-top:clamp(8px,1.4vh,16px);padding-top:clamp(8px,1.2vh,14px)}
+.ver{margin-top:clamp(6px,1vh,14px)}
+.pitch-line{margin-bottom:clamp(14px,3vh,30px)}
+.pitch-steps{gap:clamp(10px,2vh,18px)}.pitch-steps b{font-size:1.15rem}.pitch-steps span{font-size:1.02rem}
+#whoRetry{margin-top:6px}
+/* --- 登入後：抬頭、期限、分頁排緊一點 --- */
+#app{min-height:100vh;min-height:calc(100dvh / var(--z,1));display:flex;flex-direction:column}
+#app main{flex:1;width:100%;max-width:82rem;padding:10px 20px 6px}
+.top{padding-bottom:16px}.top .in{max-width:82rem;padding:10px 20px 4px;gap:8px 12px}
+.emblem{width:3.1rem;height:3.1rem}.brand small{font-size:.92rem}.brand h1{font-size:1.5rem;line-height:1.3}
+.strip .in{max-width:82rem;padding:6px 20px 0;font-size:1rem;gap:8px}.strip .in>span{padding:5px 14px;border-radius:12px}.pill{font-size:.9rem}
+.tabs{margin-bottom:10px;padding:4px}.tabs button{padding:7px 20px;font-size:1.02rem}
+footer{max-width:82rem;width:100%;padding:0 20px 8px}
+h2{font-size:1.4rem}
+.overall{padding:7px 18px;margin-bottom:10px;border-radius:14px}.overall b{font-size:1.15rem}
+.sect{margin-top:12px}
+.empty{padding:14px}
+/* --- 我的繳交：一份試卷一列，項目橫著排 --- */
+.grid{grid-template-columns:minmax(0,1fr);gap:10px}
+.paper{display:grid;grid-template-columns:12.5rem minmax(0,1fr);border-radius:16px}
+.ph{grid-row:1 / span 2;flex-wrap:wrap;align-content:center;padding:10px 12px 10px 14px;border-bottom:0;border-right:1px dashed var(--line);gap:6px 10px}
+.gbadge{width:2.7rem;height:2.7rem;font-size:1.3rem}
+.ph h3{font-size:1.22rem}
+.ph .cnt{margin-left:0;flex-basis:100%}
+.stamp{position:static;transform:rotate(-3deg);align-self:center;margin-left:auto;flex:none;font-size:.9rem;padding:0 7px}
+.fold{display:none}
+.stamp.fresh{animation:pop2 .35s ease-out}
+@keyframes pop2{from{transform:rotate(-3deg) scale(1.6)}to{transform:rotate(-3deg) scale(1)}}
+.paper.done .cnt{display:none}
+.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.6rem,1fr));gap:6px;padding:8px 10px 6px}
+.slot{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto;align-items:start;gap:4px 7px;padding:7px 8px;border:1px solid var(--line-soft);border-radius:12px;background:#fff}
+.slot + .slot{border-top:1px solid var(--line-soft)}
+.slot.filled{border-color:var(--leaf-line);background:#f7fcf8}
+.slot .dot{width:1.45rem;height:1.45rem;font-size:.82rem;margin-top:1px}
+.slot .t b{font-size:1rem;line-height:1.3}
+.slot>.btn,.slot>.tick{grid-column:1 / -1;justify-content:center;width:100%;text-align:center}
+.pf{grid-column:2;display:flex;align-items:center;gap:10px;padding:0 10px 8px;border-top:0;background:none}
+.pf .drop{margin:0;flex:none;font-size:.9rem}
+.pf .note{flex:1;min-width:0}
+.note input{padding:6px 10px}
+.slot.hard:not(.filled) .t .d{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* 我審題的試卷：只有審題表一項，一份一小格 */
+#reviewGrid{grid-template-columns:repeat(auto-fill,minmax(24rem,1fr))}
+#reviewGrid .paper{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+#reviewGrid .ph{grid-row:auto;border-right:0;flex-wrap:nowrap}
+#reviewGrid .ph .cnt{display:none}
+#reviewGrid .slots{display:block;padding:6px 10px}
+#reviewGrid .slot{grid-template-columns:auto auto;grid-template-rows:auto;align-items:center;border:0;background:none;padding:0}
+#reviewGrid .slot .t,#reviewGrid .slot .dot{display:none}
+#reviewGrid .slot>.tick{grid-column:auto;width:auto}
+/* --- 繳交進度：左邊每位老師，右邊各年級一覽 --- */
+.people{grid-template-columns:repeat(auto-fill,minmax(11.5rem,1fr));gap:8px}
+.person:has(.more[open]){grid-column:1 / -1}
+.person header{flex-wrap:wrap;gap:2px 8px}
+td .rv{line-height:1.3}.pips{margin-top:3px}
+.person{padding:7px 12px;border-radius:12px}
+.todo{margin:4px 0 0}.todo li{padding:3px 0}
+.more>summary{cursor:pointer;color:var(--ink-2);font-size:.92rem;font-weight:500;padding:1px 0;width:max-content;max-width:100%;border-radius:6px}
+.more>summary:hover{color:var(--ink);text-decoration:underline}
+th,td{padding:4px 10px}
+@media (min-width:1000px){
+  #p-all:not([hidden]){display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:22px;align-items:start}
+  #p-all>.h2row,#p-all>.lead,#p-all>.people{grid-column:1}
+  #p-all>.sect{grid-column:2;grid-row:1 / span 3;margin-top:0}
+  #p-all table{min-width:0}
+  .rules{columns:2;column-gap:3rem}
+  .rules li{break-inside:avoid;margin:0 0 8px}
+}
+.rules{padding:10px 24px 6px 44px}.rules li{margin:6px 0}
+/* --- 窄的畫面（手機、直放的平板） --- */
+@media (max-width:900px){
+  .scene{grid-template-columns:minmax(0,33rem);justify-content:center}
+  .pitch{display:none}                               /* 登入框裡已經寫了怎麼登入；手機上不再多一段，整頁才放得下 */
+  .paper{grid-template-columns:minmax(0,1fr)}
+  .ph{grid-row:auto;flex-wrap:nowrap;border-right:0;border-bottom:1px dashed var(--line);padding:8px 12px}
+  .ph .cnt{margin-left:auto;flex-basis:auto}
+  .pf{grid-column:1}
+  #reviewGrid{grid-template-columns:minmax(0,1fr)}
+  #reviewGrid .ph{border-bottom:0}
+}
+@media (max-width:520px){
+  #login{padding:10px 12px 40px}
+  .gate{padding:14px 16px 10px}
+  .crest{width:clamp(84px,13vh,108px);height:clamp(84px,13vh,108px)}
+  .gate h1{font-size:1.6rem}
+  .names{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .gate:has(#whoStep:not([hidden])) .privacy{display:none}      /* 選姓名那一步：保密說明留到下一步再顯示 */
+  .top .in{padding:8px 14px 2px}.brand{min-width:0}.brand h1{font-size:1.2rem}.brand small{font-size:.85rem}.emblem{width:2.6rem;height:2.6rem}
+  .strip .in{padding:4px 14px 0;gap:5px;font-size:.92rem}.strip .in>span{padding:3px 9px}
+  #app main{padding:8px 12px 4px}footer{padding:0 12px 6px}
+  .tabs button{padding:7px 6px}
+  #p-mine .lead,.pf .drop{display:none}              /* 手機：說明都在「繳交說明」那一頁 */
+  .slots{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:6px}
+  .slot{grid-template-columns:minmax(0,1fr);padding:6px 5px;gap:3px}
+  .slot .dot{display:none}
+  .slot .t b{font-size:.92rem}.slot .t .opt{display:block;margin-left:0}.tag{margin-left:2px}
+  .slot>.btn,.slot>.tick{padding:7px 2px;font-size:.9rem;gap:4px}
+  .slot.filled .t b::before{content:"✓ ";color:var(--leaf)}
+  .pf{padding:0 6px 6px}
+  .people{gap:6px}
+  .person{padding:6px 8px}.person .st{margin-left:0}
+  #p-all>.lead{display:none}
+}
+/* 視窗不高的電腦（筆電）：說明收起來（「繳交說明」那一頁都有），審題的試卷排在標題右邊 */
+@media (min-width:901px) and (max-height:780px){
+  #p-mine .lead{display:none}
+  #p-mine .sect{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:16px;align-items:center;margin-top:10px}
+  #p-mine .sect>h2{margin:0}
+  .slot{padding:5px 8px}.slots{padding:6px 10px 6px}
+  .strip .in{padding-top:4px}.tabs{margin-bottom:8px}
+  .top .in{padding-top:6px}.top{padding-bottom:14px}
+  .grid{gap:8px}.person{padding:5px 10px}th,td{padding:3px 10px}
+  #app main{padding-bottom:2px}footer{padding-bottom:4px}
+}
+/* 橫放的平板、比較窄的電腦視窗：左邊窄一點，六個項目才排得成一列 */
+@media (min-width:901px) and (max-width:1180px){
+  #authorGrid .paper{grid-template-columns:12.6rem minmax(0,1fr)}
+  #authorGrid .ph h3{font-size:1.08rem}#authorGrid .ph{gap:6px 8px;padding-left:10px}
+  .slots{grid-template-columns:repeat(auto-fit,minmax(6.2rem,1fr));gap:5px}
+  .slot .dot{display:none}
+  .slot.filled .t b::before{content:"✓ ";color:var(--leaf)}
+  .slot .t b{font-size:.95rem}
+}
+/* 平板：試卷一份一張卡，項目排成一列 */
+@media (min-width:521px) and (max-width:900px){
+  .slots{grid-template-columns:repeat(auto-fit,minmax(6.6rem,1fr))}
+  #p-mine .lead,.pf .drop,#authorGrid .ph .cnt{display:none}
+  .grid{gap:8px}.sect{margin-top:8px}.overall{margin-bottom:8px}
+  .slot .dot{display:none}
+  .slot.filled .t b::before{content:"✓ ";color:var(--leaf)}
+  .people{grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr))}
+}
+@media (max-width:520px){
+  .btn.small,.tick,.chip,.tabs button{min-height:2.6rem}
+  .btn.back{min-height:2.9rem}.gate .hint{font-size:.9rem;margin-top:6px}.privacy{font-size:.84rem;line-height:1.45}
+  #authorGrid .fold{display:inline-flex;align-items:center;margin-left:auto;flex:none}
+  #authorGrid .ph .cnt{display:none}
+  .brand small,#sExamBox{display:none}               /* 手機：學校與評量日在登入頁、繳交說明都有，這裡先收起來 */
+  .brand h1{font-size:1.12rem}
+  .brand h1 span + span{display:none}                /* 手機抬頭只留評量名稱 */
+  .slot:not(.filled):not(.busy) .t .d{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .strip .in{flex-wrap:nowrap}.strip .in>span{flex:1 1 auto;white-space:nowrap;justify-content:center}
+  #p-mine>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .overall{margin-bottom:8px}.sect{margin-top:8px}.grid{gap:8px}
+  #p-mine .sect h2{font-size:1.2rem;margin:0 0 2px}
+  footer{font-size:.76rem;padding-bottom:4px}
+  .paper.shut .slots,.paper.shut .pf{display:none}
+  .paper.shut .ph{border-bottom:0}
+  .gbadge{width:2.4rem;height:2.4rem;font-size:1.15rem}
+  .people{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .person header b{font-size:.98rem}.person .st{font-size:.8rem;padding:1px 7px}.more>summary{font-size:.85rem}
+  td .rv{display:none}
+  #p-all .sect .lead{display:none}
+}
+@media (max-width:520px) and (max-height:720px){.privacy,.ver{display:none}}      /* 畫面很矮的手機：保密說明在「繳交說明」那一頁 */
+@media print{#login,#app{zoom:1!important}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{.top .who,.tabs,#toast,.pf,.btn,.tick{display:none!important}body{background:#fff}.top{background:none}.top::after{display:none}}
 </style>
@@ -323,12 +532,13 @@ dialog::backdrop{background:rgba(18,58,82,.5)}
       <button class="btn primary wide" id="loginBtn" type="submit">下一步</button>
     </form>
 
-    <!-- 第二步：選姓名（共用密碼正確以後，後端才會給姓名） -->
+    <!-- 選姓名。不用共用密碼（預設）：網頁一打開就在這一步；要共用密碼：共用密碼正確以後，後端才會給姓名 -->
     <section id="whoStep" aria-labelledby="whoTitle" hidden>
       <h2 id="whoTitle" tabindex="-1">請問您是哪一位老師？</h2>
       <p class="hint" id="whoLead"></p>
       <div class="names" id="names"></div>
       <p class="err" id="whoErr" role="alert"></p>
+      <button class="btn" id="whoRetry" type="button" hidden>再試一次</button>
       <button class="btn back" id="whoCancel" type="button">取消，回到第一步</button>
     </section>
 
@@ -363,7 +573,7 @@ dialog::backdrop{background:rgba(18,58,82,.5)}
   <div class="pitch">
     <p class="pitch-line">試卷拖進來，<br>就交好了。</p>
     <ol class="pitch-steps" aria-label="交卷三步驟">
-      <li><b>登入</b><span>點選自己的姓名，輸入個人密碼。</span></li>
+      <li><b>點選自己的姓名</b><span>第一次使用不用密碼：自己設定一組，以後都用這一組登入。</span></li>
       <li><b>上傳試卷與解答</b><span>Word 或 PDF 檔都可以，把檔案拖到卡片上就好。</span></li>
       <li><b>紙本打勾</b><span>命題自我檢核表、審題表放到教務組桌上後，在網頁打勾。</span></li>
     </ol>
@@ -397,11 +607,11 @@ dialog::backdrop{background:rgba(18,58,82,.5)}
     <section id="p-mine" role="tabpanel" aria-labelledby="tab-mine" tabindex="0">
       <div class="overall"><b id="myCount"></b><div class="bar" aria-hidden="true"><i id="myBar"></i></div></div>
       <h2>我命題的試卷</h2>
-      <p class="lead">試卷、解答交 Word 或 PDF 檔都可以：把檔案拖到卡片上，系統會依檔名自動歸類；也可以按右邊的按鈕選檔。命題自我檢核表、審題表是紙本：放到教務組桌上後，在這裡打勾就完成了，不用上傳。</p>
+      <p class="lead">試卷、解答交 Word 或 PDF 檔都可以：把檔案拖到那一列，或按「選擇檔案」。命題自我檢核表、審題表是紙本，放到教務組桌上後在這裡打勾。</p>
       <div class="grid" id="authorGrid"></div>
       <div class="sect">
         <h2>我審題的試卷</h2>
-        <p class="lead">審題表是紙本：放到教務組桌上後，由命題或審題老師其中一位打勾即可。</p>
+        <p class="lead">審題表是紙本：放到教務組桌上後，命題或審題老師其中一位打勾就可以。</p>
         <div class="grid" id="reviewGrid"></div>
       </div>
     </section>
@@ -425,7 +635,7 @@ dialog::backdrop{background:rgba(18,58,82,.5)}
       <h2>繳交說明</h2>
       <p class="lead">整理自本校「學生定期評量紙筆測驗命審題機制與迴避原則實施計畫」。</p>
       <ol class="rules">
-        <li><b>登入：</b>先輸入全校共用的密碼，再點選姓名、輸入個人密碼。個人密碼在第一次使用時自己設定（至少 6 個字），之後其他人就不能用您的名字登入；忘記的話可以請教務組重設。用完可以按右上角的「登出」<span id="rIdleBox">；超過 <span id="rIdle"></span> 分鐘沒有操作，系統也會自動登出</span>。在多人共用的電腦上，用完先按「登出」再關掉分頁，瀏覽器詢問要不要儲存密碼時選「不儲存」，會比較安心。</li>
+        <li><b>登入：</b><span id="rLoginOpen">點選自己的姓名。第一次使用不用密碼：點了姓名以後，自己設定一組個人密碼（至少 6 個字），以後都用這一組登入，其他人就不能用您的名字登入；忘記的話可以請教務組重設。</span><span id="rLoginShared" hidden>先輸入全校共用的密碼，再點選姓名、輸入個人密碼。個人密碼在第一次使用時自己設定（至少 6 個字），之後其他人就不能用您的名字登入；忘記的話可以請教務組重設。</span>用完可以按右上角的「登出」<span id="rIdleBox">；超過 <span id="rIdle"></span> 分鐘沒有操作，系統也會自動登出</span>。在多人共用的電腦上，用完先按「登出」再關掉分頁，瀏覽器詢問要不要儲存密碼時選「不儲存」，會比較安心。</li>
         <li><b>每份試卷有四個項目：</b>試卷、解答上傳電子檔；命題自我檢核紀錄表、審題表是紙本，放到教務組桌上後在這裡打勾。英語文的聽力音檔也可以在這裡上傳。</li>
         <li><b>誰來繳交：</b>電子檔、命題自我檢核表與印製備註由命題老師處理；審題表由命題或審題老師其中一位打勾即可。</li>
         <li id="ruleDeadline"><b>繳交期限：</b><span id="rDeadline"></span><span id="rDeadlineWhy"></span></li>
@@ -433,7 +643,7 @@ dialog::backdrop{background:rgba(18,58,82,.5)}
         <li><b>版面：</b>以 A3 雙面一張為原則，標示頁碼，圖表在黑白印刷下仍然清楚。需要彩色、特殊紙張或指定份數時，可以寫在卡片下方的「印製備註」。</li>
         <li><b>檔案格式：</b>試卷、解答交 Word（.doc、.docx）或 PDF 檔都可以，交其中一種就好。單一檔案上限 <span id="rMax"></span> MB。</li>
         <li><b>要換檔案：</b>再上傳一次就好，系統會記成新的一版，教務組以最新版為準。紙本若要抽回，取消打勾即可。</li>
-        <li><b>保密：</b>檔案由這個頁面直接送進教務組的雲端資料夾，不需要再用 LINE 或 Email 傳送。其他老師只看得到各個項目交了沒有，看不到檔名與內容。這個網址與共用密碼只提供本校同仁使用。</li>
+        <li><b>保密：</b>檔案由這個頁面直接送進教務組的雲端資料夾，不需要再用 LINE 或 Email 傳送。其他老師只看得到各個項目交了沒有，看不到檔名與內容。這個網址<span id="rSharedWord" hidden>與共用密碼</span>只提供本校同仁使用。</li>
       </ol>
     </section>
   </main>
@@ -453,13 +663,13 @@ dialog::backdrop{background:rgba(18,58,82,.5)}
 <script>
 window.__examBoot = function(){
 'use strict';
-var APP_VERSION = '2026.12.27a';
+var APP_VERSION = '2026.12.27b';
 var CFG = window.EXAM_CONFIG || {};
 var $ = function(id){ return document.getElementById(id); };
 var GRADE = ['', '一','二','三','四','五','六'];
 var SUBJECT_ORDER = ['國語文','數學','自然科學','社會','英語文'];
 // me＝這次登入的老師，由後端依登入憑證告訴網頁；gen 每次登入、登出加一，用來丟掉上一位老師還沒回來的回覆
-var state = { token:null, cfg:null, status:{files:{},notes:{}}, me:null, busy:{}, fresh:{}, drafts:{}, lobby:null, names:[], pick:null, create:false, gen:0 };
+var state = { token:null, cfg:null, status:{files:{},notes:{}}, me:null, busy:{}, fresh:{}, drafts:{}, lobby:null, names:[], pick:null, create:false, gen:0, peek:{} };
 
 /* ---------- 與後端溝通（教務組的 Google Apps Script） ---------- */
 var API = (function(){
@@ -530,6 +740,11 @@ if (!API){
   $('loginNotice').textContent = raw ? '網站設定裡的後端網址格式不對，請通知教務組。' : '系統準備中，教務組設定完成後就可以登入。';
   $('loginNotice').hidden = false; $('pw').disabled = true; $('pwToggle').disabled = true; $('loginBtn').disabled = true;
 }
+/* 登入方式由後端「設定」分頁的「登入要共用密碼」決定（預設不用）。
+   不用：網頁一打開就向後端要姓名，老師點自己的姓名，第一次使用時自己設定個人密碼。
+   config.js 寫 sharedPassword: true，只是讓網頁不必先問後端、直接顯示共用密碼那一格；兩邊寫得不一樣時以後端為準。 */
+var OPEN_HINT = CFG.sharedPassword !== true;
+var OPEN_LEAD = '第一次使用不用密碼：點自己的姓名，設定一組自己的密碼，以後都用這一組登入。';
 var SHOWS = [['pwToggle', ['pw']], ['mineToggle', ['mine1', 'mine2']]];
 SHOWS.forEach(function(x){
   $(x[0]).addEventListener('click', function(){
@@ -549,10 +764,12 @@ function mask(){
 var STEPS = [['pw', 'loginForm'], ['who', 'whoStep'], ['mine', 'mineForm']];
 function step(k){
   var at = 0; STEPS.forEach(function(x, i){ if (x[0] === k) at = i; });
+  var skip = state.open ? 1 : 0;                      // 不用共用密碼：只有「選姓名 → 個人密碼」兩步
+  $('st-pw').hidden = !!skip;
   STEPS.forEach(function(x, i){
     $(x[1]).hidden = i !== at;
     var li = $('st-' + x[0]); li.className = i < at ? 'done' : '';
-    li.firstChild.textContent = i < at ? '✓' : String(i + 1);
+    li.firstChild.textContent = i < at ? '✓' : String(i + 1 - skip);
     li.lastChild.textContent = i < at ? '（已完成）' : '';
     if (i === at) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
   });
@@ -567,13 +784,29 @@ $('loginForm').addEventListener('submit', function(ev){
     loginBusy(false);
     if (res && res.ok && !res.lobby){ $('loginErr').textContent = '後端程式的版本比較舊，請通知教務組更新後再登入。'; return; }
     if (!res || !res.ok){ $('loginErr').textContent = (res && res.error) || '密碼不正確，請再試一次。'; $('pw').select(); return; }
-    state.lobby = res.lobby; state.names = res.names || []; $('pw').value = '';
+    state.open = !!res.open; state.lobby = res.lobby; state.names = res.names || []; $('pw').value = '';
     showWho('');
   }).catch(function(e){ loginBusy(false); $('loginErr').textContent = e.message + '。'; });
 });
 
-/* 第二步：姓名由後端提供（共用密碼正確才拿得到） */
-function showWho(msg){
+/* 不用共用密碼：向後端要姓名。後端若寫了要共用密碼（needPw），就改回先輸入共用密碼 */
+function openStart(msg, quiet){
+  var gen = state.gen;
+  state.open = true; $('names').textContent = ''; $('whoLead').textContent = '載入中…'; $('whoErr').textContent = msg || '';
+  $('whoRetry').hidden = true; $('whoCancel').hidden = true;
+  step('who');
+  call('login', '').then(function(res){
+    if (gen !== state.gen || state.token) return;       // 這段時間已經登入，或又登出了一次
+    if (res && res.ok && res.lobby){ state.lobby = res.lobby; state.names = res.names || []; showWho(msg || '', quiet); return; }
+    if (res && res.needPw){ state.open = false; state.needPw = true; step('pw'); loginBusy(false); $('loginErr').textContent = msg || ''; if (!quiet) $('pw').focus(); return; }
+    whoFail((res && res.error) || '目前連不上系統，請稍後再試。');
+  }).catch(function(e){ if (gen === state.gen && !state.token) whoFail(e.message + '。'); });
+}
+function whoFail(text){ $('whoLead').textContent = ''; $('whoErr').textContent = text; $('whoRetry').hidden = false; }
+$('whoRetry').addEventListener('click', function(){ openStart('', false); });
+
+/* 選姓名：姓名由後端提供 */
+function showWho(msg, quiet){
   var box = $('names'); box.textContent = '';
   state.names.forEach(function(n){
     var b = el('button', '', n.name); b.type = 'button';
@@ -582,10 +815,11 @@ function showWho(msg){
     b.addEventListener('click', function(){ showMine(n.name, !n.set, ''); });
     box.appendChild(b);
   });
-  $('whoLead').textContent = state.names.length ? '點選自己的姓名，下一步輸入個人密碼。' : '教務組還沒有放上這次的命審題名單，放好以後就可以登入。';
+  $('whoLead').textContent = !state.names.length ? '教務組還沒有放上這次的命審題名單，放好以後就可以登入。' : state.open ? OPEN_LEAD : '點選自己的姓名，下一步輸入個人密碼。';
   $('whoErr').textContent = msg || '';
+  $('whoRetry').hidden = true; $('whoCancel').hidden = !!state.open;
   $('mine1').value = ''; $('mine2').value = '';
-  step('who'); $('whoTitle').focus();
+  step('who'); if (!quiet) $('whoTitle').focus();
 }
 $('whoCancel').addEventListener('click', function(){ logout(''); });
 
@@ -594,7 +828,7 @@ function showMine(name, create, msg){
   state.pick = name; state.create = create;
   $('mineUser').value = name;
   $('mineTitle').textContent = name + ' 老師';
-  $('mineLead').textContent = create ? '這個姓名還沒有個人密碼，設定一組就可以進入。' : '輸入您的個人密碼。';
+  $('mineLead').textContent = create ? (state.open ? '第一次使用：設定一組自己的密碼就可以進入，以後都用這一組登入。' : '這個姓名還沒有個人密碼，設定一組就可以進入。') : '輸入您的個人密碼。';
   $('mine1Label').textContent = create ? '設定個人密碼' : '個人密碼';
   $('mine1').setAttribute('autocomplete', create ? 'new-password' : 'current-password');
   $('mine2Box').hidden = !create; $('mine2').disabled = !create; $('mine2').required = create;
@@ -633,7 +867,7 @@ $('mineForm').addEventListener('submit', function(ev){
 
 function logout(msg){
   state.gen++; forget();
-  state.me = null; state.cfg = null; state.status = {files:{},notes:{}}; state.busy = {}; state.fresh = {}; state.drafts = {}; state.noteBusy = false;
+  state.me = null; state.cfg = null; state.status = {files:{},notes:{}}; state.busy = {}; state.fresh = {}; state.drafts = {}; state.noteBusy = false; state.peek = {}; state.openCard = null;
   state.lobby = null; state.names = []; state.pick = null; state.mineBusy = false;
   pendingPick = null;                      // 選檔視窗還開著就登出了：之後才選的檔案不會用下一位老師的身分送出
   refreshing = false; $('refreshBtn').disabled = false;
@@ -643,7 +877,8 @@ function logout(msg){
   $('pw').value = ''; $('mine1').value = ''; $('mine2').value = ''; $('mineUser').value = '';
   $('whoErr').textContent = ''; $('mineErr').textContent = '';
   step('pw'); loginBusy(false);
-  $('loginErr').textContent = msg || ''; $('pw').focus();
+  $('loginErr').textContent = msg || '';
+  if (API && OPEN_HINT && !state.needPw) openStart(msg || '', false); else $('pw').focus();
 }
 /* 登出以後，畫面上不留上一位老師的任何資料（同一台電腦可能換別的老師使用） */
 function wipe(){
@@ -710,6 +945,7 @@ function enter(res, focus){
 /* 抬頭、期限、說明裡會跟著「設定」分頁變動的文字 */
 function head(){
   var c = state.cfg;
+  $('rLoginOpen').hidden = !!c.shared; $('rLoginShared').hidden = !c.shared; $('rSharedWord').hidden = !c.shared;
   document.title = (c.exam ? c.exam.replace(/（.*?）/g, '') + ' ' : '') + '試卷繳交';
   $('hSchool').textContent = [c.school || CFG.schoolName || '', c.term || ''].filter(Boolean).join('　');
   $('hExam').textContent = c.exam || '定期評量';
@@ -772,7 +1008,13 @@ function renderMine(){
   var mine = state.cfg.papers.filter(function(p){ return p.author === state.me; });
   var rev = state.cfg.papers.filter(function(p){ return p.reviewer === state.me && p.author !== state.me; });
   var need = 0, done = 0;
-  mine.forEach(function(p){ var g = progress(p); need += g.need; done += g.done; ag.appendChild(card(p, 'author')); });
+  // 手機上一次展開一份試卷，其他幾份收成一行（整頁才放得下）：沒有指定時，展開第一份還沒交齊的
+  var openId = state.openCard;
+  if (openId !== 'none' && !mine.some(function(p){ return p.id === openId; })){
+    var firstOpen = mine.filter(function(p){ var g = progress(p); return g.done < g.need; })[0] || mine[0];
+    openId = firstOpen ? firstOpen.id : '';
+  }
+  mine.forEach(function(p){ var g = progress(p); need += g.need; done += g.done; ag.appendChild(card(p, 'author', p.id !== openId)); });
   rev.forEach(function(p){ rg.appendChild(card(p, 'reviewer')); });
   if (!mine.length) ag.appendChild(el('div', 'empty', '這次沒有安排您命題的試卷。'));
   if (!rev.length) rg.appendChild(el('div', 'empty', '這次沒有安排您審題的試卷。'));
@@ -780,25 +1022,32 @@ function renderMine(){
   $('myBar').style.width = need ? Math.round(done / need * 100) + '%' : '0%';
   $('myBar').parentNode.parentNode.classList.toggle('full', !!need && done === need);      // 自己命題的項目都交齊了：進度列變成綠色
 }
-function card(p, role){
+function card(p, role, shut){
   var g = progress(p), f = filesOf(p);
   var list = role === 'author' ? slotsFor(p) : slotsFor(p).filter(function(s){ return s.id === 'review'; });
   var full = role === 'author' ? g.done === g.need : list.every(function(s){ return !!f[s.id]; });
-  var c = el('article', 'paper' + (full ? ' done' : ''));
+  var c = el('article', 'paper' + (full ? ' done' : '') + (shut ? ' shut' : ''));
   var h = el('div', 'ph');
   h.appendChild(el('div', 'gbadge', GRADE[p.grade]));
   var hx = el('div'); hx.appendChild(el('h3', '', gname(p) + '　' + p.subject));
   hx.appendChild(el('div', 'meta', role === 'author' ? (p.reviewer ? '審題：' + p.reviewer + ' 老師' : '') : '命題：' + p.author + ' 老師'));
   h.appendChild(hx);
   h.appendChild(el('div', 'cnt', role === 'author' ? '已交 ' + g.done + ' / ' + g.need : ''));
+  if (full) h.appendChild(el('div', 'stamp' + (state.fresh[p.id] ? ' fresh' : ''), role === 'author' ? '已交齊' : '已完成'));
+  if (role === 'author'){
+    // 只有手機看得到這顆按鈕（電腦、平板每一份都是展開的）
+    var fd = el('button', 'btn small fold', shut ? '展開' : '收起'); fd.type = 'button';
+    fd.setAttribute('aria-expanded', String(!shut)); fd.setAttribute('aria-label', pname(p) + '：' + (shut ? '展開' : '收起') + '繳交項目'); fd.setAttribute('data-key', p.id + '|fold');
+    fd.addEventListener('click', function(){ state.openCard = shut ? p.id : 'none'; render(p.id + '|fold'); });
+    h.appendChild(fd);
+  }
   c.appendChild(h);
-  if (full) c.appendChild(el('div', 'stamp' + (state.fresh[p.id] ? ' fresh' : ''), role === 'author' ? '已交齊' : '已完成'));
   var ul = el('ul', 'slots');
   list.forEach(function(s){ ul.appendChild(s.hard ? hardRow(p, s, f[s.id]) : fileRow(p, s, f[s.id])); });
   c.appendChild(ul);
   if (role === 'author'){
     var pf = el('div', 'pf');
-    pf.appendChild(el('p', 'drop', '可以把多個電子檔一次拖到這張卡片。'));
+    pf.appendChild(el('p', 'drop', '可以一次拖好幾個檔案到這一列'));
     var nf = el('form', 'note');
     var inp = el('input'); inp.type = 'text'; inp.maxLength = 300; inp.placeholder = '印製備註（選填）：例如需要彩色、份數';
     inp.value = Object.prototype.hasOwnProperty.call(state.drafts, p.id) ? state.drafts[p.id] : (state.status.notes[p.id] || '');
@@ -859,7 +1108,7 @@ function hardRow(p, s, hit){
   else if (hit){
     t.appendChild(el('span', 'd', '已放教務組桌上'));
     if (hit.at) t.appendChild(el('span', 'd', fmtTime(hit.at) + (hit.by && hit.by !== state.me ? '　' + hit.by + ' 老師勾選' : '')));
-  } else t.appendChild(el('span', 'd', '放到教務組桌上後，在右邊打勾（不用上傳）'));
+  } else t.appendChild(el('span', 'd', '放到教務組桌上後打勾（不用上傳）'));
   li.appendChild(t);
   var lab = el('label', 'tick' + (hit ? ' on' : '') + (busy ? ' wait' : ''));
   var cb = el('input'); cb.type = 'checkbox'; cb.checked = !!hit; cb.disabled = !!busy;
@@ -899,6 +1148,11 @@ function renderAll(){
     h.appendChild(el('span', 'st', todo.length ? '尚待繳交' : '已交齊'));
     d.appendChild(h);
     if (todo.length){
+      // 還有哪些項目：平常收起來（整頁才放得下），點一下展開
+      var more = el('details', 'more'), key = 'n:' + n;
+      more.open = !!state.peek[key];
+      more.addEventListener('toggle', function(){ state.peek[key] = more.open; });
+      more.appendChild(el('summary', '', '還有哪些項目'));
       var ul = el('ul', 'todo');
       todo.forEach(function(x){
         var li = el('li'); li.appendChild(el('span', 'role', x.role));
@@ -906,7 +1160,7 @@ function renderAll(){
         x.items.forEach(function(t, k){ w.appendChild(el('span', '', t + (k < x.items.length - 1 ? '、' : ''))); });
         li.appendChild(w); ul.appendChild(li);
       });
-      d.appendChild(ul);
+      more.appendChild(ul); d.appendChild(more);
     }
     box.appendChild(d);
   });
@@ -1071,18 +1325,54 @@ function refresh(quiet){
 }
 document.addEventListener('visibilitychange', function(){ if (!document.hidden && !idleCheck() && Date.now() - lastRefresh > 30000) refresh(true); });
 
+/* ---------- 一個畫面看完 ----------
+   版面已經排得精簡；內容還是比視窗高一點的時候，把整塊（登入頁或主畫面）等比例縮小，最多縮到 FIT_MIN。
+   再放不下就不再縮（字要夠大），讓頁面照平常捲動。config.js 寫 fit: false 可以關掉。 */
+var FIT_MIN = 0.85;
+function fit(){
+  var app = $('app'), login = $('login'), box = app.hidden ? login : app, other = app.hidden ? app : login;
+  var root = document.documentElement, z = 1, i, need, vh;
+  other.style.zoom = ''; other.style.removeProperty('--z');
+  box.style.zoom = ''; box.style.removeProperty('--z');
+  if (CFG.fit === false) return;
+  for (i = 0; i < 4; i++){
+    vh = window.innerHeight; need = root.scrollHeight;
+    if (need <= vh + 1 || z <= FIT_MIN) break;
+    z = Math.max(FIT_MIN, Math.floor(z * vh / need * 1000 - 3) / 1000);
+    box.style.zoom = String(z); box.style.setProperty('--z', String(z));
+  }
+}
+var fitRaf = 0;
+function fitSoon(){ if (!fitRaf) fitRaf = requestAnimationFrame(function(){ fitRaf = 0; fit(); }); }
+window.addEventListener('resize', fitSoon);
+window.addEventListener('orientationchange', fitSoon);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSoon);
+if (typeof MutationObserver === 'function'){
+  // 畫面內容一有變動（換步驟、列出姓名、換分頁、上傳完成、出現提示）就重新量一次；只看內容與 hidden，不看樣式（fit 自己改的是樣式）
+  var fitWatch = new MutationObserver(function(){ fit(); });
+  ['login', 'app'].forEach(function(id){ fitWatch.observe($(id), { childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:['hidden', 'class'] }); });
+}
+
 /* ---------- 啟動：同一個分頁馬上重新整理不必重打密碼；還原的分頁、按上一頁回來、從別的網址再開進來都要重新登入 ---------- */
 (function boot(){
   store('me', null);      // 舊版留下的紀錄，已經不用：是哪一位老師由後端依登入憑證決定
   var tk = API ? store('tk') : null;
   if (tk && ((AWAY_MS > 0 && cameBack()) || stale())){ logout(AWAY_MSG); return; }      // 分頁關掉過、離開過才回來：不沿用原本的登入
-  if (!tk){ if (API) $('pw').focus(); return; }
+  if (!tk){
+    if (API && OPEN_HINT) openStart('', true);
+    else if (API) $('pw').focus();
+    else if (OPEN_HINT){ state.open = true; step('who'); $('whoLead').textContent = OPEN_LEAD; $('whoCancel').hidden = true; }   // 後端還沒設定：先讓老師看到登入方式
+    return;
+  }
   state.token = tk; loginBusy(true, '載入中…');
+  if (OPEN_HINT){ state.open = true; step('who'); $('whoLead').textContent = '載入中…'; $('whoCancel').hidden = true; }
+  var back = function(){ if (OPEN_HINT) openStart('', true); else $('pw').focus(); };
   call('status', tk).then(function(res){
     loginBusy(false);
-    if (res && res.ok && res.me) enter(res); else { forget(); $('pw').focus(); }
-  }).catch(function(){ loginBusy(false); state.token = null; $('pw').focus(); });
+    if (res && res.ok && res.me) enter(res); else { forget(); back(); }
+  }).catch(function(){ loginBusy(false); state.token = null; back(); });
 })();
+fit();
 };
 </script>
 <script>

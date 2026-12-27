@@ -32,8 +32,12 @@ const CONFIG = [
   ['試卷抬頭範例', '測試國民小學115學年度第1學期第2次學習定期評量（　）領域試卷', ''],
   ['收件資料夾名稱', '測試收件資料夾', ''],
   ['單檔上限MB', '20', ''],
-  ['登入有效小時', '12', '']
+  ['登入有效小時', '12', ''],
+  ['登入要共用密碼', '要', '']      // 這份假設定走「先輸入共用密碼」；不用共用密碼的假設定是下面的 CONFIG_OPEN
 ];
+
+// 不用共用密碼的設定（115.12.27 起的預設）：沒有「登入要共用密碼」這一列，也沒有填共用密碼
+const CONFIG_OPEN = CONFIG.filter(r => r[0] !== '登入要共用密碼').map(r => r[0] === '登入密碼' ? ['登入密碼', '', ''] : r);
 
 function makeBackend(opt) {
   opt = opt || {};
@@ -82,4 +86,4 @@ function makeBackend(opt) {
 
 function b64(text) { return Buffer.from(text, 'utf8').toString('base64'); }
 
-module.exports = { makeBackend, PASSWORD, ROSTER, CONFIG, b64, CODE, pwFor };
+module.exports = { makeBackend, PASSWORD, ROSTER, CONFIG, CONFIG_OPEN, b64, CODE, pwFor };

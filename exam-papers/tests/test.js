@@ -3,7 +3,7 @@
 const path = require('path'), fs = require('fs');
 const { chromium } = require('playwright');
 const { start } = require('./server.js');
-const { PASSWORD, pwFor } = require('./harness.js');
+const { PASSWORD, pwFor, CONFIG_OPEN } = require('./harness.js');
 
 let pass = 0, fail = 0; const failed = [];
 function check(name, cond, detail) {
@@ -452,7 +452,7 @@ const group = async (name, fn) => { console.log('• ' + name); try { await fn()
     S.reset();
     const page = await enterAs('陳小美');
     const cb = 'input[aria-label="三年級英語文 命題自我檢核表：已放桌上"]';
-    check('還沒打勾時的說明', /放到教務組桌上後，在右邊打勾（不用上傳）/.test(await rowText(page, 'g3-英語文|check')));
+    check('還沒打勾時的說明', /放到教務組桌上後打勾（不用上傳）/.test(await rowText(page, 'g3-英語文|check')));
     S.log.length = 0;
     await page.check(cb);
     check('打勾後的提示', /已記下：三年級英語文「命題自我檢核表」放在教務組桌上/.test(await waitToast(page, /已記下/)));
@@ -898,6 +898,148 @@ const group = async (name, fn) => { console.log('• ' + name); try { await fn()
     await p2.waitForFunction(() => document.getElementById('loginErr').textContent !== '');
     check('共用密碼錯太多次：說明暫停 10 分鐘', /登入先暫停 10 分鐘/.test(await p2.textContent('#loginErr')) && await p2.isVisible('#loginForm'));
     await p2.done();
+  });
+
+  /* ---------- 115.12.27：不用共用密碼（預設）；一個畫面看完 ---------- */
+  const stepsShown = page => page.$$eval('.steps li', ls => ls.filter(l => !l.hidden).map(l => (l.getAttribute('aria-current') ? '▶' : '') + l.querySelector('i').textContent + l.querySelector('span').textContent).join(' '));
+  await group('不用共用密碼（預設）：打開就選姓名，第一次使用自己設定個人密碼', async () => {
+    S.shared = false; S.reset({}, 'open');
+    try {
+      const page = await open();
+      await page.waitForSelector('#names button');
+      check('一打開就是「選姓名」，沒有共用密碼那一格', await page.isVisible('#whoStep') && !(await page.isVisible('#loginForm')) && !(await page.isVisible('#pw')));
+      check('只有兩個步驟：1 選姓名、2 個人密碼', await stepsShown(page) === '▶1選姓名 2個人密碼', await stepsShown(page));
+      const lead = await page.textContent('#whoLead');
+      check('首頁寫出怎麼登入：第一次使用不用密碼，自己設定一組，以後都用這一組', /第一次使用不用密碼/.test(lead) && /設定一組自己的密碼/.test(lead) && /以後都用這一組登入/.test(lead), lead);
+      const names = await page.$$eval('#names button', bs => bs.map(b => b.textContent));
+      check('列出名單上的六位老師，只有姓名（不寫命題、審題幾份）', names.join() === NAMES.join(), names);
+      check('沒有「取消，回到第一步」', !(await page.isVisible('#whoCancel')));
+      check('網頁向後端要姓名時沒有送任何密碼', page.posts[0] === '{"fn":"login","args":[""]}', page.posts[0]);
+      const k0 = await kept(page);
+      check('還沒登入：瀏覽器沒有存任何登入憑證', Object.keys(k0.s).length === 0 && Object.keys(k0.l).length === 0 && k0.cookie === '', k0);
+      check('還沒登入：看不到任何繳交畫面', !(await page.isVisible('#app')) && await page.evaluate(() => ['authorGrid', 'reviewGrid', 'people', 'matrix'].every(id => document.getElementById(id).textContent === '')));
+      await pick(page, '陳小美');
+      let f = await mineForm(page);
+      check('第一次點姓名：請老師設定個人密碼（兩格）', f.title === '陳小美 老師' && f.two && /第一次使用/.test(f.lead) && f.label === '設定個人密碼' && f.btn === '設定並進入' && f.ac === 'new-password', f);
+      check('步驟走到第 2 步', await stepsShown(page) === '✓選姓名 ▶2個人密碼', await stepsShown(page));
+      await typeMine(page, 'abc-97531', 'abc-97530');
+      check('兩次輸入不一樣：先提醒', /兩次輸入的不一樣/.test((await mineForm(page)).err) && !(await page.isVisible('#app')));
+      await typeMine(page, pwFor('陳小美'));
+      await page.waitForSelector('#app:not([hidden])');
+      check('設定好就進入自己的畫面，試算表記下已設定', await page.textContent('#whoName') === '陳小美 老師' && acct('陳小美')[1] === '已設定', acct('陳小美'));
+      await page.click('#tab-rules');
+      const rules = await page.innerText('#p-rules');
+      check('繳交說明寫的是新的登入方式，沒有提到共用密碼', /第一次使用不用密碼/.test(rules) && !/共用密碼|共用的密碼/.test(rules), rules.slice(0, 120));
+      await page.click('#logoutBtn');
+      await page.waitForSelector('#names button');
+      check('登出後回到「選姓名」，焦點在標題上，沒有留下登入憑證', await page.isVisible('#whoStep') && !(await page.isVisible('#app')) && await page.evaluate(() => document.activeElement.id) === 'whoTitle' && Object.keys((await kept(page)).s).length === 0);
+      await pick(page, '陳小美');
+      f = await mineForm(page);
+      check('第二次點姓名：輸入自己設定的那一組（一格）', !f.two && f.label === '個人密碼' && f.btn === '進入', f);
+      await typeMine(page, 'wrong-00000');
+      check('密碼不對進不去', /個人密碼不正確/.test((await mineForm(page)).err) && !(await page.isVisible('#app')));
+      await typeMine(page, pwFor('陳小美'));
+      await page.waitForSelector('#app:not([hidden])');
+      check('用自己設定的密碼登入', await page.textContent('#whoName') === '陳小美 老師');
+      await page.reload(); await page.waitForSelector('#app:not([hidden])');
+      check('同一個分頁重新整理：不用再登入', await page.textContent('#whoName') === '陳小美 老師');
+      await page.done();
+
+      const p2 = await open(); await p2.waitForSelector('#names button');
+      await pick(p2, '陳小美');
+      check('別台電腦點同一個姓名：要輸入密碼，不能再設定一組', !(await mineForm(p2)).two);
+      await p2.click('#mineBack'); await p2.waitForSelector('#whoStep:not([hidden])');
+      check('「重新選擇姓名」回到姓名清單', (await p2.$$('#names button')).length === 6);
+      await p2.done();
+
+      S.be.env.type(S.be.book(), '設定', [['登入密碼', PASSWORD], ['登入要共用密碼', '要']], S.be.sheet('設定').length + 1);
+      const p3 = await open();
+      await p3.waitForSelector('#loginForm:not([hidden])');
+      check('教務組把設定改成「要」：網頁自動改回先輸入共用密碼（三個步驟），畫面上沒有姓名', await steps(p3) === STEP1 && !(await p3.isVisible('#whoStep')) && !NAME_RE.test(await p3.content()), await steps(p3));
+      await login(p3); await p3.waitForSelector('#whoStep:not([hidden])');
+      check('改成「要」以後：輸入共用密碼才看得到姓名', (await p3.$$('#names button')).length === 6 && await p3.isVisible('#whoCancel'));
+      await p3.done();
+
+      S.reset({}, 'open'); S.apiMode = 'down';
+      const p4 = await open();
+      await p4.waitForSelector('#whoRetry:not([hidden])', { timeout: 20000 });
+      check('連不上後端：有說明與「再試一次」', (await p4.textContent('#whoErr')).length > 0 && !(await p4.isVisible('#loginForm')), await p4.textContent('#whoErr'));
+      S.apiMode = 'ok';
+      await p4.click('#whoRetry'); await p4.waitForSelector('#names button');
+      check('再試一次：列出姓名，錯誤說明收起來', (await p4.$$('#names button')).length === 6 && !(await p4.isVisible('#whoRetry')) && (await p4.textContent('#whoErr')) === '');
+      p4.errors.length = 0;
+      await p4.done();
+
+      S.config = 'empty'; S.log.length = 0;
+      const p5 = await open();
+      check('後端還沒設定：顯示「系統準備中」與登入方式，不發出任何請求', /系統準備中/.test(await p5.textContent('#loginNotice')) && await p5.isVisible('#whoStep') && /第一次使用不用密碼/.test(await p5.textContent('#whoLead')) && !(await p5.isVisible('#loginForm')) && S.log.length === 0, S.log);
+      await p5.done();
+    } finally { S.config = 'ok'; S.apiMode = 'ok'; S.shared = true; }
+  });
+
+  await group('一個畫面看完（不用往下捲）、字夠大', async () => {
+    // 假名單的形狀照實際：12 位老師、24 份試卷；第 7 位命題 3 份、審題 2 份（最多的那一種）
+    const N12 = ['王曉明', '李大華', '陳小美', '林志豪', '張雅婷', '黃建國', '吳佩珊', '劉家豪', '蔡宜君', '楊淑芬', '許文傑', '鄭美玲'];
+    const BIG = [['年級', '領域', '命題教師', '審題教師', '迴避情形']].concat([
+      ['一', '國語文', 0, 1], ['一', '數學', 0, 1], ['二', '國語文', 1, 0], ['二', '數學', 1, 0],
+      ['三', '國語文', 2, 3], ['三', '數學', 2, 3], ['三', '自然科學', 4, 5], ['三', '社會', 6, 5], ['三', '英語文', 7, 6],
+      ['四', '國語文', 3, 2], ['四', '數學', 3, 2], ['四', '自然科學', 8, 4], ['四', '社會', 3, 5], ['四', '英語文', 7, 6],
+      ['五', '國語文', 9, 10], ['五', '數學', 9, 10], ['五', '自然科學', 5, 11], ['五', '社會', 5, 8], ['五', '英語文', 6, 7],
+      ['六', '國語文', 10, 9], ['六', '數學', 10, 9], ['六', '自然科學', 11, 8], ['六', '社會', 5, 4], ['六', '英語文', 6, 7]
+    ].map(r => [r[0], r[1], N12[r[2]], N12[r[3]], '無']));
+    const ME = N12[6];
+    const fitOf = page => page.evaluate(() => {
+      const box = document.getElementById('app').hidden ? document.getElementById('login') : document.getElementById('app');
+      const z = Number(box.style.zoom || 1), rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      return { over: document.documentElement.scrollHeight - innerHeight, overX: document.documentElement.scrollWidth - innerWidth, z, rem, text: Math.round(rem * z * 10) / 10 };
+    });
+    const one = m => m.over <= 1 && m.overX <= 0 && m.z >= 0.85 && m.rem >= 17 && m.text >= 14.4;      // 一個畫面、不左右捲、最多縮到 0.85、字至少 17px（縮小後不小於 14.4px）
+    const inView = (page, sel) => page.$$eval(sel, es => es.length > 0 && es.every(e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight + 1 && r.left >= 0 && r.right <= innerWidth + 1; }));
+    S.shared = false;
+    try {
+      const VIEWS = [['筆電 1366×650', { width: 1366, height: 650 }, ['mine', 'all', 'rules']], ['大螢幕 1920×1080', { width: 1920, height: 1080 }, ['mine', 'all', 'rules']],
+        ['平板直放 820×1100', { width: 820, height: 1100 }, ['mine', 'all', 'rules']], ['平板橫放 1024×700', { width: 1024, height: 700 }, ['mine', 'rules']], ['手機 390×760', { width: 390, height: 760 }, []]];
+      for (const [tag, vp, tabs] of VIEWS) {
+        S.reset({}, false); S.be.seed(CONFIG_OPEN, BIG); S.be.ctx.setup();
+        const page = await open({ viewport: vp });
+        await page.waitForSelector('#names button');
+        let m = await fitOf(page);
+        check(`${tag}：選姓名（12 位老師）整頁一個畫面，每個姓名都在畫面內`, one(m) && (await page.$$('#names button')).length === 12 && await inView(page, '#names button'), m);
+        await pick(page, ME);
+        m = await fitOf(page);
+        check(`${tag}：設定個人密碼整頁一個畫面，兩格與按鈕都在畫面內`, one(m) && await inView(page, '#mine1, #mine2, #mineBtn, #mineBack'), m);
+        await typeMine(page, pwFor(ME));
+        await page.waitForSelector('#app:not([hidden])');
+        const NAME = { mine: '我的繳交（命題 3 份、審題 2 份）', all: '繳交進度（12 位老師、24 份試卷）', rules: '繳交說明' };
+        for (const t of tabs) {
+          await page.click('#tab-' + t);
+          m = await fitOf(page);
+          check(`${tag}：${NAME[t]}整頁一個畫面`, one(m), m);
+        }
+        if (tag.startsWith('大螢幕')) check('大螢幕：字跟著放大（20px 以上），不用縮小', m.rem >= 20 && m.z === 1, m);
+        if (tag.startsWith('筆電')) {
+          await page.click('#tab-mine');
+          check('電腦上每一份試卷都展開，沒有「展開／收起」按鈕；六個項目排成一列', !(await page.isVisible('#authorGrid .fold')) && await page.$$eval('#authorGrid .paper', ps => ps.length === 3 && ps.every(p => new Set([...p.querySelectorAll('.slot')].map(s => Math.round(s.getBoundingClientRect().top))).size === 1)));
+          await page.click('#tab-all');
+          check('繳交進度：每位老師一格，還有哪些項目點開才看', await page.$$eval('#people .person', ps => ps.length === 12 && ps.every(p => { const d = p.querySelector('details'); return d && !d.open && d.querySelector('summary').textContent === '還有哪些項目'; })));
+          await page.click('#people .person:first-child summary');
+          check('點開以後列出那位老師還有哪些項目', await page.isVisible('#people .person:first-child .todo li') && /一年級國語文/.test(await page.textContent('#people .person:first-child .todo')));
+        }
+        if (tag.startsWith('手機')) {
+          m = await fitOf(page);
+          check('手機：我的繳交不左右捲、字不會縮到小於 0.85', m.overX <= 0 && m.z >= 0.85 && m.text >= 14.4, m);
+          const cards = () => page.$$eval('#authorGrid .paper', ps => ps.map(p => ({ t: p.querySelector('h3').textContent.replace(/\s/g, ''), shut: p.classList.contains('shut'), slots: !!p.querySelector('.slots').offsetParent, ex: p.querySelector('.fold').getAttribute('aria-expanded'), btn: p.querySelector('.fold').textContent })));
+          let cs = await cards();
+          check('手機：一次展開一份試卷（第一份還沒交齊的），其他收成一行', cs.length === 3 && cs.map(c => c.shut).join() === 'false,true,true' && cs.map(c => c.slots).join() === 'true,false,false' && cs.map(c => c.ex + c.btn).join() === 'true收起,false展開,false展開', cs);
+          await page.click('#authorGrid .paper:nth-child(2) .fold');
+          cs = await cards();
+          check('手機：按「展開」換成那一份，焦點留在那顆按鈕上', cs.map(c => c.slots).join() === 'false,true,false' && await page.evaluate(() => (document.activeElement.getAttribute('data-key') || '').endsWith('|fold') && document.activeElement.getAttribute('aria-expanded') === 'true'), cs);
+          const small = await page.$$eval('#app button, #app label.tick', es => es.filter(e => e.offsetParent).map(e => ({ t: e.textContent.slice(0, 6), h: Math.round(e.getBoundingClientRect().height) })).filter(x => x.h < 36));
+          check('手機：按鈕與打勾的地方高度至少 36px', small.length === 0, small);
+        }
+        await page.done();
+      }
+    } finally { S.shared = true; }
   });
 
   await group('手機畫面', async () => {

@@ -16,13 +16,13 @@ def m(name, *pairs):
 # ---- 登入第一步（共用密碼）、通行證 ----
 m('共用密碼錯太多次不暫停', ("if (fails >= MAX_FAILS) {", "if (false) {"))
 m('沒填共用密碼也往下走', ("if (!want) return NOT_READY;", ""))
-m('共用密碼不比對', ("if (!got || got !== want) {", "if (!got) {"))
+m('共用密碼不比對', ("if (got !== want) {", "if (false) {"))
 m('共用密碼錯了不累計', ("cache.put('fails', String(seen + 1), FAIL_SECONDS);", ""))
 m('共用密碼：用排隊前讀到的舊次數來加', ("var seen = Number(cache.get('fails') || 0);", "var seen = fails;"))
 m('共用密碼：排隊時次數已滿仍繼續累計', ("if (seen >= MAX_FAILS) { over = true; } else {", "if (false) { over = true; } else {"))
 m('共用密碼：拿不到鎖定就不累計', ("var held = gate.tryLock(5000);", "var held = gate.tryLock(5000); if (!held) return { ok: false, error: '密碼不正確，請再試一次。' };"))
 m('共用密碼：鎖定不還回去', ("      if (held) gate.releaseLock();\n", ""))
-m('共用密碼：密碼正確也排隊', ("  if (!got || got !== want) {\n    // 錯誤次數一筆一筆累計", "  LockService.getScriptLock().tryLock(1);\n  if (!got || got !== want) {\n    // 錯誤次數一筆一筆累計"))
+m('共用密碼：密碼正確也排隊', ("  if (got !== want) {\n    // 錯誤次數一筆一筆累計", "  LockService.getScriptLock().tryLock(1);\n  if (got !== want) {\n    // 錯誤次數一筆一筆累計"))
 m('檢查設定不解除暫停', ("  clearPauses_(c.papers);\n", ""))
 m('檢查設定只解除個人密碼的暫停', ("    cache.remove('fails');\n    teacherNames_(papers)", "    teacherNames_(papers)"))
 m('檢查設定只解除共用密碼的暫停', ("    teacherNames_(papers).forEach(function (n) { cache.remove(nameKey_(n)); });\n", ""))
@@ -157,6 +157,18 @@ def run(name, pairs):
         return 'SURVIVED', ''
     fails = [l.strip() for l in out if l.strip().startswith('✗')]
     return 'KILLED', (fails[0][:90] if fails else (out[-1][:90] if out else '')) + ('（共 %d 項沒過）' % len(fails) if fails else '')
+
+# ---- 115.12.27：不用共用密碼（預設） ----
+m('新登入：公開的姓名清單附上命題、審題各幾份', ("      if (!c.cfg.shared) return one;", ""))
+m('新登入：要共用密碼時，沒輸入也給姓名', ("if (!got) return { ok: false, needPw: true, error: '請輸入全校共用的密碼。' };", "if (!got) return lobby_(c, { lobby: makeLobby_(c.cfg) });"))
+m('新登入：要共用密碼時，沒輸入也算一次錯誤', ("  if (!got) return { ok: false, needPw: true, error: '請輸入全校共用的密碼。' };\n", ""))
+m('新登入：設定寫「要」卻當成不用', ("cfg.shared = YES_RE.test(", "cfg.shared = false && YES_RE.test("))
+m('新登入：沒有那一列時當成要共用密碼', ("var cfg = { shared: false,", "var cfg = { shared: true,"))
+m('新登入：不用共用密碼時，個人密碼仍拿去和共用密碼比', ("shared = cfg.shared ? normPw_(cfg.password) : '';", "shared = normPw_(cfg.password);"))
+m('新登入：setup 不補「登入要共用密碼」那一列', ("  addLoginRow_(ss);\n", ""))
+m('新登入：setup 每次都再補一列', ("  if (has) return;\n  sh.appendRow(['登入要共用密碼'", "  sh.appendRow(['登入要共用密碼'"))
+m('新登入：不用共用密碼時第一步的憑證無效', ("function ready_(cfg) {\n  return !cfg.shared || !!normPw_(cfg.password);", "function ready_(cfg) {\n  return !!normPw_(cfg.password);"))
+m('新登入：登入後的設定沒有告訴網頁要不要共用密碼', ("    shared: !!f.shared, maxMb: f.maxMb,", "    maxMb: f.maxMb,"))
 
 only = sys.argv[1:]
 killed = survived = bad = 0
