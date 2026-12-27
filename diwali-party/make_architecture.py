@@ -27,13 +27,13 @@ FLOW = [  # (時間, 類型, 活動, 學生在做什麼（一行一項）, 留�
     ('20:00', 'T', '任務與目標', ['聽・說・用', '三張目標卡'], '—'),
     ('21:00', 'A', '英語繪本', ['自己聽、自己翻頁', '跟著唸'], '讀到第幾頁'),
     ('25:00', 'S', 'Wordwall', ['英文字和中文配對', '照自己的速度'], '得分・答錯的字'),
-    ('28:00', 'T', '聽歌按答案', ['答錯最多的字再練一次', '看音樂影片按答案'], '答對題數'),
-    ('31:00', 'X', 'Menu・錄音站', ['選三樣，說給 AI 聽', '看星星再說一次'], '菜單・星等'),
+    ('28:00', 'T', '聽歌按答案', ['再練一次 1 分鐘', '音樂影片 2 分鐘'], '答對題數'),
+    ('31:00', 'X', 'Menu・錄音站', ['選菜單 1 分鐘', '說給 AI 聽 3 分鐘'], '菜單・星等'),
     ('35:00', 'T', 'Speed Round', ['抽到就說一句', '說對可以抓寶'], '開口次數'),
     ('38:30', 'T', '自評・對外師說', ['三色鈕自評', 'I want some ___!'], '自評・說的句子'),
 ]
 KIND = {'T': '教師導學', 'S': '學生自學', 'A': 'AI 共學', 'X': 'AI 互學'}
-MINS = ['1 分', '4 分', '3 分', '3 分', '4 分', '3.5 分', '1.5 分']
+MINS = ['1 分鐘', '4 分鐘', '3 分鐘', '3 分鐘', '4 分鐘', '3 分 30 秒', '1 分 30 秒']   # 115.12.27 管理者：每一段都要寫幾分鐘
 
 
 def text(x, y, s, size, fill, weight=500, anchor='start', cls='', ls=0):
@@ -69,7 +69,7 @@ def svg(theme):
     # ---- 流程 ----
     y0, h = 232, 350
     o.append(f'<rect x="90" y="{y0}" width="250" height="{h}" rx="22" fill="{c["card2"]}" stroke="{c["line"]}" stroke-width="2"/>')
-    o.append(text(215, y0 + 54, '0:00-20:00', 26, c['mut'], 700, 'middle'))
+    o.append(text(215, y0 + 54, '0:00-20:00・20 分鐘', 22, c['ink'], 800, 'middle'))
     o.append(text(215, y0 + 110, '外師主教', 34, c['F'], 800, 'middle'))
     o.append(text(215, y0 + 170, '認識排燈節', 30, c['ink'], 800, 'middle'))
     for i, ln in enumerate(['和元宵節比一比', '交棒：', 'What do you want?']):
@@ -82,7 +82,7 @@ def svg(theme):
         o.append(f'<rect x="{cx:.0f}" y="{y0}" width="{cw:.0f}" height="{h}" rx="22" fill="{c["card"]}" stroke="{col[k]}" stroke-width="4"/>')
         o.append(f'<rect x="{cx:.0f}" y="{y0}" width="{cw:.0f}" height="58" rx="22" fill="{col[k]}"/><rect x="{cx:.0f}" y="{y0 + 30}" width="{cw:.0f}" height="28" fill="{col[k]}"/>')
         o.append(text(cx + cw / 2, y0 + 40, KIND[k], 27, c['on'], 800, 'middle'))
-        o.append(text(cx + cw / 2, y0 + 98, t + '・' + MINS[i], 22, c['mut'], 700, 'middle'))
+        o.append(text(cx + cw / 2, y0 + 98, t + '・' + MINS[i], 22 if len(MINS[i]) < 6 else 20, c['ink'], 800, 'middle'))
         wn = sum(.55 if ord(ch) < 128 else 1 for ch in name)
         o.append(text(cx + cw / 2, y0 + 150, name, 31 if wn <= 5.6 else 25, c['ink'], 800, 'middle'))
         for j, ln in enumerate(acts):
@@ -90,7 +90,7 @@ def svg(theme):
         o.append(f'<line x1="{cx + 22:.0f}" y1="{y0 + 282}" x2="{cx + cw - 22:.0f}" y2="{y0 + 282}" stroke="{c["line"]}" stroke-width="2" stroke-dasharray="4 6"/>')
         o.append(text(cx + cw / 2, y0 + 312, '學習表現', 18, c['mut'], 700, 'middle'))
         o.append(text(cx + cw / 2, y0 + 342, ev, 21, col[k], 800, 'middle'))
-    o.append(text(x, y0 - 16, '20:00-40:00　中師主教（外師：派對主人・發音示範・裁判）', 24, c['mut'], 700))
+    o.append(text(x, y0 - 16, '20:00-40:00・20 分鐘　中師主教（外師：派對主人・發音示範・裁判）', 24, c['mut'], 700))
     # ---- 下方三格 ----
     y1, bh = 620, 322
     bw = (W - 180 - 2 * 24) / 3
