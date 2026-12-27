@@ -14,7 +14,7 @@ first time the station is opened), Lunch Box Lab (its own ../lunch-box-lab/sw.js
 import hashlib, json, os, sys
 here = os.path.dirname(os.path.abspath(__file__))
 PAGES = ['index.html', 'class.html', 'kids.html', 'record.html', 'talk.html', 'script.html', 'plan.html', 'collect.html', 'links.html', 'worksheet.html', 'song.html', 'live.html', 'boost.html']
-ONE = ['seatnames.js', 'crestmark.js', 'offlinekit.js', 'roles3d.js', 'download/architecture.svg', 'download/architecture.pdf', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'welcome.mp4', 'welcome.jpg',
+ONE = ['seatnames.js', 'crestmark.js', 'offlinekit.js', 'cutebg.js', 'cutestage.js', 'roles3d.js', 'download/architecture.svg', 'download/architecture.pdf', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'welcome.mp4', 'welcome.jpg',
        'song-data.js', 'video/boxy-sd.mp4', 'video/boxy.jpg', 'video/demo.mp4', 'video/demo.jpg']   # 音樂影片：存 iPad 用的小檔（大螢幕的高畫質檔 video/boxy-hd.mp4 不存，沒網路時自動改播小檔）
 DIRS = {'voice': ('.mp3',), 'talk-assets': ('.jpg', '.png', '.webp'), 'talk-assets/shots': ('.jpg',), 'vendor': ('.js',)}   # talk-assets/shots＝說課簡報的畫面截圖
 PRON = ['../lunch-box-lab/handin.js', '../lunch-box-lab/progress.js', '../lunch-box-lab/bgm.js', '../lunch-box-lab/chars.js', '../lunch-box-lab/crest.webp', '../pron/pron.js', '../pron/lex-diwali.js', '../pron/ort.wasm.min.js']
@@ -134,7 +134,7 @@ print('wrote sw.js: %d files, %.1f MB, version %s' % (len(files), size / 1e6, ve
 
 # ---------- 離線版壓縮檔（電腦用）：offlinekit.js 照 offline-zip.json 把檔案抓下來，在瀏覽器裡包成 ZIP ----------
 # 壓縮檔 = 上面存在裝置裡的那一份 + 大螢幕的高畫質影片 + 教案與學習單的下載檔 + Lunch Box Lab 與立體繪本 + 錄音站的發音引擎
-#          + offline-kit/ 的 START.bat、server.ps1（在那台電腦開 http://localhost:28128/）。圖片辨識（vendor/ocr，11 MB）不放。
+#          + offline-kit/ 的 START.bat、server.ps1（Windows）與 START-Mac.command、server.pl（Mac），在那台電腦開 http://localhost:28128/。圖片辨識（vendor/ocr，11 MB）不放。
 import glob
 root = os.path.dirname(here)
 kit = os.path.join(here, 'offline-kit')
@@ -144,6 +144,12 @@ def norm(name, bom):
     b = (b'\xef\xbb\xbf' if bom else b'') + t.encode('utf-8')
     if open(f, 'rb').read() != b: open(f, 'wb').write(b)
 norm('START.bat', False); norm('server.ps1', True); norm('README.txt', True)
+def lf(name):
+    """Mac 的兩個檔要 LF（CRLF 的話 #!/bin/bash 那一行會壞掉）"""
+    f = os.path.join(kit, name); b = open(f, 'rb').read().replace(b'\r\n', b'\n')
+    if open(f, 'rb').read() != b: open(f, 'wb').write(b)
+lf('START-Mac.command'); lf('server.pl')
+assert open(os.path.join(kit, 'START-Mac.command'), 'rb').read().isascii(), 'START-Mac.command 只能有英數'
 assert open(os.path.join(kit, 'START.bat'), 'rb').read().isascii(), 'START.bat 只能有英數（cmd 讀中文會出錯）'
 zf = set(os.path.normpath(os.path.join('diwali-party', f)).replace(os.sep, '/') for f in files)
 zf |= {'diwali-party/sw.js', 'diwali-party/padlet.html', 'diwali-party/video/boxy-hd.mp4'}
@@ -158,7 +164,8 @@ zl = []
 for f in sorted(zf):
     fp = os.path.join(root, f); assert os.path.isfile(fp), 'offline zip: not found: ' + f
     zl.append([f, os.path.getsize(fp)])
-kl = [['offline-kit/START.bat', 'START.bat'], ['offline-kit/server.ps1', 'kit/server.ps1'], ['offline-kit/OPEN-without-START.html', 'OPEN-without-START.html']]
+kl = [['offline-kit/START.bat', 'START.bat'], ['offline-kit/server.ps1', 'kit/server.ps1'], ['offline-kit/OPEN-without-START.html', 'OPEN-without-START.html'],
+      ['offline-kit/START-Mac.command', 'START-Mac.command'], ['offline-kit/server.pl', 'kit/server.pl']]  # 後面兩個是 Mac 用的；offlinekit.js 會把 .command、.pl 標成可執行
 for k in kl: k.append(os.path.getsize(os.path.join(here, k[0])))
 man = {'v': version, 'bytes': sum(x[1] for x in zl) + sum(k[2] for k in kl), 'files': zl, 'kit': kl, 'readme': 'offline-kit/README.txt'}
 mo = json.dumps(man, ensure_ascii=False, separators=(',', ':'))

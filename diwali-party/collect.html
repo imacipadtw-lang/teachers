@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>收成果｜全班形成性評量</title>
+<title>收成果：全班形成性評量</title>
 <style>
 :root{--bg:#FFFBF0;--ink:#2C0C3A;--mute:#6B5A72;--card:#fff;--line:#E3D7C2;--gold:#FFC83D;--good:#1B6E3A;--bad:#B3261E}
 *{box-sizing:border-box}
@@ -71,7 +71,7 @@ h2{font-size:21px;margin:0 0 6px}
 <body>
 <main>
 <a class="back" href="index.html">‹ 回觀課資料</a>
-<h1>收成果｜全班形成性評量</h1>
+<h1>收成果：全班形成性評量</h1>
 <p class="lead">學生的 iPad 有新成果就<b>自動交過來</b>，學生不用按任何按鈕；這一頁每 10 秒更新一次。任何一台電腦或 iPad，在這一頁輸入<b>老師密碼</b>就能看全班；也可以設定成有新成果時傳摘要到你自己的 LINE。這台裝置自己的紀錄（例如大螢幕的 Speed Round）也會算進去。檔案不含學生姓名，名字只在這台裝置的名單上顯示。</p>
 <section class="auto" id="auto">
  <h2>自動收集</h2>
@@ -257,7 +257,7 @@ async function poll(){
     for(const m of (j.subs||[])){if(seen[m.dev]===m.at)continue;
       const d=await (await fetch(e+'?tok='+encodeURIComponent(tok())+'&dev='+encodeURIComponent(m.dev)+'&t='+Date.now())).json();
       if(d&&d.dev){d.src='auto';d.got=m.got;await put(d);seen[m.dev]=m.at;changed=true;}}
-    const t=new Date();ast('ok','✓ 自動收集中：'+(j.subs||[]).length+' 台裝置交來成果｜上次更新 '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')+':'+String(t.getSeconds()).padStart(2,'0'));
+    const t=new Date();ast('ok','✓ 自動收集中：'+(j.subs||[]).length+' 台裝置交來成果，上次更新 '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')+':'+String(t.getSeconds()).padStart(2,'0'));
     lineState(j);
     if(changed)render();
   }catch(err){ast('bad','連不到收集網址（網路或網址有誤），10 秒後再試。');}
@@ -299,5 +299,6 @@ openDb().then(async d=>{db=d;(await all()).forEach(x=>{if(x.src==='auto')seen[x.
 </script>
 <script src="crestmark.js" data-push="main>.back,main>h1,main>.lead" data-flow="1" data-home="index.html"></script>
 <script src="offlinekit.js"></script>
+<script src="cutebg.js?v=1227" data-pose="side"></script>
 </body>
 </html>

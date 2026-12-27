@@ -5,7 +5,7 @@
      data-bind  現成按鈕的選擇器：按了也會開「離線版」視窗
      data-q     只有網址 ? 後面符合這個正規式時才出現（說課簡報只在講稿、演講者視窗出現）
    做的事：把 offline-zip.json（make_offline.py 產生）列的每個檔案抓下來，在瀏覽器裡包成一個不壓縮的 ZIP 讓老師存。
-   壓縮檔永遠是網站上現在這一版；倉庫裡不放壓縮檔。壓縮檔裡有 START.bat（offline-kit/），在那台電腦開 http://localhost:28128/。
+   壓縮檔永遠是網站上現在這一版；倉庫裡不放壓縮檔。壓縮檔裡有 START.bat（Windows）與 START-Mac.command（Mac）（offline-kit/），在那台電腦開 http://localhost:28128/。
    離線版裡（localhost:28128 或 file://）不放按鈕，只把壓縮檔帶來的設定（offline-settings.js）放回這台電腦。
    嵌在別的頁面裡（iframe）、學生版的再練一次（body.stu）、列印時都不出現。 */
 (function () {
@@ -94,7 +94,7 @@
           h.setUint32(14, crc, true); h.setUint32(18, u8.length, true); h.setUint32(22, u8.length, true); h.setUint16(26, name.length, true); h.setUint16(28, 0, true);
           parts.push(new Blob([h.buffer, name, u8]));
           var c = new DataView(new ArrayBuffer(46));
-          c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true); c.setUint16(12, dt.t, true); c.setUint16(14, dt.d, true);
+          c.setUint32(0, 0x02014b50, true); c.setUint16(4, (3 << 8) | 20, true); /* 3＝Unix：Mac 解壓縮時才會照下面的權限，START-Mac.command 才點得開 */ c.setUint32(38, ((/\.(command|pl)$/.test(it.name) ? 0x81ED : 0x81A4) << 16) >>> 0, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true); c.setUint16(12, dt.t, true); c.setUint16(14, dt.d, true);
           c.setUint32(16, crc, true); c.setUint32(20, u8.length, true); c.setUint32(24, u8.length, true); c.setUint16(28, name.length, true); c.setUint32(42, offset, true);
           central.push(c.buffer, name);
           offset += 30 + name.length + u8.length; got += u8.length; i++;
@@ -140,7 +140,7 @@
     box.append(x, h, el('p', 'ofk-small', '怕上課時網路不通，先準備好。Wordwall 一定要有網路。'));
     box.append(el('h3', null, '電腦：下載離線版'));
     var size = el('span', null, '');
-    var intro = el('p', null, '把整堂課的網頁、聲音、影片和錄音站的發音引擎包成一個壓縮檔'); intro.append(size, '。解壓縮後點兩下 START.bat，沒有網路也能上課（Windows 電腦）。'); box.append(intro);
+    var intro = el('p', null, '把整堂課的網頁、聲音、影片和錄音站的發音引擎包成一個壓縮檔'); intro.append(size, '。解壓縮後，Windows 點兩下 START.bat，Mac 點兩下 START-Mac.command，沒有網路也能上課。'); box.append(intro);
     fetch(BASE + 'offline-zip.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (m) { size.textContent = '（約 ' + Math.round(m.bytes / 1048576) + ' MB）'; }).catch(function () {});
     var small = false; try { small = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches; } catch (e) {}
     if (small) { var warn = el('p', 'ofk-msg bad', '你現在用的是平板或手機：壓縮檔請到電腦上下載。'); warn.id = 'ofk-warn'; box.append(warn); }
@@ -161,7 +161,7 @@
         msg.textContent = '打包中：' + n + ' / ' + N + ' 個檔案（' + Math.round(a / 1048576) + ' / ' + Math.round(b / 1048576) + ' MB）。請不要關這一頁。';
       }).then(function (r) {
         save(r.blob); fill.style.width = '100%'; msg.className = 'ofk-msg ok';
-        msg.textContent = '好了：' + ZIPNAME + '（' + r.files + ' 個檔案，' + Math.round(r.bytes / 1048576) + ' MB）。到「下載」資料夾解壓縮，再點兩下 START.bat。瀏覽器若問要不要保留檔案，請選保留。';
+        msg.textContent = '好了：' + ZIPNAME + '（' + r.files + ' 個檔案，' + Math.round(r.bytes / 1048576) + ' MB）。到「下載」資料夾解壓縮，再點兩下 START.bat（Windows）或 START-Mac.command（Mac）。瀏覽器若問要不要保留檔案，請選保留。';
       }, function (err) {
         msg.className = 'ofk-msg bad';
         msg.textContent = '沒有完成：' + (err && err.file ? '「' + err.file + '」抓不到。' : '') + '請確認網路後再按一次。';

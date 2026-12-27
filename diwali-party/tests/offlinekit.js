@@ -1,4 +1,4 @@
-/* 離線版壓縮檔：按鈕 → 在瀏覽器裡包 ZIP → 解壓縮 → 逐檔和倉庫比對 → 用壓縮檔裡的 server.ps1 開 localhost:28128 → 每一頁走一遍。
+/* 離線版壓縮檔：按鈕 → 在瀏覽器裡包 ZIP → 解壓縮 → 逐檔和倉庫比對 → 用壓縮檔裡的 server.ps1（要 PWSH）與 server.pl（要 perl）開 localhost:28128 → 每一頁走一遍。
    用法（倉庫根目錄先開 python3 -m http.server 8791）：
      NODE_PATH=$(npm root -g) PWSH=/path/to/pwsh node diwali-party/tests/offlinekit.js
    沒有 PWSH（PowerShell 7，只用來在 Linux 上跑同一支 server.ps1）就只做到解壓縮比對，並說明沒有測到伺服器。
@@ -39,19 +39,31 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   ok(rd[0] === 0xEF && rd[1] === 0xBB && rd[2] === 0xBF && /\r\n/.test(rd.toString()) && /20\d\d\/\d\d\/\d\d \d\d:\d\d/.test(rd.toString()) && !/\{\{/.test(rd.toString()), 'README.txt：UTF-8 BOM、CRLF、寫了下載時間');
   const bat = fs.readFileSync(path.join(TOP, 'START.bat')); ok(/\r\n/.test(bat.toString()) && bat.every(c => c < 128), 'START.bat：CRLF、只有英數');
   const ps = fs.readFileSync(path.join(TOP, 'kit', 'server.ps1')); ok(ps[0] === 0xEF && ps[1] === 0xBB && ps[2] === 0xBF, 'server.ps1：UTF-8 BOM（PowerShell 5.1 才讀得懂中文）');
+  const mac = fs.readFileSync(path.join(TOP, 'START-Mac.command')), macSt = fs.statSync(path.join(TOP, 'START-Mac.command'));
+  ok(!/\r/.test(mac.toString()) && mac.every(c => c < 128) && /^#!\/bin\/bash\n/.test(mac.toString()), 'START-Mac.command：LF、只有英數、第一行是 #!/bin/bash');
+  ok((macSt.mode & 0o111) === 0o111, 'START-Mac.command 解壓縮後可以執行（權限 ' + (macSt.mode & 0o777).toString(8) + '）');
+  ok((fs.statSync(path.join(TOP, 'START.bat')).mode & 0o111) === 0 && (fs.statSync(path.join(TOP, 'site/diwali-party/index.html')).mode & 0o777) === 0o644, '其他檔案是一般權限（644）');
+  ok(!/\r/.test(fs.readFileSync(path.join(TOP, 'kit', 'server.pl'), 'utf8')), 'server.pl：LF');
   ok(/測試甲/.test(fs.readFileSync(path.join(TOP, 'site/diwali-party/offline-settings.js'), 'utf8')), '勾了以後，設定檔帶著名字');
   /* 3 壓縮檔裡的伺服器 */
   let srv = null;
-  if (process.env.PWSH) {
-    console.log('3 server.ps1（PowerShell 7，Linux）');
-    srv = cp.spawn(process.env.PWSH, ['-NoProfile', '-File', path.join(TOP, 'kit', 'server.ps1'), '-NoBrowser'], { env: Object.assign({}, process.env, { DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: '1' }), stdio: 'ignore' });
+  const SERVERS = [];
+  if (process.env.PWSH) SERVERS.push({ name: 'server.ps1（PowerShell 7，Linux）', cmd: process.env.PWSH, args: ['-NoProfile', '-File', path.join(TOP, 'kit', 'server.ps1'), '-NoBrowser'], cap: true });
+  else console.log('  沒有 PWSH：Windows 的 server.ps1 沒有測');
+  if (cp.spawnSync('perl', ['-v']).status === 0) SERVERS.push({ name: 'server.pl（Perl，Mac 用的那一支；這裡是 Linux 的 Perl）', cmd: 'perl', args: [path.join(TOP, 'kit', 'server.pl'), '-NoBrowser'], cap: false });
+  for (const S of SERVERS) {
+    console.log('3 ' + S.name);
+    srv = cp.spawn(S.cmd, S.args, { env: Object.assign({}, process.env, { DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: '1' }), stdio: 'ignore' });
     let up = false; for (let i = 0; i < 40 && !up; i++) { await sleep(500); try { up = (await req('/diwali-party/index.html')).s === 200; } catch (e) {} }
     ok(up, '啟動，入口頁 200');
     if (up) {
       let r = await req('/diwali-party/index.html'); ok(/text\/html/.test(r.h['content-type']), 'html 的類型');
       r = await req('/pron/ort-wasm-simd.wasm', {}, 'HEAD'); ok(r.h['content-type'] === 'application/wasm' && +r.h['content-length'] === fs.statSync(path.join(REPO, 'pron/ort-wasm-simd.wasm')).size, 'wasm 的類型與長度');
       const L = fs.statSync(path.join(REPO, 'diwali-party/video/boxy-hd.mp4')).size;
-      r = await req('/diwali-party/video/boxy-hd.mp4', { Range: 'bytes=0-' }); ok(r.s === 206 && r.h['content-range'] === 'bytes 0-4194303/' + L && r.n === 4194304, '影片分段：一次 4 MB（' + r.h['content-range'] + '）');
+      r = await req('/diwali-party/video/boxy-hd.mp4', { Range: 'bytes=0-' });
+      if (S.cap) ok(r.s === 206 && r.h['content-range'] === 'bytes 0-4194303/' + L && r.n === 4194304, '影片分段：一次 4 MB（' + r.h['content-range'] + '）');
+      else ok(r.s === 206 && r.h['content-range'] === 'bytes 0-' + (L - 1) + '/' + L && r.n === L, '影片分段：從頭要到尾（' + r.h['content-range'] + '）');
+      r = await req('/diwali-party/video/boxy-hd.mp4', { Range: 'bytes=100-299' }); ok(r.s === 206 && r.n === 200 && r.h['content-range'] === 'bytes 100-299/' + L, '影片中間一段');
       r = await req('/diwali-party/video/boxy-hd.mp4', { Range: 'bytes=' + (L - 180) + '-' }); ok(r.s === 206 && r.n === 180, '影片最後一段');
       r = await req('/diwali-party/video/boxy-hd.mp4', { Range: 'bytes=-100' }); ok(r.s === 206 && r.n === 100, '影片倒數 100 位元組');
       r = await req('/diwali-party/video/boxy-hd.mp4', { Range: 'bytes=999999999-' }); ok(r.s === 416, '超出範圍回 416');
@@ -76,8 +88,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       ok(b4.length === 0, '沒有抓不到的檔案' + (b4.length ? '：' + b4.slice(0, 8).join('、') : '')); ok(errs.length === 0, '沒有程式錯誤' + (errs.length ? '：' + errs.slice(0, 3).join(' | ') : ''));
       await c2.close();
     }
-    srv.kill();
-  } else console.log('3、4 沒有 PWSH：伺服器沒有測');
+    srv.kill(); await sleep(900);
+  }
+  if (!SERVERS.length) console.log('3、4 沒有 PWSH 也沒有 Perl：伺服器沒有測');
   /* 5 不用伺服器的開法（file://） */
   console.log('5 file://');
   const c3 = await b.newContext({ viewport: { width: 1288, height: 622 } }), p3 = await c3.newPage(), e3 = [];

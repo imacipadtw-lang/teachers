@@ -215,6 +215,13 @@ for el in main.children:
 for z in doc.settings.element.findall(qn('w:zoom')):
     z.set(qn('w:percent'), '100')
 
+# 文件屬性：內建範本的作者、備註是套件的名稱，不帶到成品（115.12.27）
+import datetime
+cp = doc.core_properties
+cp.author = os.environ.get('DP_TEACHER', ''); cp.last_modified_by = cp.author; cp.comments = ''; cp.keywords = ''
+cp.title = "Food for Ankita's Diwali Party 教學設計"; cp.subject = ''; cp.category = ''
+cp.created = cp.modified = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None, microsecond=0); cp.revision = 1
+
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 doc.save(OUT)
 print('written', OUT)
