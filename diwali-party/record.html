@@ -194,7 +194,7 @@ const PHOTOS={"rice": "data:image/webp;base64,UklGRl4lAABXRUJQVlA4WAoAAAAQAAAA/w
 /* 13 個字：護照 Level 19 的 10 個字＋Ankita 帶來的 3 個印度食物。say＝句子裡的寫法。 */
 const FOODS=[
  {id:'rice',say:'rice',zh:'米飯',count:false,ph:'rice'},
- {id:'cream',say:'cream',zh:'奶油',count:false,ph:'cream'},
+ {id:'cream',say:'ice cream',zh:'冰淇淋',count:false,ph:'cream'},
  {id:'egg',say:'eggs',zh:'蛋',count:true,ph:'egg'},
  {id:'hamburger',say:'hamburgers',zh:'漢堡',count:true,ph:'hamburger'},
  {id:'cake',say:'cake',zh:'蛋糕',count:false,ph:'cake'},
@@ -209,7 +209,7 @@ const FOODS=[
 ];
 const BY={};FOODS.forEach(f=>BY[f.id]=f);
 /* 語音辨識常把這幾個字寫成別的拼法 */
-const ALIAS={naan:['naan','nan','non','naans','nans'],samosa:['samosa','samosas','samoa','samosa\'s'],curry:['curry','curries','kari','currie'],noodle:['noodle','noodles','noodles\''],dumpling:['dumpling','dumplings'],hamburger:['hamburger','hamburgers','burger','burgers']};
+const ALIAS={cream:['ice cream','icecream','ice-cream','cream'],naan:['naan','nan','non','naans','nans'],samosa:['samosa','samosas','samoa','samosa\'s'],curry:['curry','curries','kari','currie'],noodle:['noodle','noodles','noodles\''],dumpling:['dumpling','dumplings'],hamburger:['hamburger','hamburgers','burger','burgers']};
 const MAX_TURNS=3, MAX_SEC=7;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -334,7 +334,7 @@ const MENU_FRESH=30*60*1000;
 /* 這一組剛在 Party Menu 選好的菜單（Lunch Box Lab 存在同一台 iPad）。只認 30 分鐘內完成的：練習課、課前測試留下的舊菜單不帶入。 */
 function partyMenu(){try{const st=JSON.parse(localStorage.getItem('lunchboxlab.v1')||'null');const p=st&&st.party;
   if(!p||!Array.isArray(p.foods)||!(Date.now()-(+p.at||0)<MENU_FRESH))return null;
-  const foods=p.foods.filter(id=>BY[id]).slice(0,MAX_TURNS);
+  const foods=p.foods.map(x=>x==='ice cream'?'cream':x).filter(id=>BY[id]).slice(0,MAX_TURNS);   /* Lunch Box Lab 存的是字（ice cream），這裡的代號還是 cream */
   return foods.length?{group:(p.group==='A'||p.group==='B')?p.group:'',foods,sig:foods.join(',')+'@'+p.at}:null;}catch(e){return null;}}
 /* 新完成的菜單只帶入一次，並換掉這一組原本的卡片（課前試錄、上一次練習留下的）。帶入後學生自己刪掉的卡片不會再跑回來。 */
 async function useMenu(){const m=partyMenu();if(!m||!team||busy)return false;

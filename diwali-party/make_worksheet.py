@@ -22,7 +22,7 @@ VERSION = '2026.12.26'
 # ---------------------------------------------------------------- content
 # 115.12.26 晚上重做：依管理者做的音樂影片 Boxy The Lost Lunch Box 和課堂上的 Wordwall（英語護照 10 個字）。
 # (chars.js 的圖名, 英文, 中文)：Wordwall「Matching Pairs」的 10 組，順序和寫法照 Wordwall
-WW = [('rice', 'rice', '米飯'), ('cream', 'cream', '奶油'), ('egg', 'egg', '蛋'), ('hamburger', 'hamburger', '漢堡'), ('cake', 'cake', '蛋糕'),
+WW = [('rice', 'rice', '米飯'), ('cream', 'ice cream', '冰淇淋'), ('egg', 'egg', '蛋'), ('hamburger', 'hamburger', '漢堡'), ('cake', 'cake', '蛋糕'),
       ('apple', 'apple', '蘋果'), ('noodles', 'noodles', '麵'), ('fish', 'fish', '魚'), ('dumplings', 'dumplings', '水餃'), ('chicken', 'chicken', '雞肉')]
 WW_BANK = ['noodles', 'egg', 'chicken', 'rice', 'fish', 'cake', 'hamburger', 'dumplings', 'cream', 'apple']   # 中文那一排的順序（號碼 1-10）
 # 第 1 關：影片裡小猴子掀開的五個蓋子（照歌的順序）。(圖檔, 地方, 圖名, 句子裡的寫法)
@@ -146,7 +146,7 @@ def page1():
     bank = ''.join('<span class="bk">%s<b>%s</b></span>' % (char(k), esc(SAY[k])) for k in SCENE_BANK)
     cells += '<figure class="sc bankc"><b class="bt">蓋子裡是……</b><div class="bks">%s</div></figure>' % bank
     by = {w[0]: w for w in WW}
-    zh = ''.join('<li><i>%d</i>%s<span>%s</span></li>' % (j + 1, char(k), esc(by[k][2])) for j, k in enumerate(WW_BANK))
+    zh = ''.join('<li><i>%d</i>%s<span%s>%s</span></li>' % (j + 1, char(k), ' class="l3"' if len(by[k][2]) > 2 else '', esc(by[k][2])) for j, k in enumerate(WW_BANK))   # 三個字的（冰淇淋）字小一點才放得下
     en = ''.join('<li><b class="w">%s</b><span class="o"><b class="ans">%d</b></span></li>' % (esc(w), WW_BANK.index(k) + 1) for k, w, _ in WW)
     return f"""<section class="page p1" aria-label="第 1 頁">
 <div class="top" data-png="top">
@@ -267,7 +267,7 @@ svg.ch{display:block;width:100%;height:100%}
 .ww ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:2mm}
 .wz li{position:relative;display:flex;align-items:center;gap:1mm;background:#fff;border:.7mm solid var(--ink);border-radius:4mm;padding:.8mm 1.4mm .8mm 6.4mm;min-width:0}
 .wz i{position:absolute;left:-1.2mm;top:-1.2mm;width:8mm;height:8mm;border-radius:50%;background:var(--teal);border:.7mm solid var(--ink);display:grid;place-items:center;font:800 12.5pt/1 var(--e);font-style:normal;padding-top:.4mm}
-.wz svg{width:12.5mm;height:12.5mm;flex:none}.wz span{font:700 14.5pt/1.1 var(--z);white-space:nowrap}
+.wz svg{width:12.5mm;height:12.5mm;flex:none}.wz span{font:700 14.5pt/1.1 var(--z);white-space:nowrap}.wz span.l3{font-size:11.5pt;letter-spacing:-.03em}
 .we li{display:flex;flex-direction:column;align-items:center;gap:.8mm;background:#FFF8DC;border:.7mm solid var(--ink);border-radius:4mm;padding:1.2mm .6mm 1.3mm;min-width:0}
 .we .o{width:9.5mm;height:9.5mm;border-radius:50%;border:.7mm solid var(--ink);background:#fff;flex:none;display:grid;place-items:center}
 .we .w{font:700 16pt/1.15 var(--w);white-space:nowrap}

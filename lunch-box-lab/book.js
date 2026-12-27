@@ -14,7 +14,7 @@
   const $ = id => document.getElementById(id), q = new URLSearchParams(location.search);
   /* say：寫法；n：數得出來要加 s；c：chars.js 的圖名 */
   const F = {
-    rice: { say: 'rice' }, cream: { say: 'cream' }, egg: { say: 'eggs', n: 1 }, hamburger: { say: 'hamburgers', n: 1 }, cake: { say: 'cake' }, apple: { say: 'apples', n: 1 },
+    rice: { say: 'rice' }, cream: { say: 'ice cream' }, egg: { say: 'eggs', n: 1 }, hamburger: { say: 'hamburgers', n: 1 }, cake: { say: 'cake' }, apple: { say: 'apples', n: 1 },
     noodle: { say: 'noodles', n: 1, c: 'noodles' }, fish: { say: 'fish' }, dumpling: { say: 'dumplings', n: 1, c: 'dumplings' }, chicken: { say: 'chicken' }, naan: { say: 'naan' }, curry: { say: 'curry' }, samosa: { say: 'samosas', n: 1 }
   };
   /* 風景和動物的名字：[一個, 很多]；只有一個字＝數不出來 */
@@ -33,7 +33,7 @@
   const HINT = {
     egg: '蛋可以一顆一顆數：一顆、兩顆、三顆。' + Y, hamburger: '漢堡可以一個一個數：一個、兩個、三個。' + Y, apple: '蘋果可以一顆一顆數：一顆、兩顆、三顆。' + Y,
     noodle: '麵條可以一條一條數：一條、兩條、三條。' + Y, dumpling: '水餃可以一顆一顆數：一顆、兩顆、三顆。' + Y, samosa: '咖哩角可以一個一個數：一個、兩個、三個。' + Y,
-    rice: '飯粒又小又多，數不完。' + N, cream: '鮮奶油軟軟的黏在一起，沒辦法一個一個數。' + N, curry: '咖哩像濃湯一樣，沒辦法一個一個數。' + N,
+    rice: '飯粒又小又多，數不完。' + N, cream: '冰淇淋軟軟的黏在一起，沒辦法一個一個數。' + N, curry: '咖哩像濃湯一樣，沒辦法一個一個數。' + N,
     cake: '蛋糕是切一些來吃，我們說 some cake，不加 s。' + N, fish: '吃的魚肉是一些，我們說 some fish，不加 s。' + N, chicken: '吃的雞肉是一些，我們說 some chicken，不加 s。' + N,
     naan: '烤餅是撕一些來吃，我們說 some naan，不加 s。' + N, many: '可以用手指一個一個數：一個、兩個、三個。' + Y, some: '這麼多、這麼細，數不完。' + N
   };
@@ -51,7 +51,7 @@
   ];
   const END = [[0, '', 's8b', 'And they all ate together.'], [0, 'boxy', 'boxy_diwali', 'Happy Diwali!'], [0, '', 's8c', 'The end.']];   /* 餵完三樣食物以後 */
   /* 中文對照：照聲音檔的名字查；主句（I want some ___.）和 Some?! 用算的。食物的中文和 Lunch Box Lab 的單字表一樣。 */
-  const ZHF = { rice: '米飯', cream: '奶油', egg: '蛋', hamburger: '漢堡', cake: '蛋糕', apple: '蘋果', noodle: '麵', fish: '魚', dumpling: '水餃', chicken: '雞肉', naan: '印度烤餅', curry: '咖哩', samosa: '咖哩角' };
+  const ZHF = { rice: '米飯', cream: '冰淇淋', egg: '蛋', hamburger: '漢堡', cake: '蛋糕', apple: '蘋果', noodle: '麵', fish: '魚', dumpling: '水餃', chicken: '雞肉', naan: '印度烤餅', curry: '咖哩', samosa: '咖哩角' };
   const ZH = {
     s1a: '很久很久以前，有一隻小猴子。', s1b: '這天晚上，有一場盛大的排燈節派對。', s1c: '可是，他的便當盒不見了！', m1: 'Boxy！你在哪裡？', s1d: '於是，小猴子戴上帽子，出發了！',
     s2a: '首先，他爬上一座又冷又白的山。', mouse_yummy: '好好吃！', s2b: '兩隻大眼睛從雪裡往外看！', m2: '是誰？',
@@ -78,7 +78,7 @@
   const HIDE = (zh, w) => ['找一找', `風景裡還藏著哪一種食物？（${zh}）`, w];
   const ASK = [
     [['指認', '桌上有哪些食物？指一個你知道的。', 'rice, apples, fish, noodles, samosas'], ['故事', '小猴子的什麼東西不見了？', 'his lunch box'], ['猜一猜', '書名是「我也要一些！」你猜是誰說的？', '（自由猜，不公布答案）']],
-    one('老鼠', 'rice', 'I want some rice.').concat([HIDE('看天上的雲', 'cream')]),
+    one('老鼠', 'rice', 'I want some rice.').concat([HIDE('看天上的雲', 'ice cream')]),
     one('猴子', 'apples', 'I want some apples.').concat([['猜一猜', '樹叢裡是誰在動？', '（自由猜）'], HIDE('看地上的蘑菇', 'hamburgers')]),
     one('貓', 'fish', 'I want some fish.').concat([HIDE('看水母', 'cake'), ['故事', '魚太大、太快了！貓說什麼？', 'Help!'], ['猜一猜', '藏寶箱剛剛是不是偷看了我們一眼？', '（先不說破）']]),
     one('狗', 'noodles', 'I want some noodles.').concat([HIDE('看月亮', 'dumplings'), ['故事', '小猴子說 I miss you, Boxy. 他的心情怎麼樣？', '（用中文說也可以）'], ['猜一猜', '雪屋、樹叢、藏寶箱、太空艙，有哪裡一樣？', '（都有一雙眼睛，自由猜）']]),
@@ -308,7 +308,8 @@
 
   /* 第 8 頁：孩子說整句，選食物給 Boxy */
   function feed(k, b) { pick = k; b.classList.add('used'); fed++; api.feed(k); fx.whoosh(); const n = fed; sentence(false, () => { fx.pop(4); if (n === 3) { api.party(); fx.boom(); if (mode === 'find') { play('boxy_diwali'); show('boxy', 'Happy Diwali!', 3); } else { $('tray').hidden = true; read(END, false, page_); } } else { play('boxy_yummy'); show('boxy', 'Yummy!', 1.5); } }); }
-  $('tray').innerHTML = Object.keys(F).map(k => `<button type="button" data-f="${k}" aria-label="${F[k].say}">${art(k)}</button>`).join('');
+  /* 115.12.27：cream 改叫 ice cream；Boxy 那一句的聲音還是舊的，所以這一樣先不放在盤子裡 */
+  $('tray').innerHTML = Object.keys(F).filter(k => k !== 'cream').map(k => `<button type="button" data-f="${k}" aria-label="${F[k].say}">${art(k)}</button>`).join('');
   $('tray').onclick = e => { const b = e.target.closest('button'); if (b) feed(b.dataset.f, b); };
 
   /* ---------- 老師提問、QR ---------- */

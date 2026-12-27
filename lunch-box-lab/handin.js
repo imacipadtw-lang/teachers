@@ -10,7 +10,7 @@
   if (window.LBLHandin) return;
   const VER = 1;
   const FOODS = {
-    rice: ['rice', '米飯', false], cream: ['cream', '奶油', false], egg: ['eggs', '蛋', true], hamburger: ['hamburgers', '漢堡', true],
+    rice: ['rice', '米飯', false], cream: ['ice cream', '冰淇淋', false], egg: ['eggs', '蛋', true], hamburger: ['hamburgers', '漢堡', true],
     cake: ['cake', '蛋糕', false], apple: ['apples', '蘋果', true], noodle: ['noodles', '麵', true], fish: ['fish', '魚', false],
     dumpling: ['dumplings', '水餃', true], chicken: ['chicken', '雞肉', false], naan: ['naan', '印度烤餅', false], curry: ['curry', '咖哩', false],
     samosa: ['samosas', '咖哩角', true]

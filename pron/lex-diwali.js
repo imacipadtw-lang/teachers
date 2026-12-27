@@ -10,7 +10,8 @@
   /* count＝數得出來（句子裡要加 s）。base＝不加 s 的說法，pl＝加 s 的說法。 */
   var FOODS = {
     rice:      { count: false, base: { text: 'rice', ph: 'R AY S', g: ['r', 'i', 'ce'] }, pl: { text: 'rices', ph: 'R AY S IH Z', g: ['r', 'i', 'ce', '', 's'] } },
-    cream:     { count: false, base: { text: 'cream', ph: 'K R IY M', g: ['c', 'r', 'ea', 'm'] }, pl: { text: 'creams', ph: 'K R IY M Z', g: ['c', 'r', 'ea', 'm', 's'], accept: { 4: ['S'] } } },
+    /* 115.12.27：cream 改成 ice cream（冰淇淋）。兩個字當成一個食物名稱來聽；'ce' 後面那一格是不會被吃掉的空白 */
+    cream:     { count: false, base: { text: 'ice cream', ph: 'AY S K R IY M', g: ['i', 'ce\u00a0', 'c', 'r', 'ea', 'm'] }, pl: { text: 'ice creams', ph: 'AY S K R IY M Z', g: ['i', 'ce\u00a0', 'c', 'r', 'ea', 'm', 's'], accept: { 6: ['S'] } } },
     egg:       { count: true, base: { text: 'egg', ph: 'EH G', g: ['e', 'gg'], accept: { 0: ['EY'] } }, pl: { text: 'eggs', ph: 'EH G Z', g: ['e', 'gg', 's'], accept: { 0: ['EY'], 2: ['S'] } } },
     hamburger: { count: true, base: { text: 'hamburger', ph: 'HH AE M B ER G ER', g: ['h', 'a', 'm', 'b', 'ur', 'g', 'er'], accept: { 4: ['AH'], 6: ['AH'] } }, pl: { text: 'hamburgers', ph: 'HH AE M B ER G ER Z', g: ['h', 'a', 'm', 'b', 'ur', 'g', 'er', 's'], accept: { 4: ['AH'], 6: ['AH'], 7: ['S'] } } },
     cake:      { count: false, base: { text: 'cake', ph: 'K EY K', g: ['c', 'a', 'ke'] }, pl: { text: 'cakes', ph: 'K EY K S', g: ['c', 'a', 'ke', 's'], accept: { 3: ['Z'] } } },

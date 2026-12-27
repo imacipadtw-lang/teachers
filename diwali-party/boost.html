@@ -162,7 +162,7 @@ body.stu .imp,body.stu #qr,body.stu .linkrow{display:none}
 (function(){
   'use strict';
   /* Wordwall 的 10 個字：英文（畫面上寫的）、中文（和 Wordwall 一樣）、圖、聲音檔 */
-  var W=[['rice','米飯','rice','rice'],['cream','奶油','cream','cream'],['egg','蛋','egg','egg'],['hamburger','漢堡','hamburger','hamburger'],['cake','蛋糕','cake','cake'],
+  var W=[['rice','米飯','rice','rice'],['ice cream','冰淇淋','cream','cream'],['egg','蛋','egg','egg'],['hamburger','漢堡','hamburger','hamburger'],['cake','蛋糕','cake','cake'],
          ['apple','蘋果','apple','apple'],['noodles','麵','noodles','noodle'],['fish','魚','fish','fish'],['dumplings','水餃','dumplings','dumpling'],['chicken','雞肉','chicken','chicken']]
         .map(function(a){return {en:a[0],zh:a[1],pic:a[2],snd:a[3],id:a[3]};});
   var byId={};W.forEach(function(w){byId[w.id]=w;});
@@ -186,7 +186,7 @@ body.stu .imp,body.stu #qr,body.stu .linkrow{display:none}
   /* 讀 Wordwall「Results by question」貼上的字：每個字後面緊接著的兩個數字＝答對人數、答錯人數（中間只能是空白、換行） */
   function parse(t){
     var out={},n=0;t=String(t||'').replace(/\u3000/g,' ');
-    W.forEach(function(w){var lab=w.zh==='蛋'?'蛋(?!糕)':w.zh==='麵'?'麵(?!包)':w.zh,re=new RegExp('(?:'+lab+'|\\b'+w.en+'\\b)\\s*(\\d+)\\s+(\\d+)','i'),m=re.exec(t);if(m){out[w.id]={ok:+m[1],no:+m[2]};n++;}});
+    W.forEach(function(w){var lab=w.zh==='蛋'?'蛋(?!糕)':w.zh==='麵'?'麵(?!包)':w.id==='cream'?'冰淇淋|鮮奶油|奶油|\\bcream\\b':w.zh,re=new RegExp('(?:'+lab+'|\\b'+w.en+'\\b)\\s*(\\d+)\\s+(\\d+)','i'),m=re.exec(t);if(m){out[w.id]={ok:+m[1],no:+m[2]};n++;}});
     return n?out:null;
   }
   /* 不管是貼上的字、截圖、Excel 檔還是書籤帶來的數字，最後都走這裡：標出每個字錯幾人，選出錯最多的 */
@@ -307,7 +307,7 @@ body.stu .imp,body.stu #qr,body.stu .linkrow{display:none}
   function csvGrid(t){var sep=(t.split('\n')[0].split('\t').length>t.split('\n')[0].split(',').length)?'\t':',',g=[],row=[],cur='',q=false,i,c;t=t.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
     for(i=0;i<t.length;i++){c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=c;}else if(c==='"')q=true;else if(c===sep){row.push(cur);cur='';}else if(c==='\n'){row.push(cur);g.push(row);row=[];cur='';}else cur+=c;}
     if(cur||row.length){row.push(cur);g.push(row);}return g;}
-  function wordOf(cell){var t=String(cell||'').trim().toLowerCase();if(!t)return null;for(var i=0;i<W.length;i++){var w=W[i];if(t===w.zh||t===w.en||t===w.id||t.replace(/^(q?\d+[\s.:：、)-]*)/,'')===w.zh)return w;}return null;}
+  function wordOf(cell){var t=String(cell||'').trim().toLowerCase();if(!t)return null;for(var i=0;i<W.length;i++){var w=W[i];if(t===w.zh||t===w.en||t===w.id||(w.id==='cream'&&/^(奶油|鮮奶油|ice-?cream)$/.test(t))||t.replace(/^(q?\d+[\s.:：、)-]*)/,'')===w.zh)return w;}return null;}
   function fromGrid(g){
     /* 表頭那一列有好幾個字詞，下面每一列是一位學生：對＝寫著這個字的英文／1／✓／Correct，其他有寫東西的算錯 */
     for(var y=0;y<g.length;y++){var cols=[],x;for(x=0;x<g[y].length;x++){var w=wordOf(g[y][x]);if(w)cols.push([x,w]);}
@@ -334,7 +334,7 @@ body.stu .imp,body.stu #qr,body.stu .linkrow{display:none}
 
   /* ---------- 書籤：在 Wordwall 結果頁按一下，就帶著每一題答對、答錯的人數開這一頁 ----------
      只帶十個字的人數（#r=rice.5.1,…），學生的名字不會離開 Wordwall 那一頁。Wordwall 結果頁要登入才看得到，這一頁自己讀不到，所以要靠老師在那一頁按書籤。 */
-  (function(){var L={};W.forEach(function(w){L[w.id]=w.zh==='蛋'?'蛋(?!糕)':w.zh;});
+  (function(){var L={};W.forEach(function(w){L[w.id]=w.zh==='蛋'?'蛋(?!糕)':w.id==='cream'?'冰淇淋|鮮奶油|奶油':w.zh;});
     var code="(function(){var L="+JSON.stringify(L)+",t=document.body.innerText,i=t.lastIndexOf('Results by question');if(i>0)t=t.slice(i);var o=[],k,m;for(k in L){m=new RegExp('(?:'+L[k]+')\\\\s*(\\\\d+)\\\\s+(\\\\d+)').exec(t);if(m)o.push(k+'.'+m[1]+'.'+m[2]);}if(!o.length){alert('這一頁找不到 Wordwall 的 Results by question。');return;}window.open("+JSON.stringify(location.href.split(/[?#]/)[0])+"+'#r='+o.join(','),'_blank');})()";
     $('bm').href='javascript:'+encodeURIComponent(code);
     $('bm').onclick=function(ev){ev.preventDefault();var m=$('pmsg');m.className='msg';m.textContent='這顆不是用按的：把它拖到瀏覽器的書籤列。之後在 Wordwall 結果頁按一下那個書籤，就會帶著錯最多的字開這一頁。';};})();

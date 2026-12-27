@@ -71,11 +71,15 @@ REFS = [
  dict(key=('教育部資訊及科技教育司', '無日期'), text='教育部資訊及科技教育司（無日期）。數位學習工作坊（一）科技輔助自主學習：A1 科技輔助自主學習的推動目標與教學資源〔研習簡報〕。'),
  dict(key=('國家教育研究院', '2018'), where='nantou', text='國家教育研究院（2018）。十二年國民基本教育課程綱要　國民中小學暨普通型高級中等學校　語文領域－英語文課程手冊。'),
  dict(key=('國家教育研究院', '2020'), text='國家教育研究院（2020）。十二年國民基本教育課程綱要　國民中小學暨普通型高級中等學校　議題融入說明手冊。'),
+ dict(key=('Adair-Hauck & Donato', '2002'),   # 沒有 DOI；115.12.27 以 ACTFL 的書目頁核對卷期頁碼
+      text='Adair-Hauck, B., & Donato, R. (2002). The PACE model: A story-based approach to meaning and form for standards-based language learning. The French Review, 76(2), 265-276.'),
  dict(key=('Anderson & Krathwohl', '2001'), text="Anderson, L. W., & Krathwohl, D. R. (Eds.). (2001). A taxonomy for learning, teaching, and assessing: A revision of Bloom's taxonomy of educational objectives. Longman."),
  dict(key=('Bibauw et al.', '2022'),
       text='Bibauw, S., Van den Noortgate, W., François, T., & Desmet, P. (2022). Dialogue systems for language learning: A meta-analysis. Language Learning & Technology, 26(1), 1-24. https://hdl.handle.net/10125/73488'),
  dict(key=('Black & Wiliam', '1998'), doi='10.1080/0969595980050102', cr=dict(family=['Black', 'Wiliam'], volume='5', issue='1', page='7-74', year=1998),
       text='Black, P., & Wiliam, D. (1998). Assessment and classroom learning. Assessment in Education: Principles, Policy & Practice, 5(1), 7-74. https://doi.org/10.1080/0969595980050102'),
+ dict(key=('Cameron', '2001'), doi='10.1017/CBO9780511733109', cr=dict(family=['Cameron'], year=2001),
+      text='Cameron, L. (2001). Teaching languages to young learners. Cambridge University Press. https://doi.org/10.1017/CBO9780511733109'),
  dict(key=('Chen et al.', '2020'), doi='10.1007/s11423-020-09801-5', cr=dict(family=['Chen', 'Chen', 'Jia', 'An'], volume='68', issue='4', page='1769-1789', year=2020),
       text='Chen, Z., Chen, W., Jia, J., & An, H. (2020). The effects of using mobile devices on language learning: A meta-analysis. Educational Technology Research and Development, 68(4), 1769-1789. https://doi.org/10.1007/s11423-020-09801-5'),
  dict(key=('CASEL', '2020'), text="Collaborative for Academic, Social, and Emotional Learning. (2020). CASEL'S SEL framework: What are the core competence areas and where are they promoted? https://casel.org/casel-sel-framework-11-2020/"),
@@ -92,7 +96,7 @@ REFS = [
       text='Ludke, K. M., Ferreira, F., & Overy, K. (2014). Singing can facilitate foreign language learning. Memory & Cognition, 42(1), 41-52. https://doi.org/10.3758/s13421-013-0342-5'),
  dict(key=('Myles et al.', '1998'), doi='10.1111/0023-8333.00045', cr=dict(family=['Myles', 'Hooper', 'Mitchell'], volume='48', issue='3', page='323-364', year=1998),
       text='Myles, F., Hooper, J., & Mitchell, R. (1998). Rote or rule? Exploring the role of formulaic language in classroom foreign language learning. Language Learning, 48(3), 323-364. https://doi.org/10.1111/0023-8333.00045'),
- dict(key=('Ngo et al.', '2024'), doi='10.1017/S0958344023000113', cr=dict(family=[None, None, None], volume='36', issue='1', page='4-21', year=2024),  # Crossref 把姓和名登記反了（family 欄是名字），所以不比姓
+ dict(key=('Ngo et al.', '2024'), doi='10.1017/S0958344023000113', cr=dict(volume='36', issue='1', page='4-21', year=2024),  # Crossref 的作者欄把姓和名登記在一起（115.12.27 回傳 family='Thi-Nhu Ngo'），所以不比姓
       text='Ngo, T. T.-N., Chen, H. H.-J., & Lai, K. K.-W. (2024). The effectiveness of automatic speech recognition in ESL/EFL pronunciation: A meta-analysis. ReCALL, 36(1), 4-21. https://doi.org/10.1017/S0958344023000113'),
  dict(key=('Pearson & Gallagher', '1983'), doi='10.1016/0361-476X(83)90019-X', cr=dict(family=['Pearson', 'Gallagher'], volume='8', issue='3', page='317-344', year=1983),
       text='Pearson, P. D., & Gallagher, M. C. (1983). The instruction of reading comprehension. Contemporary Educational Psychology, 8(3), 317-344. https://doi.org/10.1016/0361-476X(83)90019-X'),

@@ -75,7 +75,7 @@ const nextRound = async (p, turn) => { await p.waitForFunction(t => { const s = 
       await p.evaluate(() => BOOST._skip(45200)); await p.waitForTimeout(350);
       ok(await p.evaluate(() => document.getElementById('clock').classList.contains('hot') && +document.getElementById('secs').textContent <= 15), '剩 15 秒以內，時間會變色');
       await p.evaluate(() => BOOST._skip(16000)); await p.waitForSelector('#done:not([hidden])', { timeout: 3000 });
-      const left = ['fish', 'cream', 'apple'].filter(id => id !== doneId).map(id => ({ fish: 'fish', cream: 'cream', apple: 'apple' })[id]);
+      const left = ['fish', 'cream', 'apple'].filter(id => id !== doneId).map(id => ({ fish: 'fish', cream: 'ice cream', apple: 'apple' })[id]);
       const dl = await p.textContent('#dleft'), dm = await p.textContent('#dmsg');
       ok(/時間到/.test(await p.textContent('#dttl')) && left.every(e => dl.includes(e)) && !dl.includes(doneId) && dm.includes(doneId), '滿 1 分鐘就結束：' + dm + '｜' + dl);
       ok((await p.$$eval('#fx>*', x => x.length)) === 0, '結束的畫面沒有殘留的特效');

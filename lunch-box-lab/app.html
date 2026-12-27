@@ -301,12 +301,31 @@ button[data-del]{white-space:nowrap}
 .ct-go{min-width:40%;font-size:clamp(24px,calc(var(--fh,720px)*.055),44px)!important}
 .ct-msg{margin:0;min-height:1.2em;font:900 clamp(22px,calc(var(--fh,720px)*.055),46px)/1.1 var(--display)}
 .ct-msg.yes{color:#0F7A3F}.ct-msg.no{color:#B3261E}
+/* 抓寶揭曉（115.12.27 管理者：「要像扭蛋那種抓寶動畫一樣精彩，不然看不清楚到底有沒有抓到」）
+   網子落下 → 抓到的話網子晃三下 → 整個畫面揭曉（GOT IT!／MISS!），停兩秒多。這一塊不跟著「減少動態效果」關掉。 */
+.ct{position:relative}
+.ct-net.wob{animation:ctWob .9s ease-in-out both}
+@keyframes ctWob{0%,100%{transform:translate(-50%,58%) rotate(0)}14%{transform:translate(-50%,58%) rotate(-14deg)}28%{transform:translate(-50%,58%) rotate(12deg)}44%{transform:translate(-50%,58%) rotate(-10deg)}60%{transform:translate(-50%,58%) rotate(7deg)}80%{transform:translate(-50%,55%) rotate(0) scale(1.06)}}
+.ct-rv{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2%;overflow:hidden;border-radius:18px;text-align:center}
+.ct-rv.yes{background:radial-gradient(circle at 50% 44%,#FFF8D6 0 16%,#FFD23F 48%,#FF9F1C 100%)}
+.ct-rv.no{background:linear-gradient(#D5DDEC,#93A0BC)}
+.ct-rv .rays{position:absolute;left:50%;top:44%;width:240%;aspect-ratio:1;transform:translate(-50%,-50%);background:repeating-conic-gradient(rgba(255,255,255,.6) 0 9deg,transparent 9deg 18deg);animation:ctRays 10s linear infinite}
+@keyframes ctRays{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.ct-rv .big{position:relative;height:46%;aspect-ratio:1;flex:none;animation:ctPop .75s cubic-bezier(.2,1.7,.4,1) both}
+.ct-rv .big svg{width:100%;height:100%;display:block;filter:drop-shadow(0 10px 0 rgba(36,25,10,.22))}
+@keyframes ctPop{0%{transform:scale(.08) rotate(-40deg)}55%{transform:scale(1.2) rotate(9deg)}78%{transform:scale(.94) rotate(-4deg)}100%{transform:scale(1) rotate(0)}}
+.ct-rv.no .big{height:26%;opacity:.9;animation:ctFlee 1.5s cubic-bezier(.5,0,.9,.5) .25s both}
+@keyframes ctFlee{0%{transform:translate(0,0) scale(1)}20%{transform:translate(-8%,-30%) scale(1.05)}100%{transform:translate(520%,-10%) scale(.5)}}
+.ct-rv .word{position:relative;margin:0;font:900 clamp(48px,calc(var(--fh,720px)*.19),170px)/1 var(--display);letter-spacing:.02em;color:#fff;text-shadow:-5px -5px 0 #24190A,5px -5px 0 #24190A,-5px 5px 0 #24190A,5px 5px 0 #24190A,0 -6px 0 #24190A,0 6px 0 #24190A,-6px 0 0 #24190A,6px 0 0 #24190A,0 14px 0 rgba(36,25,10,.3);animation:ctWord .6s cubic-bezier(.2,1.8,.4,1) .15s both}
+.ct-rv.yes .word{color:#FFF27A}.ct-rv.no .word{color:#fff}
+@keyframes ctWord{0%{transform:scale(2.6)}100%{transform:scale(1)}}
+.ct-rv .sub{position:relative;margin:0;font:900 clamp(22px,calc(var(--fh,720px)*.062),54px)/1.15 var(--display);color:#24190A;background:#fff;border:4px solid #24190A;border-radius:999px;padding:.12em .8em .16em}
 .ct-win .ct-t{font-size:clamp(34px,calc(var(--fh,720px)*.1),88px);color:#B4380A}
 .ct-three{display:flex;gap:14px}.ct-three i{width:clamp(70px,calc(var(--fh,720px)*.2),170px);aspect-ratio:1;display:block;animation:tqNew 1s cubic-bezier(.2,1.6,.4,1) both}
 .ct-three i:nth-child(2){animation-delay:.15s}.ct-three i:nth-child(3){animation-delay:.3s}
 .ct-three svg{width:100%;height:100%;display:block}
 .ct-s{margin:0;font:900 clamp(18px,calc(var(--fh,720px)*.04),32px)/1.2 var(--display)}
-@media (prefers-reduced-motion:reduce){.tq.turn,.tq-slots i.new,.ct-mon.got,.ct-three i{animation:none}}
+@media (prefers-reduced-motion:reduce){.tq.turn,.tq-slots i.new{animation:none}}
 
 .sr-seat.now{outline:3px solid var(--egg)}
 .sr-seat.roll{outline:4px solid var(--egg);transform:scale(1.06);transition:transform .08s}
@@ -655,7 +674,7 @@ html.arriving body::before{content:"";position:fixed;left:0;top:0;right:0;bottom
 .pm-many .emo{font-size:48px}
 .pm-no{display:inline-grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:var(--nori);color:var(--tray);font-size:16px}
 .pm-reply{font-family:var(--display);font-weight:800;font-size:clamp(22px,3.6vw,32px);text-align:center;color:var(--sky)}
-@media (prefers-reduced-motion:reduce){*:not(.gc):not(.gc *):not(#sr-seat){transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){*:not(.gc):not(.gc *):not(#sr-seat):not(.ct):not(.ct *){transition:none!important;animation:none!important}}
 </style>
 
 <script>/* came from the entry page's film: keep the window gold from the first paint (intro.js opens it) */
@@ -692,7 +711,7 @@ try{document.documentElement.setAttribute('lang','zh-Hant');}catch(e){}
 const DEFAULT_WORDS=[
   /* 土城國小英語護照的食物字＋ Ankita 的 3 個印度食物字。115.12.26 管理者：fish、apple 不好發音，從口說練習拿掉（圖和錄音還在，「單字設定」可以自己加回來） */
   {pic:'🍚',en:'rice',zh:'米飯',count:false,pl:''},
-  {pic:'🍦',en:'cream',zh:'奶油',count:false,pl:''},
+  {pic:'🍦',en:'ice cream',zh:'冰淇淋',count:false,pl:''},
   {pic:'🥚',en:'egg',zh:'蛋',count:true,pl:'eggs'},
   {pic:'🍔',en:'hamburger',zh:'漢堡',count:true,pl:'hamburgers'},
   {pic:'🍰',en:'cake',zh:'蛋糕',count:false,pl:''},
@@ -722,7 +741,7 @@ const LOCAL_HOST=/^(localhost|127\.0\.0\.1)$/.test(location.hostname),IS_FILE=lo
 const DP=(ON_PAGES||LOCAL_HOST)?'../diwali-party/':'https://imacipadtw-lang.github.io/teachers/diwali-party/';
 const BOOK_URL=(ON_PAGES||LOCAL_HOST)?'book.html':'https://imacipadtw-lang.github.io/teachers/lunch-box-lab/book.html';
 const PAGES_QR='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" shape-rendering="crispEdges"><rect width="37" height="37" fill="#fff"/><path d="M2 2h7v1h-7zM14 2h3v1h-3zM20 2h1v1h-1zM23 2h1v1h-1zM28 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM13 3h1v1h-1zM18 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM28 3h1v1h-1zM34 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM14 4h1v1h-1zM16 4h3v1h-3zM23 4h2v1h-2zM26 4h1v1h-1zM28 4h1v1h-1zM30 4h3v1h-3zM34 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM10 5h2v1h-2zM16 5h1v1h-1zM18 5h2v1h-2zM22 5h2v1h-2zM25 5h1v1h-1zM28 5h1v1h-1zM30 5h3v1h-3zM34 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM11 6h3v1h-3zM16 6h6v1h-6zM23 6h1v1h-1zM25 6h1v1h-1zM28 6h1v1h-1zM30 6h3v1h-3zM34 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM11 7h2v1h-2zM14 7h2v1h-2zM17 7h1v1h-1zM19 7h1v1h-1zM26 7h1v1h-1zM28 7h1v1h-1zM34 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h7v1h-7zM10 9h1v1h-1zM17 9h2v1h-2zM20 9h1v1h-1zM2 10h1v1h-1zM8 10h1v1h-1zM10 10h1v1h-1zM12 10h2v1h-2zM15 10h1v1h-1zM18 10h2v1h-2zM21 10h1v1h-1zM24 10h5v1h-5zM31 10h3v1h-3zM3 11h1v1h-1zM6 11h1v1h-1zM9 11h1v1h-1zM11 11h2v1h-2zM14 11h4v1h-4zM19 11h3v1h-3zM23 11h3v1h-3zM30 11h3v1h-3zM3 12h1v1h-1zM5 12h7v1h-7zM13 12h1v1h-1zM15 12h3v1h-3zM24 12h1v1h-1zM28 12h1v1h-1zM30 12h1v1h-1zM32 12h1v1h-1zM2 13h3v1h-3zM7 13h1v1h-1zM10 13h1v1h-1zM12 13h1v1h-1zM15 13h1v1h-1zM20 13h1v1h-1zM22 13h1v1h-1zM25 13h2v1h-2zM29 13h6v1h-6zM2 14h2v1h-2zM6 14h1v1h-1zM8 14h2v1h-2zM13 14h1v1h-1zM15 14h1v1h-1zM25 14h2v1h-2zM28 14h2v1h-2zM3 15h2v1h-2zM9 15h2v1h-2zM12 15h4v1h-4zM20 15h3v1h-3zM25 15h1v1h-1zM28 15h2v1h-2zM31 15h1v1h-1zM33 15h2v1h-2zM3 16h2v1h-2zM6 16h3v1h-3zM13 16h1v1h-1zM15 16h5v1h-5zM22 16h2v1h-2zM27 16h2v1h-2zM30 16h2v1h-2zM33 16h1v1h-1zM2 17h3v1h-3zM6 17h1v1h-1zM9 17h3v1h-3zM15 17h1v1h-1zM18 17h1v1h-1zM21 17h1v1h-1zM25 17h1v1h-1zM27 17h1v1h-1zM30 17h3v1h-3zM34 17h1v1h-1zM3 18h1v1h-1zM8 18h1v1h-1zM10 18h1v1h-1zM13 18h1v1h-1zM17 18h1v1h-1zM19 18h3v1h-3zM24 18h4v1h-4zM29 18h3v1h-3zM34 18h1v1h-1zM2 19h1v1h-1zM7 19h1v1h-1zM9 19h1v1h-1zM11 19h4v1h-4zM17 19h2v1h-2zM20 19h3v1h-3zM25 19h1v1h-1zM28 19h1v1h-1zM31 19h2v1h-2zM34 19h1v1h-1zM3 20h1v1h-1zM5 20h1v1h-1zM8 20h2v1h-2zM11 20h1v1h-1zM13 20h9v1h-9zM24 20h2v1h-2zM28 20h2v1h-2zM31 20h2v1h-2zM34 20h1v1h-1zM7 21h1v1h-1zM9 21h3v1h-3zM15 21h1v1h-1zM18 21h1v1h-1zM22 21h1v1h-1zM24 21h1v1h-1zM26 21h2v1h-2zM30 21h4v1h-4zM2 22h1v1h-1zM4 22h2v1h-2zM8 22h3v1h-3zM12 22h2v1h-2zM15 22h1v1h-1zM17 22h1v1h-1zM19 22h1v1h-1zM21 22h1v1h-1zM24 22h1v1h-1zM26 22h2v1h-2zM29 22h3v1h-3zM34 22h1v1h-1zM2 23h1v1h-1zM4 23h1v1h-1zM7 23h1v1h-1zM9 23h1v1h-1zM12 23h1v1h-1zM14 23h2v1h-2zM19 23h3v1h-3zM24 23h4v1h-4zM29 23h4v1h-4zM2 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM14 24h3v1h-3zM19 24h1v1h-1zM23 24h2v1h-2zM28 24h1v1h-1zM32 24h2v1h-2zM2 25h1v1h-1zM4 25h1v1h-1zM6 25h2v1h-2zM9 25h1v1h-1zM12 25h7v1h-7zM20 25h2v1h-2zM25 25h3v1h-3zM31 25h3v1h-3zM2 26h2v1h-2zM5 26h6v1h-6zM12 26h1v1h-1zM15 26h2v1h-2zM21 26h2v1h-2zM25 26h7v1h-7zM33 26h1v1h-1zM10 27h2v1h-2zM13 27h2v1h-2zM16 27h3v1h-3zM20 27h2v1h-2zM23 27h2v1h-2zM26 27h1v1h-1zM30 27h1v1h-1zM32 27h1v1h-1zM34 27h1v1h-1zM2 28h7v1h-7zM11 28h1v1h-1zM13 28h2v1h-2zM17 28h4v1h-4zM22 28h2v1h-2zM25 28h2v1h-2zM28 28h1v1h-1zM30 28h1v1h-1zM32 28h2v1h-2zM2 29h1v1h-1zM8 29h1v1h-1zM11 29h1v1h-1zM13 29h2v1h-2zM16 29h1v1h-1zM18 29h1v1h-1zM20 29h2v1h-2zM24 29h3v1h-3zM30 29h3v1h-3zM2 30h1v1h-1zM4 30h3v1h-3zM8 30h1v1h-1zM11 30h3v1h-3zM15 30h2v1h-2zM19 30h2v1h-2zM26 30h6v1h-6zM33 30h2v1h-2zM2 31h1v1h-1zM4 31h3v1h-3zM8 31h1v1h-1zM11 31h1v1h-1zM16 31h1v1h-1zM20 31h3v1h-3zM25 31h3v1h-3zM29 31h6v1h-6zM2 32h1v1h-1zM4 32h3v1h-3zM8 32h1v1h-1zM12 32h2v1h-2zM16 32h2v1h-2zM21 32h1v1h-1zM23 32h1v1h-1zM27 32h1v1h-1zM29 32h2v1h-2zM32 32h3v1h-3zM2 33h1v1h-1zM8 33h1v1h-1zM12 33h1v1h-1zM14 33h2v1h-2zM17 33h2v1h-2zM22 33h1v1h-1zM25 33h1v1h-1zM29 33h4v1h-4zM2 34h7v1h-7zM10 34h1v1h-1zM12 34h2v1h-2zM15 34h2v1h-2zM19 34h1v1h-1zM21 34h2v1h-2zM24 34h3v1h-3zM28 34h2v1h-2zM33 34h1v1h-1z"/></svg>';
-const fresh=()=>({words:DEFAULT_WORDS.map(w=>({...w})),example:false,boxes:{},post:{},speed:{},stamps:{},mode:'pre',icons:'clay',iconsV:3,scores:{},groups:[0,0],seat:'',mywords:[],self:'',next:'',absent:[],party:null,planV:7,wordsV:2,phases:DEFAULT_PHASES.map(p=>({...p}))});
+const fresh=()=>({words:DEFAULT_WORDS.map(w=>({...w})),example:false,boxes:{},post:{},speed:{},stamps:{},mode:'pre',icons:'clay',iconsV:3,scores:{},groups:[0,0],seat:'',mywords:[],self:'',next:'',absent:[],party:null,planV:7,wordsV:3,phases:DEFAULT_PHASES.map(p=>({...p}))});
 function load(){
   try{const s=JSON.parse(localStorage.getItem(KEY)||'null');
     if(s&&typeof s==='object'&&!Array.isArray(s)){const f=fresh();const o=Object.assign(f,s);
@@ -736,7 +755,11 @@ function load(){
       /* devices that saved the old six-phase timer get the lesson-plan v2 phases once */
       if(s.planV!==7){o.phases=fresh().phases;delete o.timer;o.planV=7;}
       /* 115.12.26: fish、apple 拿掉一次；之後老師自己加回來的不會再被拿掉 */
-      if(s.wordsV!==2){o.words=o.words.filter(w=>!['apple','fish'].includes((w.en||'').trim().toLowerCase()));if(!o.words.length)o.words=fresh().words;o.wordsV=2;}
+      if(s.wordsV!==2&&s.wordsV!==3){o.words=o.words.filter(w=>!['apple','fish'].includes((w.en||'').trim().toLowerCase()));if(!o.words.length)o.words=fresh().words;}
+      /* 115.12.27 管理者：單獨說 cream 是鮮奶油，圖是冰淇淋 → 字改成 ice cream（冰淇淋）。這台裝置存的單字表改一次；老師自己再改的不會被蓋掉 */
+      if(s.wordsV!==3){o.words.forEach(w=>{if((w.en||'').trim().toLowerCase()==='cream'){w.en='ice cream';if(!w.zh||/^(鮮)?奶油$/.test(w.zh))w.zh='冰淇淋';}});
+        ['boxes','post'].forEach(k=>{if(o[k]&&o[k].cream!=null&&o[k]['ice cream']==null){o[k]['ice cream']=o[k].cream;delete o[k].cream;}});
+        if(o.party&&Array.isArray(o.party.foods))o.party.foods=o.party.foods.map(x=>x==='cream'?'ice cream':x);o.wordsV=3;}
       return o;}
   }catch(e){}
   return fresh();
@@ -806,7 +829,7 @@ const PHOTOS=window.LBL_PHOTOS||{};
 /* very old Safari cannot show WebP: the first failed photo switches the whole app to the clay characters */
 let noWebp=false;
 document.addEventListener('error',e=>{const t=e.target;if(!noWebp&&t&&t.tagName==='IMG'&&/^data:image\/webp/.test(t.src||'')){noWebp=true;if(typeof route==='function')route();}},true);
-const CHARKEY={noodle:'noodles',dumpling:'dumplings'};
+const CHARKEY={noodle:'noodles',dumpling:'dumplings','ice cream':'cream'};   /* 115.12.27：cream 改成 ice cream，圖和原本同一張 */
 const photoKey=w=>{if(!w)return 'box';const k=(w.en||'').trim().toLowerCase();return CHARKEY[k]||k;};
 const charKey=w=>{if(!w)return 'box';const k=(w.en||'').trim().toLowerCase();const c=CHARKEY[k]||k;return (window.CHARS||[]).includes(c)?c:null;};
 function pic(w,kind,face){
@@ -1545,6 +1568,8 @@ function speed(){
 
   /* 抓寶：寶寶左右跑，按「抓！」網子掉下來（要 0.22 秒），落地時罩住才算抓到 */
   let throwNet=null;
+  /* 抓寶和扭蛋一樣一定播（電腦關了動畫效果也播），只有自動測試跳過 */
+  const skipCatch=()=>navigator.webdriver&&!window.LBL_ROLL;
   const catchGame=(seat,done)=>{
     const g=teamOf(seat),have=S.catch[g],pool=[0,1,2,3,4,5].filter(i=>!have.includes(i)),idx=pick(pool.length?pool:[0,1,2,3,4,5]);
     const finish=hit=>{throwNet=null;
@@ -1553,8 +1578,8 @@ function speed(){
       later(()=>{hide();busyFx=false;setBtns(false);
         if(win){sfx.win();confetti(220);show(`<div class="ct ct-win"><p class="ct-t">🏆 ${win} 隊獲勝！</p><div class="ct-three">${S.catch[win].map(i=>`<i>${baby(i)}</i>`).join('')}</div><p class="ct-s">${esc(names(win))}</p><button class="btn primary big" id="ct-again" type="button">再比一場</button></div>`);
           $('#ct-again').onclick=()=>{hide();S.catch={A:[],B:[]};save();board();};}
-        done();},hit?1500:1300);};
-    if(quick()){busyFx=true;finish(window.LBL_CATCH==='miss'?false:window.LBL_CATCH==='hit'?true:Math.random()<.6);return;}
+        done();},skipCatch()?(hit?1500:1300):(hit?2700:2300));};
+    if(skipCatch()){busyFx=true;finish(window.LBL_CATCH==='miss'?false:window.LBL_CATCH==='hit'?true:Math.random()<.6);return;}
     busyFx=true;setBtns(false);
     show(`<div class="ct"><p class="ct-t">抓寶時間！<b>${esc(seatTag(seat))}</b></p>
       <div class="ct-lane" id="ct-lane"><div class="ct-net" id="ct-net"><svg viewBox="0 0 120 150" aria-hidden="true"><path d="M60 0 V44" stroke="#8A5A2B" stroke-width="9" stroke-linecap="round"/><path d="M10 54 Q60 156 110 54" fill="rgba(255,255,255,.6)" stroke="#24190A" stroke-width="4"/><path d="M27 62 Q60 124 93 62 M45 60 Q60 112 75 60 M17 72 H103 M27 90 H93 M40 106 H80" fill="none" stroke="#24190A" stroke-width="2" opacity=".5"/><ellipse cx="60" cy="54" rx="50" ry="12" fill="none" stroke="#FF5A7A" stroke-width="9"/></svg></div>
@@ -1568,9 +1593,17 @@ function speed(){
     requestAnimationFrame(loop);
     throwNet=()=>{if(thrown)return;thrown=true;$('#ct-go').disabled=true;net.classList.add('drop');tone([[660,0,.06,'triangle',.08],[440,.07,.12,'triangle',.08]]);
       later(()=>{alive=false;const hit=window.LBL_CATCH==='hit'?true:window.LBL_CATCH==='miss'?false:Math.abs(x-50)<=20;
-        if(hit){mon.style.left='50%';mon.style.transform='translate(-50%,0)';mon.classList.add('got');net.classList.add('got');msg.textContent='抓到了！';msg.className='ct-msg yes';sfx.good();confetti(90);}
-        else{mon.classList.add('run');mon.style.left=(x<50?-12:112)+'%';msg.textContent='跑掉了！下一位加油！';msg.className='ct-msg no';sfx.bad();}
-        finish(hit);},240);};
+        /* 揭曉：整個畫面寫出有沒有抓到，停兩秒多，全班都看得清楚 */
+        const reveal=()=>{const rv=document.createElement('div');rv.className='ct-rv '+(hit?'yes':'no');rv.id='ct-rv';
+          rv.innerHTML=hit?`<i class="rays" aria-hidden="true"></i><div class="big">${baby(idx)}</div><p class="word" lang="en">GOT IT!</p><p class="sub">抓到了！${g} 隊 ＋1</p>`
+            :`<div class="big">${baby(idx)}</div><p class="word" lang="en">MISS!</p><p class="sub">跑掉了！下一位加油！</p>`;
+          const box=$('.ct');if(box)box.appendChild(rv);
+          msg.textContent=hit?'抓到了！':'跑掉了！下一位加油！';msg.className='ct-msg '+(hit?'yes':'no');
+          if(hit){tone([[659,0,.1],[784,.1,.1],[988,.2,.1],[1319,.3,.34]]);ANIMEHOOK('good');confetti(170);}else sfx.bad();
+          finish(hit);};
+        if(hit){mon.style.left='50%';mon.style.transform='translate(-50%,0)';mon.classList.add('got');net.classList.add('got');net.classList.add('wob');
+          tone([[196,0,.08,'square',.09],[196,.27,.08,'square',.09],[196,.54,.08,'square',.09]]);later(reveal,920);}
+        else{mon.classList.add('run');mon.style.left=(x<50?-12:112)+'%';later(reveal,520);}},240);};
     $('#ct-go').onclick=throwNet;$('#ct-lane').onclick=throwNet;
     later(()=>{if(!thrown&&throwNet)throwNet();},9000);   /* 一直沒按：網子自己掉 */
     try{$('#ct-go').focus();}catch(e){}

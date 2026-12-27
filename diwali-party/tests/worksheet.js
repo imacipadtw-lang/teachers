@@ -27,7 +27,7 @@ let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('FAIL', m); } e
   ok(await p.$$eval('.sc .ph img', im => im.length === 5 && im.every(i => i.complete && i.naturalWidth >= 400)), 'mission 1: five stills from the music video');
   ok(await p.$$eval('.bankc .bk b', b => b.map(x => x.textContent).sort().join(',')) === 'cake,eggs,noodles,rice,samosas', 'mission 1: the word bank has the five foods of the song');
   // 2 Wordwall 的 10 個字
-  ok(await p.$$eval('.we .w', w => w.map(x => x.textContent).join(',')) === 'rice,cream,egg,hamburger,cake,apple,noodles,fish,dumplings,chicken', 'mission 2: the ten Wordwall words, in the Wordwall order');
+  ok(await p.$$eval('.we .w', w => w.map(x => x.textContent).join(',')) === 'rice,ice cream,egg,hamburger,cake,apple,noodles,fish,dumplings,chicken', 'mission 2: the ten Wordwall words, in the Wordwall order');
   ok(await p.$$eval('.wz li', l => l.length) === 10, 'mission 2: ten numbered pictures with the Chinese meaning');
   // 4 迷宮
   const mz = await p.evaluate(() => ({ foods: document.querySelectorAll('.mf svg').length, walls: (document.querySelector('.mz path').getAttribute('d').match(/M/g) || []).length, key: document.querySelector('.mzkey').getAttribute('points').split(' ').length, ends: document.querySelectorAll('.mzend img').length }));
@@ -48,7 +48,7 @@ let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('FAIL', m); } e
   ok(await p.$$eval('.lb .ans', a => a.map(x => x.textContent).join('')) === 'SHARE', 'mission 3 spells SHARE');
   // every English word gets the number of its own picture
   ok(await p.evaluate(() => { const zh = {}; document.querySelectorAll('.wz li').forEach(l => { zh[l.querySelector('i').textContent] = l.querySelector('span').textContent; });
-    const want = { rice: '米飯', cream: '奶油', egg: '蛋', hamburger: '漢堡', cake: '蛋糕', apple: '蘋果', noodles: '麵', fish: '魚', dumplings: '水餃', chicken: '雞肉' };
+    const want = { rice: '米飯', 'ice cream': '冰淇淋', egg: '蛋', hamburger: '漢堡', cake: '蛋糕', apple: '蘋果', noodles: '麵', fish: '魚', dumplings: '水餃', chicken: '雞肉' };
     return [...document.querySelectorAll('.we li')].every(l => zh[l.querySelector('.ans').textContent] === want[l.querySelector('.w').textContent]); }), 'mission 2 answers: each word carries the number of its own meaning');
   // the answer path of the maze never crosses a wall, and the three ticked foods are the ones on it
   ok(await p.evaluate(() => { const mz = document.querySelector('.mz'), C = +getComputedStyle(mz).getPropertyValue('--mc'), R = +getComputedStyle(mz).getPropertyValue('--mr');
