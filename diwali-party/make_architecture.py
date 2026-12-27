@@ -7,7 +7,7 @@
   talk-assets/architecture-dark.svg   說課簡報（黑底）；build.py 會把它直接嵌進 talk.html 的 <!--ARCH--> 位置
   download/architecture.svg           教案用（白底）；plan.html 引用，make_downloads.js 另轉 PNG 放進 Word
 115.12.26 改成新的一節課（只教單字和 I want some ___.；共學、互學的對象換成 AI 學習夥伴），圖也畫得更簡單。
-內容和教案一致：時間、學習方式、活動、證據取自教案「柒、教學活動設計」；
+內容和教案一致：時間、學習方式、活動、學習表現紀錄取自教案「柒、教學活動設計」；
 文獻只用教案參考文獻裡有的（nantou/check_refs.py 的 REFS）。改教案的流程或目標，要一起改這裡。
 """
 import os
@@ -23,7 +23,7 @@ THEMES = {
                   T='#a85a00', S='#0a6aa8', G='#1a7a35', X='#8a33b8', F='#b8400b', on='#ffffff'),
 }
 
-FLOW = [  # (時間, 類型, 活動, 學生在做什麼（一行一項）, 留下的證據)
+FLOW = [  # (時間, 類型, 活動, 學生在做什麼（一行一項）, 留下的學習表現紀錄)
     ('20:00', 'T', '任務與目標', ['聽・說・用', '三張目標卡'], '—'),
     ('21:00', 'A', '英語繪本', ['自己聽、自己翻頁', '跟著唸'], '讀到第幾頁'),
     ('25:00', 'S', 'Wordwall', ['英文字和中文配對', '照自己的速度'], '得分・答錯的字'),
@@ -60,7 +60,7 @@ def svg(theme):
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-labelledby="arch-t arch-d" class="arch arch-{theme}"'
          f' font-family="\'Noto Sans TC\',\'PingFang TC\',\'Microsoft JhengHei\',system-ui,sans-serif">',
          '<title id="arch-t">課程架構：Food for Ankita\'s Diwali Party</title>',
-         '<desc id="arch-d">40 分鐘的流程：外師 20 分鐘介紹排燈節；中師 20 分鐘依序為教師導學、AI 共學、學生自學（Wordwall）、教師導學、AI 互學、教師導學。下方是四學的調整、自主學習歷程，以及學習證據即時彙整後調整教學的循環。</desc>',
+         '<desc id="arch-d">40 分鐘的流程：外師 20 分鐘介紹排燈節；中師 20 分鐘依序為教師導學、AI 共學、學生自學（Wordwall）、教師導學、AI 互學、教師導學。下方是四學的調整、自主學習歷程，以及學習表現紀錄即時彙整後調整教學的循環。</desc>',
          f'<defs><marker id="ah-{theme}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="{c["mut"]}"/></marker></defs>',
          f'<rect width="{W}" height="{H}" fill="{c["bg"]}"/>']
     o.append(text(90, 108, '課程架構', 64, c['ink'], 800))
@@ -88,7 +88,7 @@ def svg(theme):
         for j, ln in enumerate(acts):
             o.append(text(cx + cw / 2, y0 + 204 + j * 36, ln, 22, c['ink'], 500, 'middle'))
         o.append(f'<line x1="{cx + 22:.0f}" y1="{y0 + 282}" x2="{cx + cw - 22:.0f}" y2="{y0 + 282}" stroke="{c["line"]}" stroke-width="2" stroke-dasharray="4 6"/>')
-        o.append(text(cx + cw / 2, y0 + 312, '證據', 18, c['mut'], 700, 'middle'))
+        o.append(text(cx + cw / 2, y0 + 312, '學習表現', 18, c['mut'], 700, 'middle'))
         o.append(text(cx + cw / 2, y0 + 342, ev, 21, col[k], 800, 'middle'))
     o.append(text(x, y0 - 16, '20:00-40:00　中師主教（外師：派對主人・發音示範・裁判）', 24, c['mut'], 700))
     # ---- 下方三格 ----
@@ -116,7 +116,7 @@ def svg(theme):
         o.append(text(bx + 72, yy - 2, a, 24, c['on'], 800, 'middle'))
         o.append(text(bx + 132, yy, b_, 22, c['ink'], 500))
     o.append(text(bx + 30, y1 + bh - 20, '教育部（2025a）；Zimmerman（2002）', 19, c['mut'], 500))
-    bx = box(2, '學習證據 → 調整教學', c['X'])
+    bx = box(2, '學習表現紀錄 → 調整教學', c['X'])
     chain = ['Wordwall 結果・每台平板的紀錄', '全班即時進度（教師端）', '當場再教・個別協助']
     for j, a in enumerate(chain):
         yy = y1 + 92 + j * 72

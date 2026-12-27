@@ -146,7 +146,7 @@ STEPS = [
    ]),
  dict(id="after", label="課後／省時", kicker="下課後", title="課後 5 分鐘與省時順序", note="學生不用操作。",
    rows=[
-    ("chk", "在 Lunch Box Lab「學習證據」看課前、課後的 ✔ △ ? 與每人開口次數，帶到議課。"),
+    ("chk", "在 Lunch Box Lab「學習表現紀錄」看課前、課後的 ✔ △ ? 與每人開口次數，帶到議課。"),
     ("h", "時間不夠時，照這個順序省"),
     ("num", "1｜<b>Spin</b> 只轉 2 個字。"),
     ("num", "2｜<b>Impostor</b> 只抓 1 句。"),

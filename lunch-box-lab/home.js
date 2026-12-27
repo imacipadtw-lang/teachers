@@ -165,7 +165,7 @@
   <div class="fc-f f-time"><span class="fc-k">時間</span><span class="fc-v" id="fc-time"></span></div>
   <div class="fc-f f-where"><span class="fc-k">使用</span><span class="fc-v" id="fc-where"></span></div>
   <div class="fc-f f-does"><span class="fc-k">學生做什麼</span><span class="fc-v" id="fc-does"></span></div>
-  <div class="fc-f f-proof"><span class="fc-k">留下的學習證據</span><span class="fc-v" id="fc-proof"></span></div>
+  <div class="fc-f f-proof"><span class="fc-k">留下的學習表現紀錄</span><span class="fc-v" id="fc-proof"></span></div>
   <div class="fc-act"><button type="button" class="fc-nav" id="fest-prev" aria-label="上一站"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><path d="M13 3 L6 10 L13 17" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><a class="fc-go" id="fest-go" href="#"></a><button type="button" class="fc-nav" id="fest-next" aria-label="下一站"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><path d="M7 3 L14 10 L7 17" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
   <p class="fc-live" id="fest-live" role="status" aria-live="polite"></p>
 </div>

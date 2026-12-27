@@ -116,10 +116,10 @@
     const complete = J.filter(j => j.complete).length;
     const redo = all.filter(t => (t.tries || 0) > 1);
     const up = redo.filter(t => t.first != null && t.pts > t.first);
-    h += '<h3>二、現在在哪裡（本節課的證據）</h3>';
+    h += '<h3>二、現在在哪裡（本節課的學習表現）</h3>';
     h += '<ul><li>共錄了 ' + n + ' 句，其中 <b>' + complete + ' 句完整</b>（四個字都說出來、食物沒有說成別的字）。</li>';
     h += '<li>重錄：' + redo.length + ' 句有再錄，' + up.length + ' 句分數提高' + (up.length ? '（' + up.map(t => food(t.food).say + ' ' + t.first + '→' + t.pts).join('、') + '）' : '') + '。</li></ul>';
-    h += '<div class="hi-tbl"><table><thead><tr><th>誰</th><th>句子</th><th>第一次→最後</th><th>錄幾次</th><th>說出句子（錄音站證據）</th><th>要再注意的音</th>' + (opt.audio ? '<th>聽</th>' : '') + '</tr></thead><tbody>';
+    h += '<div class="hi-tbl"><table><thead><tr><th>誰</th><th>句子</th><th>第一次→最後</th><th>錄幾次</th><th>說出句子（錄音站紀錄）</th><th>要再注意的音</th>' + (opt.audio ? '<th>聽</th>' : '') + '</tr></thead><tbody>';
     all.forEach((t, i) => {
       const f = food(t.food), j = t.j1, lv = sentenceLevel(j);
       h += '<tr><td>' + esc(whoTxt(t.who)) + '</td><td>I want some ' + esc(f.say) + '.<br><small>' + esc(f.zh) + '</small></td><td>' + (t.first == null ? '—' : t.first) + ' → ' + (t.pts == null ? '—' : t.pts) + ' <small>' + starTxt(t.pts) + '</small>' + (t.first != null && t.pts > t.first ? ' <b class="hi-up">↑</b>' : '') + '</td><td>' + (t.tries || 0) + '</td><td class="lv ' + lv.k + '">' + esc(lv.t) + '</td><td>' + esc(j && j.sounds && j.sounds.length ? j.sounds.slice(0, 3).join('、') : '—') + '</td>' +
@@ -134,9 +134,9 @@
     const topS = Object.entries(snd).sort((a, b) => b[1] - a[1]).slice(0, 4);
     if (topS.length) next.push('<b>最常被提醒的音</b>：' + topS.map(x => esc(x[0]) + '（' + x[1] + ' 次）').join('、') + '。暖身時用十秒示範與跟讀，請以教師聆聽確認。');
     if (redo.length && !up.length) next.push('<b>重錄但分數沒有提高</b>：請學生先按「再聽一次示範」，只改 AI 提醒的那一個字，再錄一次。');
-    if (!lowT.length) next.push('<b>錄音站的句子都完整</b>：已有「基礎」的證據；精熟（不看提示、十秒內）請以 Speed Round 與離場句確認，可延伸為兩樣食物：I want some rice and samosas.');
+    if (!lowT.length) next.push('<b>錄音站的句子都完整</b>：已達「基礎」的表現；精熟（不看提示、十秒內）請以 Speed Round 與離場句確認，可延伸為兩樣食物：I want some rice and samosas.');
     h += '<h3>三、下一步（教學調整）</h3><ol>' + next.map(x => '<li>' + x + '</li>').join('') + '</ol>';
-    h += '<p class="hi-note"><b>判讀限制：</b>AI 的分數只作形成性參考。較能相信的是：少字、說成別的食物；r／l、m／n、母音不準可能抓不到，請以教師聆聽為準。錄音站畫面上有句型提示，所以只能作為「基礎」的證據。</p>';
+    h += '<p class="hi-note"><b>判讀限制：</b>AI 的分數只作形成性參考。較能相信的是：少字、說成別的食物；r／l、m／n、母音不準可能抓不到，請以教師聆聽為準。錄音站畫面上有句型提示，所以只能作為「基礎」層級的評量依據。</p>';
     h += '</section>';
     return h;
   }

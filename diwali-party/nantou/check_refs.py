@@ -85,12 +85,16 @@ REFS = [
  dict(key=('CASEL', '2020'), text="Collaborative for Academic, Social, and Emotional Learning. (2020). CASEL'S SEL framework: What are the core competence areas and where are they promoted? https://casel.org/casel-sel-framework-11-2020/"),
  dict(key=('Durlak et al.', '2011'), doi='10.1111/j.1467-8624.2010.01564.x', cr=dict(family=['Durlak', 'Weissberg', 'Dymnicki', 'Taylor', 'Schellinger'], volume='82', issue='1', page='405-432', year=2011),
       text="Durlak, J. A., Weissberg, R. P., Dymnicki, A. B., Taylor, R. D., & Schellinger, K. B. (2011). The impact of enhancing students' social and emotional learning: A meta-analysis of school-based universal interventions. Child Development, 82(1), 405-432. https://doi.org/10.1111/j.1467-8624.2010.01564.x"),
+ dict(key=('Fitton et al.', '2018'), doi='10.3102/0034654318790909', cr=dict(family=['Fitton', 'McIlraith', 'Wood'], volume='88', issue='5', page='712-751', year=2018),   # 115.12.27 Crossref 核對
+      text='Fitton, L., McIlraith, A. L., & Wood, C. L. (2018). Shared book reading interventions with English learners: A meta-analysis. Review of Educational Research, 88(5), 712-751. https://doi.org/10.3102/0034654318790909'),
  dict(key=('Good et al.', '2015'), doi='10.1177/0305735614528833', cr=dict(family=['Good', 'Russo', 'Sullivan'], volume='43', issue='5', page='627-640', year=2015),
       text='Good, A. J., Russo, F. A., & Sullivan, J. (2015). The efficacy of singing in foreign-language learning. Psychology of Music, 43(5), 627-640. https://doi.org/10.1177/0305735614528833'),
  dict(key=('Hattie & Timperley', '2007'), doi='10.3102/003465430298487', cr=dict(family=['Hattie', 'Timperley'], volume='77', issue='1', page='81-112', year=2007),
       text='Hattie, J., & Timperley, H. (2007). The power of feedback. Review of Educational Research, 77(1), 81-112. https://doi.org/10.3102/003465430298487'),
  dict(key=('Horwitz et al.', '1986'), doi='10.1111/j.1540-4781.1986.tb05256.x', cr=dict(family=['HORWITZ', 'HORWITZ', 'COPE'], volume='70', issue='2', page='125-132', year=1986),
       text='Horwitz, E. K., Horwitz, M. B., & Cope, J. (1986). Foreign language classroom anxiety. The Modern Language Journal, 70(2), 125-132. https://doi.org/10.1111/j.1540-4781.1986.tb05256.x'),
+ dict(key=('Kirsch', '2016'), doi='10.1080/09571736.2012.733404', cr=dict(family=['Kirsch'], volume='44', issue='1', page='33-51', year=2016),   # 115.12.27 Crossref 核對
+      text='Kirsch, C. (2016). Using storytelling to teach vocabulary in language lessons: Does it work? The Language Learning Journal, 44(1), 33-51. https://doi.org/10.1080/09571736.2012.733404'),
  dict(key=('Krashen', '1982'), text='Krashen, S. D. (1982). Principles and practice in second language acquisition. Pergamon Press.'),
  dict(key=('Ludke et al.', '2014'), doi='10.3758/s13421-013-0342-5', cr=dict(family=['Ludke', 'Ferreira', 'Overy'], volume='42', issue='1', page='41-52', year=2014),
       text='Ludke, K. M., Ferreira, F., & Overy, K. (2014). Singing can facilitate foreign language learning. Memory & Cognition, 42(1), 41-52. https://doi.org/10.3758/s13421-013-0342-5'),
@@ -108,6 +112,10 @@ REFS = [
       text="Sung, Y.-T., Chang, K.-E., & Liu, T.-C. (2016). The effects of integrating mobile devices with teaching and learning on students' learning performance: A meta-analysis and research synthesis. Computers & Education, 94, 252-275. https://doi.org/10.1016/j.compedu.2015.11.008"),
  dict(key=('Sweller', '1988'), doi='10.1207/s15516709cog1202_4', cr=dict(family=['Sweller'], volume='12', issue='2', page='257-285', year=1988),
       text='Sweller, J. (1988). Cognitive load during problem solving: Effects on learning. Cognitive Science, 12(2), 257-285. https://doi.org/10.1207/s15516709cog1202_4'),
+ dict(key=('Takacs et al.', '2014'), doi='10.3389/fpsyg.2014.01366', cr=dict(family=['Takacs', 'Swart', 'Bus'], volume='5', year=2014),   # 115.12.27 Crossref 核對
+      text='Takacs, Z. K., Swart, E. K., & Bus, A. G. (2014). Can the computer replace the adult for storybook reading? A meta-analysis on the effects of multimedia stories as compared to sharing print stories with an adult. Frontiers in Psychology, 5, Article 1366. https://doi.org/10.3389/fpsyg.2014.01366'),
+ dict(key=('Takacs et al.', '2015'), doi='10.3102/0034654314566989', cr=dict(family=['Takacs', 'Swart', 'Bus'], volume='85', issue='4', page='698-739', year=2015),   # 115.12.27 Crossref 核對
+      text='Takacs, Z. K., Swart, E. K., & Bus, A. G. (2015). Benefits and pitfalls of multimedia and interactive features in technology-enhanced storybooks: A meta-analysis. Review of Educational Research, 85(4), 698-739. https://doi.org/10.3102/0034654314566989'),
  dict(key=('United Nations', '2015'), text='United Nations. (2015). Transforming our world: The 2030 Agenda for Sustainable Development (A/RES/70/1). https://sdgs.un.org/2030agenda'),
  dict(key=('Wiliam', '2011'), text='Wiliam, D. (2011). Embedded formative assessment. Solution Tree Press.'),
  dict(key=('Willis', '1996'), text='Willis, J. (1996). A framework for task-based learning. Longman.'),

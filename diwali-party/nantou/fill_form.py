@@ -277,7 +277,7 @@ end_el = fill_after._element
 new_par(end_el, R['note'], 11)
 new_par(end_el, '附錄(二) 形成性評量規準（對應六項認知目標及社會情緒學習目標）', 14, True).paragraph_format.page_break_before = True  # 從新的一頁開始：接在附錄(一) 的浮動表格後面時，LibreOffice 會把這張表壓到頁尾、後面幾列不見
 new_par(end_el, D['rubricNotes'][0], 12, indent=24)
-new_table(end_el, [['學習目標', '精熟（3 分）', '基礎（2 分）', '待加強（1 分）', '評量方式與證據']] + D['rubric'], [2.0, 3.8, 3.4, 3.2, 3.8])
+new_table(end_el, [['學習目標', '精熟（3 分）', '基礎（2 分）', '待加強（1 分）', '評量方式與依據']] + D['rubric'], [2.0, 3.8, 3.4, 3.2, 3.8])
 for s in D['rubricNotes'][1:]:
     new_par(end_el, s, 12)
 new_par(end_el, '附錄(三) 教學應變與學生資料保護', 14, True)
