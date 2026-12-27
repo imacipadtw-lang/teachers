@@ -188,7 +188,8 @@ for el in main.children:
                 p.add_run().add_picture(png, height=Cm(22.5))
                 if cap:
                     c = doc.add_paragraph(); c.alignment = WD_ALIGN_PARAGRAPH.CENTER
-                    set_font(c.add_run(clean(cap.get_text()).strip() + '（A4 橫式大圖：download/architecture.pdf）'), 10.5)
+                    for n in cap.select('.noprint'): n.decompose()   # 只在網頁顯示的連結不放進 Word
+                    set_font(c.add_run(clean(cap.get_text()).strip()), 10.5)
                     c.add_run().add_break(WD_BREAK.PAGE)
         else:   # 其他圖（例如 SEL 融入圖 download/sel.svg → sel.png）：照頁寬放
             png = os.path.join(HERE, src.rsplit('.', 1)[0] + '.png')

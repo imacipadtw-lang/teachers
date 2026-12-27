@@ -23,6 +23,25 @@ const IPAD = 'Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) AppleWebKit/605.1.15
   const b = await chromium.launch();
   const errs = [];
 
+  /* 0. 「我是幾號？」那個畫面也有同一顆按鈕（115.12.28）：還沒選座號就能先存、放到桌面 */
+  for (const [w, h, name] of [[1024, 690, '橫的 iPad'], [768, 954, '直的 iPad'], [390, 760, '手機']]) {
+    const c = await b.newContext({ viewport: { width: w, height: h } }); const p = await c.newPage();
+    p.on('pageerror', e => errs.push(String(e).slice(0, 160)));
+    await p.addInitScript(() => { try { localStorage.setItem('lunchboxlab.names.v1', JSON.stringify({ 1: '小明', 2: '阿花', 3: '大華', 4: '小美', 5: '阿福', 6: '小玉' })); } catch (e) { } });
+    await p.goto(DP + 'kids.html', { waitUntil: 'load' });
+    await p.waitForSelector('.dpp-ask #sv2', { timeout: 20000 });
+    const g = await p.evaluate(() => { const a = document.querySelector('.dpp-ask'), b2 = document.querySelector('#sv2').getBoundingClientRect();
+      const seats = [...a.querySelectorAll('.dpp-seats button')].map(x => x.getBoundingClientRect());
+      const h2 = a.querySelector('h2').getBoundingClientRect();
+      return { top: Math.round(b2.top), bottom: Math.round(b2.bottom), left: Math.round(b2.left), right: Math.round(b2.right), ih: innerHeight, iw: innerWidth, seatBottom: Math.round(Math.max(...seats.map(r => r.bottom))), h2top: Math.round(h2.top), n: seats.length, txt: document.querySelector('#sv2').textContent }; });
+    ok(g.n === 6 && /存到這台/.test(g.txt), name + '：我是幾號的畫面有「存到這台…」 ' + g.txt);
+    ok(g.h2top >= 0 && g.bottom <= g.ih && g.left >= 0 && g.right <= g.iw && g.top >= g.seatBottom - 1, name + '：按鈕在六個座號下面、整個畫面看得完 ' + JSON.stringify(g));
+    if (w === 1024) { await p.click('#sv2'); ok(await p.isVisible('#svp'), '在我是幾號的畫面按了，打開「存到這台…」');
+      await p.click('#svx'); await p.click('.dpp-seats button[data-n="2"]'); await p.waitForTimeout(300);
+      ok(!(await p.$('.dpp-ask')) && !(await p.$('#sv2')), '選了座號，那一顆跟著畫面收起來'); ok(await p.isVisible('#sv'), '學生入口上面那一顆還在'); }
+    await c.close();
+  }
+
   /* 1. 新的裝置（電腦）：按一下，四樣都存好 */
   {
     const c = await b.newContext({ viewport: { width: 1024, height: 690 } }); const p = await c.newPage();

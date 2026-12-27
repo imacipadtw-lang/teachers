@@ -251,7 +251,7 @@ def maze_html():
     foods = ''
     for k, (x, y) in list(zip(MAZE_ON, on)) + list(zip(MAZE_OFF, off)):
         foods += '<span class="mf" style="left:%.3f%%;top:%.3f%%">%s</span>' % (x * 100 / C, y * 100 / R, char(k))
-    ticks = ''.join('<li><i class="box">%s</i>%s</li>' % ('<b class="ans">✓</b>' if k in MAZE_ON else '', esc(SAY.get(k, k))) for k in MAZE_LIST)
+    ticks = ''.join('<li><i class="box">%s</i>%s</li>' % ('<b class="ans">✓</b>' if k in MAZE_ON else '', esc({'cream': 'ice cream'}.get(k, SAY.get(k, k)))) for k in MAZE_LIST)
     return seed, f"""<div class="mzw" data-png="b4"><div class="mzrow">
   <div class="mz" style="aspect-ratio:{C}/{R};--mc:{C};--mr:{R}"><div class="mzend a" style="--r:{start[1]}">{monkey('mzc')}<b>Start</b></div><div class="mzend z" style="--r:{end[1]}">{boxy('mzc')}<b>Boxy</b></div><svg viewBox="-1 -1 {W + 2} {H + 2}" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" width="{W}" height="{H}" fill="#fff"/>
    <polyline class="mzkey" points="{pts}"/><path d="{''.join(seg)}"/></svg>{foods}</div></div>
