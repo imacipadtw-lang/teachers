@@ -39,6 +39,9 @@ const bad = []; const ok = (c, m) => { if (!c) bad.push(m); };
     }
     ok(await p.evaluate(() => document.querySelector('#nx').disabled), '最後一頁「下一頁」要停用');
     await p.click('#pv'); ok(await p.evaluate(() => window.__talk.cur) === n - 2, '「上一頁」按鈕要能用');
+    /* HOME：在校徽下面、回觀課入口頁、不會換頁 */
+    { const hb = await p.evaluate(() => { const a = document.querySelector('#homeb'), r = a.getBoundingClientRect(), br = document.querySelector('#brand').getBoundingClientRect(); return { href: a.getAttribute('href'), txt: a.textContent.trim(), w: r.width, h: r.height, below: r.top >= document.querySelector('#brand small').getBoundingClientRect().bottom - 2, left: Math.abs(r.left - document.querySelector('#brand p').getBoundingClientRect().left), vis: getComputedStyle(a).display !== 'none' }; });
+      ok(hb.vis && hb.href === 'index.html' && /HOME/.test(hb.txt) && hb.below && hb.left < 12 && hb.h >= 18, '校徽下面有 HOME，回觀課入口頁 ' + JSON.stringify(hb)); }
     /* 全螢幕按鈕：右上角看得到、按了全螢幕、全螢幕以後收起來、按 F 離開又出現 */
     if (await p.evaluate(() => !!document.fullscreenEnabled)) {
       const fb = await p.evaluate(() => { const b = document.querySelector('#fsb'), r = b.getBoundingClientRect(); return { hid: b.hidden, txt: b.textContent.trim(), w: r.width, h: r.height, right: innerWidth - r.right, top: r.top }; });
