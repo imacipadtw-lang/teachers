@@ -1537,7 +1537,7 @@ function openLine(){
     var box = el('div', 'statebox' + (l.error ? ' bad' : ''));
     box.appendChild(el('div', '', '目前：' + (l.on ? '開啟中' : '已暫停') + (l.last ? '　上一則：' + fmtTime(l.last) : '') + (l.pending ? '　還沒傳的：' + l.pending + ' 筆' : '')));
     if (l.error) box.appendChild(el('div', '', '最近一次沒有傳成功：' + l.error));
-    if (l.timer === false) box.appendChild(el('div', '', '後端沒有「定時執行」的授權：合併起來的通知會等到下一次有人開網頁時才傳出。'));
+    if (l.timer === false) box.appendChild(el('div', '', '後端還沒有定時檢查（Apps Script 的「觸發條件」：lineTick，每 5 分鐘）：合併起來的通知會等到下一次有人開網頁時才傳出。'));
     body.appendChild(box);
     var mk = function(text, req, cls){ var b = el('button', 'btn' + (cls ? ' ' + cls : ''), text); b.type = 'button'; b.addEventListener('click', function(){ send(req, b); }); return b; };
     btns.appendChild(mk('移除設定', { act:'clear' }));

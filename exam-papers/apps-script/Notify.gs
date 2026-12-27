@@ -13,13 +13,14 @@
  * ・省則數（官方帳號每個月的免費則數有限）：距離上一則超過 LINE_GAP_MIN 分鐘，有人繳交就馬上傳；
  *   這段時間內其他的繳交先記著，時間到了合併成一則（每 5 分鐘檢查一次）。
  * ・訊息只寫「哪位老師、哪一項」，不含檔名與檔案連結。
- * ・比原本多兩項權限：連到外部服務（UrlFetchApp）、定時執行（ScriptApp 的時間觸發條件）。
- *   第一次請在編輯器執行 lineAuthorize 完成授權，再部署新版本。
+ * ・比原本只多一項權限：連到外部服務（UrlFetchApp，用來連 LINE）。第一次請在編輯器執行 lineAuthorize 完成授權。
+ * ・定時檢查不由程式建立（那要再多一項權限）：在編輯器左邊的「觸發條件」新增一個——函式 lineTick、時間驅動、
+ *   分鐘計時器、每 5 分鐘。沒有這個觸發條件也能用，只是合併起來的通知要等到下一次有人開網頁時才傳出。
  */
 
 var LINE_VER = '2026.12.28';
 var LINE_GAP_MIN = 10;          // 兩則通知至少隔幾分鐘
-var LINE_TICK_MIN = 5;          // 每幾分鐘檢查一次有沒有還沒傳的
+var LINE_TICK_MIN = 5;          // 「觸發條件」每幾分鐘執行一次 lineTick（在編輯器設定；這個數字只用來判斷定時檢查還在不在）
 var LINE_HOLD_MIN = 30;         // 沒有傳成功（例如這個月的則數用完）：隔這麼久再試
 var LINE_MAX_PENDING = 25;      // 最多先記這麼多筆，超過的只算筆數
 var LINE_PUSH_URL = 'https://api.line.me/v2/bot/message/push';
@@ -33,7 +34,7 @@ function lineProps_() { return PropertiesService.getScriptProperties(); }
 function lineState_() {
   var p = lineProps_();
   var ready = !!(p.getProperty('LINE_TOKEN') && p.getProperty('LINE_TO'));
-  var st = { installed: true, ver: LINE_VER, ready: ready, on: ready && p.getProperty('LINE_ON') !== 'off', gap: LINE_GAP_MIN, pending: linePending_(p).length, timer: p.getProperty('LINE_TIMER') !== 'off' };
+  var st = { installed: true, ver: LINE_VER, ready: ready, on: ready && p.getProperty('LINE_ON') !== 'off', gap: LINE_GAP_MIN, pending: linePending_(p).length, timer: Date.now() - Number(p.getProperty('LINE_TICK') || 0) < LINE_TICK_MIN * 3 * 60000 };
   var last = Number(p.getProperty('LINE_LAST') || 0);
   if (last) st.last = Utilities.formatDate(new Date(last), LINE_TZ, 'yyyy-MM-dd HH:mm:ss');
   var err = p.getProperty('LINE_ERR');
@@ -157,13 +158,11 @@ function lineAdmin_(req) {
       p.setProperty('LINE_TOKEN', token); p.setProperty('LINE_TO', to);
       p.deleteProperty('LINE_ON'); p.deleteProperty('LINE_ERR'); p.deleteProperty('LINE_HOLD');
       p.setProperty('LINE_LAST', String(Date.now()));
-      lineTrigger_(true);
       return { ok: true, msg: '設定完成，已經傳一則測試訊息到您的 LINE。' };
     }
     var ready = !!(p.getProperty('LINE_TOKEN') && p.getProperty('LINE_TO'));
     if (act === 'clear') {
-      ['LINE_TOKEN', 'LINE_TO', 'LINE_ON', 'LINE_PENDING', 'LINE_MORE', 'LINE_ERR', 'LINE_HOLD', 'LINE_LAST', 'LINE_TIMER'].forEach(function (k) { p.deleteProperty(k); });
-      lineTrigger_(false);
+      ['LINE_TOKEN', 'LINE_TO', 'LINE_ON', 'LINE_PENDING', 'LINE_MORE', 'LINE_ERR', 'LINE_HOLD', 'LINE_LAST'].forEach(function (k) { p.deleteProperty(k); });
       return { ok: true, msg: 'LINE 通知的設定已經移除。' };
     }
     if (!ready) return { ok: false, error: 'LINE 通知還沒有設定。' };
@@ -173,8 +172,8 @@ function lineAdmin_(req) {
       p.deleteProperty('LINE_ERR'); p.deleteProperty('LINE_HOLD');
       return { ok: true, msg: '已經傳一則測試訊息到您的 LINE。' };
     }
-    if (act === 'off') { p.setProperty('LINE_ON', 'off'); p.deleteProperty('LINE_PENDING'); p.deleteProperty('LINE_MORE'); lineTrigger_(false); return { ok: true, msg: 'LINE 通知已經關閉。' }; }
-    if (act === 'on') { p.deleteProperty('LINE_ON'); p.deleteProperty('LINE_HOLD'); lineTrigger_(true); return { ok: true, msg: 'LINE 通知已經開啟。' }; }
+    if (act === 'off') { p.setProperty('LINE_ON', 'off'); p.deleteProperty('LINE_PENDING'); p.deleteProperty('LINE_MORE'); return { ok: true, msg: 'LINE 通知已經暫停。' }; }
+    if (act === 'on') { p.deleteProperty('LINE_ON'); p.deleteProperty('LINE_HOLD'); return { ok: true, msg: 'LINE 通知已經恢復。' }; }
     if (act === 'flush') {
       var f = lineFlush_(p, true);
       if (!f.ok) return f;
@@ -193,26 +192,6 @@ function lineSite_(p, req) {
   if (app && /^https:\/\/[\w.\-]+(\/[\w.\-\/]*)?$/.test(site) && site.length <= 200 && p.getProperty('LINE_SITE_' + app) !== site) p.setProperty('LINE_SITE_' + app, site);
 }
 
-/**
- * 時間觸發條件：每 LINE_TICK_MIN 分鐘把到時間的通知傳出去。on＝false 就拿掉。
- * 沒有「定時執行」的權限時不會出錯，只是沒有定時檢查：合併的通知改在下一次有人使用網頁時傳出（lineNudge_）。
- */
-function lineTrigger_(on) {
-  var p = lineProps_();
-  try {
-    var mine = ScriptApp.getProjectTriggers().filter(function (t) { return t.getHandlerFunction() === 'lineTick'; });
-    if (on) {
-      if (!mine.length) ScriptApp.newTrigger('lineTick').timeBased().everyMinutes(LINE_TICK_MIN).create();
-    } else {
-      mine.forEach(function (t) { ScriptApp.deleteTrigger(t); });
-    }
-    p.deleteProperty('LINE_TIMER');
-  } catch (err) {
-    p.setProperty('LINE_TIMER', 'off');
-    try { console.error('[LINE 通知／觸發條件] ' + (err && err.message || err)); } catch (e2) { }
-  }
-}
-
 /** 有人讀取繳交狀態時順便看一下：有到時間還沒傳的通知就傳（沒有的話只讀一個屬性就結束）。定時檢查沒開的時候靠這個 */
 function lineNudge_() {
   var p = lineProps_();
@@ -226,19 +205,20 @@ function lineNudge_() {
 /** 由時間觸發條件執行：沒有記著的繳交就馬上結束 */
 function lineTick() {
   var p = lineProps_();
+  p.setProperty('LINE_TICK', String(Date.now()));        // 記下定時檢查還在執行（管理者的網頁看得到）
   if (!p.getProperty('LINE_PENDING') && !p.getProperty('LINE_MORE')) return;
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(5000)) return;
   try { lineFlush_(p, false); } finally { lock.releaseLock(); }
 }
 
-/** 第一次使用：在編輯器執行這個函式完成授權（連到外部服務、定時執行）。不會傳任何訊息 */
+/** 第一次使用：在編輯器執行這個函式完成授權（只有「連線到外部服務」一項）。不會傳任何訊息 */
 function lineAuthorize() {
   var req = UrlFetchApp.getRequest(LINE_PUSH_URL);
-  var n = ScriptApp.getProjectTriggers().length;
   var st = lineState_();
-  var msg = '授權完成。' + (st.ready ? 'LINE 通知已經設定' + (st.on ? '、開啟中。' : '，目前關閉。') : 'LINE 通知還沒有設定：登入網頁的「統計管理 → LINE 通知」貼上金鑰。') +
-    '（觸發條件 ' + n + ' 個' + (req && req.url ? '，可以連到 LINE' : '') + '）';
+  var msg = '授權完成' + (req && req.url ? '，可以連到 LINE。' : '。') +
+    (st.ready ? 'LINE 通知已經設定' + (st.on ? '、開啟中。' : '，目前暫停。') : 'LINE 通知還沒有設定：登入網頁的「統計管理 → LINE 通知」貼上金鑰。') +
+    (st.timer ? '定時檢查執行中。' : '定時檢查還沒有：到左邊的「觸發條件」新增 lineTick（時間驅動、分鐘計時器、每 ' + LINE_TICK_MIN + ' 分鐘）。');
   Logger.log(msg);
   return msg;
 }

@@ -188,7 +188,7 @@ group('LINE 通知：設定', () => {
   check('金鑰不完整、使用者 ID 格式不對：不會連到 LINE', lineSet(be, tk, { token: 'short' }).ok === false && lineSet(be, tk, { to: '@myid' }).ok === false && lineSet(be, tk, { to: 'U123' }).ok === false && be.env.fetches.length === 0);
   be.env.fetchCode = 401;
   const bad = lineSet(be, tk);
-  check('LINE 不接受這一組金鑰：說明原因，不存起來', bad.ok === false && /Channel access token/.test(bad.error) && !be.env.props.LINE_TOKEN && be.env.triggers.length === 0, bad);
+  check('LINE 不接受這一組金鑰：說明原因，不存起來', bad.ok === false && /Channel access token/.test(bad.error) && !be.env.props.LINE_TOKEN, bad);
   be.env.fetchCode = 400;
   check('LINE 不接受這個使用者 ID：說明要加好友、用 Your user ID', /Your user ID/.test(lineSet(be, tk).error) && !be.env.props.LINE_TO);
   be.env.fetchDown = true;
@@ -197,9 +197,12 @@ group('LINE 通知：設定', () => {
   const ok = lineSet(be, tk, { token: ' ' + TOKEN.slice(0, 80) + '\n' + TOKEN.slice(80) + ' ' });
   const f = be.env.fetches[0];
   check('貼上以後先傳一則測試訊息，LINE 收下才存', ok.ok === true && /測試訊息/.test(ok.lineMsg) && be.env.fetches.length === 1 && f.url === 'https://api.line.me/v2/bot/message/push' && f.method === 'post' && f.headers.Authorization === 'Bearer ' + TOKEN && JSON.parse(f.payload).to === UID && JSON.parse(f.payload).messages.length === 1 && be.env.props.LINE_TOKEN === TOKEN && be.env.props.LINE_TO === UID, [ok, f && f.url]);
-  check('設定好以後：開啟中，建立每 5 分鐘的觸發條件（只有一個）', ok.adminData.line.ready === true && ok.adminData.line.on === true && be.env.triggers.length === 1 && be.env.triggers[0].fn === 'lineTick' && be.env.triggers[0].every === 5, [ok.adminData.line, be.env.triggers]);
-  lineSet(be, tk);
-  check('再設定一次不會多一個觸發條件', be.env.triggers.length === 1);
+  check('設定好以後：開啟中；還沒有定時檢查時狀態照實寫', ok.adminData.line.ready === true && ok.adminData.line.on === true && ok.adminData.line.timer === false, ok.adminData.line);
+  check('程式不自己建立觸發條件（不需要「定時執行」那一項授權）', be.env.triggers.length === 0 && !/ScriptApp/.test(require('fs').readFileSync(require('path').join(__dirname, '../../exam-papers/apps-script/Notify.gs'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '')));
+  be.ctx.lineTick();
+  check('定時檢查執行過以後：狀態寫出有定時檢查', be.post('admin', [tk, { op: 'data' }]).adminData.line.timer === true && Number(be.env.props.LINE_TICK) > 0);
+  be.env.props.LINE_TICK = String(Date.now() - 20 * 60000);
+  check('定時檢查超過 15 分鐘沒有執行：狀態寫出沒有', be.post('admin', [tk, { op: 'data' }]).adminData.line.timer === false);
   const all = JSON.stringify([ok, be.post('admin', [tk, { op: 'data' }]), be.post('status', [tk]), be.hw('admin', [be.hwAs(ADMIN), { op: 'data' }])]);
   check('回給網頁的資料裡沒有金鑰、沒有使用者 ID', all.indexOf(TOKEN) < 0 && all.indexOf(UID) < 0 && all.indexOf(TOKEN.slice(0, 30)) < 0);
   check('金鑰沒有寫進試算表、也沒有進執行紀錄', JSON.stringify([be.sheet('設定'), be.sheet('繳交紀錄'), be.hwSheet('設定'), be.env.logs, be.errors]).indexOf(TOKEN.slice(0, 30)) < 0);
@@ -208,11 +211,11 @@ group('LINE 通知：設定', () => {
   const t = be.post('admin', [tk, { op: 'line', act: 'test' }]);
   check('傳測試訊息', t.ok === true && be.env.fetches.length === 1 && /測試訊息/.test(lastPush(be).messages[0].text));
   const off = be.post('admin', [tk, { op: 'line', act: 'off' }]);
-  check('關閉：不再通知，觸發條件拿掉；金鑰留著', off.adminData.line.on === false && off.adminData.line.ready === true && be.env.triggers.length === 0 && be.env.props.LINE_TOKEN === TOKEN);
+  check('暫停：不再通知；金鑰留著', off.adminData.line.on === false && off.adminData.line.ready === true && be.env.props.LINE_TOKEN === TOKEN);
   const on = be.post('admin', [tk, { op: 'line', act: 'on' }]);
-  check('再開啟', on.adminData.line.on === true && be.env.triggers.length === 1);
+  check('恢復', on.adminData.line.on === true);
   const clr = be.post('admin', [tk, { op: 'line', act: 'clear' }]);
-  check('移除設定：金鑰、使用者 ID、觸發條件都清掉', clr.adminData.line.ready === false && !be.env.props.LINE_TOKEN && !be.env.props.LINE_TO && be.env.triggers.length === 0);
+  check('移除設定：金鑰、使用者 ID 都清掉', clr.adminData.line.ready === false && !be.env.props.LINE_TOKEN && !be.env.props.LINE_TO);
   check('還沒設定時按測試：說明還沒有設定', /還沒有設定/.test(be.post('admin', [tk, { op: 'line', act: 'test' }]).error) && be.post('admin', [tk, { op: 'line', act: 'what' }]).ok === false);
   check('lineAuthorize 可以執行，不會傳訊息', /授權完成/.test(be.ctx.lineAuthorize()) && be.env.fetches.length === 1);
 });
@@ -271,12 +274,7 @@ group('LINE 通知：有人繳交時', () => {
   check('記著的最多 25 筆、每筆最多 70 個字，其餘只算筆數', pend.length === 25 && pend.every(e => e[3].length <= 70) && be.env.props.LINE_MORE === '5' && be.env.props.LINE_PENDING.length < 9000, [pend.length, be.env.props.LINE_MORE, be.env.props.LINE_PENDING.length]);
   be.env.props.LINE_LAST = '0'; be.ctx.lineTick();
   check('合併的那一則寫出另外還有幾筆，長度在 LINE 的限制內', /另外還有 5 筆/.test(lastPush(be).messages[0].text) && lastPush(be).messages[0].text.length <= 4800 && !be.env.props.LINE_MORE);
-  // 沒有「定時執行」的權限：照樣可以設定，合併的通知改在有人讀取狀態時傳出
-  const realTriggers = be.env.globals.ScriptApp.getProjectTriggers;
-  be.ctx.ScriptApp.getProjectTriggers = function () { throw new Error('你沒有呼叫「ScriptApp.getProjectTriggers」的權限'); };
-  be.errors.length = 0;
-  const noTimer = be.post('admin', [adminTk, { op: 'line', act: 'on' }]);
-  check('沒有定時執行的權限：設定照常完成，狀態寫出沒有定時檢查', noTimer.ok === true && noTimer.adminData.line.on === true && noTimer.adminData.line.timer === false && be.env.props.LINE_TIMER === 'off', noTimer.adminData && noTimer.adminData.line);
+  // 沒有定時檢查（還沒在編輯器加觸發條件）：合併的通知改在有人讀取狀態時傳出
   be.errors.length = 0;
   be.env.props.LINE_LAST = String(Date.now());
   up(li, 'g2-國語文', 'paper', 'v6.docx');
@@ -288,9 +286,6 @@ group('LINE 通知：有人繳交時', () => {
   check('時間到了：有人讀取狀態（任何一個網頁）時順便傳出去', be.env.fetches.length === n0 + 1 && !be.env.props.LINE_PENDING && /第 \d+ 版/.test(lastPush(be).messages[0].text));
   be.post('status', [li]);
   check('沒有記著的通知：讀取狀態不會連到 LINE', be.env.fetches.length === n0 + 1);
-  be.ctx.ScriptApp.getProjectTriggers = realTriggers;
-  be.post('admin', [adminTk, { op: 'line', act: 'on' }]);
-  check('權限補上以後再開啟：定時檢查恢復', be.env.triggers.length === 1 && !be.env.props.LINE_TIMER);
   // 關閉以後
   be.post('admin', [adminTk, { op: 'line', act: 'off' }]);
   const before = be.env.fetches.length;
