@@ -39,6 +39,16 @@ const bad = []; const ok = (c, m) => { if (!c) bad.push(m); };
     }
     ok(await p.evaluate(() => document.querySelector('#nx').disabled), '最後一頁「下一頁」要停用');
     await p.click('#pv'); ok(await p.evaluate(() => window.__talk.cur) === n - 2, '「上一頁」按鈕要能用');
+    /* 全螢幕按鈕：右上角看得到、按了全螢幕、全螢幕以後收起來、按 F 離開又出現 */
+    if (await p.evaluate(() => !!document.fullscreenEnabled)) {
+      const fb = await p.evaluate(() => { const b = document.querySelector('#fsb'), r = b.getBoundingClientRect(); return { hid: b.hidden, txt: b.textContent.trim(), w: r.width, h: r.height, right: innerWidth - r.right, top: r.top }; });
+      ok(!fb.hid && fb.txt === '全螢幕' && fb.h >= 44 && fb.w >= 90 && fb.right >= 8 && fb.right < 60 && fb.top >= 8 && fb.top < 60, '右上角有「全螢幕」按鈕 ' + JSON.stringify(fb));
+      const c0 = await p.evaluate(() => window.__talk.cur);
+      await p.click('#fsb'); await p.waitForTimeout(500);
+      ok(await p.evaluate(() => !!document.fullscreenElement && document.querySelector('#fsb').hidden) && await p.evaluate(() => window.__talk.cur) === c0, '按了以後全螢幕、按鈕收起來、沒有換頁');
+      await p.keyboard.press('f'); await p.waitForTimeout(500);
+      ok(await p.evaluate(() => !document.fullscreenElement && !document.querySelector('#fsb').hidden), '按 F 離開全螢幕，按鈕又出現');
+    } else console.log('     這個瀏覽器不能全螢幕：全螢幕按鈕沒有測');
     const txt = await p.evaluate(() => [...document.querySelectorAll('.slide')].map(s => s.textContent).join(' '));
     ok(!/count it|可數|不可數|數得出來|加 s|量詞|全英語|不用紙本|真人|預演|ElevenLabs|Suno|Claude/i.test(txt), '簡報裡有不該出現的字');
     await p.close();

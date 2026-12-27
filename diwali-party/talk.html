@@ -143,6 +143,11 @@ h2{margin:0;font:900 84px/1.16 var(--f);letter-spacing:-.005em}
 #nav #nx{background:var(--ink);color:#fff;padding:0 40px}
 #nav button:disabled{opacity:.35;cursor:default}
 #pg{min-width:110px;text-align:center;font:800 32px/1 var(--e);color:var(--mut)}
+/* 全螢幕按鈕（115.12.27 管理者：「要有全螢幕按鈕，讓他放到最大」）：放在視窗右上角、不跟著簡報縮放；全螢幕以後收起來（投影畫面只放教學內容），按 F 或 Esc 離開 */
+#fsb{position:fixed;right:max(14px,env(safe-area-inset-right,0px));top:max(14px,env(safe-area-inset-top,0px));z-index:40;display:inline-flex;align-items:center;gap:.45em;height:clamp(44px,6vh,64px);padding:0 clamp(16px,1.7vw,28px);border-radius:999px;border:3px solid var(--ink);background:#FFC531;color:var(--ink);font:900 clamp(17px,2.4vh,26px)/1 var(--f);cursor:pointer;box-shadow:0 4px 0 var(--ink);white-space:nowrap}
+#fsb svg{width:1.15em;height:1.15em;flex:none}
+#fsb:focus-visible{outline:4px solid #6B3FE0;outline-offset:3px}
+#fsb[hidden],body.notes #fsb,body.presenter #fsb,body.embed #fsb{display:none}
 /* 講稿頁（?notes） */
 #notes{display:none}
 body.notes{overflow:auto;background:#fff}
@@ -195,7 +200,7 @@ body.embed{background:#16132B}body.embed #nav,body.embed #bar{display:none}
 body.embed.past #stage{visibility:hidden}body.embed.past::after{content:"（最後一頁了）";position:fixed;inset:0;display:grid;place-items:center;color:#B9B3DA;font:800 9vmin/1 var(--f)}
 #fsask{position:fixed;inset:0;z-index:60;border:0;background:rgba(22,19,43,.9);color:#fff;font:900 5.4vmin/1.6 var(--f);cursor:pointer;white-space:pre-line}
 #notes .pbtn{display:inline-block;margin:10px 0 0;padding:10px 20px;border-radius:999px;background:#16132B;color:#fff;font:900 18px/1.2 var(--f);text-decoration:none}
-@media print{#nav,#bar,#pres{display:none}}
+@media print{#nav,#bar,#pres,#fsb{display:none}}
 </style></head><body>
 
 <div id="stage">
@@ -637,6 +642,7 @@ body.embed.past #stage{visibility:hidden}body.embed.past::after{content:"（最�
 <div id="nav"><button id="pv" type="button" aria-label="上一頁">◀ 上一頁</button><span id="pg">1 / 1</span><button id="nx" type="button" aria-label="下一頁">下一頁 ▶</button></div>
 </div>
 
+<button id="fsb" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>全螢幕</button>
 <div id="live" hidden><div class="lvbar"><b id="lvt"></b><button type="button" id="lvx">✕ 回到簡報</button></div><iframe id="lvf" title="實際畫面" allow="autoplay; microphone; fullscreen"></iframe></div>
 
 <div id="pres">
@@ -806,6 +812,13 @@ function presLive(){const b=$('#p-live');if(!b)return;b.hidden=!slides[cur].data
 $$('.liveb').forEach(b=>b.onclick=e=>{e.stopPropagation();liveOpen();});$('#lvx').onclick=e=>{e.stopPropagation();liveClose();};$('#p-live').onclick=()=>{pLive?liveClose():liveOpen();};
 const next=()=>show(cur+1),prev=()=>show(cur-1);
 $('#nx').onclick=e=>{e.stopPropagation();next();};$('#pv').onclick=e=>{e.stopPropagation();prev();};
+/* 全螢幕：按鈕、F 鍵共用；做不到全螢幕的裝置（iPhone）不顯示按鈕 */
+const fsb=$('#fsb'),fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement),
+ fsCan=()=>{const r=document.documentElement;return !!(r.requestFullscreen||r.webkitRequestFullscreen)&&!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);};
+function fsToggle(){const d=document,r=d.documentElement;try{if(fsOn()){const x=d.exitFullscreen||d.webkitExitFullscreen;const p=x&&x.call(d);if(p&&p.catch)p.catch(()=>{});}else{const f=r.requestFullscreen||r.webkitRequestFullscreen;const p=f&&f.call(r);if(p&&p.catch)p.catch(()=>{});}}catch(e){}}
+function fsPaint(){fsb.hidden=!fsCan()||fsOn();}
+fsb.onclick=e=>{e.stopPropagation();fsToggle();try{fsb.blur();}catch(x){}};
+document.addEventListener('fullscreenchange',fsPaint);document.addEventListener('webkitfullscreenchange',fsPaint);fsPaint();
 stage.addEventListener('click',e=>{if(e.target.closest('button,a'))return;const r=stage.getBoundingClientRect();((e.clientX-r.left)/r.width<.15)?prev():next();});
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;
  if(!PRES&&!$('#live').hidden){if(k==='Escape'){e.preventDefault();liveClose();}return;}
@@ -813,7 +826,7 @@ addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=
  if(k==='ArrowRight'||k===' '||k==='Enter'||k==='PageDown'||k==='ArrowDown'){e.preventDefault();next();}
  else if(k==='ArrowLeft'||k==='Backspace'||k==='PageUp'||k==='ArrowUp'){e.preventDefault();prev();}
  else if(k==='Home')show(0);else if(k==='End')show(N-1);
- else if(k==='f'||k==='F'){const d=document;if(d.fullscreenElement)d.exitFullscreen();else if(d.documentElement.requestFullscreen)d.documentElement.requestFullscreen().catch(()=>{});}
+ else if(k==='f'||k==='F'){fsToggle();}
  else if((k==='n'||k==='N')&&!PRES)window.open('talk.html?notes','dp-notes','width=520,height=820');
  else if((k==='p'||k==='P')&&!PRES&&!EMB)window.open('talk.html?presenter#'+(cur+1),'dp-talk-pres','popup,width=1200,height=760');});
 /* 講稿頁：手機直接開（直的小螢幕）或網址加 ?notes */
