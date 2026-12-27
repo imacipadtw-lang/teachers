@@ -3,7 +3,7 @@
 window.EXAM_CONFIG = {
   // ① 把 Apps Script「網頁應用程式網址」貼在引號內（以 https://script.google.com/macros/s/ 開頭，結尾 /exec）
   //    還沒貼之前，登入頁會顯示「系統準備中」。
-  apiUrl: "",
+  apiUrl: "https://script.google.com/macros/s/AKfycbzxutLQa4JpiNw10oh7Sat0HP5qqhoW5tpPjxgE23jiIXyzK62frHDVSLzygfRgkVd7/exec",
 
   // ② 登入頁顯示的文字
   schoolName: "南投縣草屯鎮土城國民小學",
