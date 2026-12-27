@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,noai">
+<title>外師簡報：Diwali – The Festival of Lights</title>
+<!-- 115.12.27 外師（ELTA）前 20 分鐘（0:00-20:00）的課堂簡報。內容與圖片是外師的教材，這一頁只負責播放：
+     elta/sNN.jpg＝每一頁的畫面；elta/vNN.mp4＝有影片的那幾頁（整頁，影片在原本的位置）。
+     ?embed=1：放在上課簡報裡（class.html 的 #elta），只有畫面；最後一頁再按下一頁會告訴上課簡報「播完了」。
+     原始的 PPTX／PDF 不放在倉庫。 -->
+<style>
+:root{--bar:52px;--ol:#24190A}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:#1B1026;color:#fff;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+#bar{position:fixed;inset:0 0 auto 0;height:var(--bar);display:flex;align-items:center;gap:10px;padding:0 max(10px,env(safe-area-inset-right,0px)) 0 max(10px,env(safe-area-inset-left,0px));background:#2B1840;border-bottom:3px solid #000;z-index:5}
+#bar img{height:38px;width:auto;display:block}
+#bar .sch{font-weight:900;font-size:13px;line-height:1.15;white-space:nowrap}
+#bar h1{flex:1;min-width:0;margin:0 4px;font-size:clamp(14px,2.1vw,19px);font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bar h1 small{font-weight:700;font-size:.82em;color:#FFD9A0;margin-left:8px}
+#num{font:800 17px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;padding:0 4px}
+#bar a,#bar button{flex:none;display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 13px;border-radius:999px;border:3px solid #000;background:#fff;color:var(--ol);font:900 15px/1 inherit;text-decoration:none;cursor:pointer;white-space:nowrap}
+#bar a.next{background:#FFC531}
+#bar a:focus-visible,#bar button:focus-visible,#end a:focus-visible,#end button:focus-visible{outline:4px solid #7CE0FF;outline-offset:2px}
+#stage{position:fixed;inset:var(--bar) 0 0 0;display:grid;place-items:center;cursor:pointer;touch-action:pan-y}
+#frame{position:relative;width:min(100vw,calc((100vh - var(--bar))*16/9));width:min(100vw,calc((100dvh - var(--bar))*16/9));aspect-ratio:16/9;background:#fff;overflow:hidden}
+#frame img,#frame video{position:absolute;inset:0;width:100%;height:100%;display:block}
+#frame video{opacity:0}#frame video.on{opacity:1}
+body.bare{--bar:0px}body.bare #bar{display:none}
+#vc{position:absolute;right:10px;bottom:10px;display:flex;gap:8px;z-index:3}
+#vc[hidden],#end[hidden]{display:none}
+#vc button{width:44px;height:44px;border-radius:50%;border:3px solid #000;background:rgba(255,255,255,.92);color:var(--ol);font:900 20px/1 system-ui,sans-serif;cursor:pointer}
+#end{position:fixed;inset:var(--bar) 0 0 0;z-index:6;display:grid;place-items:center;background:rgba(27,16,38,.94);padding:20px;text-align:center}
+#end div{max-width:760px}
+#end p{margin:0 0 8px;font-weight:900;font-size:clamp(20px,3.4vw,34px);line-height:1.4}
+#end p.s{font-weight:700;font-size:clamp(15px,2.2vw,20px);color:#FFD9A0;margin-bottom:22px}
+#end a,#end button{display:inline-flex;align-items:center;justify-content:center;min-height:56px;margin:6px;padding:0 26px;border-radius:999px;border:4px solid #000;font:900 clamp(17px,2.6vw,24px)/1.1 inherit;text-decoration:none;cursor:pointer;color:var(--ol);background:#fff}
+#end a.go{background:#FFC531}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:640px){#bar .sch,#bar h1 small{display:none}#bar a,#bar button{padding:0 10px;font-size:13px}}
+</style>
+</head>
+<body>
+<div id="bar">
+ <img src="../lunch-box-lab/crest.webp" alt="土城國小校徽">
+ <span class="sch">土城國小<br>英語課</span>
+ <h1>外師簡報：Diwali – The Festival of Lights<small>前 20 分鐘（0:00–20:00）</small></h1>
+ <span id="num" aria-live="polite">1 / 50</span>
+ <button id="b-full" type="button" title="全螢幕（F）">⛶ 全螢幕</button>
+ <a href="index.html" id="b-home">HOME</a>
+ <a class="next" href="class.html" id="b-class">接著：上課簡報 →</a>
+</div>
+<div id="stage">
+ <div id="frame">
+  <img id="pic" src="elta/s01.jpg" alt="" width="1920" height="1080" draggable="false">
+  <video id="vid" playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+  <div id="vc" hidden><button id="b-replay" type="button" aria-label="影片再播一次（R）" title="再播一次（R）">↻</button><button id="b-mute" type="button" aria-label="影片聲音開關（M）" title="聲音（M）">🔊</button></div>
+ </div>
+</div>
+<div id="end" hidden><div>
+ <p>外師的簡報播完了（共 50 頁，20 分鐘）</p>
+ <p class="s">接著是後 20 分鐘（20:00–40:00）：上課簡報從「Food for Ankita's Diwali Party!」開始。</p>
+ <a class="go" href="class.html" id="e-go">接著：上課簡報 →</a><button type="button" id="e-back">← 回到最後一頁</button>
+</div></div>
+<p class="sr" id="say" aria-live="polite"></p>
+<script>
+(function(){
+'use strict';
+var N=50,ALT=["Topics Covered / DIWALI IN INDIA / NEW VOCABLURY / INDIA AND TAIWAN SIMILAIRITY / QUIZ", "Diwali – The Festival of Lights / Hello, everyone! Today we are going to learn about a special festival in India. It is called / Diwali", "Where is India?", "Where is India? / INDIA", "What is diwali ? / Diwali is the Festival of Lights. / Diwali is a festival in India.", "VOCABLURY", "PARTY / The Diwali party is fun.", "Firework / The firework lights up the sky.", "Beautiful / The lights are beautiful.", "New / We wear new clothes.", "Good / The sweets are good.", "Colorful / Diwali is colorful.", "Family. / We celebrate Diwali with our family.", "Samosa / Samosa is India’s favourite snack.", "Curry / I love Indian Curry.", "Naan / Naan is Indian bread served with curry.", "Diya / We light diyas.", "Rangoli / We make rangoli.", "Do Taiwan Have Same Festival Like Diwali?", "Do You Know This Festival?", "Lantern Festival元宵節", "Same or Different? / Diya / Lantern", "Diwali and Lantern Festival / India-We light diyas. / Taiwan-We see lanterns.", "What Is the Same?", "What Is the Same? / Colorful / Beautiful lights", "Ready for a quiz?", "Guess the Festival-", "Diwali", "Guess the Word- / A. Diya / B. Lantern / C. Sweet", "Guess the Word- / A. Diya / B. Lantern / C. Sweet", "Guess the Correct Sentence- / A. We eat sweets. / B. We light diyas. / C. We wear new clothes.", "Guess the Correct Sentence- / A. We eat sweets. / B. We light diyas. / C. We wear new clothes.", "Same or Different? / A. Same / B. Different", "Same or Different? / A. Same / B. Different", "Lantern Festival is celebrated in India? / A. True / B. False", "Lantern Festival is celebrated in India? / A. True / B. False", "Food Around the world / RICE / I like fried rice.", "Food Around the world / ICECREAM / I like Icecream.", "Food Around the world / EGG / I eat sunny eggs.", "Food Around the world / HAMBURGER / I love hamburgers.", "Food Around the world / CAKE / I love chocolate Cake.", "Food Around the world / APPLE / I eat an apple every day.", "Food Around the world / NOODLES / Let’s eat noodles.", "Food Around the world / FISH / I love fish.", "Food Around the world / DUMPLINGS / Mama cooks dumplings.", "Food Around the world / CHICKEN / Chicken is very tasty.", "Food Around the world / NAAN / I want two nanns.", "Food Around the world / CURRY / I like Indian Curry.", "Food Around the world / SAMOSA / I ate samosa.", "Thank you!"],V={"7": 0, "8": 1, "9": 0, "10": 0, "11": 0, "13": 1, "14": 0, "15": 0, "16": 0, "17": 1, "18": 1, "20": 0, "21": 0};                       /* V：有影片的頁 → 1＝有聲音 */
+var q=new URLSearchParams(location.search),EMBED=q.get('embed')==='1';
+var $=function(s){return document.querySelector(s);};
+var pic=$('#pic'),vid=$('#vid'),vc=$('#vc'),num=$('#num'),end=$('#end');
+var cur=1,muted=false,seq=0;
+var pad=function(n){return (n<10?'0':'')+n;};
+function bare(){document.body.classList.toggle('bare',EMBED||!!document.fullscreenElement);}
+document.addEventListener('fullscreenchange',bare);bare();
+function stopVid(){seq++;try{vid.pause();}catch(e){}vid.classList.remove('on');vid.removeAttribute('src');try{vid.load();}catch(e){}vc.hidden=true;}
+function playVid(n){var my=++seq;vc.hidden=false;vid.muted=muted||!V[n];$('#b-mute').hidden=!V[n];$('#b-mute').textContent=vid.muted?'🔇':'🔊';
+  vid.src='elta/v'+pad(n)+'.mp4';
+  var p=vid.play();if(p&&p.catch)p.catch(function(){if(my!==seq)return;vid.muted=true;$('#b-mute').textContent='🔇';var p2=vid.play();if(p2&&p2.catch)p2.catch(function(){});});}
+vid.addEventListener('playing',function(){vid.classList.add('on');});
+vid.addEventListener('ended',function(){vid.classList.remove('on');});            /* 播完回到清楚的那一張圖 */
+function show(n,quiet){n=Math.max(1,Math.min(N,n));cur=n;end.hidden=true;stopVid();
+  pic.src='elta/s'+pad(n)+'.jpg';pic.alt='第 '+n+' 頁：'+ALT[n-1];num.textContent=n+' / '+N;$('#say').textContent='第 '+n+' 頁，共 '+N+' 頁。'+ALT[n-1];
+  if(V[n]!==undefined)playVid(n);
+  if(!quiet){try{history.replaceState(null,'','#'+n);}catch(e){}}
+  for(var k=1;k<=2;k++){if(n+k<=N){var im=new Image();im.src='elta/s'+pad(n+k)+'.jpg';}}}
+function done(){stopVid();if(EMBED){try{parent.postMessage('elta-done','*');}catch(e){}return;}end.hidden=false;$('#e-go').focus();}
+function next(){if(!end.hidden)return;if(cur>=N)done();else show(cur+1);}
+function prev(){if(!end.hidden){end.hidden=true;show(N);return;}if(cur>1)show(cur-1);}
+function replay(){if(V[cur]!==undefined)playVid(cur);}
+function mute(){muted=!muted;vid.muted=muted||!V[cur];$('#b-mute').textContent=vid.muted?'🔇':'🔊';}
+function full(){var d=document;if(d.fullscreenElement)d.exitFullscreen();else if(d.documentElement.requestFullscreen)d.documentElement.requestFullscreen().catch(function(){});}
+$('#stage').addEventListener('click',function(e){if(e.target.closest('#vc'))return;var r=$('#frame').getBoundingClientRect();if(e.clientX<r.left+r.width*.25)prev();else next();});
+$('#b-replay').onclick=function(e){e.stopPropagation();replay();};$('#b-mute').onclick=function(e){e.stopPropagation();mute();};
+$('#b-full').onclick=full;$('#e-back').onclick=function(){end.hidden=true;show(N);};
+var tx=null;$('#stage').addEventListener('touchstart',function(e){tx=e.touches[0].clientX;},{passive:true});
+$('#stage').addEventListener('touchend',function(e){if(tx===null)return;var dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>50){e.preventDefault();if(dx<0)next();else prev();}});
+addEventListener('keydown',function(e){if(e.metaKey||e.ctrlKey||e.altKey)return;var k=e.key;
+  if(e.target&&e.target.closest&&e.target.closest('a,button')&&(k==='Enter'||k===' '))return;
+  if(k==='ArrowRight'||k==='PageDown'||k===' '||k==='Enter'||k==='ArrowDown'){e.preventDefault();next();}
+  else if(k==='ArrowLeft'||k==='PageUp'||k==='Backspace'||k==='ArrowUp'){e.preventDefault();prev();}
+  else if(k==='Home'){e.preventDefault();show(1);}else if(k==='End'){e.preventDefault();show(N);}
+  else if(k==='f'||k==='F'){if(!EMBED)full();}else if(k==='r'||k==='R')replay();else if(k==='m'||k==='M')mute();
+  else if(k==='Escape'&&EMBED){try{parent.postMessage('elta-close','*');}catch(err){}}});
+addEventListener('message',function(e){if(e.data==='elta-stop')stopVid();else if(e.data==='elta-start')show(cur,true);});
+var h=parseInt((location.hash||'').slice(1),10);
+if(EMBED){pic.alt='第 1 頁：'+ALT[0];cur=h>=1&&h<=N?h:1;if(cur!==1)show(cur,true);}   /* 放在上課簡報裡：等簡報叫它開始（elta-start）才播影片 */
+else show(h>=1&&h<=N?h:1,true);
+window.__elta={get cur(){return cur;},n:N,show:show,next:next,prev:prev,V:V};
+})();
+</script>
+</body>
+</html>

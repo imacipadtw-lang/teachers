@@ -147,6 +147,8 @@ norm('START.bat', False); norm('server.ps1', True); norm('README.txt', True)
 assert open(os.path.join(kit, 'START.bat'), 'rb').read().isascii(), 'START.bat 只能有英數（cmd 讀中文會出錯）'
 zf = set(os.path.normpath(os.path.join('diwali-party', f)).replace(os.sep, '/') for f in files)
 zf |= {'diwali-party/sw.js', 'diwali-party/padlet.html', 'diwali-party/video/boxy-hd.mp4'}
+# 外師（ELTA）前 20 分鐘的簡報：只放進壓縮檔（教室的電腦用），不放進每一台 iPad 都會存的那一份（34 MB，平板用不到）
+zf |= {'diwali-party/elta.html'} | set('diwali-party/elta/' + n for n in os.listdir(os.path.join(here, 'elta')) if n.endswith(('.jpg', '.mp4')))
 zf |= set('diwali-party/download/' + n for n in os.listdir(os.path.join(here, 'download')) if n.startswith(('diwali-plan', 'diwali-worksheet', 'architecture.', 'sel.')))
 LBL = ['index.html', 'book.html', 'book.css', 'book.js', 'book3d.js', 'book-cheer.js', 'book-game.js', 'bgm.js', 'progress.js', 'handin.js', 'chars.js', 'crest.webp', 'manifest.webmanifest',
        'icon-192.png', 'icon-512.png', 'welcome.jpg', 'welcome.mp4', 'sw.js', 'vendor/three.module.min.js', 'vendor/qrcode.min.js']

@@ -223,6 +223,9 @@ a.ext{display:block;text-align:center;text-decoration:none}
 
 /* ---------- Lunch Box Lab station layer ---------- */
 #lab{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:#FFF7E9}
+/* 外師（ELTA）前 20 分鐘的簡報，開在上課簡報上面；同一個畫面，全螢幕不會跳掉 */
+#elta{position:fixed;inset:0;z-index:70;background:#1B1026}#elta[hidden]{display:none}#elta iframe{width:100%;height:100%;border:0;display:block}
+#elta-x{position:absolute;right:10px;top:10px;width:40px;height:40px;border-radius:50%;border:3px solid #000;background:#fff;color:#24190A;font:900 18px/1 system-ui,sans-serif;opacity:.16;cursor:pointer}#elta-x:hover,#elta-x:focus-visible{opacity:1}
 #lab[hidden],#help[hidden],#fx[hidden],#eyes[hidden],#lab-msg[hidden]{display:none}
 #labfr{flex:1;width:100%;border:0;display:block;background:#FFF7E9}
 #labbar{flex:none;display:flex;align-items:center;gap:12px;padding:8px max(12px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));background:var(--night);color:#fff;font:800 20px/1 var(--f)}
@@ -437,6 +440,7 @@ a.ext{display:block;text-align:center;text-decoration:none}
  <div id="labbar"><button id="lab-back">← 回簡報</button><span id="lab-name"></span><span id="lab-t">0:00</span><span id="lab-clock"></span><a id="lab-new" target="_blank" rel="noopener">另開分頁 ↗</a><button id="lab-qr" type="button" aria-label="iPad 掃我（QR code，點一下放大）"><span id="lab-qr-svg"></span>iPad 掃我</button><button id="lab-next">下一頁 →</button></div>
 </div>
 
+<div id="elta" hidden><iframe title="外師簡報：Diwali – The Festival of Lights（前 20 分鐘）" allow="autoplay; fullscreen"></iframe><button id="elta-x" type="button" aria-label="關閉外師簡報，回到上課簡報" title="回到上課簡報（Esc）">✕</button></div>
 <div id="help" hidden><div role="dialog" aria-label="操作說明">
  <h2>怎麼操作（只要一直按「下一步」）</h2>
  <ul>
@@ -446,6 +450,7 @@ a.ext{display:block;text-align:center;text-decoration:none}
   <li>有圓形計時器的頁面：按到最後一步會出現 GO! 並自動開始倒數；也可以直接點計時器開始或暫停。</li>
   <li>右下角「課堂時間」從 20:00 開始算（離開第一頁時自動開始；連點兩下歸零）。變成粉紅色表示該換下一段了。</li>
   <li><kbd>F</kbd> 全螢幕　<kbd>1</kbd>–<kbd>9</kbd> 跳到第 1–9 頁　<kbd>O</kbd> 顯示或隱藏最下面一行給觀課者看的設計說明　<kbd>M</kbd> 聲音開關</li>
+  <li><kbd>A</kbd>：打開外師（Ankita）前 20 分鐘的簡報（50 頁）；播完再按一次下一頁，或按 <kbd>Esc</kbd>，回到這份簡報的第 1 頁。</li>
   <li><kbd>B</kbd> 或右下角 👀：整個畫面換成 Eyes on me!（要學生抬頭看老師時用），再按一次回來。計時不會停。</li>
   <li>下面一排小油燈是六個階段，點一下可以直接跳到那一段。</li>
  </ul>
@@ -605,7 +610,17 @@ const kq=$('#kq'),kqbig=$('#kqbig');
  lq.onclick=kq.onclick;
  kqbig.addEventListener('click',e=>{e.stopPropagation();kqbig.hidden=true;});
 })();
+/* 外師（ELTA）前 20 分鐘的簡報（elta.html）：A 鍵，或網址 #elta（入口頁的「外師」按鈕）。播完（elta-done）或 Esc（elta-close）回到第 1 頁 */
+const eltaBox=$('#elta'),eltaFr=eltaBox.querySelector('iframe');
+function eltaOpen(){if(!eltaFr.getAttribute('src'))eltaFr.src='elta.html?embed=1';eltaBox.hidden=false;
+ const kick=()=>{try{eltaFr.contentWindow.postMessage('elta-start','*');eltaFr.focus();}catch(e){}};
+ if(eltaFr.dataset.ready)kick();else eltaFr.addEventListener('load',()=>{eltaFr.dataset.ready='1';kick();},{once:true});}
+function eltaClose(){try{eltaFr.contentWindow.postMessage('elta-stop','*');}catch(e){}eltaBox.hidden=true;try{eltaFr.blur();window.focus();}catch(e){}}
+addEventListener('message',e=>{if(e.source!==eltaFr.contentWindow)return;if(e.data==='elta-done'||e.data==='elta-close')eltaClose();});
+$('#elta-x').onclick=e=>{e.stopPropagation();eltaClose();};
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;
+ if(!eltaBox.hidden){if(k==='Escape'){e.preventDefault();eltaClose();}return;}
+ if((k==='a'||k==='A')&&kqbig.hidden&&!labOpen){e.preventDefault();eltaOpen();return;}
  if(!kqbig.hidden){if(k==='Escape'||k==='Enter'||k===' '||k==='q'||k==='Q'){e.preventDefault();kqbig.hidden=true;}return;}
  if((k==='q'||k==='Q')&&!labOpen&&help.hidden){kq.click();return;}
  if(!help.hidden){if(k==='Escape'||k==='Enter')help.hidden=true;return;}
@@ -635,9 +650,11 @@ function frame(t){if(!reduce)requestAnimationFrame(frame);if(labOpen||document.h
 if(reduce)frame(0);else requestAnimationFrame(frame);
 
 /* ---------- start ---------- */
+const wantElta=location.hash==='#elta';
 (function(){const m=/^#s(\d+)$/.exec(location.hash);const saved=(ss.get('dp.pos')||'').split(',');
  if(m)go(+m[1]-1,(saved[0]===String(+m[1]-1))?+saved[1]||0:0);else go(0,0);})();
-window.__deck={go,next,prev,get cur(){return cur;},get step(){return step;},get lab(){return labOpen;}};
+if(wantElta){eltaOpen();try{history.replaceState(null,'','#s1');}catch(e){}}
+window.__deck={go,next,prev,get cur(){return cur;},get step(){return step;},get lab(){return labOpen;},get elta(){return !eltaBox.hidden;},eltaOpen,eltaClose};
 })();
 </script>
 <script>/* 離線版：這台裝置存一份，沒有網路時也打得開（sw.js 由 make_offline.py 產生；Lunch Box Lab 的那一份在它自己的資料夾） */
