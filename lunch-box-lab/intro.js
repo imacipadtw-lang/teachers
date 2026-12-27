@@ -1,7 +1,7 @@
 /* Opening film and the cut into the home page.
    LBLIntro.start(o)   play welcome.mp4 over the whole window, then cut to the page underneath
    LBLIntro.arrive(o)  only the second half of the cut (the window is already gold: we came from the entry page's film)
-   o = { src, poster, tone(seq), onReveal(), onDone() }
+   o = { src, poster, tone(seq), onReveal(), onDone(), after() }   after: called when the film ends by itself; return false to cut to the page as usual
    The cut: a spark flies to the silver plate in the film's last frame, the camera dives into the plate, the plate
    turns into a gold disc that fills the window, and the gold opens like an iris around the party table. */
 (function () {
@@ -112,7 +112,11 @@
     const snd = mk('button', { class: 'in-b', id: 'intro-snd', type: 'button' }, '▶ 點一下：全螢幕＋開聲音'), skip = mk('button', { class: 'in-b', id: 'intro-skip', type: 'button' }, '略過 ✕');
     root.append(v, cv, tag, snd, skip); document.body.appendChild(root); document.body.classList.add('intro-on');
     let armed = false, gone = false, started = false;
-    const go = mode => { if (gone) return; gone = true; clearTimeout(stall); try { v.pause(); } catch (e) {} cut(o, mode); };
+    /* o.after(): the film played to its end and the page wants to go somewhere else (115.12.27: straight into the ELTA's slides).
+       The film's last frame stays on the window until the next page is there.  Skipping, or no film, still cuts to the home page. */
+    const go = mode => { if (gone) return; gone = true; clearTimeout(stall); try { v.pause(); } catch (e) {}
+      if (mode === 'film' && typeof o.after === 'function') { let left = false; try { left = o.after() !== false; } catch (e) {} if (left) { snd.hidden = true; skip.hidden = true; return; } }
+      cut(o, mode); };
     const fs = () => { const d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen;
       try { if (f && !(document.fullscreenElement || document.webkitFullscreenElement)) { const r = f.call(d); if (r && r.catch) r.catch(() => {}); } } catch (e) {} };
     const full = () => { if (armed || gone) return; armed = true; snd.hidden = true; fs(); v.muted = false; try { v.currentTime = 0; } catch (e) {} const p = v.play(); if (p && p.catch) p.catch(() => {}); };

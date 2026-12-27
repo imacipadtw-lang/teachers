@@ -59,6 +59,38 @@ let bad = 0; const ok = (c, m, x) => { console.log((c ? 'ok   ' : 'FAIL ') + m +
   ok(await p.evaluate(() => !window.__deck.elta), '按 Esc 關掉');
   await p.goto(B + 'index.html', { waitUntil: 'load' });
   ok(await p.evaluate(() => { const a = document.querySelector('a.go.g0'); const big = document.querySelector('.big').getBoundingClientRect(); return !!a && /class\.html#elta$/.test(a.href) && /20 分鐘/.test(a.textContent) && [...document.querySelectorAll('.big > *')].every(e => { const r = e.getBoundingClientRect(); return r.bottom <= innerHeight + 1 && r.right <= innerWidth + 1 && r.width > 120; }) && big.bottom <= innerHeight + 1; }), '入口頁：有「外師」那一格，五格都在一個畫面裡');
+  /* 全螢幕：第一下只做全螢幕、不換頁；放在上課簡報裡時全螢幕的是上課簡報的視窗（自動測試要 ELTA_FS=true 才做） */
+  {
+    const c = await b.newContext({ viewport: { width: 1288, height: 622 } }); await c.addInitScript(() => { window.ELTA_FS = true; });
+    const q = await c.newPage(); q.on('pageerror', e => errs.push(String(e)));
+    await q.goto(B + 'class.html#elta', { waitUntil: 'load' });
+    await q.waitForFunction(() => window.__deck && window.__deck.elta && document.querySelector('#elta iframe').dataset.ready === '1');
+    const g = q.frames().find(x => /elta\.html\?embed=1/.test(x.url()));
+    const can = await g.evaluate(() => !!(parent.document.fullscreenEnabled));
+    if (!can) console.log('     這個瀏覽器不能全螢幕：全螢幕那幾項沒有測');
+    else {
+      ok(await g.evaluate(() => !document.querySelector('#fshint').hidden && /全螢幕/.test(document.querySelector('#fshint').textContent)), '還沒全螢幕：第 1 頁下面有「按一下：全螢幕」');
+      await q.mouse.click(900, 300); await q.waitForTimeout(600);
+      ok(await q.evaluate(() => document.fullscreenElement === document.documentElement) && await g.evaluate(() => window.__elta.cur) === 1, '第一下：上課簡報的視窗全螢幕，外師簡報還在第 1 頁');
+      ok(await g.evaluate(() => document.querySelector('#fshint').hidden), '全螢幕以後提示不見了');
+      await q.mouse.click(900, 300); await q.waitForTimeout(200);
+      ok(await g.evaluate(() => window.__elta.cur) === 2 && await q.evaluate(() => !!document.fullscreenElement), '第二下才是下一頁，仍然全螢幕');
+      await g.evaluate(() => window.__elta.show(50)); await q.keyboard.press('ArrowRight'); await q.waitForTimeout(300);
+      ok(await q.evaluate(() => !window.__deck.elta && !!document.fullscreenElement), '播完接到上課簡報：還是全螢幕');
+    }
+    await q.close();
+    const q2 = await c.newPage(); q2.on('pageerror', e => errs.push(String(e)));
+    await q2.goto(B + 'elta.html', { waitUntil: 'load' });
+    if (can) {
+      await q2.keyboard.press('ArrowRight'); await q2.waitForTimeout(600);
+      ok(await q2.evaluate(() => !!document.fullscreenElement && window.__elta.cur === 1 && document.body.classList.contains('bare')), '單獨開：第一下（按鍵）全螢幕、上方列收起來、還在第 1 頁');
+      await q2.keyboard.press('ArrowRight'); await q2.waitForTimeout(200);
+      ok(await q2.evaluate(() => window.__elta.cur === 2), '單獨開：第二下才換頁');
+    }
+    await q2.goto(B + 'elta.html?fs=0', { waitUntil: 'load' }); await q2.keyboard.press('ArrowRight'); await q2.waitForTimeout(200);
+    ok(await q2.evaluate(() => window.__elta.cur === 2 && !document.fullscreenElement && document.querySelector('#fshint').hidden), '?fs=0：不做全螢幕，第一下就換頁');
+    await c.close();
+  }
   ok(errs.length === 0, '沒有頁面錯誤', errs);
   await b.close();
   console.log(bad ? `\n${bad} FAILED` : '\nALL OK  elta'); process.exit(bad ? 1 : 0);

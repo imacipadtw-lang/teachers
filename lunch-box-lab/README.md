@@ -114,6 +114,7 @@ python3 /home/user/lunch-box-lab-src/build.py
 - **提醒視窗**（`popup()`，一次一個；Enter、空白鍵、Esc 或點外面關掉）：Party Menu 選滿三樣卻沒有印度食物 → 「請至少選一種印度食物」，下面列出三樣印度食物。
 - **量詞**（`MEASURE`）：Build It、Check 答完後，數不出來的字多一行「要數，就加量詞：a bowl of rice 一碗飯」（rice／curry＝bowl 碗，cream＝cup 杯，cake／fish／chicken＝piece 塊，naan＝piece 片）。上課簡報「Can you count it?」那一頁有同一張表。
 - **Spin**：轉兩圈多、3.6 秒；速度先慢慢起來再慢慢停（`spinEase`）。系統設定「減少動態效果」時仍然會轉（抽字本身就是這個轉動），改成慢慢轉一圈、不傾斜。
+- 115.12.27：影片自己播完時不再接進首頁，改成直接到外師前 20 分鐘的簡報（`../diwali-party/class.html#elta`；`intro.js` 的 `o.after()`，`app.html` 設定）。按「略過」或影片播不出來仍然留在首頁。`window.LBL_AFTER=''` 可以改回接進首頁。播的時候右下角的「我的學習進度」會先收起來（不然會蓋住「略過」）。
 - 測試：`tests/intro.js`（影片、略過、播完的過場、從入口頁接過來、減少動態）、`tests/qrpop.js`（每一頁的 QR code 用 jsQR 讀回來核對網址、姓名帶得過去、提醒視窗、量詞）、`tests/fit.js`（提醒視窗和 QR 視窗在五種大小都完整）、`tests/offline.js`（沒有網路時影片從存好的那一份播）。`run_all.sh` 現在 23 組。
 - 沒有做到：沒有在教室的電腦和真的 iPad 上看過過場與掃過 QR code。
 

@@ -27,6 +27,8 @@ html,body{height:100%;margin:0;overflow:hidden;background:#1B1026;color:#fff;fon
 #frame img,#frame video{position:absolute;inset:0;width:100%;height:100%;display:block}
 #frame video{opacity:0}#frame video.on{opacity:1}
 body.bare{--bar:0px}body.bare #bar{display:none}
+#fshint{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);z-index:4;padding:.5em 1.1em;border-radius:999px;border:3px solid #000;background:#FFC531;color:#1B1026;font:900 clamp(17px,2.2vw,30px)/1.2 system-ui,'Noto Sans TC',sans-serif;white-space:nowrap;pointer-events:none;box-shadow:0 6px 0 rgba(0,0,0,.35)}
+#fshint[hidden]{display:none}
 #vc{position:absolute;right:10px;bottom:10px;display:flex;gap:8px;z-index:3}
 #vc[hidden],#end[hidden]{display:none}
 #vc button{width:44px;height:44px;border-radius:50%;border:3px solid #000;background:rgba(255,255,255,.92);color:var(--ol);font:900 20px/1 system-ui,sans-serif;cursor:pointer}
@@ -54,6 +56,7 @@ body.bare{--bar:0px}body.bare #bar{display:none}
  <div id="frame">
   <img id="pic" src="elta/s01.jpg" alt="" width="1920" height="1080" draggable="false">
   <video id="vid" playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+  <div id="fshint" hidden>按一下：全螢幕</div>
   <div id="vc" hidden><button id="b-replay" type="button" aria-label="影片再播一次（R）" title="再播一次（R）">↻</button><button id="b-mute" type="button" aria-label="影片聲音開關（M）" title="聲音（M）">🔊</button></div>
  </div>
 </div>
@@ -90,18 +93,30 @@ function next(){if(!end.hidden)return;if(cur>=N)done();else show(cur+1);}
 function prev(){if(!end.hidden){end.hidden=true;show(N);return;}if(cur>1)show(cur-1);}
 function replay(){if(V[cur]!==undefined)playVid(cur);}
 function mute(){muted=!muted;vid.muted=muted||!V[cur];$('#b-mute').textContent=vid.muted?'🔇':'🔊';}
-function full(){var d=document;if(d.fullscreenElement)d.exitFullscreen();else if(d.documentElement.requestFullscreen)d.documentElement.requestFullscreen().catch(function(){});}
-$('#stage').addEventListener('click',function(e){if(e.target.closest('#vc'))return;var r=$('#frame').getBoundingClientRect();if(e.clientX<r.left+r.width*.25)prev();else next();});
+/* 全螢幕（115.12.27 管理者：「外師這個要全螢幕」）。瀏覽器規定要有人按一下才能全螢幕，所以第一下（點畫面或按下一頁的鍵）只做全螢幕、不換頁，
+   之後每一下才是下一頁。放在上課簡報裡（embed）時，全螢幕的是上課簡報那個視窗，播完接上課簡報也還是全螢幕。
+   做不到全螢幕的裝置（iPhone）不提示、照舊直接換頁；網址加 ?fs=0 可以關掉；自動測試底下不做（要測就設 window.ELTA_FS=true）。 */
+var FSDOC=document;try{if(EMBED&&parent!==window&&parent.document&&parent.document.documentElement)FSDOC=parent.document;}catch(e){FSDOC=document;}
+function fsEl(){return FSDOC.fullscreenElement||FSDOC.webkitFullscreenElement||null;}
+function fsCan(){var r=FSDOC.documentElement;return !!(r.requestFullscreen||r.webkitRequestFullscreen)&&!!(FSDOC.fullscreenEnabled||FSDOC.webkitFullscreenEnabled);}
+function fsGo(){var r=FSDOC.documentElement,f=r.requestFullscreen||r.webkitRequestFullscreen;if(!f)return false;try{var p=f.call(r);if(p&&p.catch)p.catch(function(){});}catch(e){return false;}return true;}
+function fsOut(){var f=FSDOC.exitFullscreen||FSDOC.webkitExitFullscreen;if(f){try{var p=f.call(FSDOC);if(p&&p.catch)p.catch(function(){});}catch(e){}}}
+function full(){if(fsEl())fsOut();else fsGo();}
+var wantFs=q.get('fs')!=='0'&&!(navigator.webdriver&&window.ELTA_FS!==true)&&fsCan();
+function fsHint(){$('#fshint').hidden=!(wantFs&&!fsEl());}
+function firstFs(){if(!wantFs)return false;wantFs=false;var go=!fsEl()&&fsGo();fsHint();return go;}
+FSDOC.addEventListener('fullscreenchange',function(){if(fsEl())wantFs=false;fsHint();});FSDOC.addEventListener('webkitfullscreenchange',function(){if(fsEl())wantFs=false;fsHint();});fsHint();
+$('#stage').addEventListener('click',function(e){if(e.target.closest('#vc'))return;if(firstFs())return;var r=$('#frame').getBoundingClientRect();if(e.clientX<r.left+r.width*.25)prev();else next();});
 $('#b-replay').onclick=function(e){e.stopPropagation();replay();};$('#b-mute').onclick=function(e){e.stopPropagation();mute();};
 $('#b-full').onclick=full;$('#e-back').onclick=function(){end.hidden=true;show(N);};
 var tx=null;$('#stage').addEventListener('touchstart',function(e){tx=e.touches[0].clientX;},{passive:true});
 $('#stage').addEventListener('touchend',function(e){if(tx===null)return;var dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>50){e.preventDefault();if(dx<0)next();else prev();}});
 addEventListener('keydown',function(e){if(e.metaKey||e.ctrlKey||e.altKey)return;var k=e.key;
   if(e.target&&e.target.closest&&e.target.closest('a,button')&&(k==='Enter'||k===' '))return;
-  if(k==='ArrowRight'||k==='PageDown'||k===' '||k==='Enter'||k==='ArrowDown'){e.preventDefault();next();}
+  if(k==='ArrowRight'||k==='PageDown'||k===' '||k==='Enter'||k==='ArrowDown'){e.preventDefault();if(firstFs())return;next();}
   else if(k==='ArrowLeft'||k==='PageUp'||k==='Backspace'||k==='ArrowUp'){e.preventDefault();prev();}
   else if(k==='Home'){e.preventDefault();show(1);}else if(k==='End'){e.preventDefault();show(N);}
-  else if(k==='f'||k==='F'){if(!EMBED)full();}else if(k==='r'||k==='R')replay();else if(k==='m'||k==='M')mute();
+  else if(k==='f'||k==='F'){wantFs=false;full();fsHint();}else if(k==='r'||k==='R')replay();else if(k==='m'||k==='M')mute();
   else if(k==='Escape'&&EMBED){try{parent.postMessage('elta-close','*');}catch(err){}}});
 addEventListener('message',function(e){if(e.data==='elta-stop')stopVid();else if(e.data==='elta-start')show(cur,true);});
 var h=parseInt((location.hash||'').slice(1),10);

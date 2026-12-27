@@ -41,7 +41,8 @@ let bad = 0; const check = (c, m) => { if (!c) { bad++; console.log('FAIL', m); 
   p = await mk(); await p.goto(base + '#home'); await p.waitForTimeout(1200); check(await p.$('#intro') !== null, '#home, fresh: the film is on');
   await p.keyboard.press('Escape'); check(await gone(p), 'Esc: the film goes away'); await p.close();
   // 4. the film's own end: the whole cut (gold over the window, then the opening), and the table whirls
-  p = await mk(); await p.addInitScript(() => { window.LBL_AUTOSPIN = false; }); await p.goto(base); await p.waitForTimeout(1500);
+  //    (the page now leaves for the ELTA's slides when the film ends; LBL_AFTER = '' keeps the cut into the home page)
+  p = await mk(); await p.addInitScript(() => { window.LBL_AUTOSPIN = false; window.LBL_AFTER = ''; }); await p.goto(base); await p.waitForTimeout(1500);
   await p.$eval('#intro video', v => { v.currentTime = v.duration - 0.5; });
   await p.waitForFunction(() => document.querySelector('#intro.going'), null, { timeout: 9000 }).catch(() => check(false, 'the cut did not start at the end of the film'));
   await p.waitForTimeout(1500);
@@ -51,6 +52,13 @@ let bad = 0; const check = (c, m) => { if (!c) { bad++; console.log('FAIL', m); 
   check(await gone(p), 'the cut ends and the film is gone');
   const a1 = await p.$eval('#fest-top', e => e.style.transform); await p.waitForTimeout(400); const a2 = await p.$eval('#fest-top', e => e.style.transform);
   check(a0 !== a1 || a1 !== a2, 'the party table is turning after the cut');
+  await p.close();
+  // 4b. by default the film's own end goes straight to the ELTA's slides (the class deck's #elta); skipping stays on the home page
+  p = await mk(); await p.goto(base); await p.waitForTimeout(1500);
+  await p.$eval('#intro video', v => { v.currentTime = v.duration - 0.5; });
+  check(await p.waitForURL(/\/diwali-party\/class\.html#elta$/, { timeout: 9000 }).then(() => true, () => false), 'the film ends: on to the ELTA slides ' + p.url().replace(base, '/'));
+  await p.close();
+  p = await mk(); await p.goto(base); await p.waitForTimeout(1200); await p.click('#intro-skip'); check(await gone(p) && !/diwali-party/.test(p.url()), '略過: stays on the home page');
   await p.close();
   // 5. not on other pages, not after "back", not inside another page
   p = await mk(); await p.goto(base + '#spin'); await p.waitForTimeout(800); check(await p.$('#intro') === null, '#spin: no film'); await p.close();

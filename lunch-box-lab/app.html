@@ -2130,7 +2130,10 @@ route();
   if(framed||IS_FILE)return;
   const nav=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{};
   if(nav.type==='back_forward')return;
-  I.start(Object.assign({src:'welcome.mp4',poster:'welcome.jpg'},hooks));
+  /* 115.12.27 管理者：開場影片播完，自動進入外師前 20 分鐘的簡報（上課簡報的 #elta；播完再按一下就是上課簡報）。
+     「略過」或影片播不出來仍然留在這個首頁。window.LBL_AFTER=''＝照舊接進首頁（測試用）。 */
+  const AFTER=window.LBL_AFTER===undefined?'../diwali-party/class.html#elta':window.LBL_AFTER;
+  I.start(Object.assign({src:'welcome.mp4',poster:'welcome.jpg',after:AFTER?()=>{location.href=AFTER;}:null},hooks));
 }catch(e){}})();
 })();
 </script>

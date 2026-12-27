@@ -3177,11 +3177,13 @@ body.fit .speedv .s3-lamp{height:clamp(44px,calc(var(--fh)*.11),92px)}
 #intro.going .in-b,#intro.going .in-tag{display:none}
 body.intro-on{overflow:hidden}
 @media (max-width:720px){#intro .in-b{height:46px;font-size:15px;padding:0 16px}#intro #intro-snd{left:16px;transform:none}}
+/* 115.12.27：影片播的時候把右下角「我的學習進度」收起來（它會蓋住「略過」，按不到） */
+body.intro-on .dpp{display:none!important}
 </style>
 <script>/* Opening film and the cut into the home page.
    LBLIntro.start(o)   play welcome.mp4 over the whole window, then cut to the page underneath
    LBLIntro.arrive(o)  only the second half of the cut (the window is already gold: we came from the entry page's film)
-   o = { src, poster, tone(seq), onReveal(), onDone() }
+   o = { src, poster, tone(seq), onReveal(), onDone(), after() }   after: called when the film ends by itself; return false to cut to the page as usual
    The cut: a spark flies to the silver plate in the film's last frame, the camera dives into the plate, the plate
    turns into a gold disc that fills the window, and the gold opens like an iris around the party table. */
 (function () {
@@ -3292,7 +3294,11 @@ body.intro-on{overflow:hidden}
     const snd = mk('button', { class: 'in-b', id: 'intro-snd', type: 'button' }, '▶ 點一下：全螢幕＋開聲音'), skip = mk('button', { class: 'in-b', id: 'intro-skip', type: 'button' }, '略過 ✕');
     root.append(v, cv, tag, snd, skip); document.body.appendChild(root); document.body.classList.add('intro-on');
     let armed = false, gone = false, started = false;
-    const go = mode => { if (gone) return; gone = true; clearTimeout(stall); try { v.pause(); } catch (e) {} cut(o, mode); };
+    /* o.after(): the film played to its end and the page wants to go somewhere else (115.12.27: straight into the ELTA's slides).
+       The film's last frame stays on the window until the next page is there.  Skipping, or no film, still cuts to the home page. */
+    const go = mode => { if (gone) return; gone = true; clearTimeout(stall); try { v.pause(); } catch (e) {}
+      if (mode === 'film' && typeof o.after === 'function') { let left = false; try { left = o.after() !== false; } catch (e) {} if (left) { snd.hidden = true; skip.hidden = true; return; } }
+      cut(o, mode); };
     const fs = () => { const d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen;
       try { if (f && !(document.fullscreenElement || document.webkitFullscreenElement)) { const r = f.call(d); if (r && r.catch) r.catch(() => {}); } } catch (e) {} };
     const full = () => { if (armed || gone) return; armed = true; snd.hidden = true; fs(); v.muted = false; try { v.currentTime = 0; } catch (e) {} const p = v.play(); if (p && p.catch) p.catch(() => {}); };
@@ -4755,7 +4761,10 @@ route();
   if(framed||IS_FILE)return;
   const nav=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{};
   if(nav.type==='back_forward')return;
-  I.start(Object.assign({src:'welcome.mp4',poster:'welcome.jpg'},hooks));
+  /* 115.12.27 管理者：開場影片播完，自動進入外師前 20 分鐘的簡報（上課簡報的 #elta；播完再按一下就是上課簡報）。
+     「略過」或影片播不出來仍然留在這個首頁。window.LBL_AFTER=''＝照舊接進首頁（測試用）。 */
+  const AFTER=window.LBL_AFTER===undefined?'../diwali-party/class.html#elta':window.LBL_AFTER;
+  I.start(Object.assign({src:'welcome.mp4',poster:'welcome.jpg',after:AFTER?()=>{location.href=AFTER;}:null},hooks));
 }catch(e){}})();
 })();
 </script>

@@ -615,12 +615,14 @@ const eltaBox=$('#elta'),eltaFr=eltaBox.querySelector('iframe');
 function eltaOpen(){if(!eltaFr.getAttribute('src'))eltaFr.src='elta.html?embed=1';eltaBox.hidden=false;
  const kick=()=>{try{eltaFr.contentWindow.postMessage('elta-start','*');eltaFr.focus();}catch(e){}};
  if(eltaFr.dataset.ready)kick();else eltaFr.addEventListener('load',()=>{eltaFr.dataset.ready='1';kick();},{once:true});}
+/* 按 A 開外師簡報時順便全螢幕（有人按鍵才做得到）；從入口頁進來的那一次由外師簡報的第一下來做（elta.html 的 firstFs） */
+function eltaFs(){if(navigator.webdriver&&window.ELTA_FS!==true)return;const d=document,r=d.documentElement,f=r.requestFullscreen||r.webkitRequestFullscreen;if(f&&!(d.fullscreenElement||d.webkitFullscreenElement)){try{const p=f.call(r);if(p&&p.catch)p.catch(()=>{});}catch(e){}}}
 function eltaClose(){try{eltaFr.contentWindow.postMessage('elta-stop','*');}catch(e){}eltaBox.hidden=true;try{eltaFr.blur();window.focus();}catch(e){}}
 addEventListener('message',e=>{if(e.source!==eltaFr.contentWindow)return;if(e.data==='elta-done'||e.data==='elta-close')eltaClose();});
 $('#elta-x').onclick=e=>{e.stopPropagation();eltaClose();};
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;
  if(!eltaBox.hidden){if(k==='Escape'){e.preventDefault();eltaClose();}return;}
- if((k==='a'||k==='A')&&kqbig.hidden&&!labOpen){e.preventDefault();eltaOpen();return;}
+ if((k==='a'||k==='A')&&kqbig.hidden&&!labOpen){e.preventDefault();eltaOpen();eltaFs();return;}
  if(!kqbig.hidden){if(k==='Escape'||k==='Enter'||k===' '||k==='q'||k==='Q'){e.preventDefault();kqbig.hidden=true;}return;}
  if((k==='q'||k==='Q')&&!labOpen&&help.hidden){kq.click();return;}
  if(!help.hidden){if(k==='Escape'||k==='Enter')help.hidden=true;return;}
