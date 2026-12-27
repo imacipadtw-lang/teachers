@@ -13,41 +13,57 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, noai, noimageai">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#1c2a44">
+<meta name="theme-color" content="#cbe8f9">
 <title>定期評量試卷繳交</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- 字型不擋畫面：學校網路連不到字型時，先用系統字型顯示 -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&display=swap" media="print" onload="this.media='all'">
 <style>
+/* 115.12.27 新版面「晨光裡的土城」：顏色取自校徽（天空、山、葉子、金色外框），標題用楷體（像試卷抬頭）。
+   功能、欄位、登入步驟都沒有改；只換外觀與說明文字。 */
 :root{
-  --paper:#f3efe6; --card:#fffdf8; --line:#ddd5c4; --line-soft:#ebe5d8; --wash:#f7f3ea;
-  --ink:#1c2a44; --ink-2:#3b4a68; --muted:#666d7e;
-  --seal:#b5382c; --seal-soft:#f7e4df;
-  --ok:#2c7350; --ok-soft:#e2f0e7; --warn:#8a5608; --warn-soft:#f8ecd4;
-  --serif:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  --sky-0:#f3f9fd; --sky-1:#e4f3fc; --sky-2:#cbe8f9; --sky-3:#9fd4f3;
+  --card:#fff; --line:#cfe1ec; --line-soft:#e5eff6; --wash:#f3f9fd;
+  --ink:#123a52; --ink-2:#2c5469; --muted:#4f6b7c;
+  --leaf:#1f7a3c; --leaf-d:#17622f; --leaf-soft:#e2f4e5; --leaf-line:#a8d8b3;
+  --sun:#f6c443; --sun-soft:#fff3cc; --sun-line:#efd58c; --sun-ink:#6b4a00;
+  --brick:#b3432b; --brick-soft:#fbe9e3;
+  --kai:"LXGW WenKai TC","BiauKai","DFKai-SB","標楷體",serif;
   --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
-  --shadow:0 1px 2px rgba(28,42,68,.06),0 8px 24px rgba(28,42,68,.07);
+  --shadow:0 1px 2px rgba(18,58,82,.05),0 10px 26px rgba(18,58,82,.08);
+  /* 山的剪影（照校徽那一排山重新畫的）：登入頁最下面一大片，登入後抬頭下緣一小排 */
+  --ridge:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 160' preserveAspectRatio='none'%3E%3Cpath fill='%23d3ecdc' d='M0 160V96L60 70l50 22 60-48 45 36 45-22 70 42 70-48 50 32 70-54 55 46 65-22 60 42 70-56 50 38 60-18 70 42 70-54 55 38 55-24 70 34v64z'/%3E%3Cpath fill='%23a8d8b3' d='M0 160v-40l80-24 70 28 90-36 70 30 90-18 70 28 90-36 80 30 90-24 70 28 90-32 70 26 90-20 70 26 80-6v40z'/%3E%3C/svg%3E");
+  --ridge-s:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 28' preserveAspectRatio='none'%3E%3Cpath fill='%23f3f9fd' d='M0 28V18l30-8 25 6 30-12 25 10 30-6 35 12 35-14 30 9 35-13 30 11 35-6 30 12 35-14 25 9 35-5 35 11 35-14 25 9 40 3v10z'/%3E%3C/svg%3E");
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0}
-body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;
-  background-image:radial-gradient(rgba(28,42,68,.045) 1px,transparent 1px);background-size:18px 18px;min-height:100vh}
+body{background:var(--sky-0);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;min-height:100vh}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:3px solid rgba(181,56,44,.5);outline-offset:2px;border-radius:6px}
+:focus-visible{outline:3px solid #1d6fb8;outline-offset:2px;border-radius:6px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-/* ---------- 登入 ---------- */
-#login{min-height:100vh;display:grid;place-items:center;padding:24px}
-.gate{width:min(440px,100%);background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:30px 32px 22px;position:relative;overflow:hidden}
-.gate::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:linear-gradient(90deg,var(--ink) 0 72%,var(--seal) 72% 100%)}
+/* ---------- 登入：天空、山、校徽 ---------- */
+#login{max-width:none;margin:0;min-height:100vh;display:grid;place-items:center;padding:36px 24px 128px;
+  background:var(--ridge) repeat-x bottom center/1200px 132px,linear-gradient(180deg,var(--sky-2) 0%,var(--sky-1) 58%,#f8fcff 100%)}
+.scene{width:min(1040px,100%);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:64px;align-items:center}
+/* 左邊：一句話＋交卷三步驟（網頁原始碼裡排在登入框後面，鍵盤與報讀軟體先到登入框） */
+.pitch{order:-1}
+.pitch-line{font-family:var(--kai);font-weight:700;font-size:clamp(2.2rem,4.5vw,3.5rem);line-height:1.28;letter-spacing:.03em;margin:0 0 30px}
+.pitch-steps{list-style:none;margin:0;padding:0;display:grid;gap:18px;counter-reset:ps;max-width:27em}
+.pitch-steps li{counter-increment:ps;display:grid;grid-template-columns:42px minmax(0,1fr);column-gap:14px;align-items:start}
+.pitch-steps li::before{content:counter(ps);grid-row:1/3;width:42px;height:42px;border-radius:50%;background:#fff;border:2px solid var(--ink);display:grid;place-items:center;font-family:var(--kai);font-weight:700;font-size:1.3rem;line-height:1}
+.pitch-steps b{grid-column:2;font-size:1.1rem;line-height:1.45}
+.pitch-steps span{grid-column:2;color:var(--ink-2);font-size:.98rem}
+.gate{width:100%;background:var(--card);border-radius:26px;box-shadow:0 2px 4px rgba(18,58,82,.05),0 24px 60px rgba(18,58,82,.17);padding:28px 34px 22px;position:relative}
 /* 校徽＋標題。校徽是一枚立體徽章：正面、背面各一張圖，中間七層金色圓片當厚度；.crest 管透視，.crest-tilt 跟著游標傾斜（點一下轉一圈），.crest-coin 自己慢慢擺動、浮動 */
 .mast{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-items:center}
 .mast h1,.mast .sub{grid-column:1/-1}
-.crest{--tx:0;--ty:0;grid-column:1;grid-row:1;position:relative;width:124px;height:124px;margin:-10px 0 4px -10px;perspective:560px;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-.crest-shadow{position:absolute;left:25%;right:25%;bottom:0;height:9px;border-radius:50%;background:radial-gradient(closest-side,rgba(28,42,68,.24),rgba(28,42,68,0));animation:crShade 5.6s ease-in-out infinite}
+.crest{--tx:0;--ty:0;grid-column:1;grid-row:1;position:relative;width:136px;height:136px;margin:-10px 0 6px -10px;perspective:560px;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.crest-shadow{position:absolute;left:25%;right:25%;bottom:0;height:9px;border-radius:50%;background:radial-gradient(closest-side,rgba(18,58,82,.24),rgba(18,58,82,0));animation:crShade 5.6s ease-in-out infinite}
 .crest-tilt,.crest-coin{position:absolute;left:0;top:0;width:100%;height:100%;transform-style:preserve-3d}
 .crest-tilt{transform:rotateX(calc(var(--ty)*-16deg)) rotateY(calc(var(--tx)*20deg));transition:transform .28s ease-out}
 .crest-tilt.spin{animation:crSpin 1.25s cubic-bezier(.45,0,.2,1.28) 1}
@@ -74,26 +90,27 @@ button{cursor:pointer}
 @keyframes crTwinkle{0%,100%{transform:scale(1)}50%{transform:scale(.35) rotate(45deg)}}
 @media (prefers-reduced-motion:reduce){.crest{cursor:default}}
 /* 校徽旁邊的一句話（config.js 的 notice，例如繳交日期）：一個小對話框 */
-.say{grid-column:2;grid-row:1;justify-self:start;position:relative;margin:0 0 10px 2px;padding:9px 14px;border-radius:14px;background:#fff6d8;border:1.5px solid #efd58c;color:var(--ink);
-  font-weight:700;font-size:.95rem;line-height:1.45;box-shadow:0 2px 0 rgba(197,133,22,.16);text-wrap:balance;overflow-wrap:anywhere}
-.say::before{content:"";position:absolute;left:-7.5px;top:50%;width:12px;height:12px;margin-top:-6px;background:#fff6d8;border-left:1.5px solid #efd58c;border-bottom:1.5px solid #efd58c;border-radius:0 0 0 3px;transform:rotate(45deg)}
-.gate h1{font-family:var(--serif);font-weight:900;font-size:1.6rem;margin:0 0 4px;letter-spacing:.02em}
+.say{grid-column:2;grid-row:1;justify-self:start;position:relative;margin:0 0 10px 2px;padding:10px 16px;border-radius:16px;background:var(--sun-soft);border:1.5px solid var(--sun-line);color:var(--ink);
+  font-weight:700;font-size:1rem;line-height:1.45;box-shadow:0 2px 0 rgba(197,133,22,.16);text-wrap:balance;overflow-wrap:anywhere}
+.say::before{content:"";position:absolute;left:-7.5px;top:50%;width:12px;height:12px;margin-top:-6px;background:var(--sun-soft);border-left:1.5px solid var(--sun-line);border-bottom:1.5px solid var(--sun-line);border-radius:0 0 0 3px;transform:rotate(45deg)}
+.gate h1{font-family:var(--kai);font-weight:700;font-size:1.95rem;line-height:1.3;margin:0 0 2px;letter-spacing:.03em}
 .gate .sub{color:var(--muted);font-size:.95rem;margin:0 0 16px}
-.field label{display:block;font-weight:700;font-size:.9rem;margin-bottom:6px}
+.field label{display:block;font-weight:700;font-size:.92rem;margin-bottom:6px}
 .pw{display:flex;gap:8px}
-.pw input{flex:1;min-width:0;padding:13px 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font-size:1.1rem;letter-spacing:.08em}
-.pw input:focus{border-color:var(--ink);outline:none;box-shadow:0 0 0 3px rgba(28,42,68,.12)}
-.hint{color:var(--muted);font-size:.85rem;margin:8px 0 0}
-.err{color:var(--seal);font-weight:500;font-size:.92rem;min-height:1.5em;margin:10px 0 0}
-.notice{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 14px;font-size:.92rem;font-weight:500;margin:0 0 16px}
-.btn{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:10px 16px;font-weight:700;transition:transform .08s,background .15s,border-color .15s}
+.pw input{flex:1;min-width:0;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:1.1rem;letter-spacing:.08em}
+.pw input:focus{border-color:var(--ink);outline:none;box-shadow:0 0 0 3px rgba(29,111,184,.2)}
+.pw input:disabled{background:var(--wash)}
+.hint{color:var(--muted);font-size:.86rem;margin:8px 0 0}
+.err{color:var(--brick);font-weight:500;font-size:.92rem;min-height:1.5em;margin:10px 0 0}
+.notice{background:var(--sun-soft);color:var(--sun-ink);border-radius:12px;padding:10px 14px;font-size:.92rem;font-weight:500;margin:0 0 16px}
+.btn{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 16px;font-weight:700;transition:transform .08s,background .15s,border-color .15s}
 .btn:hover{border-color:var(--ink-2)}
 .btn:active{transform:translateY(1px)}
-.btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
-.btn.primary:hover{background:#27375a}
-.btn.wide{width:100%;padding:14px;font-size:1.05rem;margin-top:16px}
+.btn.primary{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.btn.primary:hover{background:var(--leaf-d);border-color:var(--leaf-d)}
+.btn.wide{width:100%;padding:14px;font-size:1.08rem;margin-top:16px;border-radius:14px}
 .btn.ghost{background:transparent}
-.btn.small{padding:6px 12px;font-size:.88rem;white-space:nowrap}
+.btn.small{padding:6px 13px;font-size:.88rem;white-space:nowrap;border-radius:10px}
 .btn[disabled]{background:var(--line-soft);border-color:var(--line);color:var(--muted);cursor:default}
 .privacy{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);color:var(--muted);font-size:.84rem;display:flex;gap:8px}
 .ver{color:var(--muted);font-size:.75rem;text-align:center;margin:14px 0 0}
@@ -103,9 +120,9 @@ button{cursor:pointer}
 .steps li i{font-style:normal;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1px solid var(--line);font-size:.72rem;flex:none}
 .steps li[aria-current]{background:var(--ink);border-color:var(--ink);color:#fff}
 .steps li[aria-current] i{border-color:#fff;color:var(--ink)}
-.steps li.done{background:var(--ok-soft);border-color:#c5dfd0;color:var(--ok)}
-.steps li.done i{background:var(--ok);border-color:var(--ok);color:#fff}
-.gate h2{font-size:1.15rem;margin:0 0 2px}
+.steps li.done{background:var(--leaf-soft);border-color:var(--leaf-line);color:var(--leaf-d)}
+.steps li.done i{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.gate h2{font-family:var(--sans);font-weight:700;font-size:1.15rem;margin:0 0 2px}
 .gate h2:focus{outline:none}
 .gate .field + .field{margin-top:14px}
 .gate .names{margin:14px 0 4px}
@@ -114,56 +131,62 @@ button{cursor:pointer}
 .btn.back[disabled]{color:var(--muted);border-color:transparent;background:none}
 
 /* ---------- 主畫面 ---------- */
-.top{background:var(--ink);color:#fff}
-.top .in{max-width:1080px;margin:0 auto;padding:16px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.top{background:linear-gradient(180deg,#bde1f7,#dbeffc);color:var(--ink);position:relative;padding-bottom:20px}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:26px;background:var(--ridge-s) repeat-x bottom left/600px 26px;pointer-events:none}
+.top .in{max-width:1080px;margin:0 auto;padding:18px 20px 12px;display:flex;flex-wrap:wrap;gap:12px 14px;align-items:center}
+.emblem{flex:none;width:58px;height:58px;display:block;filter:drop-shadow(0 2px 3px rgba(18,58,82,.22))}
 .brand{flex:1;min-width:220px}
-.brand small{display:block;opacity:.78;font-size:.8rem;letter-spacing:.06em}
-.brand h1{font-family:var(--serif);font-size:1.25rem;font-weight:900;letter-spacing:.02em;line-height:1.5;margin:0;display:flex;flex-wrap:wrap;column-gap:.6em}
+.brand small{display:block;color:var(--ink-2);font-size:.86rem;letter-spacing:.05em}
+.brand h1{font-family:var(--kai);font-size:1.6rem;font-weight:700;letter-spacing:.03em;line-height:1.4;margin:0;display:flex;flex-wrap:wrap;column-gap:.5em}
 .who{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:99px;padding:7px 14px;font-weight:700}
+.chip{background:#fff;border:1.5px solid var(--line);color:var(--ink);border-radius:99px;padding:7px 16px;font-weight:700}
 .chip.plain{background:none;border-color:transparent;padding-left:2px;padding-right:2px}
-button.chip:hover{background:rgba(255,255,255,.22)}
-.strip{background:var(--card);border-bottom:1px solid var(--line)}
-.strip .in{max-width:1080px;margin:0 auto;padding:12px 20px;display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center;font-size:.93rem}
+button.chip:hover{border-color:var(--ink-2)}
+.strip .in{max-width:1080px;margin:0 auto;padding:14px 20px 0;display:flex;flex-wrap:wrap;gap:10px;font-size:.95rem}
+.strip .in>span{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
 .strip .k{color:var(--muted)}
 .strip strong{font-weight:700}
-.pill{display:inline-block;border-radius:99px;padding:2px 10px;font-size:.82rem;font-weight:700;background:var(--warn-soft);color:var(--warn)}
-main{max-width:1080px;margin:0 auto;padding:20px 20px 40px}
-.tabs{display:flex;gap:6px;margin-bottom:18px;border-bottom:1px solid var(--line);overflow-x:auto}
-.tabs button{border:0;background:none;padding:10px 16px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}
-.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--seal)}
-.demo{background:var(--warn-soft);color:var(--warn);text-align:center;font-size:.88rem;font-weight:700;padding:6px 12px}
-h2{font-family:var(--serif);font-weight:900;font-size:1.3rem;margin:0 0 4px}
+.pill{display:inline-block;border-radius:99px;padding:2px 11px;font-size:.84rem;font-weight:700;background:var(--sun-soft);color:var(--sun-ink);border:1px solid var(--sun-line)}
+#app main{max-width:1080px;margin:0 auto;padding:18px 20px 40px}
+.tabs{display:inline-flex;gap:4px;max-width:100%;margin-bottom:20px;padding:5px;background:var(--sky-1);border:1px solid var(--line);border-radius:99px;overflow-x:auto}
+.tabs button{border:0;background:none;padding:9px 20px;font-weight:700;color:var(--ink-2);border-radius:99px;white-space:nowrap}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(18,58,82,.18)}
+.demo{background:var(--sun-soft);color:var(--sun-ink);text-align:center;font-size:.88rem;font-weight:700;padding:6px 12px}
+h2{font-family:var(--kai);font-weight:700;font-size:1.45rem;line-height:1.35;margin:0 0 4px;letter-spacing:.02em}
 .lead{color:var(--muted);margin:0 0 16px;font-size:.95rem;max-width:68ch}
 .h2row{display:flex;align-items:center;gap:10px;margin-bottom:4px}
 .h2row h2{margin:0;flex:1}
 .upd{color:var(--muted);font-size:.8rem}
-.overall{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:18px}
-.bar{flex:1;height:10px;background:var(--line-soft);border-radius:99px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .5s}
-.overall b{font-family:var(--serif);font-size:1.15rem;white-space:nowrap}
-.sect{margin-top:32px}
-.empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:28px;text-align:center;color:var(--muted)}
+.overall{display:flex;align-items:center;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 20px;margin-bottom:22px}
+.overall.full{background:var(--leaf-soft);border-color:var(--leaf-line)}
+.bar{flex:1;height:12px;background:var(--line-soft);border-radius:99px;overflow:hidden}
+.overall.full .bar{background:#fff}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#57b85c,var(--leaf));border-radius:99px;transition:width .5s}
+.overall b{font-family:var(--kai);font-size:1.2rem;white-space:nowrap}
+.sect{margin-top:34px}
+.empty{background:var(--card);border:1.5px dashed var(--line);border-radius:18px;padding:28px;text-align:center;color:var(--muted)}
 
 /* ---------- 試卷卡 ---------- */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;align-items:start}
-.paper{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;position:relative;transition:border-color .15s,box-shadow .15s}
-.paper.over{border-color:var(--seal);box-shadow:0 0 0 4px rgba(181,56,44,.16),var(--shadow)}
-.paper.done{border-color:#a9cdb8}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px;align-items:start}
+.paper{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden;position:relative;transition:border-color .15s,box-shadow .15s}
+.paper.over{border-color:var(--leaf);box-shadow:0 0 0 4px rgba(31,122,60,.2),var(--shadow)}
+.paper.done{border-color:var(--leaf-line)}
 .ph{display:flex;gap:12px;align-items:center;padding:16px 18px 12px;border-bottom:1px dashed var(--line)}
-.gbadge{width:46px;height:46px;border-radius:12px;background:var(--ink);color:#fff;display:grid;place-items:center;font-family:var(--serif);font-weight:900;font-size:1.3rem;flex:none}
-.ph h3{margin:0;font-family:var(--serif);font-weight:900;font-size:1.15rem;line-height:1.3}
+/* 年級：一枚金色的小圓牌（和校徽的金邊同一個顏色） */
+.gbadge{width:48px;height:48px;border-radius:50%;background:var(--sun);color:var(--ink);box-shadow:inset 0 0 0 3px rgba(255,255,255,.55),0 1px 0 #c38213;display:grid;place-items:center;font-family:var(--kai);font-weight:700;font-size:1.4rem;line-height:1;flex:none}
+.ph h3{margin:0;font-family:var(--kai);font-weight:700;font-size:1.25rem;line-height:1.3}
 .ph .meta{color:var(--muted);font-size:.84rem}
 .ph .cnt{margin-left:auto;font-weight:700;font-size:.9rem;color:var(--muted);white-space:nowrap}
 .paper.done .cnt{visibility:hidden}
-.stamp{position:absolute;right:14px;top:10px;border:2.5px solid var(--ok);color:var(--ok);border-radius:8px;padding:1px 8px;font-family:var(--serif);font-weight:900;font-size:.85rem;transform:rotate(6deg);background:rgba(255,253,248,.92)}
+.stamp{position:absolute;right:14px;top:12px;border:2.5px solid var(--leaf);color:var(--leaf);border-radius:10px;padding:1px 9px;font-family:var(--kai);font-weight:700;font-size:.95rem;transform:rotate(6deg);background:rgba(255,255,255,.94)}
 .stamp.fresh{animation:pop .35s ease-out}
 @keyframes pop{from{transform:rotate(6deg) scale(1.6)}to{transform:rotate(6deg) scale(1)}}
 .slots{list-style:none;margin:0;padding:6px 10px}
 .slot{display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:10px}
 .slot + .slot{border-top:1px solid var(--line-soft)}
 .dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none;font-size:.85rem;font-weight:700;color:transparent;background:#fff}
-.slot.filled .dot{background:var(--ok);border-color:var(--ok);color:#fff}
+.slot.filled .dot{background:var(--leaf);border-color:var(--leaf);color:#fff}
 .slot.busy .dot{border-color:var(--ink);border-top-color:transparent;animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .slot .t{flex:1;min-width:0}
@@ -172,77 +195,90 @@ h2{font-family:var(--serif);font-weight:900;font-size:1.3rem;margin:0 0 4px}
 .tag{display:inline-block;font-weight:700;font-size:.72rem;color:var(--ink-2);background:var(--wash);border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-left:6px;vertical-align:1px}
 .slot .t .d{display:block;color:var(--muted);font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .slot.hard .t .d{white-space:normal}
-.slot.filled .t .d{color:var(--ok)}
+.slot.filled .t .d{color:var(--leaf)}
 .slot.filled .t .d + .d{color:var(--muted)}
 .tick{display:flex;align-items:center;gap:7px;font-weight:700;font-size:.88rem;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:6px 11px;cursor:pointer;white-space:nowrap;flex:none}
 .tick:hover{border-color:var(--ink-2)}
-.tick input{width:20px;height:20px;margin:0;accent-color:var(--ok);cursor:pointer}
-.tick.on{border-color:#a9cdb8;background:var(--ok-soft);color:var(--ok)}
+.tick input{width:20px;height:20px;margin:0;accent-color:var(--leaf);cursor:pointer}
+.tick.on{border-color:var(--leaf-line);background:var(--leaf-soft);color:var(--leaf-d)}
 .tick.wait{background:var(--line-soft);color:var(--muted);cursor:default}
-.pf{padding:10px 18px 16px;border-top:1px dashed var(--line);background:#fbf8f0}
+.pf{padding:10px 18px 16px;border-top:1px dashed var(--line);background:var(--wash)}
 .pf .drop{color:var(--muted);font-size:.84rem;margin:0 0 8px}
 @media (hover:none){.pf .drop{display:none}}
 .note{display:flex;gap:8px}
-.note input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff;font-size:.9rem}
+.note input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;font-size:.9rem}
 
 /* ---------- 繳交進度 ---------- */
 .people{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;align-items:start}
-.person{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
-.person.full{border-color:#a9cdb8;background:#fbfdfb}
+.person{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px}
+.person.full{border-color:var(--leaf-line);background:#f7fcf8}
 .person header{display:flex;align-items:center;gap:8px}
-.person header b{font-family:var(--serif);font-weight:900;font-size:1.05rem}
+.person header b{font-family:var(--kai);font-weight:700;font-size:1.12rem}
 .person .me{font-size:.72rem;font-weight:700;color:#fff;background:var(--ink);border-radius:99px;padding:0 8px}
 .person .st{margin-left:auto;font-size:.82rem;font-weight:700;border-radius:99px;padding:2px 10px;background:var(--wash);color:var(--ink-2);border:1px solid var(--line)}
-.person.full .st{background:var(--ok-soft);color:var(--ok);border-color:#c5dfd0}
+.person.full .st{background:var(--leaf-soft);color:var(--leaf-d);border-color:var(--leaf-line)}
 .todo{list-style:none;margin:8px 0 2px;padding:0;font-size:.88rem}
 .todo li{padding:5px 0;border-top:1px solid var(--line-soft);display:flex;gap:8px;align-items:baseline}
 .todo .role{flex:none;font-size:.72rem;font-weight:700;color:var(--ink-2);background:var(--wash);border:1px solid var(--line);border-radius:6px;padding:0 6px}
 .todo .what{min-width:0}
 .todo .what b{font-weight:700;margin-right:.8em}
 .todo .what span{color:var(--muted);display:inline-block}
-.tablewrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.tablewrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:16px}
 table{border-collapse:collapse;width:100%;min-width:680px}
 th,td{padding:10px 12px;border-bottom:1px solid var(--line-soft);text-align:left;vertical-align:top;font-size:.9rem}
-thead th{background:var(--wash);font-size:.82rem;color:var(--muted);font-weight:700}
-tbody th{font-family:var(--serif);font-weight:900;font-size:1.05rem;white-space:nowrap}
+thead th{background:var(--sky-1);font-size:.84rem;color:var(--ink-2);font-weight:700}
+tbody th{font-family:var(--kai);font-weight:700;font-size:1.1rem;white-space:nowrap}
 tbody tr:last-child th,tbody tr:last-child td{border-bottom:0}
 td .n{font-weight:700}
 td .rv{color:var(--muted);font-size:.78rem}
 .pips{display:flex;gap:4px;margin-top:5px}
 .pips i{width:16px;height:6px;border-radius:3px;background:var(--line)}
-.pips i.on{background:var(--ok)}
-td.na{color:#8d8676}
-td.full{background:var(--ok-soft)}
+.pips i.on{background:var(--leaf)}
+td.na{color:var(--muted)}
+td.full{background:var(--leaf-soft)}
 .legend{color:var(--muted);font-size:.82rem;margin:10px 2px 0}
 
 /* ---------- 說明 ---------- */
-.rules{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 22px 8px 42px;margin:0}
+.rules{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 24px 10px 44px;margin:0}
 .rules li{margin:10px 0}
+.rules li::marker{font-family:var(--kai);font-weight:700;color:var(--leaf)}
 .rules code{background:var(--line-soft);padding:1px 6px;border-radius:5px;font-size:.9em;font-family:inherit}
 footer{max-width:1080px;margin:0 auto;padding:0 20px 48px;color:var(--muted);font-size:.78rem}
 
 /* ---------- 對話框 ---------- */
-dialog{border:1px solid var(--line);border-radius:18px;padding:0;width:min(560px,calc(100vw - 32px));box-shadow:0 24px 60px rgba(28,42,68,.3);color:var(--ink);background:var(--card)}
-dialog::backdrop{background:rgba(28,42,68,.5)}
+dialog{border:1px solid var(--line);border-radius:22px;padding:0;width:min(560px,calc(100vw - 32px));box-shadow:0 24px 60px rgba(18,58,82,.3);color:var(--ink);background:var(--card)}
+dialog::backdrop{background:rgba(18,58,82,.5)}
 .dlg{padding:24px}
 .dlg h2{margin-bottom:6px}
 .names{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin-top:14px}
-.names button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px 8px;font-weight:700;font-size:1.02rem}
+.names button{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:12px 8px;font-weight:700;font-size:1.02rem}
 .names button small{display:block;font-weight:400;color:var(--muted);font-size:.76rem}
-.names button:hover{border-color:var(--ink);background:#eef1f7}
+.names button:hover{border-color:var(--leaf);background:var(--leaf-soft)}
 .choices{display:grid;gap:8px;margin-top:14px}
 .choices button{text-align:left}
 .fname{background:var(--line-soft);border-radius:8px;padding:6px 10px;font-size:.9rem;word-break:break-all}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:12px;font-weight:500;font-size:.93rem;box-shadow:var(--shadow);max-width:calc(100vw - 32px);z-index:50}
-#toast.bad{background:var(--seal)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:14px;font-weight:500;font-size:.93rem;box-shadow:var(--shadow);max-width:calc(100vw - 32px);z-index:50}
+#toast.bad{background:var(--brick)}
+@media (max-width:900px){
+  #login{padding:28px 24px 128px;background-size:900px 116px,auto}
+  .scene{grid-template-columns:minmax(0,460px);justify-content:center;gap:30px}
+  .pitch{order:0}
+  .pitch-line{font-size:1.9rem;margin-bottom:18px}
+  .pitch-line br{display:none}
+  .pitch-steps{gap:14px}
+}
 @media (max-width:520px){
   .grid,.people{grid-template-columns:1fr}
-  .gate{padding:30px 22px 22px}.top .in{padding:14px 16px}main{padding:16px 14px 32px}footer{padding:0 14px 40px}
-  .strip .in{padding:10px 16px}.rules{padding-right:16px}.steps{font-size:.74rem;gap:4px}
+  #login{padding:20px 14px 130px}
+  .gate{padding:26px 20px 20px;border-radius:22px}.top .in{padding:14px 16px 10px}#app main{padding:16px 14px 32px}footer{padding:0 14px 40px}
+  .strip .in{padding:12px 14px 0}.rules{padding-right:16px}.steps{font-size:.74rem;gap:4px}
   .crest{width:108px;height:108px;margin:-9px 0 4px -9px}.say{font-size:.9rem;padding:8px 12px}
+  .gate h1{font-size:1.65rem}.brand h1{font-size:1.35rem}.emblem{width:48px;height:48px}
+  .tabs{display:flex}.tabs button{flex:1;padding:9px 8px}
+  .pitch-line{font-size:1.6rem}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media print{.top .who,.tabs,#toast,.pf,.btn,.tick{display:none!important}body{background:#fff}}
+@media print{.top .who,.tabs,#toast,.pf,.btn,.tick{display:none!important}body{background:#fff}.top{background:none}.top::after{display:none}}
 </style>
 </head>
 <body>
@@ -250,6 +286,7 @@ dialog::backdrop{background:rgba(28,42,68,.5)}
 
 <!-- ===================== 登入畫面 ===================== -->
 <main id="login">
+ <div class="scene">
   <div class="gate">
     <div class="mast">
       <!-- 新版校徽（裝飾）：圓形徽章，山、校舍、葉子是重新畫的向量圖；「土城」兩個字的外框取自開放授權字型（出處與授權寫在 README）。會浮動、跟著游標傾斜，點一下轉一圈 -->
@@ -322,12 +359,23 @@ dialog::backdrop{background:rgba(28,42,68,.5)}
     <p class="privacy"><span aria-hidden="true">🔒</span><span>試題屬密件。每位老師用自己的個人密碼登入，其他老師看不到您的檔名與試卷內容；檔案直接送進教務組的雲端資料夾，這個頁面沒有下載功能。</span></p>
     <p class="ver" id="loginVer"></p>
   </div>
+  <!-- 登入框旁邊：一句話＋交卷三步驟（手機排在登入框下面） -->
+  <div class="pitch">
+    <p class="pitch-line">試卷拖進來，<br>就交好了。</p>
+    <ol class="pitch-steps" aria-label="交卷三步驟">
+      <li><b>登入</b><span>點選自己的姓名，輸入個人密碼。</span></li>
+      <li><b>上傳試卷與解答</b><span>Word 或 PDF 檔都可以，把檔案拖到卡片上就好。</span></li>
+      <li><b>紙本打勾</b><span>命題自我檢核表、審題表放到教務組桌上後，在網頁打勾。</span></li>
+    </ol>
+  </div>
+ </div>
 </main>
 
 <!-- ===================== 主畫面 ===================== -->
 <div id="app" hidden>
   <div class="demo" id="demoBar" hidden>預覽模式：資料只存在這個分頁，重新整理就會清空；檔案不會真的上傳。</div>
   <header class="top"><div class="in">
+    <img class="emblem" id="hEmblem" alt="" width="58" height="58" src="data:image/webp;base64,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">
     <div class="brand"><small id="hSchool"></small><h1><span id="hExam"></span><span>試卷繳交</span></h1></div>
     <div class="who">
       <span class="chip plain" id="whoName"></span>
@@ -349,7 +397,7 @@ dialog::backdrop{background:rgba(28,42,68,.5)}
     <section id="p-mine" role="tabpanel" aria-labelledby="tab-mine" tabindex="0">
       <div class="overall"><b id="myCount"></b><div class="bar" aria-hidden="true"><i id="myBar"></i></div></div>
       <h2>我命題的試卷</h2>
-      <p class="lead">試卷、解答這些電子檔：把檔案拖到卡片上，系統會依檔名自動歸類；也可以按右邊的按鈕選檔。命題自我檢核表、審題表是紙本：放到教務組桌上後，在這裡打勾就完成了，不用上傳。</p>
+      <p class="lead">試卷、解答交 Word 或 PDF 檔都可以：把檔案拖到卡片上，系統會依檔名自動歸類；也可以按右邊的按鈕選檔。命題自我檢核表、審題表是紙本：放到教務組桌上後，在這裡打勾就完成了，不用上傳。</p>
       <div class="grid" id="authorGrid"></div>
       <div class="sect">
         <h2>我審題的試卷</h2>
@@ -383,7 +431,7 @@ dialog::backdrop{background:rgba(28,42,68,.5)}
         <li id="ruleDeadline"><b>繳交期限：</b><span id="rDeadline"></span><span id="rDeadlineWhy"></span></li>
         <li id="ruleTitle"><b>試卷抬頭：</b><code id="rTitle"></code></li>
         <li><b>版面：</b>以 A3 雙面一張為原則，標示頁碼，圖表在黑白印刷下仍然清楚。需要彩色、特殊紙張或指定份數時，可以寫在卡片下方的「印製備註」。</li>
-        <li><b>檔案格式：</b>Word（.docx）方便教務組調整版面，也可以另外附一份 PDF，字型就不會跑掉。單一檔案上限 <span id="rMax"></span> MB。</li>
+        <li><b>檔案格式：</b>試卷、解答交 Word（.doc、.docx）或 PDF 檔都可以，交其中一種就好。單一檔案上限 <span id="rMax"></span> MB。</li>
         <li><b>要換檔案：</b>再上傳一次就好，系統會記成新的一版，教務組以最新版為準。紙本若要抽回，取消打勾即可。</li>
         <li><b>保密：</b>檔案由這個頁面直接送進教務組的雲端資料夾，不需要再用 LINE 或 Email 傳送。其他老師只看得到各個項目交了沒有，看不到檔名與內容。這個網址與共用密碼只提供本校同仁使用。</li>
       </ol>
@@ -405,7 +453,7 @@ dialog::backdrop{background:rgba(28,42,68,.5)}
 <script>
 window.__examBoot = function(){
 'use strict';
-var APP_VERSION = '2026.12.22c';
+var APP_VERSION = '2026.12.27a';
 var CFG = window.EXAM_CONFIG || {};
 var $ = function(id){ return document.getElementById(id); };
 var GRADE = ['', '一','二','三','四','五','六'];
@@ -457,6 +505,8 @@ function slotName(s){ return s.label + (s.hard ? '（紙本）' : ''); }
 /* ---------- 登入：共用密碼 → 選姓名 → 個人密碼 ---------- */
 $('loginSub').textContent = [CFG.schoolName, CFG.unitName || '教務組'].filter(Boolean).join('・');
 $('loginVer').textContent = '版本 ' + APP_VERSION;
+/* 網址列的小圖示：用抬頭那一張校徽（圖已經在網頁裡，不用另外下載） */
+(function(){ var l = document.createElement('link'); l.rel = 'icon'; l.type = 'image/webp'; l.href = $('hEmblem').src; document.head.appendChild(l); })();
 /* 校徽旁邊的一句話：config.js 的 notice（公開的文字，例如繳交日期）。只當文字顯示，最多 80 個字 */
 var SAY = String(CFG.notice == null ? '' : CFG.notice).replace(/\s+/g, ' ').replace(/^ | $/g, '').slice(0, 80);
 if (SAY){ $('loginSay').textContent = SAY; $('loginSay').hidden = false; }
@@ -728,6 +778,7 @@ function renderMine(){
   if (!rev.length) rg.appendChild(el('div', 'empty', '這次沒有安排您審題的試卷。'));
   $('myCount').textContent = need ? '我的命題：已交 ' + done + ' / ' + need + ' 項' : '我的命題：這次沒有';
   $('myBar').style.width = need ? Math.round(done / need * 100) + '%' : '0%';
+  $('myBar').parentNode.parentNode.classList.toggle('full', !!need && done === need);      // 自己命題的項目都交齊了：進度列變成綠色
 }
 function card(p, role){
   var g = progress(p), f = filesOf(p);
