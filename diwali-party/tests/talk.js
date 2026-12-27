@@ -8,7 +8,7 @@ const bad = []; const ok = (c, m) => { if (!c) bad.push(m); };
   for (const vp of [{ width: 1280, height: 720 }, { width: 1024, height: 768 }, { width: 1920, height: 1080 }]) {
     const p = await (await b.newContext({ viewport: vp })).newPage(); p.on('pageerror', e => errs.push(e.message));
     await p.goto(B + 'talk.html?slides'); await p.waitForTimeout(900);
-    const n = await p.evaluate(() => window.__talk.n); ok(n === 22, '應該 22 頁，實際 ' + n);
+    const n = await p.evaluate(() => window.__talk.n); ok(n === 23, '應該 23 頁，實際 ' + n);
     for (let i = 0; i < n; i++) {
       ok(await p.evaluate(() => window.__talk.cur) === i, vp.width + '：第 ' + (i + 1) + ' 下應該在第 ' + (i + 1) + ' 頁');
       const o = await p.evaluate(() => { const st = document.querySelector('#stage').getBoundingClientRect(), nav = document.querySelector('#nav').getBoundingClientRect(), sl = document.querySelector('.slide.on'), out = [];
@@ -25,7 +25,7 @@ const bad = []; const ok = (c, m) => { if (!c) bad.push(m); };
     ok(await p.evaluate(() => { const cards = [...document.querySelectorAll('.slide')].filter(s => /SEL/.test(s.dataset.t) || /SDG/.test(s.dataset.t) || /參考文獻/.test(s.dataset.t)); return cards.length === 3; }), '要有 SEL、SDG、參考文獻三頁');
     /* 115.12.27：畫面截圖頁（九張）、先故事再句型再單字那一頁、在簡報裡打開實際畫面 */
     const sh = await p.evaluate(async () => { const im = [...document.querySelectorAll('.slide.shot .ss')]; await Promise.all(im.map(i => { i.loading = 'eager'; return i.decode ? i.decode().catch(() => { }) : null; })); return { n: im.length, ok: im.every(i => i.naturalWidth >= 1900), live: [...document.querySelectorAll('.slide.shot')].every(s => s.dataset.live && s.querySelector('.liveb')), story: !!document.querySelector('.slide[data-t^="先故事"]') }; });
-    ok(sh.n === 9 && sh.ok && sh.live && sh.story, vp.width + '：九張畫面截圖都要載入（1920 寬），每一頁有「實際畫面」按鈕，還要有「先故事，再句型，再單字」那一頁：' + JSON.stringify(sh));
+    ok(sh.n === 10 && sh.ok && sh.live && sh.story, vp.width + '：十張畫面截圖（含課後學習單）都要載入（1920 寬），每一頁有「實際畫面」按鈕，還要有「先故事，再句型，再單字」那一頁：' + JSON.stringify(sh));
     if (vp.width === 1280) {
       const at = await p.evaluate(() => { const i = [...document.querySelectorAll('.slide')].findIndex(s => /^繪本/.test(s.dataset.t)); window.__talk.show(i); return i; }); await p.waitForTimeout(300);
       const big = await p.evaluate(() => { const r = document.querySelector('.slide.on .ss').getBoundingClientRect(), st = document.querySelector('#stage').getBoundingClientRect(); return r.width / st.width; });
@@ -46,7 +46,7 @@ const bad = []; const ok = (c, m) => { if (!c) bad.push(m); };
   const p = await (await b.newContext({ viewport: { width: 390, height: 800 } })).newPage(); p.on('pageerror', e => errs.push(e.message));
   await p.goto(B + 'talk.html'); await p.waitForTimeout(700);
   ok(await p.evaluate(() => document.body.classList.contains('notes')), '手機直接開要是講稿');
-  ok(await p.evaluate(() => document.querySelectorAll('#nlist section').length) === 22, '講稿要有 22 頁');
+  ok(await p.evaluate(() => document.querySelectorAll('#nlist section').length) === 23, '講稿要有 23 頁');
   ok(/\d+ 分/.test(await p.textContent('#ntotal')), '講稿要估時間'); const tt = await p.textContent('#ntotal'); console.log('講稿大約', tt); { const m = /(\d+) 分 (\d+) 秒/.exec(tt) || [0, 99, 0]; ok(+m[1] * 60 + +m[2] <= 9 * 60 + 30, '說課只有 10 分鐘：講稿 9 分 30 秒內（示範短片那一頁約 1 分 12 秒，時間不夠可以跳過）：' + tt); }
   ok(await p.evaluate(() => { const b = document.querySelector('#brand img'); return !b || getComputedStyle(document.querySelector('#brand')).display === 'none'; }), '講稿頁不用校徽');
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '講稿不可以左右捲');

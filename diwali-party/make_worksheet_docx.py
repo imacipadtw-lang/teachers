@@ -167,7 +167,7 @@ def task(cell, n, body, w):
 p = para(doc, align=WD_ALIGN_PARAGRAPH.CENTER, after=2)
 pic(p, 'top', w=W)
 p = para(doc, after=3)
-add(p, '五年甲班　座號 ＿＿＿　姓名 ＿＿＿＿＿＿＿＿　　做完就塗上顏色 ① ② ③ ④ ⑤', size=12.5, bold=True, color=INK)
+add(p, '五年甲班　座號 ＿＿＿　姓名 ＿＿＿＿＿＿＿＿　　完成一關，點亮一盞燈 ①②③④⑤', size=12.5, bold=True, color=INK)
 for n in (1, 2):
     c = panel(fill=FILL[n - 1], line=INK, after=2.4)
     task(c, n, f'b{n}', W - 8)
@@ -188,7 +188,7 @@ pic(para(R, after=0, align=WD_ALIGN_PARAGRAPH.CENTER), 'song', w=62)
 # footer
 fp = sec.footer.paragraphs[0]
 fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-add(fp, '© 2026 土城國小英語課　影片與學習單皆為本校自製。', size=8, color=MUT)
+add(fp, '© 2026 土城國小英語課　本學習單文字與圖案皆為原創繪製。', size=8, color=MUT)
 
 # Word 的結構要照固定順序排，不然有些版本打不開
 TCPR = ['cnfStyle', 'tcW', 'gridSpan', 'hMerge', 'vMerge', 'tcBorders', 'shd', 'noWrap', 'tcMar', 'textDirection', 'tcFitText', 'vAlign', 'hideMark']

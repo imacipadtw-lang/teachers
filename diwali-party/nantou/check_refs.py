@@ -82,6 +82,7 @@ REFS = [
       text='Cameron, L. (2001). Teaching languages to young learners. Cambridge University Press. https://doi.org/10.1017/CBO9780511733109'),
  dict(key=('Chen et al.', '2020'), doi='10.1007/s11423-020-09801-5', cr=dict(family=['Chen', 'Chen', 'Jia', 'An'], volume='68', issue='4', page='1769-1789', year=2020),
       text='Chen, Z., Chen, W., Jia, J., & An, H. (2020). The effects of using mobile devices on language learning: A meta-analysis. Educational Technology Research and Development, 68(4), 1769-1789. https://doi.org/10.1007/s11423-020-09801-5'),
+ dict(key=('Cohen', '1988'), text='Cohen, J. (1988). Statistical power analysis for the behavioral sciences (2nd ed.). Lawrence Erlbaum Associates.'),   # 書，沒有 DOI；0.2／0.5／0.8 的參考值
  dict(key=('CASEL', '2020'), text="Collaborative for Academic, Social, and Emotional Learning. (2020). CASEL'S SEL framework: What are the core competence areas and where are they promoted? https://casel.org/casel-sel-framework-11-2020/"),
  dict(key=('Durlak et al.', '2011'), doi='10.1111/j.1467-8624.2010.01564.x', cr=dict(family=['Durlak', 'Weissberg', 'Dymnicki', 'Taylor', 'Schellinger'], volume='82', issue='1', page='405-432', year=2011),
       text="Durlak, J. A., Weissberg, R. P., Dymnicki, A. B., Taylor, R. D., & Schellinger, K. B. (2011). The impact of enhancing students' social and emotional learning: A meta-analysis of school-based universal interventions. Child Development, 82(1), 405-432. https://doi.org/10.1111/j.1467-8624.2010.01564.x"),
@@ -96,6 +97,8 @@ REFS = [
  dict(key=('Kirsch', '2016'), doi='10.1080/09571736.2012.733404', cr=dict(family=['Kirsch'], volume='44', issue='1', page='33-51', year=2016),   # 115.12.27 Crossref 核對
       text='Kirsch, C. (2016). Using storytelling to teach vocabulary in language lessons: Does it work? The Language Learning Journal, 44(1), 33-51. https://doi.org/10.1080/09571736.2012.733404'),
  dict(key=('Krashen', '1982'), text='Krashen, S. D. (1982). Principles and practice in second language acquisition. Pergamon Press.'),
+ dict(key=('Kulik et al.', '1990'), doi='10.3102/00346543060002265', cr=dict(family=['Kulik', 'Kulik', 'Bangert-Drowns'], volume='60', issue='2', page='265-299', year=1990),   # 115.12.27 Crossref 核對；0.52 與「對較弱的學生效果較大」見摘要與內文
+      text='Kulik, C.-L. C., Kulik, J. A., & Bangert-Drowns, R. L. (1990). Effectiveness of mastery learning programs: A meta-analysis. Review of Educational Research, 60(2), 265-299. https://doi.org/10.3102/00346543060002265'),
  dict(key=('Ludke et al.', '2014'), doi='10.3758/s13421-013-0342-5', cr=dict(family=['Ludke', 'Ferreira', 'Overy'], volume='42', issue='1', page='41-52', year=2014),
       text='Ludke, K. M., Ferreira, F., & Overy, K. (2014). Singing can facilitate foreign language learning. Memory & Cognition, 42(1), 41-52. https://doi.org/10.3758/s13421-013-0342-5'),
  dict(key=('Myles et al.', '1998'), doi='10.1111/0023-8333.00045', cr=dict(family=['Myles', 'Hooper', 'Mitchell'], volume='48', issue='3', page='323-364', year=1998),

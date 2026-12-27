@@ -1,4 +1,4 @@
-/* 課後學習單（115.12.17；115.12.26 晚上依音樂影片與 Wordwall 重做：五關）
+/* 課後學習單（115.12.17；115.12.26 晚上依音樂影片與 Wordwall 重做：五關；115.12.27 圖全部改成原創繪製）
  *   在倉庫根目錄：python3 -m http.server 8791 &
  *   NODE_PATH=$(npm root -g) node diwali-party/tests/worksheet.js
  * 兩頁 A4 都放得下、每個框都裝得下；字夠大；沒有可數不可數的字眼；解答只在「顯示解答」時出現、而且是對的（迷宮的路真的走得通）；
@@ -24,13 +24,16 @@ let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('FAIL', m); } e
   ok(await p.$eval('img.crest', i => i.complete && i.naturalWidth > 100), 'school crest is shown');
   ok(await p.$$eval('.task', s => s.length) === 5 && await p.$$eval('.lamps i', s => s.length) === 5, 'five missions, five numbers to colour in');
   // 1 影片的五個蓋子
-  ok(await p.$$eval('.sc .ph img', im => im.length === 5 && im.every(i => i.complete && i.naturalWidth >= 400)), 'mission 1: five stills from the music video');
+  ok(await p.$$eval('.sc .ph svg.scn', sv => sv.length === 5 && sv.every(x => x.querySelector('filter') && x.getBoundingClientRect().width > 150)), 'mission 1: five drawn scenes, each with a covered dish and the shadow of the food');
+  // 115.12.27：所有圖都是程式畫的，沒有照片、沒有影片畫面（校徽和 QR code 以外沒有點陣圖）
+  ok(await p.$$eval('.page img', im => im.every(i => i.classList.contains('crest') || !!i.closest('#qr'))) && !/data:image\/jpe?g/.test(await p.content()), 'original drawings only: no photos or video stills on the sheet');
+  ok(await p.$$eval('.bento .cellb', c => c.length) === 3 && /原創繪製/.test(await p.$eval('.pg.two', e => e.textContent)), 'mission 5: a lunch box with three cells to draw in; the footer says the artwork is original');
   ok(await p.$$eval('.bankc .bk b', b => b.map(x => x.textContent).sort().join(',')) === 'cake,eggs,noodles,rice,samosas', 'mission 1: the word bank has the five foods of the song');
   // 2 Wordwall 的 10 個字
   ok(await p.$$eval('.we .w', w => w.map(x => x.textContent).join(',')) === 'rice,ice cream,egg,hamburger,cake,apple,noodles,fish,dumplings,chicken', 'mission 2: the ten Wordwall words, in the Wordwall order');
   ok(await p.$$eval('.wz li', l => l.length) === 10, 'mission 2: ten numbered pictures with the Chinese meaning');
   // 4 迷宮
-  const mz = await p.evaluate(() => ({ foods: document.querySelectorAll('.mf svg').length, walls: (document.querySelector('.mz path').getAttribute('d').match(/M/g) || []).length, key: document.querySelector('.mzkey').getAttribute('points').split(' ').length, ends: document.querySelectorAll('.mzend img').length }));
+  const mz = await p.evaluate(() => ({ foods: document.querySelectorAll('.mf svg').length, walls: (document.querySelector('.mz > svg path').getAttribute('d').match(/M/g) || []).length, key: document.querySelector('.mzkey').getAttribute('points').split(' ').length, ends: document.querySelectorAll('.mzend svg').length }));
   ok(mz.foods === 6 && mz.walls > 40 && mz.key > 25 && mz.ends === 2, 'mission 4: a maze with six foods, a start and an end ' + JSON.stringify(mz));
   // 115.12.26：只練單字和 I want some ___.，不提可數不可數、加不加 s、量詞
   const all = await p.evaluate(() => document.querySelector('.pages').innerText + ' ' + document.querySelector('.notes').innerText);
@@ -52,11 +55,11 @@ let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('FAIL', m); } e
     return [...document.querySelectorAll('.we li')].every(l => zh[l.querySelector('.ans').textContent] === want[l.querySelector('.w').textContent]); }), 'mission 2 answers: each word carries the number of its own meaning');
   // the answer path of the maze never crosses a wall, and the three ticked foods are the ones on it
   ok(await p.evaluate(() => { const mz = document.querySelector('.mz'), C = +getComputedStyle(mz).getPropertyValue('--mc'), R = +getComputedStyle(mz).getPropertyValue('--mr');
-    const walls = new Set(); (mz.querySelector('path').getAttribute('d').match(/M[^M]+/g) || []).forEach(seg => { const m = /^M(\d+) (\d+)([VH])(\d+)$/.exec(seg); if (!m) return; const x = +m[1], y = +m[2], v = +m[4]; if (m[3] === 'V') walls.add('V' + x + ',' + Math.min(y, v)); else walls.add('H' + Math.min(x, v) + ',' + y); });
+    const walls = new Set(); (mz.querySelector(':scope > svg path').getAttribute('d').match(/M[^M]+/g) || []).forEach(seg => { const m = /^M(\d+) (\d+)([VH])(\d+)$/.exec(seg); if (!m) return; const x = +m[1], y = +m[2], v = +m[4]; if (m[3] === 'V') walls.add('V' + x + ',' + Math.min(y, v)); else walls.add('H' + Math.min(x, v) + ',' + y); });
     const pts = mz.querySelector('.mzkey').getAttribute('points').split(' ').map(s => s.split(',').map(Number)).slice(1, -1); let okk = pts.length > 20;
     for (let i = 1; i < pts.length; i++) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i]; if (Math.abs(ax - bx) + Math.abs(ay - by) !== 10) okk = false; if (ax !== bx) { const x = Math.max(ax, bx) - 5; if (walls.has('V' + x + ',' + (ay - 5))) okk = false; } else { const y = Math.max(ay, by) - 5; if (walls.has('H' + (ax - 5) + ',' + y)) okk = false; } }
     const on = new Set(pts.map(p => ((p[0] - 5) / 10) + ',' + ((p[1] - 5) / 10))); const foods = [...mz.querySelectorAll('.mf')].map(f => Math.round(parseFloat(f.style.left) * C / 100) + ',' + Math.round(parseFloat(f.style.top) * R / 100));
-    return okk && foods.slice(0, 3).every(f => on.has(f)) && foods.slice(3).every(f => !on.has(f)); }), 'maze: the answer path is open all the way, with three foods on it and three off it');
+    return okk && walls.size > 40 && foods.slice(0, 3).every(f => on.has(f)) && foods.slice(3).every(f => !on.has(f)); }), 'maze: the answer path is open all the way, with three foods on it and three off it');
   ok(await p.$$eval('.mzlist li', l => l.filter(x => x.querySelector('.ans')).map(x => x.textContent.replace('✓', '').trim()).join(',')) === 'dumplings,chicken,naan', 'maze: the ticked foods are the three on the path');
   await p.uncheck('#key');
   for (const a of await p.$$eval('.bar a[href^="download/"]', as => as.map(x => x.getAttribute('href')))) {

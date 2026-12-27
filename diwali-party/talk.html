@@ -97,8 +97,9 @@ h2{margin:0;font:900 84px/1.16 var(--f);letter-spacing:-.005em}
 .stat .card .tag{margin-top:auto;font-size:25px;padding:9px 16px 8px;white-space:nowrap}
 /* 參考文獻 */
 .refs h2{font-size:58px}
-.lead.more{font-size:27px!important;opacity:.92;margin-top:18px}
+.lead.more{font-size:25px!important;opacity:.92;margin-top:12px}
 .stat .card p b{color:var(--amber,#F6C453)}
+.how{font-size:26px!important;margin:4px 0 10px!important;line-height:1.35}
 .reflist{margin:16px 0 0;padding:0;list-style:none;columns:2;column-gap:56px;font:500 19px/1.33 var(--f);color:#2E2A47}
 .reflist li{break-inside:avoid;margin:0 0 6px;padding-left:1.6em;text-indent:-1.6em}.reflist cite{font-style:italic}
 /* 課程架構圖（115.12.26 深夜：管理者說「這張圖非常棒，請放在簡報裡」）：download/architecture.svg，build.py 嵌進來，裁掉圖自己的標題那一段 */
@@ -472,6 +473,14 @@ body.embed.past #stage{visibility:hidden}body.embed.past::after{content:"（最�
   <p>最後是 Speed Round。扭蛋抽一位，十秒內說出句子；說對了就去抓寶，兩隊相互鼓勵（人際技巧）。</p>
  </aside>
 </section>
+<section class="slide arch shot" data-t="課後學習單：小猴子的派對任務" data-live="worksheet.html">
+ <h2 class="archt">課後學習單：小猴子的派對任務<span>遊戲化的延伸學習</span></h2>
+ <div class="fig"><img class="ss" src="talk-assets/shots/worksheet.jpg" alt="彩色的課後學習單兩頁：看影子猜食物、Wordwall 配對、Boxy 的祕密、迷宮、我的派對菜單" loading="lazy" decoding="async">
+  <div class="cap"><p class="when">課後　延伸學習</p><ul><li>五關任務：影子推理、字詞配對、解碼、迷宮、設計菜單</li><li>每完成一關，點亮一盞排燈節油燈</li><li>圖文皆為原創設計；向家人朗讀並簽名（家庭參與）</li></ul><button type="button" class="liveb" aria-label="在簡報裡打開實際畫面">▶ 實際畫面</button></div></div>
+ <aside>
+  <p>課後的學習單也是五關遊戲，最後設計自己的派對菜單，唸給家人聽。</p>
+ </aside>
+</section>
 <section class="slide arch demo" data-t="這節課，學生這樣學">
  <h2 class="archt">連起來看一次<span>示範操作畫面・約 1 分 12 秒</span></h2>
  <div class="fig"><video id="demov" src="video/demo.mp4" poster="video/demo.jpg" muted playsinline preload="metadata" aria-label="示範短片：學生入口、繪本、Wordwall、錯最多的字再練一次、音樂影片、Party Menu、錄音站、Speed Round、三色鈕自評"></video><button type="button" id="demob" class="demob" aria-label="再播一次" hidden>↻</button><div class="demobar" aria-hidden="true"><i id="demop"></i></div></div>
@@ -539,8 +548,8 @@ body.embed.past #stage{visibility:hidden}body.embed.past::after{content:"（最�
 </section>
 
 <section class="slide" data-t="研究依據">
- <p class="kick">這樣設計的依據：國際期刊的後設分析</p>
- <h2>研究怎麼說：<span class="hl">五個數字</span></h2>
+ <h2 style="font-size:66px">研究依據：後設分析的<span class="hl">五個數字</span></h2>
+ <p class="lead how">怎麼讀：<b>效果量</b>＝有這樣教比沒有這樣教，平均多進步幾個標準差；0.2 小・0.5 中・0.8 以上大（Cohen, 1988）。d 與 g 讀法相同（g 為小樣本修正）；1.0 ≈ 贏過對照組 84% 的學生。</p>
  <div class="cols c5 stat">
   <div class="card b1"><em>效果量 d</em><strong>1.167</strong><p>用 AI 輔助學第二語言，整體是<b>大</b>效果。</p><small>15 篇研究、2,156 位學習者<br>Xu, Yu &amp; Liu（2026）</small><span class="tag">→ AI 共學・AI 互學</span></div>
   <div class="card b2"><em>效果量 g</em><strong>1.035</strong><p>和聊天機器人練口說，外語口說表現是<b>大</b>效果。</p><small>16 篇實驗研究<br>Kansizoglu &amp; Kayhan（2026）</small><span class="tag">→ AI 當練習夥伴</span></div>
@@ -548,14 +557,14 @@ body.embed.past #stage{visibility:hidden}body.embed.past::after{content:"（最�
   <div class="card b5"><em>效果量 g</em><strong>0.722</strong><p>用行動載具學語言，整體是<b>中到大</b>的效果。</p><small>80 篇實驗研究<br>Chen, Chen, Jia &amp; An（2020）</small><span class="tag">→ 一人一台 iPad</span></div>
   <div class="card b6"><em>平均效果量</em><strong>0.69</strong><p>教中小學生自主學習的策略，學習表現<b>明顯進步</b>。</p><small>84 篇介入研究<br>Dignath &amp; Büttner（2008）</small><span class="tag">→ 四學・自主學習</span></div>
  </div>
- <p class="lead more">還有：數位遊戲學第二語言單字是大效果（Tsai &amp; Tsai, 2018）；語音辨識回饋對發音 g = 0.69（Ngo et al., 2024）；用唱的比用唸的記得牢（Ludke et al., 2014）。</p>
+ <p class="lead more">另有：數位遊戲學第二語言字詞為大效果（Tsai &amp; Tsai, 2018）；語音辨識回饋對發音 g = 0.69（Ngo et al., 2024）；唱比唸記得牢（Ludke et al., 2014）。</p>
  <p class="lead" style="font-size:32px">這些是研究的整體結果，不是本班的數據。本班學得怎麼樣，看課堂上的學習表現。</p>
  <aside>
-  <p>這樣設計的依據，我整理成五個數字，都是國際期刊的後設分析。</p>
-  <p>第一，用 AI 輔助學第二語言。15 篇研究、兩千多位學習者，整體是大效果，d 是 1.167。第二，和聊天機器人練口說，16 篇實驗研究，口說表現也是大效果，g 是 1.035。我們的錄音站不是聊天機器人，是聽發音、給回饋；這兩份研究說明的是，讓 AI 當練習對象，這個方向有效。</p>
-  <p>第三，回饋。Hattie 和 Timperley 整理了 196 項研究，回饋的平均效果量是 0.79，大約是一般教學效果的兩倍。所以每一站，孩子做完馬上知道自己做得怎麼樣。</p>
-  <p>第四，用行動載具學語言，80 篇實驗研究，是中到大的效果，0.722。第五，教中小學生自主學習的策略，84 篇研究，平均 0.69，這是四學的依據。</p>
-  <p>要說清楚：這些是研究的整體結果，不是我們班的數據。我們班學得怎麼樣，要看課堂上的學習表現。</p>
+  <p>這樣設計的依據，我整理成五個數字，都來自後設分析。</p>
+  <p>先說怎麼讀。效果量，就是有這樣教的學生，比沒有這樣教的，平均多進步幾個標準差；0.2 算小、0.5 算中、0.8 以上算大，d 和 g 讀法一樣。效果量 1，白話說，就是平均贏過對照組大約 84% 的人。</p>
+  <p>第一、第二：用 AI 輔助學第二語言是 1.167，和聊天機器人練口說是 1.035，都是大效果。我們的錄音站不是聊天機器人，是聽發音、給回饋；研究支持的是讓 AI 當練習對象這個方向。</p>
+  <p>第三，回饋，0.79，大約是一般教學效果的兩倍。第四，用行動載具學語言，0.722。第五，教自主學習策略，0.69，這是四學的依據。</p>
+  <p>要說清楚：這些是研究的整體結果，不是本班的數據；本班要看課堂上的學習表現。</p>
  </aside>
 </section>
 
@@ -563,15 +572,15 @@ body.embed.past #stage{visibility:hidden}body.embed.past::after{content:"（最�
  <p class="kick">學習評量與觀課焦點</p>
  <h2>敬請觀課時留意三個觀察重點</h2>
  <div class="watch">
-  <div class="b4"><b>28:00</b><p style="font-size:42px">Wordwall 答錯率最高的字詞，即時轉為補救練習。</p></div>
+  <div class="b4"><b>28:00</b><p style="font-size:42px">Wordwall 答錯率最高的字詞，即時轉為補救練習：課中發現、課中補救（精熟學習後設分析，平均效果量 0.52）。</p></div>
   <div class="b2"><b>31:00</b><p style="font-size:42px">錄音站：AI 給予星等與提示後，學生是否自行按下 🎤 再說一次（自我修正）。</p></div>
   <div class="b5"><b>39:00</b><p style="font-size:42px">下課時，每位學生於教室門口回答外師的提問。</p></div>
  </div>
  <p class="lead" style="font-size:34px;margin-top:24px">各項得分、閱讀頁數、錄音星等與口語產出次數皆自動記錄，作為調整教學的依據，不列入成績。</p>
- <p class="src">形成性評量：Black &amp; Wiliam（1998）；Hattie &amp; Timperley（2007）。</p>
+ <p class="src">形成性評量：Black &amp; Wiliam（1998）；Hattie &amp; Timperley（2007）。精熟學習（未達精熟先回饋校正，再學新內容）：Kulik et al.（1990），108 篇對照研究，對需要較多協助的學生效果更明顯。</p>
  <aside>
   <p>最後，等一下觀課，想請各位特別看三個地方。</p>
-  <p>28 分，請看 Wordwall 錯最多的字，怎麼馬上變成新遊戲。</p>
+  <p>28 分，請看 Wordwall 答錯最多的字，怎麼馬上變成補救練習：課中發現、課中補救，對需要較多協助的孩子幫助最大。</p>
   <p>31 分，請看錄音站：孩子說完一句，畫面出現星星和提醒；請看他有沒有自己再按一次麥克風、再說一次。</p>
   <p>下課時，孩子在門口排隊，Ankita 老師問 What do you want?，請聽每一個孩子回答的那一句。</p>
   <p>這些得分、頁數、星等和開口次數都會自動記錄，是形成性評量，用來決定下一節怎麼教，不算成績。</p>
@@ -589,12 +598,14 @@ body.embed.past #stage{visibility:hidden}body.embed.past::after{content:"（最�
   <li>Black, P., &amp; Wiliam, D. (1998). Assessment and classroom learning. <cite>Assessment in Education: Principles, Policy &amp; Practice, 5</cite>(1), 7-74.</li>
   <li>Cameron, L. (2001). <cite>Teaching languages to young learners</cite>. Cambridge University Press.</li>
   <li>Chen, Z., Chen, W., Jia, J., &amp; An, H. (2020). The effects of using mobile devices on language learning: A meta-analysis. <cite>Educational Technology Research and Development, 68</cite>(4), 1769-1789.</li>
+  <li>Cohen, J. (1988). <cite>Statistical power analysis for the behavioral sciences</cite> (2nd ed.). Lawrence Erlbaum Associates.</li>
   <li>Collaborative for Academic, Social, and Emotional Learning. (2020). <cite>CASEL'S SEL framework</cite>.</li>
   <li>Dignath, C., &amp; Büttner, G. (2008). Components of fostering self-regulated learning among students: A meta-analysis on intervention studies at primary and secondary school level. <cite>Metacognition and Learning, 3</cite>(3), 231-264.</li>
   <li>Durlak, J. A., Weissberg, R. P., Dymnicki, A. B., Taylor, R. D., &amp; Schellinger, K. B. (2011). The impact of enhancing students' social and emotional learning: A meta-analysis of school-based universal interventions. <cite>Child Development, 82</cite>(1), 405-432.</li>
   <li>Fitton, L., McIlraith, A. L., &amp; Wood, C. L. (2018). Shared book reading interventions with English learners: A meta-analysis. <cite>Review of Educational Research, 88</cite>(5), 712-751.</li>
   <li>Hattie, J., &amp; Timperley, H. (2007). The power of feedback. <cite>Review of Educational Research, 77</cite>(1), 81-112.</li>
   <li>Kansizoglu, N., &amp; Kayhan, S. (2026). The effects of chatbots-based interventions on foreign language speaking performance: A meta-analysis study. <cite>Turkish Online Journal of Distance Education, 27</cite>(4), 42-61.</li>
+  <li>Kulik, C.-L. C., Kulik, J. A., &amp; Bangert-Drowns, R. L. (1990). Effectiveness of mastery learning programs: A meta-analysis. <cite>Review of Educational Research, 60</cite>(2), 265-299.</li>
   <li>Ludke, K. M., Ferreira, F., &amp; Overy, K. (2014). Singing can facilitate foreign language learning. <cite>Memory &amp; Cognition, 42</cite>(1), 41-52.</li>
   <li>Ngo, T. T.-N., Chen, H. H.-J., &amp; Lai, K. K.-W. (2024). The effectiveness of automatic speech recognition in ESL/EFL pronunciation: A meta-analysis. <cite>ReCALL, 36</cite>(1), 4-21.</li>
   <li>Takacs, Z. K., Swart, E. K., &amp; Bus, A. G. (2014). Can the computer replace the adult for storybook reading? A meta-analysis on the effects of multimedia stories as compared to sharing print stories with an adult. <cite>Frontiers in Psychology, 5</cite>, Article 1366.</li>
@@ -643,6 +654,8 @@ body.embed.past #stage{visibility:hidden}body.embed.past::after{content:"（最�
  <div class="qa"><b>為什麼先說故事，不先教單字？</b>這是故事本位的教學，由整體到部分：孩子先在故事裡懂意思、聽熟句型，再回頭練單字，最後自己說。先逐一教單字再組句子，是另一種順序；這個班的孩子，有情境比較記得住。</div>
  <div class="qa"><b>這是歸納還是演繹？</b>不是演繹：沒有先講規則、再舉例練習。孩子先接觸完整的故事，再在老師引導下注意句型和字詞，方向上比較接近歸納。提出 PACE 模式的學者把它分成呈現、注意、共同建構、延伸四步，重點是老師和學生一起對話、一起弄懂，不是讓學生自己猜規則。這節課不教文法規則，只用「先懂故事，再注意句型和字詞，最後運用」這個順序。</div>
  <div class="qa"><b>先故事、再字詞，有研究支持嗎？</b>有。針對英語學習者的後設分析（54 篇研究）指出，繪本共讀對英語語言與讀寫能力有顯著的正向效果（Fitton et al., 2018）；英國小學六年級外語課的個案研究發現，用故事教學後，學生短期內記得相當數量的字詞和句子（Kirsch, 2016）。我們的繪本是孩子自己在平板上聽的多媒體繪本：後設分析指出，沒有大人陪讀時，多媒體故事的故事理解優於傳統故事材料（g+ = 0.40；Takacs et al., 2014）。這些是研究的整體結果，對象多是年紀較小的孩子，不是本班的數據。</div>
+ <div class="qa"><b>效果量 d、g 是什麼意思？</b>效果量是把「有這樣教」和「沒有這樣教」兩組學生的平均差，換算成幾個標準差，不同的研究才能放在一起比較。常用的參考值是 0.2 小、0.5 中、0.8 以上大（Cohen, 1988）。d（Cohen's d）和 g（Hedges' g）是同一種量，g 只是對小樣本做了修正，讀法一樣。效果量 1.0，代表用了這個方法的學生，平均表現相當於對照組的第 84 百分位，也就是贏過大約 84% 的人；1.167 大約是 88%，1.035 大約是 85%，0.79 大約是 79%，0.722 大約是 76%，0.69 大約是 75%（以常態分配換算）。這些是多篇研究的整體結果，不是本班的數據。</div>
+ <div class="qa"><b>課中補救（依 Wordwall 結果馬上再練）有效嗎？</b>它的原理和精熟學習相近：還沒學會的先得到回饋和校正，再學新的內容。精熟學習的後設分析（108 篇對照研究）發現，學生的測驗表現平均提高約 0.52 個標準差，大約從第 50 百分位進步到第 70 百分位，對班上需要較多協助的學生效果更明顯（Kulik et al., 1990）。要照實說的有兩點：這些研究多半用老師自編的測驗，在標準化測驗上效果比較小；我們的課中補救只有一分鐘，是這個原則的小規模應用，成效要看當天孩子的學習表現。</div>
  <div class="qa"><b>AI 聽得準嗎？</b>它不是每個音都抓得到。比較可靠的是少說一個字；說成別的食物、明顯說錯的音，不一定每一次都抓得到。所以它只當第一次回饋，預設用「寬鬆」；最後還是由老師聽來判斷，不拿它當成績。</div>
  <div class="qa"><b>SEL 的表現怎麼看得到？要評分嗎？</b>看得到的行為：按三色鈕如實自評、看了回饋願意再說一次、菜單裡為客人選一樣印度食物、為隊友加油。我用觀察記錄，不列入成績。</div>
  <div class="qa"><b>一節課談 SDG，會不會太大？</b>一節課能做的很小。對應的是目標 4 的細項目標 4.7（全球公民素養、欣賞文化多樣性）和課綱的國際教育議題（國 E1、國 E4）；做法就是認識一位老師的節日、和元宵節比一比、為客人準備一樣她家鄉的食物。</div>
