@@ -4,6 +4,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noai,noimageai">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Diwali Party">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#FFF6D6">
+<link rel="apple-touch-icon" href="icon-kids-180.png">
 <title>Diwali Party 學生入口</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Noto+Sans+TC:wght@700;900&display=swap" media="print" onload="this.media='all'">
@@ -67,9 +72,39 @@ a.go span{display:block;margin-top:4px;font:900 clamp(15px,2.5vmin,23px)/1.3 "No
 @media (max-width:1100px) and (orientation:landscape){a.go{grid-template-columns:1fr;justify-items:start;gap:4px;align-content:center}a.go i{width:clamp(44px,8.6vmin,70px);height:clamp(44px,8.6vmin,70px);font-size:clamp(28px,5.6vmin,46px)}a.go b{font-size:clamp(22px,4.4vmin,40px)}}
 @media (orientation:portrait){a.go{grid-template-columns:1fr;justify-items:start;gap:4px;align-content:center}}
 
+/* 「📥 存到這台 iPad」（115.12.27 管理者：「讓學生按下去就能存在 iPad，離線的時候還能使用，而且馬上呈現在 iPad 的桌面上」）。
+   存檔是一按就做（offlinesave.js）；放到桌面那一步網頁不能代做，畫面教他按「分享 → 加入主畫面」。 */
+.sv{display:inline-flex;align-items:center;gap:.3em;vertical-align:middle;margin:0 0 0 .35em;padding:.2em .8em .12em;border-radius:999px;border:3px solid var(--ol);box-shadow:0 3px 0 var(--ol);background:#FFE27A;color:var(--ol);font:800 clamp(14px,2.3vmin,20px)/1.2 var(--f);cursor:pointer;white-space:nowrap}
+.sv:active{transform:translateY(3px);box-shadow:0 0 0 var(--ol)}.sv[hidden]{display:none}
+.sv.ok{background:#D9FBE0;color:#0B5A2E}.sv.busy{background:#fff}
+#svp{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:rgba(42,23,70,.6);padding:max(10px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px))}
+#svp[hidden]{display:none}
+.svbox{width:min(1000px,100%);max-height:100%;overflow:auto;background:#FFFDF4;border:5px solid var(--ol);border-radius:clamp(20px,3vmin,32px);box-shadow:0 10px 0 var(--ol);padding:clamp(12px,2.2vmin,24px)}
+.svbox h2{margin:0 0 .35em;display:flex;justify-content:space-between;align-items:center;gap:12px;font:800 clamp(22px,4vmin,38px)/1.1 var(--f);color:#4B1FA6}
+.svbox button{border-radius:999px;border:4px solid var(--ol);box-shadow:0 4px 0 var(--ol);background:#FFC531;color:var(--ol);font:800 clamp(16px,2.6vmin,24px)/1.1 var(--f);padding:.35em 1em .25em;cursor:pointer}
+.svbox button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ol)}.svbox button[hidden]{display:none}
+#svx{background:#fff;flex:none}
+.svcols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,2vmin,20px)}
+@media (orientation:portrait),(max-width:720px){.svcols{grid-template-columns:1fr}}
+.svc{border:4px solid var(--ol);border-radius:clamp(16px,2.4vmin,24px);padding:clamp(10px,1.8vmin,18px);background:#fff;min-width:0}
+.svc h3{margin:0 0 .45em;display:flex;align-items:center;gap:.45em;font:800 clamp(19px,3.2vmin,28px)/1.15 var(--f)}
+.svc h3 i{display:grid;place-items:center;flex:none;width:1.5em;height:1.5em;border-radius:50%;border:3px solid var(--ol);background:#FFC531;font-style:normal;padding-top:.08em}
+.svc p{margin:.45em 0 0;font:900 clamp(15px,2.4vmin,21px)/1.45 "Noto Sans TC","PingFang TC",system-ui,sans-serif;color:var(--ink)}
+#svl,.svsteps{list-style:none;margin:0;padding:0;display:grid;gap:.4em;font:900 clamp(15px,2.5vmin,22px)/1.3 "Noto Sans TC","PingFang TC",system-ui,sans-serif}
+#svl li{display:flex;gap:.55em;align-items:center;padding:.34em .7em;border-radius:14px;background:#F1EAFF}
+#svl li::before{content:"○";flex:none;width:1.2em;text-align:center;font-weight:900}
+#svl li.busy{background:#FFF3C4}#svl li.busy::before{content:"⏳"}
+#svl li.ok{background:#E3FFE9;color:#0B5A2E}#svl li.ok::before{content:"✓"}
+#svl li.no{background:#FFE6E0;color:#8A1C0D}#svl li.no::before{content:"✗"}
+#svz.ok{color:#0B5A2E}#svz.no{color:#8A1C0D}
+.svsteps li{display:flex;gap:.6em;align-items:center;padding:.3em .6em;border-radius:14px;background:#EAF7FF}
+.svsteps li b{flex:none;display:grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:#2A1746;color:#fff;font:800 1em/1 var(--f);padding-top:.06em}
+.svsteps svg{flex:none;width:1.9em;height:1.9em;padding:.2em;border-radius:.45em;background:#fff;border:2px solid #9DB7CC;color:#0A6CFF}
+.svsteps em{font-style:normal;background:#fff;border:2px solid #9DB7CC;border-radius:.5em;padding:0 .4em;white-space:nowrap}
+.svrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:.6em}
 </style></head><body><main>
 <div class="hd"><h1>Ankita's Diwali Party 🪔</h1>
-<p class="tip">老師說<b>幾號</b>，就按<b>幾號</b>。做完按左上角的 <b>🏠 HOME</b> 回到這一頁。</p></div>
+<p class="tip">老師說<b>幾號</b>，就按<b>幾號</b>。做完按左上角的 <b>🏠 HOME</b> 回到這一頁。 <button id="sv" type="button" class="sv" hidden>📥 存到這台 iPad</button></p></div>
 <div class="gos">
 <a class="go w1" id="g1" href="../lunch-box-lab/book.html"><i>1</i><div><b>繪本</b><span>AI 共學：聽故事，跟著 AI 一起唸</span></div><em class="sc" id="sc1" hidden></em></a>
 <div class="go2"><a class="go w2" id="g2" href="https://wordwall.net/play/125078/397/255?wwmethod=link" rel="noopener"><i>2</i><div><b>Wordwall</b><span>學生自學：把英文字和中文配對</span></div><em class="sc" id="sc2" hidden></em></a>
@@ -81,6 +116,15 @@ a.go span{display:block;margin-top:4px;font:900 clamp(15px,2.5vmin,23px)/1.3 "No
 <button type="button" class="sg" data-s="✔" aria-pressed="false">我會說了</button><button type="button" class="sy" data-s="△" aria-pressed="false">有點會</button><button type="button" class="sr" data-s="?" aria-pressed="false">還需要幫忙</button></div>
 </div>
 </main>
+<div id="svp" hidden role="dialog" aria-modal="true" aria-labelledby="svt"><div class="svbox">
+<h2><span id="svt">📥 存到這台 iPad</span><button id="svx" type="button">關閉</button></h2>
+<div class="svcols">
+<section class="svc"><h3><i>1</i>存起來，沒有網路也能用</h3>
+<ul id="svl"><li id="sv-a">網頁、聲音和影片</li><li id="sv-b">繪本和遊戲</li><li id="sv-f">字型</li><li id="sv-c">AI 發音回饋</li></ul>
+<p id="svz" role="status"></p>
+<div class="svrow"><button id="svgo" type="button" hidden>再存一次</button></div></section>
+<section class="svc"><h3><i>2</i>放到桌面</h3><div id="svhome"></div></section>
+</div></div></div>
 <script>
 (function(){
   /* 三色鈕：寫進這台 iPad 的 Lunch Box Lab 紀錄（self），老師的收成果頁看得到；其他紀錄不動 */
@@ -102,6 +146,8 @@ a.go span{display:block;margin-top:4px;font:900 clamp(15px,2.5vmin,23px)/1.3 "No
     list.slice(0,6).forEach(function(v,i){v=String(v||'').replace(/[<>&"'`\\\s]/g,'').slice(0,6);if(v)o[i+1]=v;});
     if(Object.keys(o).length)localStorage.setItem('lunchboxlab.names.v1',JSON.stringify(o));}catch(e){}
    try{history.replaceState(null,'',location.pathname+location.search+(q.w?'#w='+encodeURIComponent(q.w):''));}catch(e){}}
+  /* 放到桌面的那一份（另一個存放區）：座號也跟著網址來（me=），這台還沒選過才用 */
+  if(q.me&&/^[1-6]$/.test(q.me)){try{if(!localStorage.getItem('dp.me'))localStorage.setItem('dp.me',JSON.stringify(q.me));}catch(e){}}
   /* 老師的自動收集網址也跟著 QR code 來（c=），存進這台 iPad；之後成果會自動交給老師 */
   if(q.c&&/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(q.c)){try{var LL=JSON.parse(localStorage.getItem('dp.links')||'{}')||{};LL.c=q.c;localStorage.setItem('dp.links',JSON.stringify(LL));}catch(e){}}
 })();
@@ -113,6 +159,61 @@ navigator.serviceWorker.register('sw.js').catch(function(){});navigator.serviceW
 <script src="../lunch-box-lab/progress.js" data-ask="1" data-pos="top"></script>
 <script src="crestmark.js" data-push="main>.hd>h1,main>.hd>.tip" data-home="self"></script>
 <script src="../lunch-box-lab/bgm.js" data-theme="kids"></script>
+<script src="offlinesave.js?v=1227"></script>
+<script>
+/* 「📥 存到這台 iPad」：按一下把上課要用的都存好；再照畫面把這一頁放到桌面（那一步 iPad 不讓網頁代做）。
+   從桌面的圖示打開時（另一個存放區），有網路就自己再存一次，存好顯示「✓ 離線可用」。 */
+(function(){
+  var D=window.DPOffline,btn=document.getElementById('sv'),pan=document.getElementById('svp');if(!D||!D.can||!btn||!pan)return;
+  var $=function(i){return document.getElementById(i);},sa=D.standalone(),dev=D.ios?'iPad':'裝置',st={all:false,busy:false},ev=null,last=null;
+  $('svt').textContent='📥 存到這台 '+dev;
+  if(!D.ios){try{var l=document.createElement('link');l.rel='manifest';l.href='kids.webmanifest';document.head.appendChild(l);}catch(e){}}
+  function row(id,state,text){var li=$('sv-'+id);if(li){li.className=state;li.textContent=text;}}
+  function paint(){btn.hidden=false;btn.classList.toggle('ok',st.all&&!st.busy);btn.classList.toggle('busy',st.busy);
+    btn.textContent=st.busy?'⏳ 存檔中…':st.all?(sa?'✓ 離線可用':'✓ 存好了：放到桌面'):'📥 存到這台 '+dev;}
+  function note(cls,t){var z=$('svz');z.className=cls||'';z.textContent=t||'';}
+  function go(fill){if(st.busy)return Promise.resolve(null);st.busy=!!fill;paint();$('svgo').hidden=true;
+    if(fill)note('','正在存，請不要關掉這一頁…');
+    return D.run(fill,row).then(function(r){st.busy=false;st.all=!!(r&&r.all);paint();
+      if(st.all)note('ok','✓ 存好了！沒有網路也能練習。（2 號 Wordwall 要有網路）');
+      else if(fill){note('no','還有沒存好的。請確認網路，再按「再存一次」。');$('svgo').hidden=false;}
+      else note('','');
+      return r;});}
+  /* 放到桌面的那一份有自己的存放區：把這台的設定（Wordwall 連結、收成果網址、座號的名字、自己的座號）寫在網址裡帶過去。
+     名字只在這台裝置和它自己的網址裡，不會上傳。 */
+  function carry(){try{var L={},N={},me='',ps=[];
+      try{L=JSON.parse(localStorage.getItem('dp.links')||'{}')||{};}catch(e){}
+      try{N=JSON.parse(localStorage.getItem('lunchboxlab.names.v1')||'{}')||{};}catch(e){}
+      try{me=String(JSON.parse(localStorage.getItem('dp.me')||'""')||'');}catch(e){}
+      if(L.w)ps.push('w='+encodeURIComponent(L.w));if(L.c)ps.push('c='+encodeURIComponent(L.c));
+      var list=[1,2,3,4,5,6].map(function(i){return String(N[i]||'').replace(/,/g,'');});
+      if(list.some(Boolean)){var by=new TextEncoder().encode(list.join(',')),bin='';for(var i=0;i<by.length;i++)bin+=String.fromCharCode(by[i]);
+        ps.push('n='+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''));}
+      if(/^[1-6]$/.test(me))ps.push('me='+me);
+      history.replaceState(null,'',location.pathname+location.search+(ps.length?'#'+ps.join('&'):''));}catch(e){}}
+  var SHARE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 7.5 12 3l4.5 4.5M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      PLUS='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 8v8M8 12h8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  function home(){var h=$('svhome');
+    if(sa){h.innerHTML='<p>✓ 已經在桌面上了。以後按桌面的「Diwali Party」圖示進來。</p>';return;}
+    if(D.ios){carry();h.innerHTML='<ol class="svsteps"><li><b>1</b>'+SHARE+'<span>按網址列旁邊的<em>分享</em>（找不到先按 <em>⋯</em>）</span></li>'+
+      '<li><b>2</b>'+PLUS+'<span>選<em>加入主畫面</em></span></li><li><b>3</b><span>按右上角的<em>加入</em></span></li></ol>'+
+      '<p>加好以後：按桌面的「Diwali Party」圖示打開一次，等上面出現「✓ 離線可用」。</p>';return;}
+    if(ev){h.innerHTML='<p>按下面的按鈕，桌面就會多一個「Diwali Party」圖示。</p><div class="svrow"><button id="svins" type="button">📌 放到桌面</button></div>';
+      $('svins').onclick=function(){var x=ev;ev=null;try{x.prompt();x.userChoice.then(function(){home();});}catch(e){home();}};return;}
+    h.innerHTML='<p>用 Chrome 開這一頁，按網址列右邊的「安裝」圖示；已經裝過的話，桌面上就有了。</p>';}
+  function open(){last=document.activeElement;pan.hidden=false;home();$('svx').focus();if(!st.all)go(true);}
+  function shut(){pan.hidden=true;try{if(last&&last.focus)last.focus();}catch(e){}}
+  btn.onclick=open;$('svx').onclick=shut;$('svgo').onclick=function(){go(true);};
+  pan.addEventListener('click',function(e){if(e.target===pan)shut();});
+  addEventListener('keydown',function(e){if(e.key==='Escape'&&!pan.hidden)shut();});
+  addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;if(!pan.hidden)home();});
+  addEventListener('appinstalled',function(){sa=true;paint();if(!pan.hidden)home();});
+  paint();
+  var want=/^#save\b/.test(location.hash);
+  setTimeout(function(){if(want){open();return;}go(sa&&navigator.onLine!==false);},want?300:1500);
+  window.DPSave={open:open,state:st};
+})();
+</script>
 <script>
 /* 這一頁是學生的主頁：同一個分頁之後開的每一頁，HOME 都回到這裡 */
 try{sessionStorage.setItem('dp.home','kids');}catch(e){}

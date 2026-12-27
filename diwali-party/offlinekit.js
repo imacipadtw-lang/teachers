@@ -167,9 +167,9 @@
         msg.textContent = '沒有完成：' + (err && err.file ? '「' + err.file + '」抓不到。' : '') + '請確認網路後再按一次。';
       }).then(function () { busy = false; go.disabled = false; x.disabled = false; go.textContent = '⬇ 再下載一次'; });
     };
-    box.append(el('h3', null, '平板、手機：存在這台裝置'));
-    box.append(el('p', null, '平板、手機不能用壓縮檔。有網路時到觀課入口頁按「存好離線版」，等每一列都打勾；每一台 iPad 都要做一次。'));
-    var a = el('a', 'ofk-go' + (small ? '' : ' ghost'), '到入口頁「存好離線版」'); a.href = BASE + 'index.html#offline'; a.id = 'ofk-store';
+    box.append(el('h3', null, '學生的 iPad：存在平板，放到桌面'));
+    box.append(el('p', null, '平板、手機不能用壓縮檔。有網路時，在每一台 iPad 打開學生入口，按上面的「📥 存到這台 iPad」，等四樣都打勾，再照畫面按「分享」、「加入主畫面」。之後從桌面的圖示打開一次，出現「✓ 離線可用」就好了。'));
+    var a = el('a', 'ofk-go' + (small ? '' : ' ghost'), '到學生入口「存到這台 iPad」'); a.href = BASE + 'kids.html#save'; a.id = 'ofk-store';
     box.append(a);
     back.append(box); document.body.append(back);
     back.addEventListener('mousedown', function (e) { if (e.target === back) close(); });

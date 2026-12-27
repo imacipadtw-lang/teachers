@@ -62,7 +62,7 @@ footer{font:500 13px/1.4 var(--z);color:#8A83A0}
 <details id="offline"><summary>只要做一次的設定：離線版、全班同步</summary>
  <div class="setup">
   <p><b>全班同步</b>（議課時在一個畫面即時看六位學生）：到 <a href="collect.html">收成果</a> 頁照步驟做一次 Google 的設定，約 3 分鐘。沒有設定也能上課，只是議課時要一台一台看。</p>
-  <p><b>離線版</b>：有網路的時候，在教室的電腦和每一台 iPad 各按一次「存好離線版」。之後沒有網路，上課簡報、學生入口、繪本、聽歌、錄音站和 Lunch Box Lab 都打得開。</p>
+  <p><b>離線版</b>：有網路的時候，在教室的電腦按一次「存好離線版」；學生的 iPad 到<a href="kids.html#save">學生入口</a>按「📥 存到這台 iPad」，再照畫面放到桌面。之後沒有網路，上課簡報、學生入口、繪本、聽歌、錄音站和 Lunch Box Lab 都打得開。</p>
   <div class="offrow"><button id="off-save" type="button">存好離線版</button><button id="off-install" type="button" class="ghost">安裝到這台電腦</button><button id="off-zip" type="button" class="ghost">⬇ 下載離線版（電腦用）</button></div>
   <ul class="offlist" id="off-list" aria-live="polite"></ul>
   <p class="offnote">「安裝到這台電腦」會在桌面放一個捷徑，建議用 Chrome。書籤要自己加：把 <a id="off-mark" href="./">Diwali Party 上課</a> 拖到瀏覽器上方的書籤列，或按 <kbd>Ctrl</kbd>＋<kbd>D</kbd>。iPad 按「分享」→「加入主畫面」。iPad 太久沒開，存好的資料可能被系統清掉，上課前一天請再按一次。「下載離線版（電腦用）」是另外一份：把整堂課包成一個壓縮檔，放在教室電腦或隨身碟，解壓縮後點兩下 START.bat 就能開（Windows），不用先在那台電腦按過「存好離線版」。</p>
@@ -108,11 +108,18 @@ footer{font:500 13px/1.4 var(--z);color:#8A83A0}
   return ask(fill).then(function(d){var ok=d.have===d.total;
     row('off-a','上課的網頁和聲音：'+(ok?'已存好（'+d.total+' 個檔案）':'還差 '+(d.total-d.have)+' 個檔案'+(fill?'，請確認網路後再按一次':'，請按「存好離線版」')),ok?'ok':'no');return ok;})
    .catch(function(){row('off-a','上課的網頁和聲音：這次沒有存好，請確認網路後再按一次','no');return false;});}
- function lab(fill){var u=new URL('../lunch-box-lab/index.html',location.href).href;
-  return caches.open('lbl-shell-v1').then(function(c){return c.match(u).then(function(hit){if(hit||!fill)return !!hit;
-     return fetch(u,{cache:'reload'}).then(function(r){if(!r.ok)throw 0;return c.put(u,r).then(function(){return true;});});});})
-   .catch(function(){return false;})
-   .then(function(ok){row('off-b','Lunch Box Lab：'+(ok?'已存好':'還沒存好'+(fill?'，請確認網路後再按一次':'，請按「存好離線版」')),ok?'ok':'no');return ok;});}
+ /* Lunch Box Lab 和繪本：問它自己的 sw.js（lbl-offline）。原本這裡查的是舊名字的存放區，和實際存的地方不一樣（115.12.27 改） */
+ function labAsk(fill){return navigator.serviceWorker.register('../lunch-box-lab/sw.js').then(function(reg){
+   return (reg.update?reg.update().catch(function(){}):Promise.resolve()).then(function(){var w=reg.installing||reg.waiting;if(!w)return reg;
+    return new Promise(function(res){var done=function(){res(reg);};w.addEventListener('statechange',function(){if(w.state==='activated'||w.state==='redundant')done();});setTimeout(done,120000);});});})
+  .then(function(reg){if(!reg.active)throw new Error('not installed');return new Promise(function(res,rej){
+   var ch=new MessageChannel(),t=setTimeout(function(){rej(new Error('timeout'));},fill?180000:15000);
+   ch.port1.onmessage=function(e){clearTimeout(t);res(e.data||{});};
+   reg.active.postMessage({type:'lbl-offline',fill:!!fill},[ch.port2]);});});}
+ function lab(fill){row('off-b','Lunch Box Lab 和繪本：'+(fill?'存檔中…':'檢查中…'),'busy');
+  return labAsk(fill).then(function(d){var ok=d.total>0&&d.have===d.total;
+    row('off-b','Lunch Box Lab 和繪本：'+(ok?'已存好（'+d.total+' 個檔案）':'還差 '+((d.total||0)-(d.have||0))+' 個檔案'+(fill?'，請確認網路後再按一次':'，請按「存好離線版」')),ok?'ok':'no');return ok;})
+   .catch(function(){row('off-b','Lunch Box Lab 和繪本：還沒存好'+(fill?'，請確認網路後再按一次':'，請按「存好離線版」'),'no');return false;});}
  /* 字型：算出這幾頁用到的字需要哪些字型檔，存進兩個資料夾共用的 lesson-fonts-v1（兩支 sw.js 都從這裡拿） */
  var FPAGES=['index.html','class.html','kids.html','record.html','talk.html','script.html','plan.html','../lunch-box-lab/index.html'];
  /* 一頁的內容：先問網站；網站沒回應就拿這台裝置存好的那一份（Lunch Box Lab 那一頁不歸這裡的 sw.js 管，所以自己找） */
