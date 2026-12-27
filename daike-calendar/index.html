@@ -3056,7 +3056,7 @@ function tickClock(){
 }
 tickClock(); setInterval(tickClock, 20000);
 /* 版本號：看到這個日期＝最新版本（粉色、深色兩種模式都一樣） */
-const APP_VERSION = "專業版 2026.12.21";
+const APP_VERSION = "專業版 2026.12.27";
 // 115.12.17：管理員（教務組＋管理者指定的第二位管理員）的名字後面標「（管理員）」。名單由後端給（names、data 的 admins），姓名不寫進程式（公開倉庫）
 const adminTag = n => (state.admins || []).includes(n) ? n + "（管理員）" : n;
 { const v = document.getElementById("appVer"); if(v) v.textContent = APP_VERSION; document.querySelectorAll(".appfoot .ver").forEach(x => x.textContent = "代課・調課查詢 " + APP_VERSION); }
@@ -3682,19 +3682,19 @@ function lineTeachPoll(){                         // 關掉再打開 LINE 視窗
 }
 $("#openLine").onclick = openLine; $("#openLine2").onclick = openLine;
 $("#lineNoticeX").onclick = ()=>{ $("#lineNotice").hidden = true; store.set("lineNoticeOff","1",localStorage); };
-/* 115.11.17：雲端的自動處理（每分鐘：LINE 通知、資料檢查通知、重複刪除、Excel 同步）停了 → 紅色提醒＋一鍵重新啟動。11/2～11/17 曾經停了兩個星期沒有人發現 */
+/* 115.11.17：雲端的自動處理（每 5 分鐘：LINE 通知、資料檢查通知、重複刪除、Excel 同步；115.12.27 以前是每分鐘）停了 → 紅色提醒＋一鍵重新啟動。11/2～11/17 曾經停了兩個星期沒有人發現 */
 function autoNotice(){
   const A = state.auto, bar = $("#autoNotice");
-  if(state.role !== "admin" || !A || !A.stale || (state.autoKick && Date.now() - state.autoKick < 180000)){ bar.hidden = true; return; }
+  if(state.role !== "admin" || !A || !A.stale || (state.autoKick && Date.now() - state.autoKick < 420000)){ bar.hidden = true; return; }
   $("#autoNoticeText").textContent = `雲端的自動處理${A.off ? "目前是停止的" : "沒有在跑"}（上次執行：${A.lastText || "沒有紀錄"}）。每天 7:30、12:00 的 LINE 通知、資料檢查通知、重複紀錄自動刪除都不會執行。`;
   bar.hidden = false;
 }
 $("#autoStartBtn").onclick = async () => {
-  if(!confirm("要重新啟動自動處理嗎？\n啟動後 1～2 分鐘內會補做：今天的 LINE 通知、目前的資料檢查警示通知、刪除重複的紀錄。")) return;
+  if(!confirm("要重新啟動自動處理嗎？\n啟動後 5 分鐘內會補做：今天的 LINE 通知、目前的資料檢查警示通知、刪除重複的紀錄。")) return;
   busy(true);
   try{ const d = await apiPost({action:"autoStart", name:state.cred.name, h:state.cred.h});
     if(!d.ok) throw new Error(d.error || "沒有成功");
-    state.autoKick = Date.now(); autoNotice(); toast("已重新啟動，1～2 分鐘後恢復"); }
+    state.autoKick = Date.now(); autoNotice(); toast("已重新啟動，5 分鐘內恢復"); }
   catch(ex){ toast("重新啟動失敗：" + ex.message); }
   finally{ busy(false); }
 };
@@ -4056,7 +4056,7 @@ function renderSettings(){
     <div class="set-sec"><h4>7. 資料來源 <small>代課一覽表以哪裡為準</small></h4>
       <div class="set-chks">
         <label class="set-chk"><input type="radio" name="exsync" value="off" ${st.EXCEL_SYNC === "on" ? "" : "checked"}><span>以試算表「代課一覽表」分頁為準（網站的修改直接寫回分頁；雲端 .xlsx 不再匯入）</span></label>
-        <label class="set-chk"><input type="radio" name="exsync" value="on" ${st.EXCEL_SYNC === "on" ? "checked" : ""}><span>每分鐘從雲端硬碟的「代課一覽表」.xlsx 匯入並覆蓋分頁（網站的修改只記在「修正」分頁）</span></label></div>
+        <label class="set-chk"><input type="radio" name="exsync" value="on" ${st.EXCEL_SYNC === "on" ? "checked" : ""}><span>每 5 分鐘從雲端硬碟的「代課一覽表」.xlsx 匯入並覆蓋分頁（網站的修改只記在「修正」分頁）</span></label></div>
       <div class="mrow set-act"><button class="btn" type="button" id="exSave">儲存資料來源</button><span class="set-msg" id="exMsg"></span></div></div>
     <div class="set-sec" id="undoSec"><h4>8. 變更紀錄 <small>系統設定、投保資料、假日、扣款、人事保費核對、老師回報的每一次修改和刪除都記在這裡（只供查核，不提供復原）。代課、調課、請假紀錄刪除後不留資料。</small></h4>
       ${(state.undo = (state.undo||[]).filter(u => !(/請假|代課|調課|代導/.test(u.kind || "") && /刪除/.test((u.text || "") + (u.kind || ""))))).length ? `<div class="set-tbl" tabindex="0" aria-label="表格（可左右捲動）"><table class="undo-tbl"><thead><tr><th>編號</th><th>時間</th><th>項目</th><th>改了什麼</th><th>狀態</th></tr></thead><tbody>${state.undo.map(u => `<tr class="${u.can ? "" : "done"}"><td>${esc(u.no)}</td><td>${esc(u.at.slice(5, 16))}<br><small>${esc(u.by)}</small></td><td>${esc(u.kind)}</td><td>${esc(u.text || u.sheets)}</td><td class="st">${esc(u.status)}${u.undoneAt ? `<br><small>${esc(u.undoneAt)}</small>` : ""}</td></tr>`).join("")}</tbody></table></div>`
@@ -4092,7 +4092,7 @@ function renderSettings(){
   };
   // 7. 資料來源
   $("#exSave").onclick = () => { const v = (box.querySelector('input[name="exsync"]:checked') || {}).value || "off"; if(v === (st.EXCEL_SYNC === "on" ? "on" : "off")) return $("#exMsg").textContent = "沒有改動";
-    if(v === "on" && !confirm("切成「從雲端 .xlsx 匯入」後，每分鐘會用 .xlsx 覆蓋「代課一覽表」分頁，分頁上直接改的內容會被蓋掉。確定？")) return;
+    if(v === "on" && !confirm("切成「從雲端 .xlsx 匯入」後，每 5 分鐘會用 .xlsx 覆蓋「代課一覽表」分頁，分頁上直接改的內容會被蓋掉。確定？")) return;
     saveSetting({op:"set", values: JSON.stringify({EXCEL_SYNC: v})}, $("#exMsg"), $("#exSave")); };
   $("#setFrom").onchange = () => { state.setFrom = $("#setFrom").value; renderSettings(); $("#setDet").open = true; };
   box.querySelectorAll("[data-vdel]").forEach(b => b.onclick = () => { const [k, d] = b.dataset.vdel.split("@"); if(!confirm(`刪除「${SET_LABEL[k] || k}」${d} 起的版本？`)) return; saveSetting({op:"set", values: JSON.stringify({[b.dataset.vdel]: ""})}, $("#setMsg"), $("#setSave")); });
@@ -8633,7 +8633,7 @@ const taxWh    = pay => PAY.taxWh(INS, pay);
 function insCalc(p, ym, pay){ return PAY.ins(INS, p, ym, pay); }
 const insOf = name => (state.ins || []).find(p => p.name === name) || null;
 /* 扣款調整：某人某月、某本清冊（acct＝校內代課、heli＝合理員額）要扣的項目；帳別空白＝合理員額教師扣在合理員額，其他人扣在校內代課 */
-const exSyncOn = () => !!(state.settings && state.settings.EXCEL_SYNC === "on");   // 資料來源：on＝雲端 .xlsx 每分鐘匯入；off（預設）＝以分頁為準
+const exSyncOn = () => !!(state.settings && state.settings.EXCEL_SYNC === "on");   // 資料來源：on＝雲端 .xlsx 每 5 分鐘匯入；off（預設）＝以分頁為準
 function deductFor(name, ym, book){ return PAY.deductFor(state.deduct || [], state.heli || [], name, ym, book); }
 const deductSum = PAY.deductSum, deductText = PAY.deductText;
 
