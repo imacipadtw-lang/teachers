@@ -82,7 +82,7 @@ const nextRound = async (p, turn) => { await p.waitForFunction(t => { const s = 
       ok(/再練還沒熟的字/.test(await p.textContent('#again')) && await fit(p), '時間到那一頁一個畫面，可以只再練還沒熟的字'); if (OUT) await p.screenshot({ path: OUT + '/boost-timeup-' + w + '.png' });
       ok(await p.evaluate(() => { const o = JSON.parse(localStorage.getItem('dp.boost.v1')); return o.done === false && o.left.length === 2 && o.secs === 60; }), '時間到的結果也記下來（60 秒、還沒熟的兩個字）');
       await p.click('#again'); await p.waitForSelector('#play:not([hidden])'); await p.waitForTimeout(300);
-      ok(JSON.stringify(Object.keys((await st(p)).need).sort()) === JSON.stringify(left.slice().sort()) && (await st(p)).secs >= 58, '再練：只有還沒熟的字，重新倒數 60 秒');
+      ok(JSON.stringify(Object.keys((await st(p)).need).sort()) === JSON.stringify(['fish', 'cream', 'apple'].filter(id => id !== doneId).sort()) && (await st(p)).secs >= 58, '再練：只有還沒熟的字，重新倒數 60 秒');
     }
     await c.close();
   }

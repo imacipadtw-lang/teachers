@@ -1065,11 +1065,12 @@ function home(){
     <div class="plan-head"><h2 class="sec" id="off-h">離線版</h2><p class="sec-sub">${IS_FILE?'你現在開的就是離線檔，沒有網路也能用。':'怕當天網路不通，先在教室的電腦做一次。建議用 Chrome。'}</p></div>
     <div class="off-row">
       ${IS_FILE?'':`<button class="btn primary" id="off-install">安裝到這台電腦</button>
-      <a class="btn" id="off-file" href="./index.html" download="Lunch-Box-Lab-offline.html">下載離線檔</a>`}
+      <a class="btn" id="off-file" href="./index.html" download="Lunch-Box-Lab-offline.html">下載離線檔</a>
+      <a class="btn" id="off-zip" href="${DP}index.html#offlinezip">⬇ 下載整堂課離線版（電腦用）</a>`}
       <span class="off-drag">拖到書籤列：<a class="btn ghost" id="off-mark" href="${IS_FILE?esc(location.href.split('#')[0]):APP_URL}">Lunch Box Lab</a></span>
     </div>
     <p class="muted" id="off-msg" aria-live="polite">${IS_FILE?'這個檔案可以放在桌面或隨身碟，點兩下就開。':'安裝後，桌面會多一個 Lunch Box Lab 捷徑，沒有網路也打得開。離線檔是一個檔案，放到桌面或隨身碟，點兩下就開；想用 Chrome 開，在檔案上按右鍵 →「開啟檔案」→ Chrome。'}</p>
-    <p class="muted">沒有網路時，Spin、Impostor、Party Menu、Speed Round 和延伸練習都能用；Wordwall 一定要有網路。${IS_FILE?'上課簡報、錄音站和教案會連到網站，要有網路。':`上課簡報、學生入口和錄音站也要離線用：到<a href="${DP}#offline">觀課入口的「離線版」</a>按「存好離線版」，一次全部存好。`}書籤要自己加：把上面那顆 Lunch Box Lab 拖到書籤列，或按 Ctrl＋D（Mac 按 ⌘＋D）後選「書籤列」。</p>
+    <p class="muted">沒有網路時，Spin、Impostor、Party Menu、Speed Round 和延伸練習都能用；Wordwall 一定要有網路。${IS_FILE?'上課簡報、錄音站和教案會連到網站，要有網路。':`上課簡報、學生入口和錄音站也要離線用：到<a href="${DP}#offline">觀課入口的「離線版」</a>按「存好離線版」，一次全部存好；「下載整堂課離線版」是包成一個壓縮檔，放在電腦或隨身碟用。`}書籤要自己加：把上面那顆 Lunch Box Lab 拖到書籤列，或按 Ctrl＋D（Mac 按 ⌘＋D）後選「書籤列」。</p>
   </section>
   <p class="muted hs-note">Lunch Box Lab 是授課教師依本班學習需求設計的互動教具。13 個預設單字、兩個句型和所有鼓勵語都有預錄的示範語音；只有自己新加的字會改用裝置語音。分數和設定只存在這台裝置的瀏覽器。</p></div>
   </div>`;

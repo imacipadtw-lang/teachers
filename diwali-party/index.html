@@ -50,7 +50,7 @@ footer{font:500 13px/1.4 var(--z);color:#8A83A0}
 <main>
 <header><p class="eyebrow">12/28　五年甲班英語公開觀課</p><h1>Food for Ankita's <em>Diwali Party</em></h1><p class="lede">整節課只教一個句子：I want some ___.　每個孩子都有一位 AI 學習夥伴。</p></header>
 <div class="big">
- <a class="go g1" href="talk.html?slides"><i>1</i><b>說課</b><span>11 頁簡報，一直按「下一頁」。10 分鐘說得完。</span><small>手機開就是講稿</small></a>
+ <a class="go g1" href="talk.html?slides"><i>1</i><b>說課</b><span>22 頁簡報，一直按「下一頁」。10 分鐘說得完。</span><small>手機開就是講稿</small></a>
  <a class="go g2" href="class.html"><i>2</i><b>上課</b><span>10 頁簡報，一直按「下一步」。繪本、Wordwall、音樂影片、遊戲都在裡面。</span><small>大螢幕只開這一個</small></a>
  <a class="go g3" href="live.html"><i>3</i><b>議課</b><span>輸入管理員密碼，看六位學生做到哪裡。</span><small>可以個別歸零</small></a>
  <div class="qr"><b>學生 iPad 掃這裡</b><div id="qrbox" role="img" aria-label="學生入口的 QR code"></div><p id="nmstate"></p><p class="url" id="kidurl"></p></div>
@@ -62,9 +62,9 @@ footer{font:500 13px/1.4 var(--z);color:#8A83A0}
  <div class="setup">
   <p><b>全班同步</b>（議課時在一個畫面即時看六位學生）：到 <a href="collect.html">收成果</a> 頁照步驟做一次 Google 的設定，約 3 分鐘。沒有設定也能上課，只是議課時要一台一台看。</p>
   <p><b>離線版</b>：有網路的時候，在教室的電腦和每一台 iPad 各按一次「存好離線版」。之後沒有網路，上課簡報、學生入口、繪本、聽歌、錄音站和 Lunch Box Lab 都打得開。</p>
-  <div class="offrow"><button id="off-save" type="button">存好離線版</button><button id="off-install" type="button" class="ghost">安裝到這台電腦</button></div>
+  <div class="offrow"><button id="off-save" type="button">存好離線版</button><button id="off-install" type="button" class="ghost">安裝到這台電腦</button><button id="off-zip" type="button" class="ghost">⬇ 下載離線版（電腦用）</button></div>
   <ul class="offlist" id="off-list" aria-live="polite"></ul>
-  <p class="offnote">「安裝到這台電腦」會在桌面放一個捷徑，建議用 Chrome。書籤要自己加：把 <a id="off-mark" href="./">Diwali Party 上課</a> 拖到瀏覽器上方的書籤列，或按 <kbd>Ctrl</kbd>＋<kbd>D</kbd>。iPad 按「分享」→「加入主畫面」。iPad 太久沒開，存好的資料可能被系統清掉，上課前一天請再按一次。</p>
+  <p class="offnote">「安裝到這台電腦」會在桌面放一個捷徑，建議用 Chrome。書籤要自己加：把 <a id="off-mark" href="./">Diwali Party 上課</a> 拖到瀏覽器上方的書籤列，或按 <kbd>Ctrl</kbd>＋<kbd>D</kbd>。iPad 按「分享」→「加入主畫面」。iPad 太久沒開，存好的資料可能被系統清掉，上課前一天請再按一次。「下載離線版（電腦用）」是另外一份：把整堂課包成一個壓縮檔，放在教室電腦或隨身碟，解壓縮後點兩下 START.bat 就能開（Windows），不用先在那台電腦按過「存好離線版」。</p>
  </div>
 </details>
 <footer>著作權所有 © 2026 imacipadtw-lang。</footer>
@@ -75,13 +75,14 @@ footer{font:500 13px/1.4 var(--z);color:#8A83A0}
 (function(){
  var L={};try{L=JSON.parse(localStorage.getItem('dp.links')||'{}')||{};}catch(e){}
  function names(){try{var o=JSON.parse(localStorage.getItem('lunchboxlab.names.v1')||'{}')||{},a=[],any=false;for(var i=1;i<=6;i++){var v=String(o[i]||'').replace(/[<>&"'`\\\s,]/g,'').slice(0,6);a.push(v);if(v)any=true;}return any?a.join(','):'';}catch(e){return '';}}
- var u=new URL('kids.html',location.href).href,h=[];
+ var KIT=location.protocol==='file:'||location.port==='28128';/* 離線版（這台電腦的 localhost）：iPad 連不到這台電腦，QR code 仍給線上版的網址 */
+ var u=KIT?'https://imacipadtw-lang.github.io/teachers/diwali-party/kids.html':new URL('kids.html',location.href).href,h=[];
  if(/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(L.c||''))h.push('c='+encodeURIComponent(L.c));
  var nm=names();if(nm){try{var by=new TextEncoder().encode(nm),bin='';for(var i=0;i<by.length;i++)bin+=String.fromCharCode(by[i]);h.push('n='+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''));}catch(e){}}
  document.getElementById('nmstate').textContent=nm?'會把這台電腦存的 '+nm.split(',').filter(Boolean).length+' 位學生名字帶到 iPad（不會上傳）。':'用 iPad 的相機掃，打開學生入口。';
  if(h.length)u+='#'+h.join('&');document.getElementById('kidurl').textContent=u;
  var b=document.getElementById('qrbox');try{new QRCode(b,{text:u,width:368,height:368,correctLevel:QRCode.CorrectLevel.L});var im=b.querySelector('img');if(im)im.alt='';}catch(e){b.textContent='QR code 產生失敗，請用下面的網址';}
- if(/^#(offline|setup)\b/.test(location.hash||'')){var d=document.getElementById('offline');d.open=true;try{d.scrollIntoView();}catch(e){}}
+ if(/^#(offline|offlinezip|setup)\b/.test(location.hash||'')){var d=document.getElementById('offline');d.open=true;try{d.scrollIntoView();}catch(e){}}
 })();
 </script>
 <script>
@@ -165,4 +166,5 @@ footer{font:500 13px/1.4 var(--z);color:#8A83A0}
 })();
 </script>
 <script src="crestmark.js" data-push="main>header" data-flow="1" data-home="self"></script>
+<script src="offlinekit.js" data-pos="tr" data-flow="1" data-bind="#off-zip"></script>
 </body></html>

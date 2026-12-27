@@ -14,7 +14,7 @@ first time the station is opened), Lunch Box Lab (its own ../lunch-box-lab/sw.js
 import hashlib, json, os, sys
 here = os.path.dirname(os.path.abspath(__file__))
 PAGES = ['index.html', 'class.html', 'kids.html', 'record.html', 'talk.html', 'script.html', 'plan.html', 'collect.html', 'links.html', 'worksheet.html', 'song.html', 'live.html', 'boost.html']
-ONE = ['seatnames.js', 'crestmark.js', 'roles3d.js', 'download/architecture.svg', 'download/architecture.pdf', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'welcome.mp4', 'welcome.jpg',
+ONE = ['seatnames.js', 'crestmark.js', 'offlinekit.js', 'roles3d.js', 'download/architecture.svg', 'download/architecture.pdf', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'welcome.mp4', 'welcome.jpg',
        'song-data.js', 'video/boxy-sd.mp4', 'video/boxy.jpg', 'video/demo.mp4', 'video/demo.jpg']   # 音樂影片：存 iPad 用的小檔（大螢幕的高畫質檔 video/boxy-hd.mp4 不存，沒網路時自動改播小檔）
 DIRS = {'voice': ('.mp3',), 'talk-assets': ('.jpg', '.png', '.webp'), 'talk-assets/shots': ('.jpg',), 'vendor': ('.js',)}   # talk-assets/shots＝說課簡報的畫面截圖
 PRON = ['../lunch-box-lab/handin.js', '../lunch-box-lab/progress.js', '../lunch-box-lab/bgm.js', '../lunch-box-lab/chars.js', '../lunch-box-lab/crest.webp', '../pron/pron.js', '../pron/lex-diwali.js', '../pron/ort.wasm.min.js']
@@ -131,3 +131,35 @@ if '--check' in sys.argv:
     sys.exit(0 if same else 1)
 open(dst, 'w', encoding='utf-8').write(out)
 print('wrote sw.js: %d files, %.1f MB, version %s' % (len(files), size / 1e6, version))
+
+# ---------- 離線版壓縮檔（電腦用）：offlinekit.js 照 offline-zip.json 把檔案抓下來，在瀏覽器裡包成 ZIP ----------
+# 壓縮檔 = 上面存在裝置裡的那一份 + 大螢幕的高畫質影片 + 教案與學習單的下載檔 + Lunch Box Lab 與立體繪本 + 錄音站的發音引擎
+#          + offline-kit/ 的 START.bat、server.ps1（在那台電腦開 http://localhost:28128/）。圖片辨識（vendor/ocr，11 MB）不放。
+import glob
+root = os.path.dirname(here)
+kit = os.path.join(here, 'offline-kit')
+def norm(name, bom):
+    """Windows 的記事本與內建的 PowerShell 5.1 要 CRLF；有中文的檔要 UTF-8 BOM"""
+    f = os.path.join(kit, name); t = open(f, encoding='utf-8-sig').read().replace('\r\n', '\n').replace('\n', '\r\n')
+    b = (b'\xef\xbb\xbf' if bom else b'') + t.encode('utf-8')
+    if open(f, 'rb').read() != b: open(f, 'wb').write(b)
+norm('START.bat', False); norm('server.ps1', True); norm('README.txt', True)
+assert open(os.path.join(kit, 'START.bat'), 'rb').read().isascii(), 'START.bat 只能有英數（cmd 讀中文會出錯）'
+zf = set(os.path.normpath(os.path.join('diwali-party', f)).replace(os.sep, '/') for f in files)
+zf |= {'diwali-party/sw.js', 'diwali-party/padlet.html', 'diwali-party/video/boxy-hd.mp4'}
+zf |= set('diwali-party/download/' + n for n in os.listdir(os.path.join(here, 'download')) if n.startswith(('diwali-plan', 'diwali-worksheet', 'architecture.', 'sel.')))
+LBL = ['index.html', 'book.html', 'book.css', 'book.js', 'book3d.js', 'book-cheer.js', 'book-game.js', 'bgm.js', 'progress.js', 'handin.js', 'chars.js', 'crest.webp', 'manifest.webmanifest',
+       'icon-192.png', 'icon-512.png', 'welcome.jpg', 'welcome.mp4', 'sw.js', 'vendor/three.module.min.js', 'vendor/qrcode.min.js']
+zf |= set('lunch-box-lab/' + n for n in LBL) | set('lunch-box-lab/book-voice/' + n for n in os.listdir(os.path.join(root, 'lunch-box-lab', 'book-voice')) if n.endswith('.mp3'))
+zf |= set('pron/' + n for n in ['pron.js', 'lex-diwali.js', 'ort.wasm.min.js', 'ort-wasm-simd.wasm', 'ort-wasm.wasm', 'phones-en.q8.onnx', 'scorer.json'])
+zl = []
+for f in sorted(zf):
+    fp = os.path.join(root, f); assert os.path.isfile(fp), 'offline zip: not found: ' + f
+    zl.append([f, os.path.getsize(fp)])
+kl = [['offline-kit/START.bat', 'START.bat'], ['offline-kit/server.ps1', 'kit/server.ps1'], ['offline-kit/OPEN-without-START.html', 'OPEN-without-START.html']]
+for k in kl: k.append(os.path.getsize(os.path.join(here, k[0])))
+man = {'v': version, 'bytes': sum(x[1] for x in zl) + sum(k[2] for k in kl), 'files': zl, 'kit': kl, 'readme': 'offline-kit/README.txt'}
+mo = json.dumps(man, ensure_ascii=False, separators=(',', ':'))
+mp = os.path.join(here, 'offline-zip.json')
+if not (os.path.isfile(mp) and open(mp, encoding='utf-8').read() == mo): open(mp, 'w', encoding='utf-8').write(mo)
+print('wrote offline-zip.json: %d files, %.1f MB' % (len(zl) + len(kl) + 2, man['bytes'] / 1e6))

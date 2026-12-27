@@ -76,6 +76,15 @@
 - 做不到的：Wordwall 一定要有網路。iPad 的 Safari 太久沒開這個網站會清掉存好的資料，所以入口頁寫「上課前一天再按一次」。**沒有在教室的電腦和真的 iPad 上試過。**
 - 要停用：把 `sw.js` 換成只取消登記自己的版本（寫在 `sw.js` 開頭的註解裡），並把 `make_offline.py` 從 `build.py`、`make_script.py` 拿掉。
 
+
+### 離線版壓縮檔（電腦用，115.12.27）
+每一個老師用的頁面有「⬇ 離線版」（學生的畫面和投影的簡報沒有）。按了以後，`offlinekit.js` 照 `offline-zip.json`（`make_offline.py` 一起產生）把整堂課的檔案抓下來，在瀏覽器裡包成 `diwali-party-offline.zip`（約 161 MB，不壓縮）。倉庫裡不放壓縮檔，所以下載到的永遠是網站上現在這一版。
+
+- 壓縮檔裡：`START.bat` → `kit/server.ps1`（Windows 內建的 PowerShell 開 `http://localhost:28128/`，只有那台電腦看得到）、`OPEN-without-START.html`（不用伺服器的開法，立體繪本、錄音站的 AI 回饋、演講者視窗不能用）、`README.txt`、`site/`（網站的檔案）。來源在 `offline-kit/`。
+- 離線版和線上版是不同的來源：座號名字、連結要再設定一次，或下載時勾「一起帶走」（預設不勾；勾了壓縮檔裡有學生名字，只放在自己的電腦或隨身碟）。
+- 給 iPad 掃的 QR code 在離線版裡仍是線上版的網址。iPad 不能用壓縮檔，要用上面的「存好離線版」。Wordwall 一定要有網路。
+- 測試：`NODE_PATH=$(npm root -g) PWSH=/path/to/pwsh node diwali-party/tests/offlinekit.js`。伺服器只在 Linux 的 PowerShell 7 測過；Windows 的 PowerShell 5.1、解壓縮、SmartScreen 沒有實機試過。
+
 ## 測試
 `node diwali-party/tests/entry.js`（入口頁的影片：標示 AI 生成、略過留在入口頁、播完金色蓋滿畫面接到 Lunch Box Lab 首頁、那一頁從金色打開而且不再播一次、按上一頁回來不重播）。上課簡報每一頁右上角有 iPad 掃描用的 QR code（`#kq`，按 Q 放大；簡報裡開著遊戲時在下面那一列 `#lab-qr`），掃了是學生入口；第 5 頁多一步量詞（`tests/steps.js` 整節課 37 下）。
 

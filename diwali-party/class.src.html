@@ -556,7 +556,8 @@ const lab=$('#lab'),fr=$('#labfr');let frReady=false;
 const labMsg=$('#lab-msg');let labTO=0;
 /* 簡報裡可以打開兩種東西：Lunch Box Lab 的一站（data-lab），或同一個網站的另一頁（data-page：聽歌；data-demo：繪本、錄音站的示範） */
 let labPage=false,labDemo=false,frUrl='';
-const labOk=()=>{try{const d=fr.contentDocument;if(!d)return false;return labPage?(d.readyState==='complete'&&!!d.body&&d.body.children.length>0&&!/^about:/.test(d.URL)):!!d.querySelector('#app');}catch(e){return false;}};
+const FILEMODE=location.protocol==='file:';let frSeen=false;fr.addEventListener('load',()=>{frSeen=true;});
+const labOk=()=>{if(FILEMODE)return frSeen;try{const d=fr.contentDocument;if(!d)return false;return labPage?(d.readyState==='complete'&&!!d.body&&d.body.children.length>0&&!/^about:/.test(d.URL)):!!d.querySelector('#app');}catch(e){return false;}};
 function labWatch(){clearTimeout(labTO);labMsg.hidden=true;labTO=setTimeout(()=>{if(labOpen&&!labOk())labMsg.hidden=false;},7000);}
 fr.addEventListener('load',()=>{if(!frReady)return;clearTimeout(labTO);labMsg.hidden=!labOpen||labOk();});
 function loadLab(name,fresh){const url=LAB+(fresh?'?r='+Date.now():'')+'#'+(name||'home');$('#lab-new').href=$('#lab-open').href=LAB+'#'+(name||'home');labPage=false;
