@@ -277,6 +277,70 @@ async function group(name, fn) {
     await page.done();
   });
 
+  await group('新版面「黑板與書桌」：圖示、打勾的動畫、網址列圖示、底色上的字', async () => {
+    // 字放在漸層底色上，axe 量不到對比，所以這裡自己算：黑板取最亮的地方、書桌取最深的地方
+    const ratios = (page, pairs) => page.evaluate(pairs => {
+      const lin = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); };
+      const lum = c => { const m = c.match(/[\d.]+/g).slice(0, 3).map(Number); return .2126 * lin(m[0]) + .7152 * lin(m[1]) + .0722 * lin(m[2]); };
+      const hex = h => 'rgb(' + [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)).join(',') + ')';
+      return pairs.map(p => { const e = document.querySelector(p[0]); if (!e) return [p[0], 0]; const a = lum(getComputedStyle(e).color), b = lum(hex(p[1])); return [p[0], Math.round((Math.max(a, b) + .05) / (Math.min(a, b) + .05) * 100) / 100]; });
+    }, pairs);
+    const BOARD = '#345c4a', DESK = '#e4cfa7', TABS = '#d6c199';
+    const page = await open();
+    await page.waitForSelector('#names button');
+    const head = await page.evaluate(() => {
+      const q = s => document.querySelector(s), ic = q('link[rel=icon]'), sub = q('#loginSub').getBoundingClientRect();
+      return { theme: q('meta[name=theme-color]').content, icon: ic ? ic.type + ' ' + ic.href.slice(0, 22) : '', icons: document.querySelectorAll('link[rel=icon]').length, date: q('#bDate').textContent, dateHidden: q('#bDate').getAttribute('aria-hidden'),
+        subW: Math.round(sub.width), subH: Math.round(sub.height), h1: q('#login h1').textContent.trim(), board: getComputedStyle(q('#login')).backgroundImage.indexOf('gradient') >= 0, ledge: !!q('#login .ledge[aria-hidden=true]'),
+        missing: [].slice.call(document.querySelectorAll('use')).map(u => u.getAttribute('href')).filter(h => !document.querySelector(h)) };
+    });
+    check('網址列圖示是這一頁自己畫的（小黑板與勾），只有一個', /^image\/png data:image\/png;base64/.test(head.icon) && head.icons === 1, head);
+    check('瀏覽器的主題色是黑板綠', head.theme === '#1e4235', head.theme);
+    check('黑板左上角寫今天的日期（裝飾，報讀軟體不讀）', /^\d{1,2} 月 \d{1,2} 日　星期[日一二三四五六]$/.test(head.date) && head.dateHidden === 'true', head.date);
+    check('登入框的標題、副標沒有被圖示的樣式擠壞（類別名稱沒有撞名）', head.h1 === '作業繳交' && head.subW > 100 && head.subH < 60, head);
+    check('登入頁是黑板，下面有粉筆槽（裝飾）', head.board && head.ledge, head);
+    check('登入頁每個圖示都找得到圖', head.missing.length === 0, head.missing);
+    let r = await ratios(page, [['.bdate', BOARD], ['.pitch-line', BOARD], ['.pitch-steps b', BOARD], ['.pitch-steps span', BOARD]]);
+    check('黑板上的字對比都有 4.5 以上', r.every(x => x[1] >= 4.5), r);
+    await pick(page, '王曉明'); await typeMine(page, pwFor('王曉明')); await page.waitForSelector('#myList .item');
+    const rows = await page.$$eval('#myList .item', a => a.map(e => { const t = e.querySelector('.subj'), u = t && t.querySelector('use'); return [e.querySelector('h3').textContent, t ? t.className : '', t ? t.getAttribute('aria-hidden') : '', !!(u && document.querySelector(u.getAttribute('href')))]; }));
+    const want = { 國語習作: 'subj hw sj-zh', 數學習作: 'subj hw sj-ma', 國語考卷: 'subj ex sj-zh' };
+    check('每一列有科目圖示：習作是書、考卷是紙，顏色跟著科目；圖示只是裝飾', rows.length === 3 && rows.every(x => want[x[0]] === x[1] && x[2] === 'true' && x[3]), rows);
+    r = await ratios(page, [['.brand small', BOARD], ['.brand h1', BOARD], ['#whoName', BOARD], ['#logoutBtn', BOARD], ['#p-mine > h2', DESK], ['#p-mine .lead', DESK], ['.upd', DESK], ['.legend', DESK], ['#foot', DESK], ['#tab-all', TABS]]);
+    check('抬頭（黑板）與書桌上的字對比都有 4.5 以上', r.every(x => x[1] >= 4.5), r);
+    await page.click('#myList .item:nth-child(1) .tick input');
+    await page.waitForSelector('#myList .item:nth-child(1).done');
+    let st = await page.evaluate(() => ({ fresh: [].slice.call(document.querySelectorAll('#myList .item')).map(e => /\bfresh\b/.test(e.className)), on: document.querySelector('#myList .item:nth-child(1) .cbx input').checked, ck: !!document.querySelector('#myList .item:nth-child(1) .cbx .ck path'), sparks: document.querySelectorAll('.spark').length }));
+    check('打勾：只有剛按的那一列播動畫，方框裡有畫出來的勾', st.fresh.join() === 'true,false,false' && st.on && st.ck && st.sparks === 0, st);
+    await page.click('#myList .item:nth-child(2) .tick input');
+    await page.waitForSelector('#myList .item:nth-child(2).done');
+    st = await page.$$eval('#myList .item', a => a.map(e => /\bfresh\b/.test(e.className)).join());
+    check('畫面重畫以後，先前那一列不會再播一次', st === 'false,true,false', st);
+    await page.click('#allBtn');
+    await page.waitForSelector('.overall.full');
+    st = await page.evaluate(() => ({ sparks: document.querySelectorAll('.overall .spark').length, hidden: [].slice.call(document.querySelectorAll('.spark')).every(v => v.getAttribute('aria-hidden') === 'true'), fresh: [].slice.call(document.querySelectorAll('#myList .item')).map(e => /\bfresh\b/.test(e.className)).join() }));
+    check('全部交齊的那一刻冒出幾顆星星（裝飾），只有剛勾的那一列播動畫', st.sparks === 6 && st.hidden && st.fresh === 'false,false,true', st);
+    await page.waitForTimeout(2200);
+    let m = await fits(page);
+    check('星星自己收掉，版面沒有被撐開', (await page.$$('.spark')).length === 0 && m.over <= 1 && m.wide <= 1, m);
+    await page.reload(); await page.waitForSelector('#myList .item');
+    await page.waitForTimeout(300);
+    st = await page.evaluate(() => ({ sparks: document.querySelectorAll('.spark').length, fresh: document.querySelectorAll('.item.fresh').length, full: !!document.querySelector('.overall.full') }));
+    check('重新整理（本來就交齊）：不放星星、不重播打勾', st.sparks === 0 && st.fresh === 0 && st.full, st);
+    await page.click('#tab-all'); await page.waitForSelector('#matrix tr');
+    st = await page.evaluate(() => ({ kinds: [].slice.call(document.querySelectorAll('#matrixHead th.grp')).map(t => t.textContent + (t.querySelector('use') || { getAttribute() { return ''; } }).getAttribute('href')).join(), dots: document.querySelectorAll('#matrixHead2 th .sdot').length, cols: document.querySelectorAll('#matrixHead2 th').length, ok: !!document.querySelector('.person.full .st use'),
+      missing: [].slice.call(document.querySelectorAll('use')).map(u => u.getAttribute('href')).filter(h => !document.querySelector(h)) }));
+    check('各班一覽的表頭：習作、考卷各有圖示，每個科目一個顏色點；「已交齊」有打勾圖示', st.kinds === '習作#k-hw,考卷#k-ex' && st.dots === st.cols && st.cols > 0 && st.ok, st);
+    check('登入後每個圖示都找得到圖', st.missing.length === 0, st.missing);
+    await page.done();
+    const phone = await open({ viewport: { width: 390, height: 760 } });
+    await phone.waitForSelector('#names button');
+    await pick(phone, '王曉明'); await typeMine(phone, pwFor('王曉明')); await phone.waitForSelector('#myList .item');
+    st = await phone.evaluate(() => { const vis = s => { const e = document.querySelector(s); return !!e && getComputedStyle(e).display !== 'none'; }; return { second: vis('.brand h1 span + span'), stripIcon: vis('.strip .ic'), tabIcon: vis('.tabs button .ic'), tile: vis('#myList .item .subj'), board: getComputedStyle(document.querySelector('.top')).backgroundImage.indexOf('gradient') >= 0 }; });
+    check('手機：抬頭仍是黑板、每一列仍有科目圖示；放不下的（抬頭第二段、分頁與期限的小圖示）收起來', !st.second && !st.stripIcon && !st.tabIcon && st.tile && st.board, st);
+    await phone.done();
+  });
+
   await group('文字語氣', async () => {
     S.be.hwAs(ADMIN);
     const page = await adminIn();

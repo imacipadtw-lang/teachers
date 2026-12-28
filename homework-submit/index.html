@@ -13,7 +13,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, noai, noimageai">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#ffdf85">
+<meta name="theme-color" content="#1e4235">
 <title>作業繳交</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,21 +21,28 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&display=swap" media="print" onload="this.media='all'">
 <style>
-/* 115.12.27 新版面「晨光裡的土城」：顏色取自校徽（天空、山、葉子、金色外框），標題用楷體（像試卷抬頭）。
-   功能、欄位、登入步驟都沒有改；只換外觀與說明文字。 */
+/* 這一頁的版面骨架（登入步驟、一個畫面看完的排法、字級）和試卷繳交網頁同一套；
+   顏色與外觀是 115.12.28 的「黑板與書桌」（見最下面那一段）：黑板綠、木頭、書桌、粉筆的顏色。
+   --sky-* 這幾個名字是沿用的，在這一頁代表書桌與淺色底。 */
 :root{
-  --sky-0:#f3f9fd; --sky-1:#e4f3fc; --sky-2:#cbe8f9; --sky-3:#9fd4f3;
-  --card:#fff; --line:#cfe1ec; --line-soft:#e5eff6; --wash:#f3f9fd;
-  --ink:#123a52; --ink-2:#2c5469; --muted:#4f6b7c;
-  --leaf:#1f7a3c; --leaf-d:#17622f; --leaf-soft:#e2f4e5; --leaf-line:#a8d8b3;
-  --sun:#f6c443; --sun-soft:#fff3cc; --sun-line:#efd58c; --sun-ink:#6b4a00;
+  --board:#1e4235; --board-2:#27523f; --board-d:#163227;
+  --chalk:#f7f5ec; --chalk-2:#d5e4da; --chalk-y:#ffd964; --chalk-p:#ffb8ad; --chalk-b:#a8d8f2;
+  --wood:#b07a42; --wood-d:#8a5a2b; --wood-l:#d3a56c;
+  --desk:#f0e0c0; --desk-2:#e9d5ae; --head:#f4ecd9;
+  --sky-0:var(--desk); --sky-1:#f6eedb; --sky-2:#eadbb9; --sky-3:#d9c08e;
+  --card:#fffefb; --line:#dfd2b8; --line-soft:#efe7d5; --wash:#faf6ec;
+  --ink:#2a2118; --ink-2:#4c3b27; --muted:#665238;
+  --leaf:#1d6b52; --leaf-d:#155240; --leaf-soft:#e2f2e9; --leaf-line:#a5d3bc;
+  --sun:#ffd964; --sun-soft:#fff3c4; --sun-line:#e6cb6a; --sun-ink:#5a4200;
   --brick:#b3432b; --brick-soft:#fbe9e3;
   --kai:"LXGW WenKai TC","BiauKai","DFKai-SB","標楷體",serif;
   --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
-  --shadow:0 1px 2px rgba(18,58,82,.05),0 10px 26px rgba(18,58,82,.08);
-  /* 山的剪影（照校徽那一排山重新畫的）：登入頁最下面一大片，登入後抬頭下緣一小排 */
-  --ridge:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 160' preserveAspectRatio='none'%3E%3Cpath fill='%23d3ecdc' d='M0 160V96L60 70l50 22 60-48 45 36 45-22 70 42 70-48 50 32 70-54 55 46 65-22 60 42 70-56 50 38 60-18 70 42 70-54 55 38 55-24 70 34v64z'/%3E%3Cpath fill='%23a8d8b3' d='M0 160v-40l80-24 70 28 90-36 70 30 90-18 70 28 90-36 80 30 90-24 70 28 90-32 70 26 90-20 70 26 80-6v40z'/%3E%3C/svg%3E");
-  --ridge-s:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 28' preserveAspectRatio='none'%3E%3Cpath fill='%23f3f9fd' d='M0 28V18l30-8 25 6 30-12 25 10 30-6 35 12 35-14 30 9 35-13 30 11 35-6 30 12 35-14 25 9 35-5 35 11 35-14 25 9 40 3v10z'/%3E%3C/svg%3E");
+  --shadow:0 1px 2px rgba(70,45,10,.08),0 10px 26px rgba(70,45,10,.12);
+  /* 黑板：深綠＋擦過的粉筆痕（幾塊很淡的白）＋細細的粉筆灰 */
+  --board-bg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .42 0 0 0 -.17'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E"),
+    radial-gradient(60% 50% at 22% 30%,rgba(255,255,255,.06),transparent 70%),
+    radial-gradient(45% 40% at 78% 68%,rgba(255,255,255,.045),transparent 70%),
+    linear-gradient(160deg,#27523f 0%,#1e4235 55%,#193a2e 100%);
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -46,9 +53,8 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid #1d6fb8;outline-offset:2px;border-radius:6px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-/* ---------- 登入：天空、山、校徽 ---------- */
-#login{max-width:none;margin:0;min-height:100vh;display:grid;place-items:center;padding:36px 24px 128px;
-  background:var(--ridge) repeat-x bottom center/1200px 132px,linear-gradient(180deg,var(--sky-2) 0%,var(--sky-1) 58%,#f8fcff 100%)}
+/* ---------- 登入：黑板、校徽（外觀見最下面「黑板與書桌」） ---------- */
+#login{max-width:none;margin:0;min-height:100vh;display:grid;place-items:center;padding:36px 24px 128px}
 .scene{width:min(1040px,100%);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:64px;align-items:center}
 /* 左邊：一句話＋交卷三步驟（網頁原始碼裡排在登入框後面，鍵盤與報讀軟體先到登入框） */
 .pitch{order:-1}
@@ -118,8 +124,8 @@ button{cursor:pointer}
 .steps{list-style:none;display:flex;gap:6px;margin:0 0 18px;padding:0;font-size:.8rem;font-weight:700;color:var(--muted)}
 .steps li{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:6px;border:1px solid var(--line);border-radius:99px;background:var(--wash);white-space:nowrap}
 .steps li i{font-style:normal;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1px solid var(--line);font-size:.72rem;flex:none}
-.steps li[aria-current]{background:var(--ink);border-color:var(--ink);color:#fff}
-.steps li[aria-current] i{border-color:#fff;color:var(--ink)}
+.steps li[aria-current]{background:var(--board);border-color:var(--board);color:#fff}
+.steps li[aria-current] i{border-color:#fff;color:var(--board)}
 .steps li.done{background:var(--leaf-soft);border-color:var(--leaf-line);color:var(--leaf-d)}
 .steps li.done i{background:var(--leaf);border-color:var(--leaf);color:#fff}
 .gate h2{font-family:var(--sans);font-weight:700;font-size:1.15rem;margin:0 0 2px}
@@ -131,8 +137,7 @@ button{cursor:pointer}
 .btn.back[disabled]{color:var(--muted);border-color:transparent;background:none}
 
 /* ---------- 主畫面 ---------- */
-.top{background:linear-gradient(180deg,#bde1f7,#dbeffc);color:var(--ink);position:relative;padding-bottom:20px}
-.top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:26px;background:var(--ridge-s) repeat-x bottom left/600px 26px;pointer-events:none}
+.top{color:var(--ink);position:relative;padding-bottom:20px}
 .top .in{max-width:1080px;margin:0 auto;padding:18px 20px 12px;display:flex;flex-wrap:wrap;gap:12px 14px;align-items:center}
 .emblem{flex:none;width:58px;height:58px;display:block;filter:drop-shadow(0 2px 3px rgba(18,58,82,.22))}
 .brand{flex:1;min-width:220px}
@@ -260,7 +265,7 @@ dialog::backdrop{background:rgba(18,58,82,.5)}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:14px;font-weight:500;font-size:.93rem;box-shadow:var(--shadow);max-width:calc(100vw - 32px);z-index:50}
 #toast.bad{background:var(--brick)}
 @media (max-width:900px){
-  #login{padding:28px 24px 128px;background-size:900px 116px,auto}
+  #login{padding:28px 24px 128px}
   .scene{grid-template-columns:minmax(0,460px);justify-content:center;gap:30px}
   .pitch{order:0}
   .pitch-line{font-size:1.9rem;margin-bottom:18px}
@@ -293,7 +298,7 @@ body{font-size:1rem;line-height:1.55;min-height:0}
 th,td{font-size:.95rem}thead th{font-size:.9rem}td .rv{font-size:.85rem}footer{font-size:.82rem}#toast{font-size:1rem}.fname{font-size:.95rem}
 .names button{font-size:1.12rem;padding:.62rem .4rem;min-height:2.9rem}.names button small{font-size:.82rem}
 /* --- 登入頁：整頁剛好一個畫面 --- */
-#login{min-height:100vh;min-height:calc(100dvh / var(--z,1));padding:clamp(10px,2.6vh,36px) 24px clamp(34px,9vh,128px);background-size:1200px clamp(64px,13vh,132px),auto}
+#login{min-height:100vh;min-height:calc(100dvh / var(--z,1));padding:clamp(10px,2.6vh,36px) 24px clamp(34px,9vh,128px)}
 .scene{width:min(68rem,100%);grid-template-columns:minmax(0,1fr) minmax(0,33rem);gap:clamp(24px,4.5vw,64px)}
 .gate{padding:clamp(14px,2.4vh,28px) clamp(18px,2.2vw,34px) clamp(10px,1.8vh,22px)}
 .crest{width:clamp(80px,15.2vh,136px);height:clamp(80px,15.2vh,136px)}
@@ -554,10 +559,7 @@ th,td{padding:4px 10px}
 @media print{.top .who,.tabs,#toast,.pf,.btn,.tick,.adpeople .pwst{display:none!important}body{background:#fff}.top{background:none}.top::after{display:none}}
 
 /* ===================== 作業繳交（115.12.28） =====================
-   版面、字級、登入步驟都和試卷繳交同一套；抬頭改用校徽外框的金色，兩個網頁一眼分得出來。 */
-.top{background:linear-gradient(180deg,#ffdf85,#fff2c9)}
-#login{background-image:var(--ridge),linear-gradient(180deg,#bfe2f8 0%,#e4f3fc 44%,#fff1c6 100%)}
-.tabs{background:var(--sun-soft);border-color:var(--sun-line)}
+   版面、字級、登入步驟都和試卷繳交同一套；外觀在最下面「黑板與書桌」那一段。 */
 .overall .btn{flex:none}
 /* 我的作業：一項一列 */
 .hwlist{display:grid;gap:8px}
@@ -638,13 +640,183 @@ button.peek:hover{border-color:var(--ink-2)}
   #p-admin>.h2row h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 }
 @media print{.item>.btn,.overall .btn{display:none!important}}
+
+/* ===================== 115.12.28 新版面「黑板與書桌」 =====================
+   管理者：「作業繳交要換背景並有圖示以區分，顏色要有大變化，有動畫也不錯，請加以設計專業感。」
+   試卷繳交是天空與山（淺藍、葉綠、金色）；這一頁改成教室的黑板、木頭粉筆槽與書桌——作業是「放到桌上」的。
+   只換外觀：登入、權限、暫存、欄位、每一塊的大小都沒有改（整頁仍然要一個畫面看完）。
+   圖示都是寫在網頁裡的向量圖（body 最前面的 .sprite），沒有外部圖檔。 */
+html,body{background:var(--desk)}
+body{background:
+  repeating-linear-gradient(91deg,rgba(150,104,44,.06) 0 1px,transparent 1px 7px),
+  repeating-linear-gradient(89deg,rgba(255,255,255,.12) 0 2px,transparent 2px 23px),
+  linear-gradient(180deg,var(--desk),var(--desk-2)) fixed}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+.ic{width:1.15em;height:1.15em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mark{width:1.25em;height:1.25em;flex:none;vertical-align:-.24em;margin-right:.3em}
+:focus-visible{outline:3px solid #0f4c81;outline-offset:2px}
+.top :focus-visible{outline-color:var(--chalk-y)}
+
+/* ---------- 登入頁：一整面黑板，登入框是貼在黑板上的一張紙 ---------- */
+#login{position:relative;--fr:clamp(6px,.9vw,12px);--lh:clamp(22px,4.4vh,44px);color:var(--chalk);
+  background:var(--board-bg);background-size:160px 160px,auto,auto,auto;
+  box-shadow:inset 0 0 0 var(--fr) var(--wood),inset 0 0 0 calc(var(--fr) + 2px) rgba(0,0,0,.38),inset 0 0 70px 14px rgba(0,0,0,.2)}
+.gate{color:var(--ink);border-radius:16px;box-shadow:0 2px 0 rgba(0,0,0,.18),0 20px 44px rgba(0,0,0,.38)}
+/* 紙的上緣：一顆磁鐵 */
+.gate::before{content:"";position:absolute;left:50%;top:5px;width:1rem;height:1rem;margin-left:-.5rem;border-radius:50%;
+  background:radial-gradient(circle at 34% 30%,#ff9d8c 0,#dc4a36 55%,#a52e1e 100%);box-shadow:0 2px 3px rgba(0,0,0,.35)}
+.gate h1{display:flex;align-items:center}
+.gate h1 .mark{width:1.2em;height:1.2em;margin-right:.32em}
+/* 黑板左上角：今天的日期（教室黑板的寫法；裝飾） */
+.bdate{position:absolute;left:calc(var(--fr) + 1.3rem);top:calc(var(--fr) + .7rem);margin:0;font-family:var(--kai);font-weight:700;font-size:1.08rem;letter-spacing:.1em;color:var(--chalk-2)}
+/* 粉筆寫的一句話、打勾、底線（線條在打開網頁時畫出來一次） */
+.pitch{color:var(--chalk)}
+.pitch-line{position:relative;width:max-content;max-width:100%;color:var(--chalk);text-shadow:0 0 1px rgba(255,255,255,.45)}
+.bigck{height:.98em;width:1.13em;vertical-align:-.1em;margin-left:.14em;overflow:visible;filter:url(#chalk)}
+.bigck path{fill:none;stroke:var(--chalk-y);stroke-width:8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100;animation:hwDraw .5s .95s cubic-bezier(.6,0,.3,1) both}
+.wav{position:absolute;left:0;bottom:-.3em;width:6.15em;height:.26em;overflow:visible;filter:url(#chalk)}
+.wav path{fill:none;stroke:var(--chalk);stroke-width:3.2;stroke-linecap:round;stroke-dasharray:100;animation:hwDraw .65s .3s ease-out both}
+.pitch-steps li::before{background:none;border-color:var(--chalk);color:var(--chalk)}
+.pitch-steps b{color:var(--chalk)}
+.pitch-steps span{color:var(--chalk-2)}
+/* 粉筆槽：木條上放著板擦和幾支粉筆 */
+.ledge{position:absolute;left:0;right:0;bottom:0;height:var(--lh);pointer-events:none}
+.ledge::before{content:"";position:absolute;left:0;right:0;bottom:0;height:56%;
+  background:linear-gradient(180deg,#e0b47c 0,#bd8a4c 20%,#a47239 70%,#7d5427 100%);box-shadow:0 -4px 10px rgba(0,0,0,.35)}
+.ledge svg{position:absolute;bottom:56%;height:52%;width:auto;overflow:visible}
+.ledge .l1{left:9%}
+.ledge .l2{right:12%}
+@keyframes hwDraw{from{stroke-dashoffset:100}}
+
+/* ---------- 登入後：上面是黑板（抬頭），下面是書桌 ---------- */
+.top{background:var(--board-bg);background-size:160px 160px,auto,auto,auto;color:var(--chalk);box-shadow:inset 0 0 46px rgba(0,0,0,.2)}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:.5rem;pointer-events:none;
+  background:linear-gradient(180deg,#e0b47c 0,#bd8a4c 22%,#a47239 72%,#7d5427 100%);box-shadow:0 3px 6px rgba(70,45,10,.35)}
+.top::before{content:"";position:absolute;left:57%;bottom:.5rem;width:6rem;height:.4rem;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 8'%3E%3Crect x='0' y='1' width='30' height='7' rx='3.5' fill='%23f7f5ec'/%3E%3Crect x='38' y='1' width='22' height='7' rx='3.5' fill='%23ffd964'/%3E%3Crect x='68' y='1' width='26' height='7' rx='3.5' fill='%23ffb8ad'/%3E%3C/svg%3E") no-repeat left bottom/auto 100%}
+.emblem{filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+.brand small{color:var(--chalk-2)}
+.brand h1{color:var(--chalk);text-shadow:0 0 1px rgba(255,255,255,.4)}
+.brand h1 span + span{display:inline-flex;align-items:center;background:linear-gradient(var(--chalk-y),var(--chalk-y)) no-repeat 0 100%/100% 2px;animation:hwUnder .7s .25s ease-out both}
+.brand h1 .mark{width:1.15em;height:1.15em;margin-right:.28em}
+@keyframes hwUnder{from{background-size:0 2px}}
+.top .chip.plain{color:var(--chalk)}
+.top button.chip{background:transparent;border-color:rgba(247,245,236,.72);color:var(--chalk)}
+.top button.chip:hover{background:rgba(255,255,255,.14);border-color:var(--chalk)}
+.strip .in>span{border-color:var(--line);box-shadow:0 1px 0 rgba(120,82,30,.16)}
+.strip .ic{color:var(--leaf);margin-right:-2px}
+.tabs{background:rgba(120,82,30,.14);border-color:rgba(120,82,30,.24)}
+.tabs button{display:inline-flex;align-items:center;gap:.38em;justify-content:center}
+.tabs button[aria-selected=true]{background:var(--card);box-shadow:0 1px 3px rgba(70,45,10,.28)}
+.tabs button[aria-selected=true] .ic{color:var(--leaf)}
+thead th{background:var(--head)}
+.cls thead th.grp{border-left-color:var(--card)}
+.cls thead th .ic{width:1.1em;height:1.1em;vertical-align:-.2em;margin-right:.3em}
+.cls thead th .sdot{display:inline-block;width:.5em;height:.5em;border-radius:50%;background:var(--sc);margin-right:.32em;vertical-align:.1em}
+dialog::backdrop{background:rgba(34,26,14,.56)}
+#toast{background:#173529}
+#toast.bad{background:var(--brick)}
+footer{color:var(--ink-2)}
+
+/* ---------- 一項作業一列：班級牌（小黑板）＋科目圖示＋項目 ---------- */
+.item{grid-template-columns:auto auto 16.5rem minmax(0,1fr) auto auto;grid-template-areas:"b s t m e k";border-radius:10px;border-color:var(--line);box-shadow:0 1px 0 rgba(120,82,30,.2),0 6px 14px rgba(90,60,20,.1)}
+.item.done{background:#f3faf5;border-color:var(--leaf-line)}
+.cbadge{background:var(--board);color:var(--chalk);border-radius:.42rem;box-shadow:inset 0 0 0 2.5px var(--wood-l),inset 0 0 0 3.5px rgba(0,0,0,.28),0 1px 0 var(--wood-d)}
+/* 科目圖示：顏色＝科目；習作是一本書（實心、左邊書背），考卷是一張紙（白底、右上折角） */
+.subj{grid-area:s;position:relative;width:2.1rem;height:2.1rem;display:grid;place-items:center;flex:none;margin-left:-6px}
+.subj .ic{width:1.28rem;height:1.28rem;stroke-width:2.1}
+.subj.hw{background:var(--sc);color:var(--sg);border-radius:.22rem .5rem .5rem .22rem;box-shadow:inset .3rem 0 0 rgba(0,0,0,.2),2.5px 2.5px 0 -1px #fff,3px 3px 0 0 rgba(90,60,20,.4)}
+.subj.hw .ic{margin-left:.26rem}
+.subj.ex{background:#fff;color:var(--sd);border-radius:.22rem;box-shadow:inset 0 0 0 2px var(--sd);clip-path:polygon(0 0,calc(100% - .62rem) 0,100% .62rem,100% 100%,0 100%)}
+.subj.ex::after{content:"";position:absolute;right:0;top:0;width:.62rem;height:.62rem;background:linear-gradient(225deg,transparent 50%,var(--sd) 50%)}
+.sj-zh{--sc:#cf4a54;--sg:#fff;--sd:#b93843}
+.sj-ma{--sc:#2f73c0;--sg:#fff;--sd:#2864a8}
+.sj-en{--sc:#7b57b8;--sg:#fff;--sd:#6c49a8}
+.sj-so{--sc:#c8701a;--sg:#fff;--sd:#a85c10}
+.sj-sc{--sc:#2c8a57;--sg:#fff;--sd:#23774a}
+.sj-li{--sc:#f2b92e;--sg:#4a3300;--sd:#8a6500}
+.sj-xx{--sc:#5d6b79;--sg:#fff;--sd:#4d5a67}
+/* 打勾：自己畫的方框，勾是一筆畫出來的 */
+.cbx{position:relative;display:inline-grid;width:1.3rem;height:1.3rem;flex:none}
+.cbx input{-webkit-appearance:none;appearance:none;margin:0;width:100%;height:100%;border:2px solid var(--ink-2);border-radius:.32rem;background:#fff;cursor:pointer}
+.cbx input:checked{background:var(--leaf);border-color:var(--leaf)}
+.cbx input:disabled{cursor:default;border-color:var(--muted)}
+.cbx .ck{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.cbx .ck path{stroke-dasharray:100;stroke-dashoffset:100}
+.cbx input:checked + .ck path{stroke-dashoffset:0}
+@media (forced-colors:active){.cbx input{-webkit-appearance:auto;appearance:auto}.cbx .ck{display:none}}
+/* 剛打勾的那一列：勾畫出來、科目圖示跳一下（只在自己按的那一列，重新整理不會再播） */
+.item.fresh .cbx .ck path{animation:hwDraw .42s .06s ease-out both}
+.item.fresh .subj{animation:hwPop .5s cubic-bezier(.3,1.5,.5,1)}
+@keyframes hwPop{0%{transform:scale(1)}40%{transform:scale(1.24) rotate(-7deg)}100%{transform:scale(1)}}
+/* 進度列：粉筆黃；都交了變綠色，冒出幾顆星星 */
+.overall{position:relative;border-color:var(--line);box-shadow:0 1px 0 rgba(120,82,30,.16)}
+.bar i{background:linear-gradient(90deg,#f2b92e,#ffd964)}
+.overall.full .bar i{background:var(--leaf)}
+.spark{position:absolute;width:1.5rem;height:1.5rem;pointer-events:none;fill:var(--sun);stroke:#b98500;stroke-width:1.2;transform:scale(0);animation:hwSpark .95s ease-out both}
+@keyframes hwSpark{0%{transform:scale(0) rotate(0)}45%{transform:scale(1.3) rotate(40deg)}100%{transform:translateY(-.5rem) scale(0) rotate(90deg)}}
+.person .st .ic{width:1em;height:1em;vertical-align:-.14em;margin-right:.2em;stroke-width:2.6}
+.person,.adpeople li,.kpi,.rules,.tablewrap,.empty{border-color:var(--line)}
+@media (max-width:900px){
+  .bdate{display:none}
+  .item{grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"b s t k" "m m m e"}
+}
+@media (max-width:520px){
+  .subj{width:2rem;height:2rem;margin-left:-4px}
+  .tabs button .ic,.strip .ic{display:none}
+  .top::before{display:none}
+  .brand h1 span + span{display:none}      /* 手機抬頭放不下兩段字：和原本一樣只留抽查名稱（黑板與粉筆槽已經認得出是作業繳交） */
+  .cls thead th .sdot{display:none}
+}
+@media (max-height:620px){#login{--fr:6px}}
+@media (min-width:901px) and (max-height:620px){.subj{width:2rem;height:2rem}}
+/* 系統設定「減少動態效果」時：一直在動的（校徽擺動）照上面的規則停掉；
+   這幾個很短、只動一小塊的（粉筆線條畫出來、打勾、星星）保留，畫面不會大範圍移動 */
+@media (prefers-reduced-motion:reduce){
+  .bigck path{animation:hwDraw .5s .95s cubic-bezier(.6,0,.3,1) both!important}
+  .wav path{animation:hwDraw .65s .3s ease-out both!important}
+  .item.fresh .cbx .ck path{animation:hwDraw .42s .06s ease-out both!important}
+  .spark{animation:hwSpark .95s ease-out both!important}
+}
+@media print{
+  html,body{background:#fff!important}
+  .top{background:none!important;box-shadow:none;color:#000}
+  .top::before,.top::after{display:none}
+  .brand h1,.brand small,.top .chip.plain{color:#000;text-shadow:none}
+  .brand h1 span + span{background:none;animation:none}
+  .item,.overall{box-shadow:none}
+}
 </style>
 </head>
 <body>
 <noscript><p style="padding:24px">這個網頁需要開啟 JavaScript 才能使用。請改用 Chrome、Safari 或 Edge 開啟。</p></noscript>
 
+<!-- 圖示（都是這個網頁自己畫的向量圖，沒有外部圖檔）：科目、類別、分頁、站徽；另有一個讓粉筆線條邊緣粗一點的濾鏡 -->
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <defs><filter id="chalk" x="-8%" y="-40%" width="116%" height="180%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4"/></filter></defs>
+  <symbol id="i-mark" viewBox="0 0 32 32"><rect x="1" y="2.5" width="30" height="24" rx="4" fill="#b07a42"/><rect x="3.6" y="5.1" width="24.8" height="18.8" rx="2" fill="#1e4235"/><path d="M9.6 14.8l4.5 4.5 8.6-10" fill="none" stroke="#ffd964" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="5.5" y="26.6" width="21" height="2.9" rx="1.45" fill="#8a5a2b"/></symbol>
+  <symbol id="s-zh" viewBox="0 0 24 24"><path d="M4 20l1.2-4.6L16.6 4a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8 4 20z"/><path d="M14.4 6.2l3.4 3.4"/></symbol>
+  <symbol id="s-ma" viewBox="0 0 24 24"><path d="M4 20V5l15 15H4z"/><path d="M8 16.4v-3.7l3.7 3.7H8z"/></symbol>
+  <symbol id="s-en" viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-4.5 3.5V17H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M9 13.5l3-7 3 7M10.1 11h3.8"/></symbol>
+  <symbol id="s-so" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.9 5.2 3.9 8.5s-1.3 6.1-3.9 8.5c-2.6-2.4-3.9-5.2-3.9-8.5S9.4 5.9 12 3.5z"/></symbol>
+  <symbol id="s-sc" viewBox="0 0 24 24"><path d="M5 19c0-8 5-13.5 14.5-14.5C20 13 15 19 7.5 19H5z"/><path d="M5 19l8.5-8.5"/></symbol>
+  <symbol id="s-li" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></symbol>
+  <symbol id="s-xx" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/></symbol>
+  <symbol id="k-hw" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.6 3v18M11.6 8h4.4M11.6 11.5h3"/></symbol>
+  <symbol id="k-ex" viewBox="0 0 24 24"><path d="M6 3h8l5 5v11a2 2 0 0 1-2 2H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M8.5 14.6l2.2 2.2 4.3-4.6"/></symbol>
+  <symbol id="t-mine" viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16.5" rx="2"/><path d="M9 4.5v-.9c0-.6.4-1.1 1-1.1h4c.6 0 1 .5 1 1.1v.9"/><path d="M8.8 13.2l2.3 2.3 4.3-4.6"/></symbol>
+  <symbol id="t-all" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M9.5 9.5v10M15 9.5v10"/></symbol>
+  <symbol id="t-rules" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.5v.3"/></symbol>
+  <symbol id="t-admin" viewBox="0 0 24 24"><path d="M4 20h16M7 20v-6M12 20V6M17 20v-9"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="15" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></symbol>
+  <symbol id="i-stack" viewBox="0 0 24 24"><path d="M3.5 20h17M5.5 20v-4.2h13V20M7.5 15.8v-4.1h10v4.1M6.5 11.7V7.5h9v4.2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5c.9 5 2.5 6.6 7.5 7.5-5 .9-6.6 2.5-7.5 7.5-.9-5-2.5-6.6-7.5-7.5 5-.9 6.6-2.5 7.5-7.5z"/></symbol>
+</svg>
+
 <!-- ===================== 登入畫面 ===================== -->
 <main id="login">
+ <p class="bdate" id="bDate" aria-hidden="true"></p>
  <div class="scene">
   <div class="gate">
     <div class="mast">
@@ -657,7 +829,7 @@ button.peek:hover{border-color:var(--ink-2)}
           <svg class="crest-front" viewBox="0 0 144 144" xmlns="http://www.w3.org/2000/svg" focusable="false"><defs><linearGradient id="crRim" x1=".12" y1=".08" x2=".88" y2=".95"><stop offset="0" stop-color="#fff3c2"/><stop offset=".3" stop-color="#f9cd58"/><stop offset=".68" stop-color="#e3a52c"/><stop offset="1" stop-color="#c38213"/></linearGradient><linearGradient id="crSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9bd8fa"/><stop offset="1" stop-color="#e8f7ff"/></linearGradient><linearGradient id="crLand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fef8e6"/><stop offset="1" stop-color="#f0dfb8"/></linearGradient><linearGradient id="crLeaf" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#9be27a"/><stop offset=".55" stop-color="#5dbf55"/><stop offset="1" stop-color="#379347"/></linearGradient><linearGradient id="crRoof" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a65c34"/><stop offset="1" stop-color="#7c4124"/></linearGradient><radialGradient id="crVig" cx=".5" cy=".5" r=".5"><stop offset=".82" stop-color="#4a3204" stop-opacity="0"/><stop offset="1" stop-color="#4a3204" stop-opacity=".2"/></radialGradient><clipPath id="crClip"><circle cx="72" cy="72" r="53"/></clipPath><g id="crT"><path transform="translate(0 0)" d="M61 -4Q61 -46 114 -46H463V-436H158Q104 -436 104 -479Q104 -522 158 -522H463V-759Q463 -810 508 -810Q551 -810 551 -759V-522H866Q919 -522 919 -479Q919 -436 866 -436H551V-46H909Q963 -46 963 -4Q963 39 909 39H114Q61 39 61 -4Z"/><path transform="translate(984 0)" d="M502 47Q502 25 547 -1Q642 -56 709 -135Q663 -282 654 -570H473Q437 -570 437 -539L439 -440H540Q617 -440 617 -362Q617 -139 589 -91Q562 -44 478 -44Q437 -44 437 -87Q437 -120 481 -123Q520 -126 527 -141Q540 -166 544 -330Q545 -363 514 -363H439Q439 -206 418 -128Q395 -41 345 15Q294 73 263 73Q222 73 222 30Q222 13 266 -26Q316 -71 341 -138Q364 -199 362 -399V-560Q362 -652 451 -652H651L649 -762Q648 -815 691 -815Q720 -815 727 -793Q731 -781 731 -652H915Q965 -652 965 -611Q965 -570 915 -570H732Q737 -331 764 -216Q821 -323 861 -450Q870 -481 892 -481Q937 -481 937 -445Q937 -418 888 -303Q840 -191 793 -124Q844 -13 876 -13Q896 -13 899 -106Q901 -160 932 -160Q969 -160 969 -118Q969 90 889 90Q821 90 741 -58Q693 -7 634 39Q565 91 542 91Q502 91 502 47ZM55 -103Q55 -139 105 -152L179 -173V-500H106Q58 -500 58 -539Q58 -579 106 -579H179V-765Q179 -810 218 -810Q258 -810 258 -765V-579H300Q349 -579 349 -539Q349 -500 300 -500H258V-200Q295 -213 298 -213Q339 -213 339 -174Q339 -148 316 -137Q292 -126 156 -77L109 -62L97 -60Q55 -60 55 -103ZM807 -716 790 -735Q775 -753 775 -765Q775 -798 813 -798Q832 -798 868 -757Q897 -725 897 -711Q897 -676 855 -676Q837 -676 807 -716Z"/></g></defs><circle cx="72" cy="72" r="60" fill="url(#crRim)"/><path d="M18.9 51.6 A56.8 56.8 0 0 1 96 20.5" fill="none" stroke="#fffbe6" stroke-width="2.4" stroke-linecap="round" opacity=".9"/><path d="M127.4 92.6 A58.6 58.6 0 0 1 51 126.7" fill="none" stroke="#9a6206" stroke-width="1.8" stroke-linecap="round" opacity=".4"/><circle cx="72" cy="72" r="53.8" fill="#a56c0b"/><g clip-path="url(#crClip)"><rect x="15" y="15" width="114" height="72" fill="url(#crSky)"/><g class="cr-far"><g fill="#fff" opacity=".9"><ellipse cx="103" cy="31" rx="7.5" ry="3.4"/><ellipse cx="98.5" cy="29" rx="4.2" ry="3.2"/><ellipse cx="106" cy="28.6" rx="3.4" ry="2.6"/><ellipse cx="33" cy="30.5" rx="5.2" ry="2.4"/><ellipse cx="30.4" cy="29" rx="3" ry="2.2"/></g><path d="M17 82 L31.94 48.38 Q33 46 33.82 48.47 L45 82 Z" fill="#e3bd84"/><path d="M32.79 47.43 Q33 46.26 33.82 48.47 L45 82 L35.16 82 Z" fill="#cfa467"/><path d="M29.14 54.68 L31.94 48.38 Q33 46 33.82 48.47 L36 55.01 Q34.91 57.61 33.81 54.41 Q32.57 58.21 31.41 54.61 Q30.24 57.41 29.14 54.68 Z" fill="#fff"/><path d="M29 82 L45.11 37.94 Q46 35.5 46.8 37.97 L61 82 Z" fill="#fff"/><path d="M45.82 36.93 Q46 35.76 46.8 37.97 L61 82 L48.7 82 Z" fill="#dbe9f4"/><path d="M43 82 L62.15 26.96 Q63 24.5 63.89 26.94 L84 82 Z" fill="#e3bd84"/><path d="M62.83 25.93 Q63 24.76 63.89 26.94 L84 82 L66.78 82 Z" fill="#cfa467"/><path d="M59.88 33.47 L62.15 26.96 Q63 24.5 63.89 26.94 L66.26 33.42 Q65.24 36.07 64.22 32.87 Q63.07 36.67 61.98 33.07 Q60.9 35.87 59.88 33.47 Z" fill="#fff"/><path d="M62 82 L79.93 42.37 Q81 40 81.93 42.43 L97 82 Z" fill="#fff"/><path d="M80.79 41.43 Q81 40.26 81.93 42.43 L97 82 L83.88 82 Z" fill="#dbe9f4"/><path d="M78 82 L93.97 44.89 Q95 42.5 95.92 44.93 L110 82 Z" fill="#e3bd84"/><path d="M94.79 43.93 Q95 42.76 95.92 44.93 L110 82 L97.7 82 Z" fill="#cfa467"/><path d="M91.24 51.23 L93.97 44.89 Q95 42.5 95.92 44.93 L98.37 51.38 Q97.23 53.98 96.09 50.78 Q94.81 54.58 93.6 50.98 Q92.38 53.78 91.24 51.23 Z" fill="#fff"/></g><path d="M15 79.5 Q72 73.5 129 79.5 V130 H15 Z" fill="url(#crLand)"/><path d="M15 79.5 Q72 73.5 129 79.5" fill="none" stroke="#fff" stroke-width="1.2" opacity=".8"/><g class="cr-mid"><path d="M41 85.5 C58 84.5 86 86.5 112 91.5 C88 93.5 60 91 41 85.5 Z" fill="#c9a16d"/><path d="M52 86.4 C66 86.2 88 87.8 106 90.6" fill="none" stroke="#e6c898" stroke-width=".9" stroke-linecap="round"/><ellipse cx="66" cy="80.6" rx="28" ry="2.8" fill="#7a5a1e" opacity=".2"/><path d="M46.5 80 V64 L66 46.5 L85.5 64 V80 Z" fill="#fff"/><path d="M73 52.8 L85.5 64 V80 H73 Z" fill="#e8eef5"/><path d="M46.5 64.5 L66 47 L85.5 64.5 V68 L66 50.8 L46.5 68 Z" fill="#cfd9e4" opacity=".75"/><rect x="61.6" y="33.6" width="8.8" height="10.5" rx="1.3" fill="#c6583e"/><rect x="66.6" y="33.6" width="3.8" height="10.5" rx="1.3" fill="#a8452f"/><circle cx="65.4" cy="39" r="1.5" fill="#ffe9a6"/><path d="M58.8 35.4 L66 29.4 L73.2 35.4" fill="none" stroke="url(#crRoof)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M40.5 67.4 L66 44.4 L91.5 67.4" fill="none" stroke="url(#crRoof)" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M41.6 64.6 L65 43.6" fill="none" stroke="#d08a55" stroke-width="1.3" stroke-linecap="round"/><circle cx="66" cy="58.2" r="3.6" fill="#8fd2f7" stroke="#8a4a2a" stroke-width="1.3"/><path d="M63.9 57.4 A2.3 2.3 0 0 1 66.4 55.9" fill="none" stroke="#fff" stroke-width=".9" stroke-linecap="round"/><path d="M61.8 80 V72.4 a4.2 4.2 0 0 1 8.4 0 V80 Z" fill="#cf6a40"/><path d="M66 68.3 a4.2 4.2 0 0 1 4.2 4.1 V80 H66 Z" fill="#b65632"/><circle cx="68.4" cy="75.4" r=".75" fill="#ffe9a6"/><rect x="50" y="68.6" width="6.8" height="6.6" rx="1.4" fill="#8fd2f7" stroke="#8a4a2a" stroke-width="1.2"/><rect x="75.2" y="68.6" width="6.8" height="6.6" rx="1.4" fill="#8fd2f7" stroke="#8a4a2a" stroke-width="1.2"/><path d="M51.4 71 L53.2 69.9 M76.6 71 L78.4 69.9" stroke="#fff" stroke-width=".9" stroke-linecap="round"/></g><g class="cr-near"><use href="#crT" transform="translate(37.98 110.4) scale(0.02832)" fill="#fff9ea" stroke="#fff9ea" stroke-width="85" stroke-linejoin="round"/><use href="#crT" transform="translate(38.48 113) scale(0.02832)" fill="#8f1d18"/><use href="#crT" transform="translate(38.28 112) scale(0.02832)" fill="#a3251d"/><use href="#crT" transform="translate(38.13 111.2) scale(0.02832)" fill="#b52c22"/><use href="#crT" transform="translate(37.98 110.4) scale(0.02832)" fill="#e2453a"/></g><circle cx="72" cy="72" r="53" fill="url(#crVig)"/><g class="cr-gloss"><ellipse cx="52" cy="42" rx="34" ry="18" transform="rotate(-33 52 42)" fill="#fff" opacity=".1"/><path d="M27.1 60 A46.5 46.5 0 0 1 52.4 29.9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/></g></g><g class="cr-pop"><path d="M0 -11.5 C2.6 -17.4 14 -16.6 14 -6.2 C14 3.4 3.6 9.6 -1.6 16 C-5.4 9 -13.8 3.6 -13.6 -5.8 C-13.4 -15.6 -2.4 -17.2 0 -11.5 Z" transform="translate(1.3 2.4) translate(119 75.5) rotate(-7) scale(1.06)" fill="#16330f" opacity=".24"/><g transform="translate(119 75.5) rotate(-7) scale(1.06)"><path d="M0 -11.5 C2.6 -17.4 14 -16.6 14 -6.2 C14 3.4 3.6 9.6 -1.6 16 C-5.4 9 -13.8 3.6 -13.6 -5.8 C-13.4 -15.6 -2.4 -17.2 0 -11.5 Z" fill="url(#crLeaf)" stroke="#2c7f3c" stroke-width=".8" stroke-linejoin="round"/><path d="M0 -10.5 Q-.2 3 -1.5 15" fill="none" stroke="#f1fde3" stroke-width="1" stroke-linecap="round"/><path d="M-.1 -6.5 Q3.5 -10.5 8 -11.2 M-.3 -1.6 Q5 -5.4 10.6 -5.6 M-.6 3.2 Q4 -.2 8.6 .4 M-.1 -6.5 Q-3.6 -10.6 -8 -11 M-.3 -1.6 Q-5.2 -5.2 -10.6 -4.8 M-.6 3.2 Q-4.6 0 -8.6 1.2 M-.9 8 Q-3.4 6 -5.6 6.4 M-.9 8 Q1.6 6 4.4 6.2" fill="none" stroke="#f1fde3" stroke-width=".75" stroke-linecap="round" opacity=".92"/><ellipse cx="-7.4" cy="-9.4" rx="3.2" ry="1.5" transform="rotate(-38 -7.4 -9.4)" fill="#fff" opacity=".5"/></g></g><g transform="translate(128.5 22.5) scale(1.15)"><path class="cr-star" d="M0 -5 Q.7 -.7 5 0 Q.7 .7 0 5 Q-.7 .7 -5 0 Q-.7 -.7 0 -5Z" fill="#f6c443"/></g><g transform="translate(16.5 121) scale(.8)"><path class="cr-star s2" d="M0 -5 Q.7 -.7 5 0 Q.7 .7 0 5 Q-.7 .7 -5 0 Q-.7 -.7 0 -5Z" fill="#f6c443"/></g><g transform="translate(137 37) scale(.45)"><path class="cr-star s3" d="M0 -5 Q.7 -.7 5 0 Q.7 .7 0 5 Q-.7 .7 -5 0 Q-.7 -.7 0 -5Z" fill="#f9d877"/></g></svg>
         </div></div>
       </div>
-      <h1>作業繳交</h1>
+      <h1><svg class="mark" aria-hidden="true" focusable="false"><use href="#i-mark"/></svg>作業繳交</h1>
       <p class="sub" id="loginSub">教務組</p>
       <p class="say" id="loginSay" hidden></p>
     </div>
@@ -706,7 +878,7 @@ button.peek:hover{border-color:var(--ink-2)}
   </div>
   <!-- 登入框旁邊：一句話＋三個步驟（手機不顯示） -->
   <div class="pitch">
-    <p class="pitch-line">作業放桌上，<br>打個勾就好。</p>
+    <p class="pitch-line">作業放桌上，<br>打個勾就好。<svg class="bigck" viewBox="0 0 60 52" aria-hidden="true" focusable="false"><path d="M6 28 22 44 54 7" pathLength="100"/></svg><svg class="wav" viewBox="0 0 240 10" aria-hidden="true" focusable="false"><path d="M3 6C30 1 50 9 80 5s50-3 80 1 55 2 77-2" pathLength="100"/></svg></p>
     <ol class="pitch-steps" aria-label="繳交三步驟">
       <li><b>點選自己的姓名</b><span>密碼和試卷繳交網頁同一組；還沒設定過的，第一次自己設定。</span></li>
       <li><b>作業放到教務組桌上</b><span>自己任教的習作、家長簽名的考卷，一班一項。</span></li>
@@ -714,28 +886,33 @@ button.peek:hover{border-color:var(--ink-2)}
     </ol>
   </div>
  </div>
+ <!-- 粉筆槽（裝飾）：板擦與幾支粉筆 -->
+ <div class="ledge" aria-hidden="true">
+  <svg class="l1" viewBox="0 0 150 16" focusable="false"><rect x="0" y="1" width="52" height="8.5" rx="1.8" fill="#cf9c60"/><rect x="2" y="2.4" width="48" height="1.6" rx=".8" fill="#e6bd8a"/><rect x="0" y="9" width="52" height="7" rx="1.4" fill="#3b4a44"/><rect x="70" y="7.5" width="42" height="8.5" rx="4.25" fill="#f7f5ec"/><rect x="120" y="7.5" width="28" height="8.5" rx="4.25" fill="#ffd964"/></svg>
+  <svg class="l2" viewBox="0 0 90 16" focusable="false"><rect x="0" y="7.5" width="32" height="8.5" rx="4.25" fill="#ffb8ad"/><rect x="42" y="7.5" width="46" height="8.5" rx="4.25" fill="#a8d8f2"/></svg>
+ </div>
 </main>
 
 <!-- ===================== 主畫面 ===================== -->
 <div id="app" hidden>
   <header class="top"><div class="in">
     <img class="emblem" id="hEmblem" alt="" width="58" height="58" src="data:image/webp;base64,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">
-    <div class="brand"><small id="hSchool"></small><h1><span id="hExam"></span><span>作業繳交</span></h1></div>
+    <div class="brand"><small id="hSchool"></small><h1><span id="hExam"></span><span><svg class="mark" aria-hidden="true" focusable="false"><use href="#i-mark"/></svg>作業繳交</span></h1></div>
     <div class="who">
       <span class="chip plain" id="whoName"></span>
       <button class="chip" id="logoutBtn" type="button">登出</button>
     </div>
   </div></header>
   <section class="strip" aria-label="期限與繳交數量"><div class="in">
-    <span id="sDeadlineBox"><span class="k">繳交期限</span> <strong id="sDeadline"></strong> <span class="pill" id="sLeft"></span></span>
-    <span><span class="k">全校已交</span> <strong id="sAll"></strong></span>
+    <span id="sDeadlineBox"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-cal"/></svg><span class="k">繳交期限</span> <strong id="sDeadline"></strong> <span class="pill" id="sLeft"></span></span>
+    <span><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-stack"/></svg><span class="k">全校已交</span> <strong id="sAll"></strong></span>
   </div></section>
   <main>
     <div class="tabs" role="tablist" aria-label="頁面">
-      <button role="tab" id="tab-mine" aria-controls="p-mine" aria-selected="true">我的繳交</button>
-      <button role="tab" id="tab-all" aria-controls="p-all" aria-selected="false" tabindex="-1">繳交進度</button>
-      <button role="tab" id="tab-rules" aria-controls="p-rules" aria-selected="false" tabindex="-1">繳交說明</button>
-      <button role="tab" id="tab-admin" aria-controls="p-admin" aria-selected="false" tabindex="-1" hidden>統計管理</button>
+      <button role="tab" id="tab-mine" aria-controls="p-mine" aria-selected="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#t-mine"/></svg>我的繳交</button>
+      <button role="tab" id="tab-all" aria-controls="p-all" aria-selected="false" tabindex="-1"><svg class="ic" aria-hidden="true" focusable="false"><use href="#t-all"/></svg>繳交進度</button>
+      <button role="tab" id="tab-rules" aria-controls="p-rules" aria-selected="false" tabindex="-1"><svg class="ic" aria-hidden="true" focusable="false"><use href="#t-rules"/></svg>繳交說明</button>
+      <button role="tab" id="tab-admin" aria-controls="p-admin" aria-selected="false" tabindex="-1" hidden><svg class="ic" aria-hidden="true" focusable="false"><use href="#t-admin"/></svg>統計管理</button>
     </div>
 
     <section id="p-mine" role="tabpanel" aria-labelledby="tab-mine" tabindex="0">
@@ -798,7 +975,7 @@ button.peek:hover{border-color:var(--ink-2)}
 <script>
 window.__hwBoot = function(){
 'use strict';
-var APP_VERSION = '2026.12.28a';
+var APP_VERSION = '2026.12.28b';
 var CFG = window.HW_CONFIG || {};
 var $ = function(id){ return document.getElementById(id); };
 // me＝這次登入的老師，由後端依登入憑證告訴網頁；gen 每次登入、登出加一，用來丟掉上一位老師還沒回來的回覆
@@ -845,6 +1022,27 @@ function isDone(it){ var s = st(it); return !!(s.done || s.on); }
 function teachers(){ var seen = {}, out = []; state.cfg.items.forEach(function(it){ if (!seen['n:' + it.teacher]){ seen['n:' + it.teacher] = 1; out.push(it.teacher); } }); return out; }
 function classes(){ var out = []; state.cfg.items.forEach(function(it){ if (out.indexOf(it.cls) < 0) out.push(it.cls); }); return out; }
 function missList(it, miss){ return it.seats.filter(function(k){ return miss && miss[k]; }).map(function(k){ return k + ' 號（' + miss[k] + '）'; }); }
+/* 圖示：用 body 最前面那一組向量圖（.sprite） */
+var SVGNS = 'http://www.w3.org/2000/svg';
+function ico(id, cls){
+  var v = document.createElementNS(SVGNS, 'svg'), u = document.createElementNS(SVGNS, 'use');
+  v.setAttribute('class', 'ic' + (cls ? ' ' + cls : '')); v.setAttribute('aria-hidden', 'true'); v.setAttribute('focusable', 'false');
+  u.setAttribute('href', '#' + id); v.appendChild(u); return v;
+}
+/* 科目（看項目名稱）與類別（習作＝一本書，考卷＝一張紙）：只影響圖示與顏色 */
+var SUBJ = [['國語', 'zh'], ['數學', 'ma'], ['英語', 'en'], ['英文', 'en'], ['社會', 'so'], ['自然', 'sc'], ['生活', 'li']];
+function subjOf(name){ for (var i = 0; i < SUBJ.length; i++) if (String(name).indexOf(SUBJ[i][0]) >= 0) return SUBJ[i][1]; return 'xx'; }
+function isExam(kind, name){ return /考卷|試卷|評量/.test(String(kind || '') + String(name || '')); }
+function subTile(it){
+  var d = el('span', 'subj ' + (isExam(it.kind, it.name) ? 'ex' : 'hw') + ' sj-' + subjOf(it.name));
+  d.setAttribute('aria-hidden', 'true'); d.appendChild(ico('s-' + subjOf(it.name))); return d;
+}
+function tickBox(cb){
+  var b = el('span', 'cbx'), v = document.createElementNS(SVGNS, 'svg'), p = document.createElementNS(SVGNS, 'path');
+  v.setAttribute('class', 'ck'); v.setAttribute('viewBox', '0 0 24 24'); v.setAttribute('aria-hidden', 'true'); v.setAttribute('focusable', 'false');
+  p.setAttribute('d', 'M5.5 12.5l4.2 4.2 8.8-9.2'); p.setAttribute('pathLength', '100'); v.appendChild(p);
+  b.appendChild(cb); b.appendChild(v); return b;
+}
 function shortName(name, kind){ return kind && name.length > kind.length && name.slice(-kind.length) === kind ? name.slice(0, -kind.length) : name; }
 /* 各班一覽的欄：依類別（習作、考卷）分組，照名單出現的順序 */
 function columns(){
@@ -861,8 +1059,13 @@ function matrix(headTop, headSub, body, cell){
   headTop.textContent = ''; headSub.textContent = ''; body.textContent = '';
   var h0 = el('th', '', '班級'); h0.scope = 'col'; h0.rowSpan = 2; headTop.appendChild(h0);
   cols.forEach(function(c){
-    var th = el('th', 'grp', c.kind); th.scope = 'colgroup'; th.colSpan = c.names.length; headTop.appendChild(th);
-    c.names.forEach(function(n, i){ var t2 = el('th', i ? '' : 'grp', shortName(n, c.kind)); t2.scope = 'col'; headSub.appendChild(t2); });
+    var th = el('th', 'grp'); th.scope = 'colgroup'; th.colSpan = c.names.length;
+    th.appendChild(ico(isExam(c.kind) ? 'k-ex' : 'k-hw')); th.appendChild(document.createTextNode(c.kind)); headTop.appendChild(th);
+    c.names.forEach(function(n, i){
+      var t2 = el('th', i ? '' : 'grp'); t2.scope = 'col';
+      var dot = el('span', 'sdot sj-' + subjOf(n)); dot.setAttribute('aria-hidden', 'true');
+      t2.appendChild(dot); t2.appendChild(document.createTextNode(shortName(n, c.kind))); headSub.appendChild(t2);
+    });
   });
   classes().forEach(function(cl){
     var tr = el('tr'); var th = el('th', '', cl); th.scope = 'row'; tr.appendChild(th);
@@ -877,8 +1080,19 @@ function matrix(headTop, headSub, body, cell){
 /* ---------- 登入：選姓名 → 個人密碼（和試卷繳交同一組） ---------- */
 $('loginSub').textContent = [CFG.schoolName, CFG.unitName || '教務組'].filter(Boolean).join('・');
 $('loginVer').textContent = '版本 ' + APP_VERSION;
-/* 網址列的小圖示：用抬頭那一張校徽（圖已經在網頁裡，不用另外下載） */
-(function(){ var l = document.createElement('link'); l.rel = 'icon'; l.type = 'image/webp'; l.href = $('hEmblem').src; document.head.appendChild(l); })();
+/* 網址列的小圖示：木框小黑板上一個粉筆打的勾（兩個網頁開在一起時，分頁上就分得出來） */
+(function(){
+  try{
+    var c = document.createElement('canvas'); c.width = c.height = 64; var g = c.getContext('2d');
+    var rr = function(x, y, w, h, r){ g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+    rr(2, 2, 60, 60, 13); g.fillStyle = '#b07a42'; g.fill();
+    rr(8, 8, 48, 48, 8); g.fillStyle = '#1e4235'; g.fill();
+    g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#ffd964'; g.lineWidth = 8;
+    g.beginPath(); g.moveTo(19, 33); g.lineTo(28, 42); g.lineTo(45, 22); g.stroke();
+    var l = document.createElement('link'); l.rel = 'icon'; l.type = 'image/png'; l.href = c.toDataURL('image/png'); document.head.appendChild(l);
+  }catch(e){}
+})();
+(function(){ var d = new Date(); $('bDate').textContent = (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日　星期' + '日一二三四五六'.charAt(d.getDay()); })();
 /* 校徽旁邊的一句話：config.js 的 notice（公開的文字，例如繳交日期）。只當文字顯示，最多 80 個字 */
 var SAY = String(CFG.notice == null ? '' : CFG.notice).replace(/\s+/g, ' ').replace(/^ | $/g, '').slice(0, 80);
 if (SAY){ $('loginSay').textContent = SAY; $('loginSay').hidden = false; }
@@ -1098,6 +1312,7 @@ $('rIdleBox').hidden = !IDLE_MS; $('rIdle').textContent = Math.round(IDLE_MS / 6
 function enter(res, focus){
   state.gen++; state.lobby = null; state.names = []; state.pick = null; seenAt = 0; touch(); beat();
   state.cfg = res.config; state.status = res.status || {}; state.me = res.me;
+  state.fresh = {}; state.wasFull = undefined;
   $('mine1').value = ''; $('mine2').value = ''; $('names').textContent = ''; mask();
   $('login').hidden = true; $('app').hidden = false;
   state.ad = null; setAdmin(!!res.admin);
@@ -1170,15 +1385,29 @@ function renderMine(){
   if (!mine.length) box.appendChild(el('div', 'empty', '這次沒有安排您要繳交的作業。'));
   $('myCount').textContent = mine.length ? '我的作業：已交 ' + done + ' / ' + mine.length + ' 項' : '我的作業：這次沒有';
   $('myBar').style.width = mine.length ? Math.round(done / mine.length * 100) + '%' : '0%';
-  $('myBar').parentNode.parentNode.classList.toggle('full', !!mine.length && done === mine.length);      // 都交了：進度列變成綠色
+  var full = !!mine.length && done === mine.length, bar = $('myBar').parentNode.parentNode;
+  bar.classList.toggle('full', full);                 // 都交了：進度列變成綠色
+  if (full && state.wasFull === false) sparkle(bar);  // 剛剛才交齊（不是一登入就已經交齊）：冒幾顆星星
+  state.wasFull = full;
   var ab = $('allBtn'); ab.hidden = !mine.length || done === mine.length; ab.disabled = !!state.allBusy;
   ab.textContent = state.allBusy ? '儲存中…' : '全部打勾（' + (mine.length - done) + ' 項都放好了）';
 }
-/* 一項作業一列：班級、項目、應交／實交、沒交的學生、打勾 */
+function sparkle(box){
+  var i, v, old = box.querySelectorAll('.spark');
+  for (i = 0; i < old.length; i++) box.removeChild(old[i]);
+  for (i = 0; i < 6; i++){
+    v = ico('i-star', 'spark'); v.style.left = (4 + i * 15.5 + Math.random() * 7) + '%'; v.style.top = (i % 2 ? 48 + Math.random() * 30 : -34 + Math.random() * 30) + '%'; v.style.animationDelay = (i * 70) + 'ms';
+    box.appendChild(v);
+  }
+  setTimeout(function(){ var o = box.querySelectorAll('.spark'); for (var k = 0; k < o.length; k++) if (o[k].parentNode === box) box.removeChild(o[k]); }, 1900);
+}
+/* 一項作業一列：班級、科目圖示、項目、應交／實交、沒交的學生、打勾 */
 function row(it){
   var s = st(it), busy = state.busy[it.id], miss = missList(it, s.miss), left = it.count - miss.length;
-  var a = el('article', 'item' + (s.done ? ' done' : '') + (busy ? ' busy' : ''));
+  var fresh = !!(state.fresh && state.fresh[it.id]); if (fresh) delete state.fresh[it.id];      // 剛打勾的那一列：勾畫出來（只播這一次）
+  var a = el('article', 'item' + (s.done ? ' done' : '') + (busy ? ' busy' : '') + (fresh && s.done ? ' fresh' : ''));
   a.appendChild(el('div', 'cbadge', it.cls));
+  a.appendChild(subTile(it));
   var t = el('div', 'it');
   t.appendChild(el('h3', '', it.name));
   t.appendChild(el('div', 'meta', '應交 ' + it.count + ' 本・實交 ' + left + ' 本'));
@@ -1198,7 +1427,7 @@ function row(it){
   var cb = el('input'); cb.type = 'checkbox'; cb.checked = !!s.done; cb.disabled = !!busy;
   cb.setAttribute('aria-label', it.cls + ' ' + it.name + '：已放桌上'); cb.setAttribute('data-key', it.id + '|tick');
   cb.addEventListener('change', function(){ save(it, { id:it.id, done:cb.checked, miss:s.miss || {}, note:s.note || '' }, !!s.done, it.id + '|tick'); });
-  lab.appendChild(cb); lab.appendChild(el('span', '', busy ? '儲存中…' : '已放桌上'));
+  lab.appendChild(tickBox(cb)); lab.appendChild(el('span', '', busy ? '儲存中…' : '已放桌上'));
   a.appendChild(lab);
   return a;
 }
@@ -1214,6 +1443,7 @@ function save(it, req, wasDone, focusKey){
     if (!res || !res.ok){ render(focusKey); toast(label + '：' + ((res && res.error) || '沒有存好，請再試一次。'), true); return false; }
     state.cfg = res.config; state.status = res.status; if (res.adminData) state.ad = res.adminData;
     setAdmin(!!res.admin);
+    if (req.done && !wasDone){ state.fresh = state.fresh || {}; state.fresh[it.id] = 1; }
     render(focusKey);
     toast(req.done && !wasDone ? '已記下：' + label + '放在教務組桌上。' : !req.done && wasDone ? '已取消 ' + label + ' 的打勾。' : label + ' 已儲存。');
     return true;
@@ -1223,6 +1453,7 @@ function save(it, req, wasDone, focusKey){
 $('allBtn').addEventListener('click', function(){
   var gen = state.gen;
   if (!state.token || state.allBusy || Object.keys(state.busy).length) return;
+  var was = {}; itemsOf(state.me).forEach(function(it){ was[it.id] = isDone(it); });
   state.allBusy = true; render();
   call('hw.tickAll', state.token).then(function(res){
     if (gen !== state.gen) return;
@@ -1230,6 +1461,7 @@ $('allBtn').addEventListener('click', function(){
     if (res && res.expired) return logout(res.error);
     if (!res || !res.ok){ render(); toast((res && res.error) || '沒有存好，請再試一次。', true); return; }
     state.cfg = res.config; state.status = res.status;
+    state.fresh = {}; itemsOf(state.me).forEach(function(it){ if (!was[it.id] && isDone(it)) state.fresh[it.id] = 1; });
     render(); $('tab-mine').focus();
     toast(res.ticked ? '已記下：' + res.ticked + ' 項都放在教務組桌上。' : '都已經打勾了。');
   }).catch(function(e){ if (gen !== state.gen) return; state.allBusy = false; render(); toast('沒有存好：' + e.message + '。', true); });
@@ -1289,7 +1521,7 @@ function renderAll(){
     var d = el('article', 'person' + (todo.length ? '' : ' full') + (n === state.me ? ' self' : ''));
     var h = el('header'); h.appendChild(el('b', '', n));
     h.appendChild(el('span', 'sr', n === state.me ? ' 老師（我）' : ' 老師'));
-    if (!todo.length) h.appendChild(el('span', 'st', '已交齊'));
+    if (!todo.length){ var ok = el('span', 'st'); ok.appendChild(ico('i-check')); ok.appendChild(document.createTextNode('已交齊')); h.appendChild(ok); }
     d.appendChild(h);
     if (todo.length){
       // 還有哪些項目：平常收起來（整頁才放得下），按「尚待繳交」展開
