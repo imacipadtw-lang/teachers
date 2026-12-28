@@ -26,12 +26,12 @@ let bad = 0; const check = (c, m) => { if (!c) { bad++; console.log('FAIL', m); 
     await p.evaluate(v => { location.hash = v; }, v); await p.waitForTimeout(250);
     const vis = await p.$eval('#qrchip', e => { const r = e.querySelector('.qr-card').getBoundingClientRect(); return !e.hidden && r.width >= 40 && r.right <= innerWidth && r.top >= 0; });
     check(vis, v + ': the QR code is in the bar');
-    const got = await read('#qr-mini'), want = GAME.includes(v) ? SITE + 'lunch-box-lab/#' + v : SITE + 'diwali-party/kids.html';
+    const got = await read('#qr-mini'), want = GAME.includes(v) ? SITE + 'lunch-box-lab/?p=' + v + '#' + v : SITE + 'diwali-party/kids.html';
     check(got === want, `${v}: the code reads ${got}, wanted ${want}`);
   }
   // the big one
   await p.evaluate(() => { location.hash = 'party'; }); await p.waitForTimeout(250); await p.click('#qrchip'); await p.waitForTimeout(250);
-  check(await read('#popup .qr-big') === SITE + 'lunch-box-lab/#party', 'the big code reads the same address');
+  check(await read('#popup .qr-big') === SITE + 'lunch-box-lab/?p=party#party', 'the big code reads the same address');
   check(/Party Menu/.test(await p.$eval('#popup .pp-s', e => e.textContent)), 'the window says which page opens');
   await p.keyboard.press('Escape'); await p.waitForTimeout(120); check(await p.$('#popup') === null, 'Escape closes the QR window');
   // names (made up) and a Wordwall link of the teacher's own ride along to the entry page
