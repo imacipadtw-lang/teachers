@@ -13,7 +13,7 @@ const bad = []; const ok = (c, m) => { if (!c) bad.push(m); };
       ok(await p.evaluate(() => window.__talk.cur) === i, vp.width + '：第 ' + (i + 1) + ' 下應該在第 ' + (i + 1) + ' 頁');
       const o = await p.evaluate(() => { const st = document.querySelector('#stage').getBoundingClientRect(), nav = document.querySelector('#nav').getBoundingClientRect(), sl = document.querySelector('.slide.on'), out = [];
         const br = document.querySelector('#brand').getBoundingClientRect();
-        sl.querySelectorAll('h1,h2,p,li,.card,.fact,.watch div,.data,.tile,.map>div,.stat strong,.sel .tag').forEach(e => { if (e.closest('aside')) return; const r = e.getBoundingClientRect(); if (!r.width) return;
+        sl.querySelectorAll('h1,h2,p,li,.card,.fact,.watch div,.data,.tile,.map>div,.stat strong,.sel .tag,.fxk,.fxc,.fxrow,.fxs small,.fxs .tag,.fxref').forEach(e => { if (e.closest('aside')) return; const r = e.getBoundingClientRect(); if (!r.width) return;
           if (r.top < br.bottom - 1 && r.left < br.right) out.push('壓到校徽：' + (e.className || e.tagName));
           if (r.right > st.right - 8 || r.bottom > st.bottom - 4 || r.left < st.left) out.push('超出畫面：' + (e.className || e.tagName));
           if (r.bottom > nav.top + 2 && r.right > nav.left + 2) out.push('壓到按鈕：' + (e.className || e.tagName)); });

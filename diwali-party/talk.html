@@ -105,6 +105,29 @@ body.embed #homeb,body.presenter #homeb{display:none}
 .refs h2{font-size:58px}
 .lead.more{font-size:25px!important;opacity:.92;margin-top:12px}
 .stat .card p b{color:var(--p)}
+.fx{display:grid;grid-template-columns:450px minmax(0,1fr);gap:24px;margin-top:16px;align-items:stretch}
+.fxk,.fxc{border-radius:34px;background:#fff;border:3px solid #E7E2F6;padding:20px 26px 18px;display:flex;flex-direction:column;min-width:0}
+.fxk{background:#F6F2FF;gap:22px}.fxk h3{margin:0;font:900 36px/1.15 var(--f);color:var(--p)}.fxk p{margin:0;font:700 26px/1.42 var(--f);color:#2E2A47}
+.fxk small{margin-top:auto;font:600 20px/1.5 var(--f);color:var(--mut)}
+.fxref{display:grid;grid-template-columns:112px minmax(0,1fr) 54px;align-items:center;gap:10px;font:900 27px/1 var(--f)}
+.fxref i{display:block;height:34px}.fxref i b{display:block;height:100%;border-radius:999px;width:var(--w)}
+.fxref em{font:800 29px/1 var(--e);font-style:normal;text-align:right}
+.fxref .r1{background:#98A2B8}.fxref .r2{background:#E9B21F}.fxref .r3{background:#1FA24A}
+.fxc{gap:7px;padding:16px 30px 12px}
+.fxrow{display:grid;gap:4px}
+.fxh{display:flex;align-items:flex-end;justify-content:space-between;gap:20px}.fxh b{font:900 30px/1.1 var(--f)}
+.fxv{font:800 38px/1 var(--e);color:#8A5A00;white-space:nowrap}.fxv em{font:700 22px/1 var(--e);font-style:normal;color:var(--mut);margin-right:10px}
+.fxrow.big .fxv{color:#12733A}
+.fxt{position:relative;height:20px;border-radius:999px;background:#ECE9F5;overflow:hidden}
+.fxt::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(16.667% - 1.5px),#16132B66 0 calc(16.667% + 1.5px),transparent 0),linear-gradient(90deg,transparent calc(41.667% - 1.5px),#16132B66 0 calc(41.667% + 1.5px),transparent 0),linear-gradient(90deg,transparent calc(66.667% - 1.5px),#16132B66 0 calc(66.667% + 1.5px),transparent 0)}
+.fxt i{display:block;height:100%;border-radius:999px;background:#E9B21F;width:0;transition:width .9s cubic-bezier(.2,.8,.2,1) var(--d,0s)}
+.fxrow.big .fxt i{background:#1FA24A}
+.slide.on .fxt i{width:var(--w)}
+.fxs{display:flex;align-items:center;justify-content:space-between;gap:16px}.fxs small{font:500 19.5px/1.2 var(--f);color:var(--mut);min-width:0}
+.fxs .tag{font:900 19.5px/1 var(--f);padding:6px 12px 5px;border-radius:999px;background:#F3EEFF;color:var(--ink);white-space:nowrap}
+.fxl{margin:1px 0 0;font:700 19.5px/1.2 var(--f);color:var(--mut);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fxl .k{display:inline-block;width:22px;height:14px;border-radius:999px;margin-left:14px}.fxl .k:first-child{margin-left:0}.fxl .k.g{background:#1FA24A}.fxl .k.y{background:#E9B21F}.fxl .k.t{width:3px;height:18px;border-radius:0;background:#16132B66}
+@media (prefers-reduced-motion:reduce){.fxt i{transition:none}}
 .how{font-size:26px!important;margin:4px 0 10px!important;line-height:1.35}
 .reflist{margin:16px 0 0;padding:0;list-style:none;columns:2;column-gap:56px;font:500 19px/1.33 var(--f);color:#2E2A47}
 .reflist li{break-inside:avoid;margin:0 0 6px;padding-left:1.6em;text-indent:-1.6em}.reflist cite{font-style:italic}
@@ -461,9 +484,9 @@ body.embed.past #stage{visibility:hidden}body.embed.past::after{content:"（最�
 <section class="slide arch shot" data-t="音樂影片：聽歌按答案" data-live="song.html">
  <h2 class="archt">音樂影片：聽歌按答案<span>聽到食物字詞，即選出對應答案（聽力理解）</span></h2>
  <div class="fig"><img class="ss" src="talk-assets/shots/song.jpg" alt="聽歌按答案：左邊是音樂影片，小猴子掀開蓋子；右邊兩個答案 rice 和 cake" loading="lazy" decoding="async">
-  <div class="cap"><p class="when">教師導學（2 分鐘）<b>29:00–31:00</b></p><ul><li>學生於平板作答</li><li>大螢幕切換歌唱模式，全班跟唱並搭配肢體動作</li><li>主角小猴子穿土城的校服，畫面上有校徽</li></ul><button type="button" class="liveb" aria-label="在簡報裡打開實際畫面">▶ 實際畫面</button></div></div>
+  <div class="cap"><p class="when">教師導學（2 分鐘）<b>29:00–31:00</b></p><ul><li>學生於平板作答</li><li>大螢幕切換歌唱模式，全班跟唱並搭配肢體動作</li></ul><button type="button" class="liveb" aria-label="在簡報裡打開實際畫面">▶ 實際畫面</button></div></div>
  <aside>
-  <p>再來是兩分鐘的音樂影片：唱到食物，孩子就按答案；大螢幕可以切歌唱模式，全班一起唱。主角小猴子穿土城的校服，畫面上有校徽。</p>
+  <p>再來是兩分鐘的音樂影片：唱到食物，孩子就按答案；大螢幕可以切歌唱模式，全班一起唱。</p>
  </aside>
 </section>
 <section class="slide arch shot" data-t="Party Menu：選三樣食物" data-live="../lunch-box-lab/index.html#party">
@@ -566,16 +589,26 @@ body.embed.past #stage{visibility:hidden}body.embed.past::after{content:"（最�
 
 <section class="slide" data-t="研究依據">
  <h2 style="font-size:66px">研究依據：後設分析的<span class="hl">五個數字</span></h2>
- <p class="lead how"><b>效果量</b>（effect size）：實驗組比對照組平均多進步幾個標準差。判讀標準（Cohen, 1988）：0.2 為小、0.5 為中、0.8 以上為大效果量；d 與 g 的判讀方式相同。效果量 1.0，相當於平均表現達對照組的第 84 百分位。</p>
- <div class="cols c5 stat">
-  <div class="card b1"><em>效果量 d</em><strong>1.167</strong><p>AI 輔助第二語言學習，整體達<b>大效果量</b>。</p><small>15 篇研究、2,156 位學習者<br>Xu, Yu &amp; Liu（2026）</small><span class="tag">本節：AI 共學、AI 互學</span></div>
-  <div class="card b2"><em>效果量 g</em><strong>1.035</strong><p>以聊天機器人練習口說，口說表現達<b>大效果量</b>。</p><small>16 篇實驗研究<br>Kansizoglu &amp; Kayhan（2026）</small><span class="tag">本節：AI 作為練習夥伴</span></div>
-  <div class="card b4"><em>平均效果量</em><strong>0.79</strong><p>回饋的平均效果量，約為一般教學效果的<b>兩倍</b>。</p><small>12 篇後設分析、196 項研究<br>Hattie &amp; Timperley（2007）</small><span class="tag">本節：每項任務立即回饋</span></div>
-  <div class="card b5"><em>效果量 g</em><strong>0.722</strong><p>行動載具輔助語言學習，效果量介於<b>中與大之間</b>。</p><small>80 篇實驗研究<br>Chen, Chen, Jia &amp; An（2020）</small><span class="tag">本節：一人一台 iPad</span></div>
-  <div class="card b6"><em>平均效果量</em><strong>0.69</strong><p>自主學習策略教學，整體效果量介於<b>中與大之間</b>。</p><small>84 篇介入研究<br>Dignath &amp; Büttner（2008）</small><span class="tag">本節：四學、自主學習</span></div>
+ <div class="fx">
+  <div class="fxk">
+   <h3>效果量怎麼讀</h3>
+   <p>實驗組比對照組，平均多進步幾個標準差。</p>
+   <div class="fxref"><span>小效果量</span><i><b class="r1" style="--w:25%"></b></i><em>0.2</em></div>
+   <div class="fxref"><span>中效果量</span><i><b class="r2" style="--w:62.5%"></b></i><em>0.5</em></div>
+   <div class="fxref"><span>大效果量</span><i><b class="r3" style="--w:100%"></b></i><em>0.8</em></div>
+   <small>判讀標準：Cohen（1988）。d 與 g 的判讀方式相同。效果量 1.0，相當於平均表現達對照組的第 84 百分位。</small>
+  </div>
+  <div class="fxc">
+   <div class="fxrow big"><div class="fxh"><b>AI 輔助第二語言學習</b><span class="fxv"><em>d =</em>1.167</span></div><div class="fxt"><i style="--w:97.25%;--d:0s"></i></div><div class="fxs"><small>Xu, Yu &amp; Liu（2026）；15 篇研究、2,156 位學習者</small><span class="tag">本節：AI 共學、AI 互學</span></div></div>
+   <div class="fxrow big"><div class="fxh"><b>以聊天機器人練習口說</b><span class="fxv"><em>g =</em>1.035</span></div><div class="fxt"><i style="--w:86.25%;--d:.12s"></i></div><div class="fxs"><small>Kansizoglu &amp; Kayhan（2026）；16 篇實驗研究</small><span class="tag">本節：AI 作為練習夥伴</span></div></div>
+   <div class="fxrow"><div class="fxh"><b>回饋</b><span class="fxv">0.79</span></div><div class="fxt"><i style="--w:65.83%;--d:.24s"></i></div><div class="fxs"><small>Hattie &amp; Timperley（2007）；12 篇後設分析、196 項研究</small><span class="tag">本節：每項任務立即回饋</span></div></div>
+   <div class="fxrow"><div class="fxh"><b>行動載具輔助語言學習</b><span class="fxv"><em>g =</em>0.722</span></div><div class="fxt"><i style="--w:60.17%;--d:.36s"></i></div><div class="fxs"><small>Chen, Chen, Jia &amp; An（2020）；80 篇實驗研究</small><span class="tag">本節：一人一台 iPad</span></div></div>
+   <div class="fxrow"><div class="fxh"><b>自主學習策略教學</b><span class="fxv">0.69</span></div><div class="fxt"><i style="--w:57.5%;--d:.48s"></i></div><div class="fxs"><small>Dignath &amp; Büttner（2008）；84 篇介入研究</small><span class="tag">本節：四學、自主學習</span></div></div>
+   <p class="fxl"><span class="k g"></span>綠色：達大效果量（0.8 以上）<span class="k y"></span>黃色：介於中效果量與大效果量之間<span class="k t"></span>刻度：0.2、0.5、0.8</p>
+  </div>
  </div>
- <p class="lead more">另有：數位遊戲學習第二語言字彙達大效果量（Tsai &amp; Tsai, 2018）；語音辨識回饋對發音 g = 0.69（Ngo et al., 2024）；歌唱較朗讀有助於記憶（Ludke et al., 2014）。</p>
- <p class="lead" style="font-size:32px">以上是研究的整體結果，不是本班的數據；本班的學習成效，以課堂上的學習表現為準。</p>
+ <p class="lead more" style="font-size:22.5px!important;margin-top:10px;white-space:nowrap">另有：數位遊戲學習第二語言字彙達大效果量（Tsai &amp; Tsai, 2018）；語音辨識回饋對發音 g = 0.69（Ngo et al., 2024）；歌唱較朗讀有助於記憶（Ludke et al., 2014）。</p>
+ <p class="lead" style="font-size:30px;margin-top:10px">以上是研究的整體結果，不是本班的數據；本班的學習成效，以課堂上的學習表現為準。</p>
  <aside>
   <p>這節課的設計，有五項後設分析支持，我用五個數字說明。</p>
   <p>先說怎麼看。效果量，是有這樣教的學生，比沒有這樣教的，平均多進步多少。依 Cohen 的標準，0.2 是小效果量，0.5 是中效果量，0.8 以上是大效果量。</p>
@@ -839,7 +872,7 @@ addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=
 /* 講稿頁：手機直接開（直的小螢幕）或網址加 ?notes */
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 function notes(){document.body.classList.add('notes');let chars=0;
- $('#nlist').innerHTML=slides.map((s,i)=>{const a=$('aside',s),scr=$$('h1,h2,.sent,.pts li,.so,.card h3,.watch p,.map p span,.stat strong',s).map(x=>x.textContent.replace(/\s+/g,' ').trim()).filter(Boolean);
+ $('#nlist').innerHTML=slides.map((s,i)=>{const a=$('aside',s),scr=$$('h1,h2,.sent,.pts li,.so,.card h3,.watch p,.map p span,.stat strong,.fxh',s).map(x=>x.textContent.replace(/\s+/g,' ').trim()).filter(Boolean);
   const ps=a?$$('p',a).map(p=>p.textContent.trim()):[],me=a?$$('.me',a).map(m=>m.textContent.trim()):[];chars+=ps.join('').length;
   return '<section><h2>第 '+(i+1)+' 頁　'+esc(s.dataset.t||'')+'<small>'+Math.max(5,Math.round(ps.join('').length/4.2))+' 秒</small></h2><div class="scr"><b>畫面上：</b>'+esc(scr.slice(0,8).join('；'))+'</div>'+ps.map(p=>'<p>'+esc(p)+'</p>').join('')+me.map(m=>'<span class="me">'+esc(m)+'</span>').join('')+'</section>';}).join('');
  const sec=Math.round(chars/4.2);$('#ntotal').textContent=Math.floor(sec/60)+' 分 '+(sec%60)+' 秒';}
