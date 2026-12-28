@@ -56,6 +56,9 @@ h2{margin:0;font:900 84px/1.16 var(--f);letter-spacing:-.005em}
 .flow .card h3{font-size:40px}.flow .card p{font-size:30px;line-height:1.42}.flow .card .tag{font-size:26px;padding:8px 14px 7px}.flow .card .num{font-size:40px;color:var(--ink)}
 .flow .card small{margin-top:auto;font:800 28px/1 var(--f);color:var(--mut)}
 .flow .card:not(:last-child)::after{content:"›";position:absolute;right:-14px;top:50%;transform:translate(50%,-50%);font:900 40px/1 var(--f);color:#9A93B5;z-index:2}
+/* 為什麼照這個順序：七段各一格，標籤與課程架構圖同名 */
+.why{margin-top:30px}.why .card{padding:22px 14px 20px;gap:12px;min-height:0}.why .card .tag{align-self:stretch;text-align:center;font-size:27px;padding:10px 4px 9px;white-space:nowrap}
+.why .card h3{font-size:41px;white-space:nowrap;letter-spacing:-.02em}.why .card p{font-size:34px;line-height:1.4}.why .card small{font-size:22px;line-height:1.3;font-weight:700}
 /* 數字 */
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:26px 28px;margin-top:40px}
 .fact{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;border-radius:34px;padding:34px 34px;background:var(--bg,#F3EEFF)}
@@ -102,7 +105,7 @@ body.embed #homeb,body.presenter #homeb{display:none}
 .stat .card p{font-size:31px;line-height:1.45;font-weight:700}.stat .card small{font:500 22px/1.4 var(--f);color:var(--mut)}
 .stat .card .tag{margin-top:auto;font-size:25px;padding:9px 16px 8px;white-space:nowrap}
 /* 參考文獻 */
-.refs h2{font-size:58px}
+.refs h2{font-size:54px}.refs .kick{margin-bottom:14px}.refs .src{font-size:21px;bottom:40px}
 .lead.more{font-size:25px!important;opacity:.92;margin-top:12px}
 .stat .card p b{color:var(--p)}
 .fx{display:grid;grid-template-columns:450px minmax(0,1fr);gap:24px;margin-top:16px;align-items:stretch}
@@ -129,8 +132,8 @@ body.embed #homeb,body.presenter #homeb{display:none}
 .fxl .k{display:inline-block;width:22px;height:14px;border-radius:999px;margin-left:14px}.fxl .k:first-child{margin-left:0}.fxl .k.g{background:#1FA24A}.fxl .k.y{background:#E9B21F}.fxl .k.t{width:3px;height:18px;border-radius:0;background:#16132B66}
 @media (prefers-reduced-motion:reduce){.fxt i{transition:none}}
 .how{font-size:26px!important;margin:4px 0 10px!important;line-height:1.35}
-.reflist{margin:16px 0 0;padding:0;list-style:none;columns:2;column-gap:56px;font:500 19px/1.33 var(--f);color:#2E2A47}
-.reflist li{break-inside:avoid;margin:0 0 6px;padding-left:1.6em;text-indent:-1.6em}.reflist cite{font-style:italic}
+.reflist{margin:16px 0 0;padding:0;list-style:none;columns:2;column-gap:56px;font:500 17.5px/1.28 var(--f);color:#2E2A47}
+.reflist li{break-inside:avoid;margin:0 0 4px;padding-left:1.6em;text-indent:-1.6em}.reflist cite{font-style:italic}
 /* 課程架構圖（115.12.26 深夜：管理者說「這張圖非常棒，請放在簡報裡」）：download/architecture.svg，build.py 嵌進來，裁掉圖自己的標題那一段 */
 .slide.arch{padding:0}
 .arch .archt{position:absolute;left:440px;right:50px;top:36px;margin:0;font:900 42px/1.25 var(--f);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -419,7 +422,26 @@ body.embed.past #stage{visibility:hidden}body.embed.past::after{content:"（最�
   <p>這一張是整節課的架構。</p>
   <p>上面是 40 分鐘的流程：前 20 分鐘 Ankita 老師主教，後 20 分鐘我主教，一共七段。顏色代表學習方式：教師導學、AI 共學、學生自學、AI 互學。</p>
   <p>每一段最下面那一行，是它留下的學習表現紀錄；每一段的畫面，後面一頁一頁看。</p>
-  <p>下面三格是設計的想法：四學怎麼調整、孩子怎麼看自己的進度、我怎麼依這些學習表現當場調整教學。</p>
+ </aside>
+</section>
+
+<section class="slide" data-t="為什麼照這個順序">
+ <h2 style="font-size:76px">為什麼照這個順序：<span class="hl">先聽懂，再練熟，最後開口</span></h2>
+ <div class="flow why">
+  <div class="card b5"><span class="tag">任務與目標</span><h3>先知道目標</h3><p>知道要學什麼，回饋才有方向。</p><small>Hattie &amp; Timperley（2007）</small></div>
+  <div class="card b1"><span class="tag">英語繪本</span><h3>先聽懂故事</h3><p>先理解整個故事，再注意字詞。</p><small>Adair-Hauck &amp; Donato（2002）</small></div>
+  <div class="card b4"><span class="tag">Wordwall</span><h3>再練字詞</h3><p>懂了意思，再把字詞單獨練熟。</p><small>Adair-Hauck &amp; Donato（2002）</small></div>
+  <div class="card b5"><span class="tag">聽歌按答案</span><h3>先補救</h3><p>補好錯最多的字，再用歌複習。</p><small>Kulik et al.（1990）</small></div>
+  <div class="card b2"><span class="tag">Menu、錄音站</span><h3>先對 AI 說</h3><p>開口焦慮可能干擾學習，先個別練習。</p><small>Horwitz et al.（1986）</small></div>
+  <div class="card b5"><span class="tag">Speed Round</span><h3>再對全班說</h3><p>用學過的句子，限時說，練流暢。</p><small>Nation（2007）</small></div>
+  <div class="card b5"><span class="tag">自評、對外師說</span><h3>回顧與運用</h3><p>檢視自己的學習，再對真實對象說。</p><small>Zimmerman（2002）</small></div>
+ </div>
+ <p class="so" style="font-size:38px;margin-top:26px;padding:20px 36px;white-space:nowrap">整體原則：<b>逐步釋放責任</b>，教師的協助漸少，學生自己說的漸多（Pearson &amp; Gallagher, 1983）</p>
+ <p class="src">理論支持的是各段的先後原則；七段的完整組合，是教學者依本班需求所做的設計。四學本身沒有固定順序（教育部，2025a，頁 26）。</p>
+ <aside>
+  <p>為什麼照這個順序？先聽懂，再練熟，最後開口。</p>
+  <p>先講目標，孩子知道要學什麼。再聽故事，懂了意思才練單字；錯最多的字馬上補，再往下學。</p>
+  <p>開口也有順序：先說給 AI 聽，再對全班說，最後對 Ankita 老師說。老師的協助慢慢減少，這叫逐步釋放責任。</p>
  </aside>
 </section>
 
@@ -435,8 +457,8 @@ body.embed.past #stage{visibility:hidden}body.embed.past::after{content:"（最�
  <div class="evi"><strong>g+ = 0.40</strong><span>沒有成人陪讀時，<b>多媒體故事</b>的故事理解優於傳統故事材料（Takacs et al., 2014，後設分析 29 篇、1,272 名兒童）。<br>本節：每位學生以平板自行閱讀有朗讀與動畫的繪本。</span></div>
  <p class="src">Cameron（2001）；Adair-Hauck 與 Donato（2002）PACE 模式。繪本共讀對英語學習者的語言與讀寫能力有顯著正向效果（Fitton et al., 2018，後設分析 54 篇）。上述研究多以年幼學習者為對象，並非本班的成效資料。</p>
  <aside>
-  <p>這節課不是從單字開始教。孩子先聽一個完整的故事，在故事裡一再聽到 I want some… 這個句型；懂了意思，再回頭把單字練熟，最後口語產出。</p>
-  <p>這是故事本位的教學，由整體到部分：先理解，再注意句型和字詞。它不是先講規則、再練習的演繹式教學。</p>
+  <p>這節課不是從單字開始教。孩子在故事裡一再聽到 I want some…，懂了意思，再回頭練單字。</p>
+  <p>這是故事本位的教學，由整體到部分，不是先講規則再練習。</p>
  </aside>
 </section>
 
@@ -654,16 +676,20 @@ body.embed.past #stage{visibility:hidden}body.embed.past::after{content:"（最�
   <li>Durlak, J. A., Weissberg, R. P., Dymnicki, A. B., Taylor, R. D., &amp; Schellinger, K. B. (2011). The impact of enhancing students' social and emotional learning: A meta-analysis of school-based universal interventions. <cite>Child Development, 82</cite>(1), 405-432.</li>
   <li>Fitton, L., McIlraith, A. L., &amp; Wood, C. L. (2018). Shared book reading interventions with English learners: A meta-analysis. <cite>Review of Educational Research, 88</cite>(5), 712-751.</li>
   <li>Hattie, J., &amp; Timperley, H. (2007). The power of feedback. <cite>Review of Educational Research, 77</cite>(1), 81-112.</li>
+  <li>Horwitz, E. K., Horwitz, M. B., &amp; Cope, J. (1986). Foreign language classroom anxiety. <cite>The Modern Language Journal, 70</cite>(2), 125-132.</li>
   <li>Kansizoglu, N., &amp; Kayhan, S. (2026). The effects of chatbots-based interventions on foreign language speaking performance: A meta-analysis study. <cite>Turkish Online Journal of Distance Education, 27</cite>(4), 42-62.</li>
   <li>Kulik, C.-L. C., Kulik, J. A., &amp; Bangert-Drowns, R. L. (1990). Effectiveness of mastery learning programs: A meta-analysis. <cite>Review of Educational Research, 60</cite>(2), 265-299.</li>
   <li>Ludke, K. M., Ferreira, F., &amp; Overy, K. (2014). Singing can facilitate foreign language learning. <cite>Memory &amp; Cognition, 42</cite>(1), 41-52.</li>
+  <li>Nation, P. (2007). The four strands. <cite>Innovation in Language Learning and Teaching, 1</cite>(1), 2‑13.</li>
   <li>Ngo, T. T.-N., Chen, H. H.-J., &amp; Lai, K. K.-W. (2024). The effectiveness of automatic speech recognition in ESL/EFL pronunciation: A meta-analysis. <cite>ReCALL, 36</cite>(1), 4-21.</li>
+  <li>Pearson, P. D., &amp; Gallagher, M. C. (1983). The instruction of reading comprehension. <cite>Contemporary Educational Psychology, 8</cite>(3), 317-344.</li>
   <li>Takacs, Z. K., Swart, E. K., &amp; Bus, A. G. (2014). Can the computer replace the adult for storybook reading? A meta-analysis on the effects of multimedia stories as compared to sharing print stories with an adult. <cite>Frontiers in Psychology, 5</cite>, Article 1366.</li>
   <li>Tsai, Y.-L., &amp; Tsai, C.-C. (2018). Digital game-based second-language vocabulary learning and conditions of research designs: A meta-analysis study. <cite>Computers &amp; Education, 125</cite>, 345-357.</li>
   <li>United Nations. (2015). <cite>Transforming our world: The 2030 Agenda for Sustainable Development</cite> (A/RES/70/1).</li>
   <li>Xu, G., Yu, A., &amp; Liu, L. (2026). A meta-analysis examining AI-assisted L2 learning. <cite>International Review of Applied Linguistics in Language Teaching, 64</cite>(2), 905-937.</li>
+  <li>Zimmerman, B. J. (2002). Becoming a self-regulated learner: An overview. <cite>Theory Into Practice, 41</cite>(2), 64-70.</li>
  </ol>
- <p class="src">課程架構圖另引用 Bibauw et al.（2022）、Good et al.（2015）、Sailer 與 Homner（2020）、Zimmerman（2002）；問答引用 Kirsch（2016）。完整書目見教案「拾貳、參考文獻」。</p>
+ <p class="src">另引用 Bibauw et al.（2022）、Good et al.（2015）、Sailer 與 Homner（2020）、Kirsch（2016），書目見教案；Shintani, Li 與 Ellis（2013）, <cite>Language Learning, 63</cite>(2), 296-329。</p>
  <aside>
   <p>文獻列在這一頁，完整清單在教案最後。</p>
  </aside>
@@ -696,13 +722,15 @@ body.embed.past #stage{visibility:hidden}body.embed.past::after{content:"（最�
 
 <div id="notes">
  <h1>說課講稿</h1>
- <p class="how"><b>12/28（一）14:10–14:20 說課（10 分鐘）→ 14:20–15:00 觀課 → 15:00 訪談。</b><br>這份 11 頁，照著唸大約 <b id="ntotal"></b>，留了時間開電腦和回答問題；第 10 頁（參考文獻）只要停一下、不用唸。簡報只要一直按「下一頁」（或鍵盤 →、空白鍵）。灰底是那一頁畫面上的字，下面是可以照著講的話，字句都可以換成自己習慣的說法。時間不夠時，第 7、8 頁各只講第一句。<a href="talk.html?slides">開簡報</a><br><a class="pbtn" href="talk.html?presenter">🖥 演講者模式：電腦看講稿，大螢幕只看簡報</a></p>
+ <p class="how"><b>12/28（一）14:10–14:20 說課（10 分鐘）→ 14:20–15:00 觀課 → 15:00 訪談。</b><br>這份 24 頁，照著唸大約 <b id="ntotal"></b>，留了時間開電腦和回答問題；第 23 頁（參考文獻）只要停一下、不用唸。簡報只要一直按「下一頁」（或鍵盤 →、空白鍵）。灰底是那一頁畫面上的字，下面是可以照著講的話，字句都可以換成自己習慣的說法。時間不夠時，第 19、20 頁（SEL、SDGs）各只講第一句。<a href="talk.html?slides">開簡報</a><br><a class="pbtn" href="talk.html?presenter">🖥 演講者模式：電腦看講稿，大螢幕只看簡報</a></p>
  <div id="nlist"></div>
  <h2 style="margin-top:26px">可能被問到的問題</h2>
  <div class="qa"><b>AI 會不會取代老師或同學？</b>不會。AI 負責的是「每個孩子都要有的回應」：示範、陪讀、聽每個人說。老師負責設計、把關、解讀學習表現、走到孩子旁邊。和真人說話的機會也都在：前半段是 Ankita 老師，比賽是兩隊一起，最後每個人對 Ankita 老師說一句。</div>
  <div class="qa"><b>為什麼沒有分組討論？</b>教育部數位教學指引說，四學沒有固定順序，也不須全部採用。本班六位孩子合作經驗還在累積，這一節先讓每個人都有回應的對象（AI），確定全員口語產出；小組合作放在之後的課。Speed Round 仍是兩隊一起完成的活動。</div>
  <div class="qa"><b>Wordwall 在這節課做什麼？</b>學生自學。每個孩子照自己的速度，把 10 個英文字和中文配對；用的是指派作業，結果頁馬上看得到每個人的得分和錯最多的字；下一段我把錯最多的幾個字點進「再練一次」（或把結果貼上），馬上變成聽聲音、戳破氣球的小遊戲：答錯的字詞會再次出現（補救教學），都熟悉了才結束，最多一分鐘；孩子在自己的 iPad 按「再練一次」就能練。這是全節課唯一的外部平臺，孩子只輸入座號。</div>
  <div class="qa"><b>國小學生可以用生成式 AI 嗎？</b>這節課學生不直接操作生成式 AI 工具。生成式 AI 用在老師備課：做聲音、歌曲、影片，內容都經過老師檢查。孩子在 iPad 上得到的回饋，都在老師設計的範圍裡。</div>
+ <div class="qa"><b>七段的順序為什麼這樣排？學理依據是什麼？</b>先聽懂，再練熟，最後開口。① 先講目標：有效的回饋要先回答「我要去哪裡」（Hattie &amp; Timperley, 2007）。② 繪本、③ Wordwall：PACE 模式先呈現完整故事，再注意語言的某一部分（Adair-Hauck &amp; Donato, 2002）。④ 馬上補錯最多的字：精熟學習主張先校正，再學新的（Kulik et al., 1990）。⑤ 先對 AI 說：外語課堂焦慮可能干擾學習，所以先讓孩子個別練習（Horwitz et al., 1986）。⑥ Speed Round：用已經熟悉的內容、加一點速度，是練流暢度的條件（Nation, 2007）。⑦ 自評：自主學習的最後一個階段是自我省思（Zimmerman, 2002）。整體上，老師的協助由多到少，是逐步釋放責任（Pearson &amp; Gallagher, 1983）。</div>
+ <div class="qa"><b>有研究證明「這個順序」最好嗎？</b>照實說：沒有一篇研究直接驗證這七段的完整順序。理論支持的是先後的原則，怎麼組合是我依班上的需要設計的。其中比較沒有直接依據的有三處：歌曲放在第四段（研究支持唱歌幫助記憶，沒有說要放在哪裡，我放在這裡是開口前再聽一次）；先對 AI、再對全班說（由焦慮的研究推論來的）；Nation（2007）也沒有規定各類活動的先後，Speed Round 時間短，只符合流暢度練習的一部分條件。另外，先理解不代表可以少說：比較「重理解」與「重產出」兩種文法教學的後設分析發現，延後測驗時，重產出的教學對表達能力較有利（Shintani et al., 2013），所以後半段都在讓孩子開口。</div>
  <div class="qa"><b>為什麼先說故事，不先教單字？</b>這是故事本位的教學，由整體到部分：孩子先在故事裡懂意思、聽熟句型，再回頭練單字，最後自己說。先逐一教單字再組句子，是另一種順序；這個班的孩子，有情境比較記得住。</div>
  <div class="qa"><b>這是歸納還是演繹？</b>不是演繹：沒有先講規則、再舉例練習。孩子先接觸完整的故事，再在老師引導下注意句型和字詞，方向上比較接近歸納。提出 PACE 模式的學者把它分成呈現、注意、共同建構、延伸四步，重點是老師和學生一起對話、一起弄懂，不是讓學生自己猜規則。這節課不教文法規則，只用「先懂故事，再注意句型和字詞，最後運用」這個順序。</div>
  <div class="qa"><b>先故事、再字詞，有研究支持嗎？</b>有。針對英語學習者的後設分析（54 篇研究）指出，繪本共讀對英語語言與讀寫能力有顯著的正向效果（Fitton et al., 2018）；英國小學六年級外語課的個案研究發現，用故事教學後，學生短期內記得相當數量的字詞和句子（Kirsch, 2016）。我們的繪本是孩子自己在平板上聽的多媒體繪本：後設分析指出，沒有大人陪讀時，多媒體故事的故事理解優於傳統故事材料（g+ = 0.40；Takacs et al., 2014）。這些是研究的整體結果，對象多是年紀較小的孩子，不是本班的數據。</div>

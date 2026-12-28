@@ -8,7 +8,7 @@ const bad = []; const ok = (c, m) => { if (!c) bad.push(m); };
   for (const vp of [{ width: 1280, height: 720 }, { width: 1024, height: 768 }, { width: 1920, height: 1080 }]) {
     const p = await (await b.newContext({ viewport: vp })).newPage(); p.on('pageerror', e => errs.push(e.message));
     await p.goto(B + 'talk.html?slides'); await p.waitForTimeout(900);
-    const n = await p.evaluate(() => window.__talk.n); ok(n === 23, '應該 23 頁，實際 ' + n);
+    const n = await p.evaluate(() => window.__talk.n); ok(n === 24, '應該 24 頁，實際 ' + n);
     for (let i = 0; i < n; i++) {
       ok(await p.evaluate(() => window.__talk.cur) === i, vp.width + '：第 ' + (i + 1) + ' 下應該在第 ' + (i + 1) + ' 頁');
       const o = await p.evaluate(() => { const st = document.querySelector('#stage').getBoundingClientRect(), nav = document.querySelector('#nav').getBoundingClientRect(), sl = document.querySelector('.slide.on'), out = [];
@@ -59,7 +59,7 @@ const bad = []; const ok = (c, m) => { if (!c) bad.push(m); };
   const p = await (await b.newContext({ viewport: { width: 390, height: 800 } })).newPage(); p.on('pageerror', e => errs.push(e.message));
   await p.goto(B + 'talk.html'); await p.waitForTimeout(700);
   ok(await p.evaluate(() => document.body.classList.contains('notes')), '手機直接開要是講稿');
-  ok(await p.evaluate(() => document.querySelectorAll('#nlist section').length) === 23, '講稿要有 23 頁');
+  ok(await p.evaluate(() => document.querySelectorAll('#nlist section').length) === 24, '講稿要有 24 頁');
   ok(/\d+ 分/.test(await p.textContent('#ntotal')), '講稿要估時間'); const tt = await p.textContent('#ntotal'); console.log('講稿大約', tt); { const m = /(\d+) 分 (\d+) 秒/.exec(tt) || [0, 99, 0]; ok(+m[1] * 60 + +m[2] <= 9 * 60 + 30, '說課只有 10 分鐘：講稿 9 分 30 秒內（示範短片那一頁約 1 分 12 秒，時間不夠可以跳過）：' + tt); }
   ok(await p.evaluate(() => { const b = document.querySelector('#brand img'); return !b || getComputedStyle(document.querySelector('#brand')).display === 'none'; }), '講稿頁不用校徽');
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '講稿不可以左右捲');
