@@ -3056,7 +3056,7 @@ function tickClock(){
 }
 tickClock(); setInterval(tickClock, 20000);
 /* 版本號：看到這個日期＝最新版本（粉色、深色兩種模式都一樣） */
-const APP_VERSION = "專業版 2026.12.28";
+const APP_VERSION = "專業版 2026.12.28b";
 // 115.12.17：管理員（教務組＋管理者指定的第二位管理員）的名字後面標「（管理員）」。名單由後端給（names、data 的 admins），姓名不寫進程式（公開倉庫）
 const adminTag = n => (state.admins || []).includes(n) ? n + "（管理員）" : n;
 { const v = document.getElementById("appVer"); if(v) v.textContent = APP_VERSION; document.querySelectorAll(".appfoot .ver").forEach(x => x.textContent = "代課・調課查詢 " + APP_VERSION); }
@@ -3197,11 +3197,11 @@ const ROT = {
   anchor(){ if(ROT.isLocal()) return ROT.localAnchor(); const L = ROT.builtin(); return L.length ? { name: L[L.length - 1], date: ROT_DEFAULT.before, start: true } : null; },
   save(list, anchor){ try{ if(!list){ localStorage.removeItem(K + "rotList2"); localStorage.removeItem(K + "rotAnchor2"); return; }
     localStorage.setItem(K + "rotList2", JSON.stringify(list)); if(anchor) localStorage.setItem(K + "rotAnchor2", JSON.stringify(anchor)); else localStorage.removeItem(K + "rotAnchor2"); }catch(e){} },
-  next(){
+  next(before){                                   // before＝登記哪一天：只算那天以前的代導（115.12.28：那天自己的紀錄不算成「上一次」）
     const L = ROT.list(); if(!L.length) return null;
     const A = ROT.anchor(); let p = 0, last = null;
     if(A && L.indexOf(A.name) >= 0){ p = (L.indexOf(A.name) + 1) % L.length; if(!A.start) last = { name: A.name, date: A.date }; }
-    const ev = (state.school && state.school.length ? state.school : state.events || []).filter(e => e.type === "tutor" && L.indexOf(e.who) >= 0 && (!A || !A.date || e.date > A.date)).sort((a, b) => a.date.localeCompare(b.date));
+    const ev = (state.school && state.school.length ? state.school : state.events || []).filter(e => e.type === "tutor" && L.indexOf(e.who) >= 0 && (!A || !A.date || e.date > A.date) && (!before || e.date < before)).sort((a, b) => a.date.localeCompare(b.date));
     let pre = "";                                   // 已經先代（和輪到的人調換）的下一位
     const nx = q => (q + 1) % L.length;
     ev.forEach(e => {
@@ -3221,21 +3221,30 @@ function rotLine(){
   return `代導師輪值：下次輪到 <b>${esc(R.name)}</b>（${rotFee(R.name)}）${R.after.length ? `，之後 ${R.after.map(esc).join(" → ")}` : ""}${R.last ? `。上一次是 ${esc(CF.md(R.last.date))}${esc(R.last.name)}${R.last.swap ? `（和${esc(R.last.swap)}調換）` : ""}` : ""}`;
 }
 function rotHint(scope, cur, date){
-  const R = ROT.next();
+  const R = ROT.next(date);
   if(!R) return `<div class="rot-hint">代導師輪值：<button type="button" class="linkbtn" data-rotedit="1">設定輪值順序</button></div>`;
   const away = date && awayOf(R.name, date);
   const onLeave = date && (state.events || []).some(e => (e.type === "leave" || e.type === "absent" || e.type === "tutorLeave") && e.who === R.name && e.date === date);
   const lastTxt = R.last ? `。上一次是 ${esc(CF.md(R.last.date))}${esc(R.last.name)}${R.last.swap ? `（和${esc(R.last.swap)}調換）` : ""}` : "";
-  let h = `<div class="rot-hint${cur && cur !== R.name ? " off" : ""}"><b>輪值提醒：依順序輪到 ${esc(R.name)}</b>（${rotFee(R.name)}）${lastTxt}`;
-  if(cur === R.name) h += `　<span class="rot-ok">✓ 目前選的就是他</span>`;
-  else h += `　<button type="button" class="btn small" data-rotpick="${scope}" data-name="${esc(R.name)}">選 ${esc(R.name)}</button>`;
-  if(R.after.length) h += `<div class="rot-next">之後依序：${R.after.map(n => `${esc(n)}（${tutorFeeOk(n) ? `${RATE_TUTOR} 元` : "無代導費"}）`).join(" → ")}</div>`;
-  if(cur && cur !== R.name) h += cur === R.swapNext
-    ? `<div class="rot-note">你選的是下一位 ${esc(cur)}：和 ${esc(R.name)} 調換，下一次改輪到 ${esc(R.name)}，再下一次跳過 ${esc(cur)}。</div>`
-    : `<div class="rot-note">你選的是 ${esc(cur)}；這樣下一次仍然輪到 ${esc(R.name)}。</div>`;
-  if(onLeave) h += `<div class="rot-warn">⚠ ${esc(R.name)} 這天請假</div>`;
-  else if(away) h += `<div class="rot-warn">⚠ ${esc(away)}</div>`;
-  if((onLeave || away) && R.swapNext && cur !== R.swapNext) h += `<div class="rot-note">輪到的人請假，就和下一位調換：<button type="button" class="btn small" data-rotpick="${scope}" data-name="${esc(R.swapNext)}">改選 ${esc(R.swapNext)}（調換）</button>　下一次改輪到 ${esc(R.name)}。</div>`;
+  const fee = n => `${esc(n)}（${tutorFeeOk(n, date) ? `${RATE_TUTOR} 元` : "無代導費"}）`;
+  /* 115.12.28 管理者：「這一次是李致○，下一次才是繼○」——輪到的人這天請假或不在學校、又有下一位可以調換，
+     提示直接寫「這一次輪到下一位（調換），下一次輪到原本那位」，不要再寫「輪到原本那位」 */
+  const swap = (onLeave || away) && R.swapNext;
+  const now = swap ? R.swapNext : R.name;
+  const after = swap ? [R.name].concat(R.after.slice(1), [R.swapNext]) : R.after;
+  let h = `<div class="rot-hint${cur && cur !== now ? " off" : ""}"><b>輪值提醒：這一次輪到 ${esc(now)}</b>（${rotFee(now)}）`;
+  if(swap) h += `<div class="rot-note">原本輪到 ${esc(R.name)}，${onLeave ? "他這天請假" : "他這天可能不在學校"}，依規定和下一位 ${esc(now)} 調換；下一次輪到 ${esc(R.name)}。</div>`;
+  h += lastTxt ? `<div class="rot-next">${lastTxt.slice(1)}</div>` : "";
+  if(cur === now) h += `<span class="rot-ok">✓ 目前選的就是他</span>`;
+  else h += `<button type="button" class="btn small" data-rotpick="${scope}" data-name="${esc(now)}">選 ${esc(now)}</button>`;
+  if(after.length) h += `<div class="rot-next">之後依序：${after.map(fee).join(" → ")}</div>`;
+  if(cur && cur !== now){
+    if(!swap && cur === R.swapNext) h += `<div class="rot-note">你選的是下一位 ${esc(cur)}：和 ${esc(R.name)} 調換，下一次改輪到 ${esc(R.name)}，再下一次跳過 ${esc(cur)}。</div>`;
+    else if(swap && cur === R.name) h += `<div class="rot-note">你選的是 ${esc(cur)}（照原本順序），下一次輪到 ${esc(R.swapNext)}。</div>`;
+    else h += `<div class="rot-note">你選的是 ${esc(cur)}；這樣下一次仍然輪到 ${esc(R.name)}。</div>`;
+  }
+  if(!swap && onLeave) h += `<div class="rot-warn">⚠ ${esc(R.name)} 這天請假</div>`;
+  else if(!swap && away) h += `<div class="rot-warn">⚠ ${esc(away)}</div>`;
   return h + `</div>`;
 }
 function rotEditor(){

@@ -34,7 +34,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m)
   ok(bi.a === '甲師' && !bi.aLast, '內建順序 11/17 起第 1 輪是甲師（' + bi.a + '），舊版存的順序不用');
   ok(bi.b === '乙師', '甲師 11/17 代了 → 輪到乙師；不在輪值裡的人代導不影響（' + bi.b + '）');
   ok(bi.c === '丙師' && bi.after === '丁師,甲師,乙師', '乙師 12/14 代了 → 下次丙師，之後 丁師→甲師→乙師（' + bi.c + '；' + bi.after + '）');
-  ok(/依順序輪到 丙師<\/b>（無代導費用）/.test(bi.h) && /甲師（133 元）/.test(bi.h), '提示寫出代導費：丙師無代導費、甲師 133 元');
+  ok(/這一次輪到 丙師<\/b>（無代導費用）/.test(bi.h) && /甲師（133 元）/.test(bi.h), '提示寫出代導費：丙師無代導費、甲師 133 元');
   ok(/下次輪到 <b>丙師<\/b>（無代導費用），之後 丁師 → 甲師 → 乙師。上一次是 12\/14（一）乙師/.test(bi.line), '工作台那一行：' + bi.line.replace(/<\/?b>/g, ''));
   ok(!bi.local && bi.d === '甲師' && /改回校長排定的順序/.test(bi.ed) && bi.e === '丙師', '這台電腦另存順序會優先，「改回校長排定的順序」就回到內建（' + bi.d + '→' + bi.e + '）');
   // 2 起算點＝甲（11/17），之後沒有紀錄 → 下一位乙
@@ -64,15 +64,20 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m)
     const h1 = rotHint('t', '', '2026-12-10'), h2 = rotHint('t', '丙', '2026-12-10');
     state.events = [{type:'tutor', who:'丙', date:'2026-12-10'}];
     const R = ROT.next(), line = rotLine();
+    state.events.push({type:'absent', who:'乙', date:'2026-12-10', scope:'全天'});
+    const h3 = rotHint('t', '丙', '2026-12-10');          // 登記 12/10 本身：那天的紀錄不算「上一次」
+    state.events = state.events.filter(e => e.type === 'tutor');
     state.events.push({type:'tutor', who:'乙', date:'2026-12-11'});
     const R2 = ROT.next();
     state.events = [{type:'tutor', who:'戊', date:'2026-12-10'}];
     const R3 = ROT.next();
     state.events = [];
-    return {h1, h2, a: R.name, after: R.after.join(','), line, b: R2.name, after2: R2.after.join(','), c: R3.name};
+    return {h1, h2, h3, a: R.name, after: R.after.join(','), line, b: R2.name, after2: R2.after.join(','), c: R3.name};
   });
-  ok(/乙 這天請假/.test(sw.h1) && /改選 丙（調換）/.test(sw.h1), '輪到的乙請假：提示「改選 丙（調換）」');
-  ok(/和 乙 調換，下一次改輪到 乙/.test(sw.h2), '選了下一位丙：說明和乙調換');
+  ok(/這一次輪到 丙/.test(sw.h1) && /原本輪到 乙，他這天請假/.test(sw.h1) && /下一次輪到 乙/.test(sw.h1) && /data-name="丙"/.test(sw.h1), '輪到的乙請假：提示直接寫「這一次輪到 丙」、下一次輪到乙，按鈕選丙');
+  ok(/之後依序：乙（[^）]*） → 丁（[^）]*）/.test(sw.h1), '調換時「之後依序」從乙開始、跳過丙（' + (sw.h1.match(/之後依序：[^<]*/) || [''])[0] + '）');
+  ok(/目前選的就是他/.test(sw.h2), '選了丙：顯示 ✓');
+  ok(/這一次輪到 丙/.test(sw.h3) && !/上一次是 12\/10/.test(sw.h3) && /目前選的就是他/.test(sw.h3), '看 12/10 這一天：那天已登記的丙不算「上一次」，仍寫「這一次輪到 丙」✓');
   ok(sw.a === '乙' && sw.after === '丁,戊,甲,丙', '丙先代＝調換：下次仍是乙，之後 丁→戊→甲→丙（' + sw.a + '；' + sw.after + '）');
   ok(/和乙調換/.test(sw.line), '工作台那一行寫出調換：' + sw.line.replace(/<\/?b>/g, ''));
   ok(sw.b === '丁' && sw.after2 === '戊,甲,乙,丙', '乙代完跳過丙 → 輪到丁（' + sw.b + '；' + sw.after2 + '）');
@@ -83,7 +88,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m)
   await p.waitForTimeout(300);
   await p.evaluate(() => { plan.kind = 'tutor'; renderPlan(); });
   const hint = await p.textContent('.rot-hint');
-  ok(/依順序輪到 乙/.test(hint), '代導師分頁顯示「依順序輪到 乙」');
+  ok(/這一次輪到 乙/.test(hint), '代導師分頁顯示「這一次輪到 乙」');
   ok(await p.isVisible('.rot-set'), '有輪值順序設定');
   await p.click('[data-rotpick="t"]');
   ok(await p.evaluate(() => plan.tutor.sub) === '乙', '按「選 乙」會填進代導師');
