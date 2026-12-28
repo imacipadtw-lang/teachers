@@ -769,9 +769,9 @@ const S=load();
 if(S.example){S.words=DEFAULT_WORDS.map(w=>({...w}));S.example=false;S.boxes={};S.post={};save();}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 /* Wordwall assignment link: the one saved in the lesson site's teacher settings on this device, else the default */
-const WW_DEFAULT='https://wordwall.net/play/125078/397/255?wwmethod=link';
+const WW_DEFAULT='https://wordwall.net/play/125078/397/520?wwmethod=link';
 function wwLink(){try{const o=JSON.parse(localStorage.getItem('dp.links')||'{}')||{},w=o.w||o.wordwall||'';if(/^https:\/\/([a-z0-9-]+\.)*wordwall\.net\//i.test(w)&&!WW_OLD.test(w))return w;}catch(e){}return WW_DEFAULT;}
-const WW_OLD=/wordwall\.net\/play\/125078\/397\/409/;   /* 115.12.26 管理者換了指派作業連結：裝置上存著舊的那一條就不用它 */
+const WW_OLD=/wordwall\.net\/play\/125078\/397\/(?:255|409)/;   /* 115.12.26 管理者換了指派作業連結：裝置上存著舊的那兩條就不用它（115.12.28 又換成 520） */
 /* seat names: typed in by the teacher and kept only in this browser (never in this file, never uploaded) */
 const NAMES_KEY='lunchboxlab.names.v1';
 const cleanName=v=>String(v??'').replace(/[<>&"'`\\\s]/g,'').slice(0,6);
