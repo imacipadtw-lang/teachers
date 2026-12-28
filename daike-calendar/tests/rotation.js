@@ -41,7 +41,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m)
   const t = await p.evaluate(() => {
     ROT.save(['甲','乙','丙','丁','戊'], {name:'甲', date:'2026-11-17'}); state.school = []; state.events = [];
     const a = ROT.next().name;
-    // 乙之後輪到丙；丙那天有事，改由丁代 → 下次仍是丙
+    // 乙之後輪到丙；丙那天有事，改由下一位丁代 → 兩人調換（115.12.28）：下次仍是丙，丙代完跳過丁
     state.events = [{type:'tutor', who:'乙', date:'2026-11-20'}, {type:'tutor', who:'乙', date:'2026-11-23'}, {type:'tutor', who:'丁', date:'2026-12-01'}];
     const b2 = ROT.next().name;
     state.events.push({type:'tutor', who:'丙', date:'2026-12-02'});
@@ -53,10 +53,30 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m)
     return [a, b2, c, d, e2];
   });
   ok(t[0] === '乙', '11/17 甲之後輪到乙（' + t[0] + '）');
-  ok(t[1] === '丙', '乙連代兩天算一次，丁代班不影響，仍輪到丙（' + t[1] + '）');
-  ok(t[2] === '丁', '丙代了以後輪到丁（' + t[2] + '）');
+  ok(t[1] === '丙', '乙連代兩天算一次，下一位丁先代＝調換，仍輪到丙（' + t[1] + '）');
+  ok(t[2] === '戊', '丙代了以後跳過已經先代的丁，輪到戊（' + t[2] + '）');
   ok(t[3] === '乙', '丁、戊、甲都照順序，下一位回到乙（' + t[3] + '）');
   ok(t[4] === '乙', '起算日以前的紀錄不算（' + t[4] + '）');
+  // 115.12.28 調換：輪到的人請假 → 提示改選下一位；別人（不是下一位）代，輪到的人不變
+  const sw = await p.evaluate(() => {
+    ROT.save(['甲','乙','丙','丁','戊'], {name:'甲', date:'2026-11-17'}); state.school = [];
+    state.events = [{type:'absent', who:'乙', date:'2026-12-10', scope:'全天'}];
+    const h1 = rotHint('t', '', '2026-12-10'), h2 = rotHint('t', '丙', '2026-12-10');
+    state.events = [{type:'tutor', who:'丙', date:'2026-12-10'}];
+    const R = ROT.next(), line = rotLine();
+    state.events.push({type:'tutor', who:'乙', date:'2026-12-11'});
+    const R2 = ROT.next();
+    state.events = [{type:'tutor', who:'戊', date:'2026-12-10'}];
+    const R3 = ROT.next();
+    state.events = [];
+    return {h1, h2, a: R.name, after: R.after.join(','), line, b: R2.name, after2: R2.after.join(','), c: R3.name};
+  });
+  ok(/乙 這天請假/.test(sw.h1) && /改選 丙（調換）/.test(sw.h1), '輪到的乙請假：提示「改選 丙（調換）」');
+  ok(/和 乙 調換，下一次改輪到 乙/.test(sw.h2), '選了下一位丙：說明和乙調換');
+  ok(sw.a === '乙' && sw.after === '丁,戊,甲,丙', '丙先代＝調換：下次仍是乙，之後 丁→戊→甲→丙（' + sw.a + '；' + sw.after + '）');
+  ok(/和乙調換/.test(sw.line), '工作台那一行寫出調換：' + sw.line.replace(/<\/?b>/g, ''));
+  ok(sw.b === '丁' && sw.after2 === '戊,甲,乙,丙', '乙代完跳過丙 → 輪到丁（' + sw.b + '；' + sw.after2 + '）');
+  ok(sw.c === '乙', '不是下一位的人（戊）代：輪到的人不變（' + sw.c + '）');
   // 3 畫面：代導師分頁有提醒、一鍵選人
   await p.evaluate(() => { state.events = []; state.school = []; openPlan && 0; });
   await p.evaluate(() => { const b = document.querySelector('[data-open-plan],#planBtn,#openPlan'); if(b) b.click(); else if(typeof openPlan === 'function') openPlan(); });
@@ -68,7 +88,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') + m)
   await p.click('[data-rotpick="t"]');
   ok(await p.evaluate(() => plan.tutor.sub) === '乙', '按「選 乙」會填進代導師');
   ok(/目前選的就是他/.test(await p.textContent('.rot-hint')), '選了輪到的人顯示 ✓');
-  await p.evaluate(() => { plan.tutor.sub = '丙'; renderPlan(); });
+  await p.evaluate(() => { plan.tutor.sub = '丁'; renderPlan(); });
   ok(/下一次仍然輪到 乙/.test(await p.textContent('.rot-hint')), '改選別人會說明下次仍輪到乙');
   // 4 儲存設定
   await p.evaluate(() => { document.querySelector('.rot-set').open = true; });
