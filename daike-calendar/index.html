@@ -730,6 +730,21 @@ body:not(.has-view) .ev-other button{display:none}   /* 管理者看某位老師
 .btn.line:hover{background:#2BD873;border-color:#2BD873}
 .notice.line{background:rgba(6,199,85,.12);color:#CFF5DE;border-bottom-color:rgba(6,199,85,.35)}
 .line-card{width:min(460px,100%);max-height:calc(100vh - 32px);overflow:auto}
+/* 115.12.29 一鍵列印月報 */
+.pall-card{width:min(820px,100%);max-height:calc(100vh - 24px);overflow:auto}
+.pall-card .sub{font-size:17px;line-height:1.5}
+.pall-card h2{margin:0 0 4px}
+.pall-m{display:flex;gap:10px;align-items:center;font-size:19px;font-weight:700;margin:8px 0 10px;white-space:nowrap}
+.pall-m select{flex:1;min-width:0}
+.pall-m select{font-size:19px;min-height:46px;padding:4px 10px;border-radius:10px}
+.pall-groups{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pall-groups fieldset{border:1px solid var(--line);border-radius:14px;padding:6px 14px 10px;margin:0}
+.pall-groups legend{font-weight:700;font-size:17px;padding:0 6px}
+.pall-groups label{display:flex;gap:10px;align-items:flex-start;font-size:17px;line-height:1.4;padding:5px 0;cursor:pointer}
+.pall-groups input{width:22px;height:22px;flex:none;margin-top:1px}
+.pall-msg{min-height:1.5em;font-size:17px;color:var(--ink-2);margin:8px 0 0}
+.pall-card .modal-actions{margin-top:10px}
+@media (max-width:720px){.pall-groups{grid-template-columns:1fr}}
 .line-steps{margin:12px 0 0;padding:0;list-style:none;counter-reset:s}
 .line-steps li{position:relative;padding:12px 0 12px 42px;border-top:1px solid var(--line-2)}
 .line-steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:12px;width:28px;height:28px;border-radius:50%;background:#06C755;color:#04210F;font-weight:800;display:grid;place-items:center}
@@ -918,6 +933,7 @@ body:not(.has-view) .ev-other button{display:none}   /* 管理者看某位老師
 .sheet .stamp{display:grid;grid-template-columns:repeat(5,1fr);margin-top:18px;border:1px solid #000}
 .sheet .stamp div{border-right:1px solid #000;padding:6px;min-height:64px;font-size:12.5px}
 .sheet .stamp div:last-child{border-right:0}
+.sheet .stamp.s6{grid-template-columns:repeat(6,1fr)}
 .sheet + .sheet{break-before:page}
 .heli-sign table{table-layout:fixed}
 .heli-sign td.hs{vertical-align:top;height:64px;padding:3px 4px;text-align:left}
@@ -943,6 +959,7 @@ body:not(.has-view) .ev-other button{display:none}   /* 管理者看某位老師
   .print-note{display:block;margin-bottom:10px;font-weight:700}
   body.print-sheet #app > *:not(#printArea){display:none!important}
   body.print-sheet #printArea{display:block}
+  body.print-sheet .modal{display:none!important}   /* 115.12.29：從視窗按列印（一鍵列印月報）時，視窗不能印進去 */
   /* 115.11.25：只有一張的表（直播共學印領清冊）印出來變兩張——畫面最小高度（100dvh）在列印時有的瀏覽器（Safari、iPad）照螢幕高度算，後面多一張空白頁 */
   html,body,#app,#tapp,#login{min-height:0!important;height:auto!important}
   body.print-sheet #printArea .sheet:last-child{break-after:auto;page-break-after:auto}
@@ -1880,6 +1897,7 @@ html[data-theme=dark] .wb-todo li.ok{background:rgba(79,209,161,.10)}
           <button class="btn ghost small" id="dlExcel" type="button">下載 Excel</button>
           <button class="btn ghost small" id="printTable" type="button">列印表格</button>
           <button class="btn small ghost" id="openSign" type="button" hidden>每月簽收單</button>
+          <button class="btn small" id="openPall" type="button" hidden title="選月份，簽收總表、各老師簽收確認單、合理員額簽到表、會計印領清冊一次印出">🖨 一鍵列印月報</button>
           <button class="btn ghost small" id="printCal" type="button">列印年曆</button>
         </div>
       </div>
@@ -1915,6 +1933,29 @@ html[data-theme=dark] .wb-todo li.ok{background:rgba(79,209,161,.10)}
 </section>
 
 <!-- LINE 通知 -->
+<div class="modal" id="pallModal" hidden>
+  <div class="modal-card pall-card" role="dialog" aria-modal="true" aria-labelledby="pallTitle">
+    <h2 id="pallTitle">一鍵列印月報</h2>
+    <p class="sub">勾選的會依序放在同一份列印（選「另存為 PDF」就是一個檔）；沒有紀錄的項目自動略過。印領清冊下面附核章欄（不含人事）。</p>
+    <label class="pall-m">月份 <select id="pallMonth" aria-label="月份"></select></label>
+    <div class="pall-groups">
+      <fieldset><legend>給老師簽名</legend>
+        <label><input type="checkbox" data-pall="sign" checked> 公假等校內代課：總表＋簽收確認單</label>
+        <label><input type="checkbox" data-pall="signMind" checked> 身心調適假：總表＋簽收確認單</label>
+        <label><input type="checkbox" data-pall="heliSign" checked> 合理員額：簽到表（含代課老師）</label>
+        <label><input type="checkbox" data-pall="signLive" checked> 本土語直播共學：總表＋簽收確認單</label>
+      </fieldset>
+      <fieldset><legend>給會計：印領清冊</legend>
+        <label><input type="checkbox" data-pall="acct" checked> 校內代課（公假等）＋代理導師費</label>
+        <label><input type="checkbox" data-pall="acctMind" checked> 身心調適假</label>
+        <label><input type="checkbox" data-pall="heli" checked> 合理員額＋代合理員額教師課</label>
+        <label><input type="checkbox" data-pall="acctLive" checked> 本土語直播共學</label>
+      </fieldset>
+    </div>
+    <p class="pall-msg" id="pallMsg" aria-live="polite"></p>
+    <div class="modal-actions"><button class="btn ghost" type="button" id="pallClose">關閉</button><button class="btn" type="button" id="pallGo">🖨 一鍵列印</button></div>
+  </div>
+</div>
 <div class="modal" id="lineModal" hidden>
   <div class="modal-card line-card" role="dialog" aria-modal="true" aria-labelledby="lineTitle">
     <h2 id="lineTitle">LINE 通知</h2>
@@ -3056,7 +3097,7 @@ function tickClock(){
 }
 tickClock(); setInterval(tickClock, 20000);
 /* 版本號：看到這個日期＝最新版本（粉色、深色兩種模式都一樣） */
-const APP_VERSION = "專業版 2026.12.28b";
+const APP_VERSION = "專業版 2026.12.29";
 // 115.12.17：管理員（教務組＋管理者指定的第二位管理員）的名字後面標「（管理員）」。名單由後端給（names、data 的 admins），姓名不寫進程式（公開倉庫）
 const adminTag = n => (state.admins || []).includes(n) ? n + "（管理員）" : n;
 { const v = document.getElementById("appVer"); if(v) v.textContent = APP_VERSION; document.querySelectorAll(".appfoot .ver").forEach(x => x.textContent = "代課・調課查詢 " + APP_VERSION); }
@@ -3280,7 +3321,7 @@ function busy(on){
   clearTimeout(busy._t); $("#loadingHint").textContent = "";
   if(on) busy._t = setTimeout(()=>{ $("#loadingHint").textContent = "資料表讀取中，第一次會比較久，請稍候"; }, 3500);
 }
-function toast(msg){ const t=$("#toast"); t.textContent=msg; t.dataset.kind = /失敗|錯誤|不能|找不到|中斷|沒有回應|看不懂/.test(msg) ? "bad" : /^(已|✓)|成功|完成/.test(msg) ? "ok" : ""; t.classList.add("on"); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove("on"), Math.min(9000, 2600 + Math.max(0, String(msg).length - 20) * 90)); }   // 字多就多留一會
+function toast(msg){ if(PCAP){ PCAP.msg.push(String(msg)); return; } const t=$("#toast"); t.textContent=msg; t.dataset.kind = /失敗|錯誤|不能|找不到|中斷|沒有回應|看不懂/.test(msg) ? "bad" : /^(已|✓)|成功|完成/.test(msg) ? "ok" : ""; t.classList.add("on"); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove("on"), Math.min(9000, 2600 + Math.max(0, String(msg).length - 20) * 90)); }   // 字多就多留一會
 /* （停用）原本做完動作後下方會出現「復原」鍵；115.11.9 起不提供復原 */
 function offerUndo(msg, no){
   return;                                   // 115.11.9 管理者要求：刪除、修改都不提供復原（不再出現「復原」鍵）
@@ -4975,6 +5016,7 @@ const CMD_ACTIONS = () => [
   {ic:"今", t:"回到今天", d:"年曆跳到這個月", k:"T", kw:"今天 年曆", run:() => { setRange(""); jumpToday(true); }},
   {ic:"▦", t:"數據儀表板", d:"統計、趨勢、熱點", k:"G", kw:"統計 圖表 分析 儀表板", run:() => WB_FUNCS.find(x => x[0] === "數據儀表板")[1]()},
   {ic:"◐", t:"切換深色／粉色模式", d:"深色科技模式或粉色模式", k:"D", kw:"深色 粉色 主題 夜間 外觀", run:() => setTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "pink" : "dark")},
+  {ic:"印", t:"一鍵列印月報", d:"選月份：簽收總表、各老師簽收確認單、合理員額簽到表、會計印領清冊一次印", kw:"一鍵 列印 月報 簽收單 印領清冊 身心 公假 合理員額 會計 PDF", run:() => openPall(state.range)},
   {ic:"人", t:"請假系統比對", d:"上傳請假系統資料（文字檔、截圖），找遺漏和增加", kw:"人事 差勤 請假系統 截圖 核對 比對 遺漏 增加 上傳", run:() => wbGo("#hrBox")},
   {ic:"✓", t:"資料檢查", d:"衝堂、重複、未安排", kw:"檢查 衝堂 重複", run:() => wbGo("#alerts")},
   {ic:"$", t:"每月報表", d:"簽收單、會計月報表", kw:"報表 會計 簽收 月報", run:() => wbGo("#monthly")},
@@ -7784,6 +7826,7 @@ function renderRange(){
   sel.value = cur || (months.some(x=>x[0]===thisMonth) ? thisMonth : "");
   state.range = sel.value;
   $("#openSign").hidden = state.role !== "admin";
+  $("#openPall").hidden = state.role !== "admin" && state.role !== "acct";
 }
 /* 換月份：整頁跟著跳（年曆只顯示那個月、清單只列那個月、合計、會計總覽、合理員額總覽），不用再按任何鍵 */
 function setRange(r, from){
@@ -7883,7 +7926,7 @@ function fitPrintSheets(){
       || [...sh.querySelectorAll("td,th")].some(c => { const r = document.createRange(); r.selectNodeContents(c); const a = r.getBoundingClientRect(), b = c.getBoundingClientRect(); return a.width && (a.right > b.right + 1 || a.left < b.left - 1); });
     for(let z = 1; z > 0.7 && over(); ) { z = +(z - 0.04).toFixed(2); sh.style.zoom = z; }
     if(sh.classList.contains("one")){                  // 115.11.25：標 one 的表一定印在一張紙上（太長就整張縮小，最小 50%）
-      const land = !!document.getElementById("pageSize"), mm = 96 / 25.4, lim = (land ? 210 - 14 : 297 - 24) * mm - 12;
+      const land = !!document.getElementById("pageSize") || sh.classList.contains("land"), mm = 96 / 25.4, lim = (land ? 210 - 14 : 297 - 24) * mm - 12;
       const tall = () => sh.getBoundingClientRect().height > lim;
       for(let z = +(sh.style.zoom || 1); z > 0.5 && tall(); ) { z = +(z - 0.03).toFixed(2); sh.style.zoom = z; }
     }
@@ -7892,7 +7935,10 @@ function fitPrintSheets(){
 const PRINT_MQ = window.matchMedia ? window.matchMedia("print") : null;
 if(PRINT_MQ){ const onP = e => { if(e.matches && document.body.classList.contains("print-sheet")) fitPrintSheets(); }; PRINT_MQ.addEventListener ? PRINT_MQ.addEventListener("change", onP) : PRINT_MQ.addListener(onP); }
 window.addEventListener("beforeprint", () => { if(document.body.classList.contains("print-sheet")) setTimeout(fitPrintSheets, 0); });
+/* 115.12.29 一鍵列印：PCAP 有值時，各個列印函式不直接列印，把內容收進來，最後合成一份一起印 */
+var PCAP = null;   // var：toast（寫在前面）也看得到
 function printSheets(html){
+  if(PCAP){ PCAP.html.push(html); return; }
   $("#printArea").innerHTML = html;
   document.body.classList.add("print-sheet");
   const done = () => { document.body.classList.remove("print-sheet"); document.querySelectorAll("#printArea .sheet").forEach(sh => { sh.style.zoom = ""; }); window.removeEventListener("afterprint", done); };
@@ -7991,6 +8037,57 @@ async function printSign(r, mode){
 }
 
 
+/* ---------- 115.12.29 一鍵列印月報（管理者：「一鍵列印身心假、公假總表及各老師簽名確認表單，還有會計要的印領清冊」
+ * 「代課合理員額也要一起生成放在同一按鈕」「並且能選擇月份」）：各個列印函式照舊產生內容（PCAP 收起來不直接印），
+ * 依序合成一份；直式（簽收單、簽到表）和橫式（印領清冊）用 CSS 具名頁面 @page land 混在同一份裡。 ---------- */
+const PALL = [
+  ["sign", "公假等校內代課簽收單", r => printSign(r)],
+  ["signMind", "身心調適假簽收單", r => printSign(r, "mind")],
+  ["heliSign", "合理員額簽到表", r => printHeliSign(r)],
+  ["signLive", "本土語直播共學簽收單", r => printSign(r, "live")],
+  ["acct", "校內代課印領清冊", r => printAcct(r)],
+  ["acctMind", "身心調適假印領清冊", r => printAcct(r, "mind")],
+  ["heli", "合理員額印領清冊", r => printHeli(r)],
+  ["acctLive", "本土語直播共學印領清冊", r => printAcct(r, "live")]];
+function openPall(r0){
+  const months = termMonths().map(([y,m]) => `${y}-${String(m+1).padStart(2,"0")}`), thisMonth = ymd(new Date()).slice(0,7);
+  const pick = months.includes(r0) ? r0 : months.includes(state.range) ? state.range : months.includes(thisMonth) ? thisMonth : months[0];
+  $("#pallMonth").innerHTML = months.map(v => `<option value="${v}" ${v===pick?"selected":""}>${+v.slice(0,4)-1911} 年 ${+v.slice(5)} 月</option>`).join("");
+  $("#pallMsg").textContent = ""; $("#pallGo").disabled = false;
+  $("#pallModal").hidden = false; $("#pallMonth").focus();
+}
+const closePall = () => { $("#pallModal").hidden = true; };
+async function printAll(r){
+  const pick = PALL.filter(([k]) => { const c = document.querySelector(`[data-pall="${k}"]`); return c && c.checked; });
+  if(!pick.length){ $("#pallMsg").textContent = "請至少勾一項"; return; }
+  const go = $("#pallGo"), msg = $("#pallMsg"); go.disabled = true;
+  const got = [], skip = [], parts = [];
+  try{
+    for(const [k, label, fn] of pick){
+      msg.textContent = `準備中：${label}…`;
+      PCAP = {html: [], msg: []};
+      try{ await fn(r); } catch(err){ PCAP.msg.push("失敗：" + err.message); }
+      const c = PCAP; PCAP = null;
+      if(c.html.length){ parts.push(...c.html); got.push(label); }
+      else skip.push(`${label}（${(c.msg.find(m => !/另存為 PDF/.test(m)) || "沒有資料").replace(/^.*?沒有/, "沒有")}）`);
+    }
+  } finally { PCAP = null; landscape(false); go.disabled = false; }
+  if(!parts.length){ msg.textContent = `${+r.slice(0,4)-1911} 年 ${+r.slice(5,7)} 月勾選的項目都沒有資料：${skip.join("、")}`; return; }
+  let mix = document.getElementById("pageMix");
+  if(!mix){ mix = document.createElement("style"); mix.id = "pageMix"; mix.textContent = "@page land{size:A4 landscape;margin:7mm 8mm} @media print{#printArea .sheet.land{page:land}}"; document.head.appendChild(mix); }
+  const done = () => { const m = document.getElementById("pageMix"); if(m) m.remove(); window.removeEventListener("afterprint", done); };
+  window.addEventListener("afterprint", done);
+  msg.textContent = `已放進列印：${got.join("、")}${skip.length ? `。略過：${skip.join("、")}` : ""}`;
+  closePall();
+  printSheets(parts.join(""));
+  toast(`一鍵列印 ${+r.slice(0,4)-1911} 年 ${+r.slice(5,7)} 月：${got.length} 項${skip.length ? `；這個月沒有資料、略過：${skip.map(x => x.replace(/（.*$/, "")).join("、")}` : ""}。列印視窗選「另存為 PDF」就能存成一個檔`);
+}
+$("#openPall").onclick = () => openPall($("#rangeSel").value);
+$("#pallClose").onclick = closePall;
+$("#pallGo").onclick = () => printAll($("#pallMonth").value);
+$("#pallModal").addEventListener("keydown", e => { if(e.key === "Escape") closePall(); });
+$("#pallModal").addEventListener("click", e => { if(e.target.id === "pallModal") closePall(); });
+
 /* ---------- 每月報表（管理者）：老師簽收單、出納會計月報表、本月 Excel ---------- */
 function renderMonthly(){
   const box = $("#monthly");
@@ -8001,6 +8098,7 @@ function renderMonthly(){
   box.innerHTML = `<div class="monthly"><h3>每月報表</h3>
     <p>選月份後按按鈕，會打開列印畫面；要存檔就在列印畫面選「另存為 PDF」。老師簽收單印出來請老師核對、簽名；月報表送出納、會計。</p>
     <div class="mrow"><select id="mSel" aria-label="月份">${months.map(v => `<option value="${v}" ${v===pick?"selected":""}>${+v.slice(0,4)-1911} 年 ${+v.slice(5)} 月</option>`).join("")}</select>
+      <button class="btn" type="button" id="mAll" title="簽收總表、各老師簽收確認單、合理員額簽到表、會計印領清冊一次印出">🖨 一鍵列印月報</button>
       <button class="btn" type="button" id="mSign" title="印給老師核對、簽名（校內代課；本土語直播共學在下面另外印）">老師簽收單（列印／PDF）</button>
       <button class="btn ghost" type="button" id="mAcct" title="印出來送出納、會計">出納會計月報表（列印／PDF）</button>
       <button class="btn ghost" type="button" id="mAcctX" title="同一份月報表的雲端試算表版本，可以給會計開">出納會計試算表（雲端）</button>
@@ -8048,6 +8146,7 @@ function renderMonthly(){
   renderAcct($("#mSel").value); renderHeli($("#mSel").value); renderChecks($("#mSel").value);
   if($("#hAcctRange")) $("#hAcctRange").onclick = () => acctRangeExcel($("#arFrom").value, $("#arTo").value);
   if($("#hSignIn")){ $("#hSignIn").onclick = () => printHeliSign($("#mSel").value); $("#hPrint").onclick = () => printHeli($("#mSel").value); $("#hPrintN").onclick = () => printHeli($("#mSel").value, "nurse"); $("#hExcel").onclick = () => heliExcel($("#mSel").value); $("#hLedger").onclick = () => ledgerExcel($("#mSel").value); }
+  $("#mAll").onclick = () => openPall($("#mSel").value);
   $("#mSign").onclick = () => printSign($("#mSel").value);
   $("#lvSign").onclick = () => printSign($("#mSel").value, "live");
   $("#lvAcct").onclick = () => printAcct($("#mSel").value, "live");
@@ -8248,7 +8347,7 @@ async function printHeli(r, mode){
   const G = heliGroups(H), mine = G.filter(g => g.kind === "本人"), subG = G.filter(g => g.kind === "代課");
   const head = (title, extra) => `<h1>南投縣草屯鎮土城國民小學</h1><p class="sub" style="font-size:16px;font-weight:700;margin-bottom:4px">${title}</p>
     <div class="meta"><span>資料年月：＿＿＿＿　梯次：＿＿　計薪期間：${roc}/${mm}/01－${roc}/${mm}/${last}</span><span>列印日期：${printedAt()}　${extra||""}</span></div>`;
-  const stamp = "";   // 10/31 主計提醒：自製表格不放核章欄（查核時空白核章欄會有問題）
+  const stamp = sigBlock();   // 115.12.29 管理者要求加回核章欄（拿掉人事）
   const cnt = (g, w) => g.rows.filter(x => x.counted && x.w === w).length;
   // 合理員額教師自己也代了其他合理員額教師的課：併在本人清冊同一列（「代課他人」欄，和會計室紙本清冊一樣），代課清冊就不再列他
   const SUBOF = {}; mine.forEach(g => { const x = subG.find(s => s.name === g.name); if(x) SUBOF[g.name] = x; });
@@ -9342,6 +9441,11 @@ async function ledgerWorkbook(r){
   }catch(err){ toast("產生失敗：" + err.message); return null; }
   finally{ busy(false); }
 }
+/* 115.12.29 管理者：印領清冊「下面簽章請移除人事 其他保留」——印領清冊（校內代課、代理導師費、身心調適假、本土語直播共學、合理員額）下面的核章欄，
+ * 照學校紙本清冊的欄位（製表員、出納員、勞保承辦人、總務主任、人事管理員、會計主任、校長）拿掉人事管理員。
+ * （10/31 主計提醒過自製表格不放核章欄；這次是管理者明確要求加回來，只放在印領清冊，老師簽收單不放。） */
+const SIG_ACCT = ["製表員", "出納員", "勞保承辦人", "總務主任", "會計主任", "校長"];
+const sigBlock = () => `<div class="stamp s6">${SIG_ACCT.map(t => `<div>${t}</div>`).join("")}</div>`;
 function landscape(on){                              // 月報表用橫式
   let st = document.getElementById("pageSize");
   if(on && !st){ st = document.createElement("style"); st.id = "pageSize"; st.textContent = "@page{size:A4 landscape;margin:7mm 8mm}"; document.head.appendChild(st); }
@@ -9377,7 +9481,7 @@ async function printAcct(r, mode){
   const SUBA = T.B + T.C + T.D, A = SUBA + T.TD;               // SUBA＝鐘點費（對逐節明細）；A＝實支現金給與合計（含代理導師費）
   const head = (title, extra) => `<h1>南投縣草屯鎮土城國民小學</h1><p class="sub" style="font-size:16px;font-weight:700;margin-bottom:4px">${title}</p>
     <div class="meta"><span>資料年月：＿＿＿＿　梯次：＿＿　計薪期間：${roc}/${String(mon).padStart(2,"0")}/01－${roc}/${String(mon).padStart(2,"0")}/${last}</span><span>列印日期：${printedAt()}　${extra||""}</span></div>`;
-  const stamp = "";   // 10/31 主計提醒：自製表格不放核章欄（查核時空白核章欄會有問題）
+  const stamp = sigBlock();   // 115.12.29 管理者要求加回核章欄（拿掉人事）
   let html = `<div class="sheet land">${head(`${mon}月校內代課鐘點費`, "共 1 頁，第 1 頁")}
     <table><thead>
       <tr class="grp"><th rowspan="2" style="width:8%">員工姓名</th><th colspan="4">實　支　現　金　給　與</th><th rowspan="2">小計(A)</th><th colspan="3">機　關　補　助(B)</th><th rowspan="2">請領金額<br>(A+B)</th><th colspan="6">應　　扣　　項　　目</th><th rowspan="2">實領金額</th><th rowspan="2" style="width:9%">備註</th></tr>
@@ -9411,7 +9515,7 @@ async function printAcct(r, mode){
       <table><thead><tr><th style="width:9%">員工姓名</th><th style="width:5%">節數</th>${MIND ? `<th style="width:14%">實支現金給與</th>` : `<th style="width:7%">代導師日數</th>`}<th style="width:8%">金額</th><th style="width:15%">簽收</th><th>明細（日期、節次、班級、代誰${MIND ? "、請假假別" : ""}）</th></tr></thead><tbody>
       ${ln.map(n => { const t = LV.T[n]; return `<tr style="height:36px"><td class="nw"><b>${esc(n)}</b></td><td class="nw">${t.n || "-"}</td>${MIND ? `<td class="r nw">${calc(t.list)}</td>` : `<td class="nw">${t.days || "-"}</td>`}<td class="r nw"><b>${f(t.amt)}</b></td><td></td><td class="l" style="font-size:11px">${t.list.map(e => `${fmtMD(e.date)}${e.period ? " 第" + esc(e.period) + "節" : ""} ${esc(e.cls||"")} ${esc(e.subject||"")}（代 ${esc(e.other||"")}${MIND && e.leaveType ? " " + esc(e.leaveType) : ""}${e.id ? "，" + esc(e.id) : ""}${PAY.backFrom(e) ? "，前期補發" : ""}）`).join("；")}</td></tr>`; }).join("")}
       <tr class="tot"><td class="nw">共 ${ln.length} 人</td><td class="nw">${LV.n}</td><td class="nw">${MIND ? "" : LV.days}</td><td class="r nw">${f(LV.total)}</td><td colspan="2" class="l">新臺幣${bigNum(LV.total)}</td></tr></tbody></table>
-      <p class="note">註：${MIND ? `身心調適假所遺課務的代課鐘點費由${SF.fund}支應，每節 ${RATE_SUB} 元（合班 ${RATE_COMB} 元，和校內代課同一套算法），` : "本土語直播共學屬另一個經費項目，"}這張的金額不含在「${mon}月校內代課鐘點費」裡，請另外核銷。</p></div>`;
+      <p class="note">註：${MIND ? `身心調適假所遺課務的代課鐘點費由${SF.fund}支應，每節 ${RATE_SUB} 元（合班 ${RATE_COMB} 元，和校內代課同一套算法），` : "本土語直播共學屬另一個經費項目，"}這張的金額不含在「${mon}月校內代課鐘點費」裡，請另外核銷。</p>${stamp}</div>`;
   } else {
     const other = Object.values(SEP_FUND).map(F => { const k = F.list(all, r).list.length; return k ? `${F.short} ${k} 筆（請按「${F.acct}」）` : ""; }).filter(Boolean);
     if(other.length) html = html.replace("</p></div>", `</p><p class="note">另：本月有${other.join("、")}，屬另外的會計項目，不在本表，請另外列印。</p></div>`);
