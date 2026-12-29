@@ -8,3 +8,11 @@
 - 密碼鎖的是這份清單。清單連過去的網頁，各自照原本的設定公開或私人。
 
 更新清單：用 `tools/pack.mjs` 解到倉庫外 → 修改 → 再加密蓋回 `data.enc.json`（用法在檔案開頭）。每個項目的 `id` 不要改，不然常用的星號會不見。改 `app.js`、`style.css` 後要改 `index.html` 的 `?v=`。
+
+打開作品：同一個網域（imacipadtw-lang.github.io）的作品在主頁裡面打開，左上角固定有「回主頁」；claude.ai、Google 等別的網站不讓人嵌入，會開新分頁。作品開著時閒置，只鎖清單，不關作品。
+
+指令框：規則在 `ops.js`（看懂句子、找項目、套用），畫面在 `app.js`。更改用清單裡的鑰匙加密，存在那台裝置（`mp.ops`）。按「同步」會得到 `MP1.` 開頭的更改碼，內容是加密的；用 `tools/bake.mjs` 永久寫進清單，之後每台都一樣，寫過的不會重做。`cats[].x`、`n0`、`g[].n0`、`k`、`priv` 都不要改。
+
+新作品：`tools/add.mjs` 用 `new.enc.json` 裡的公開鑰匙封起來，不需要密碼，也打不開既有的清單。`known.json` 是已收錄網址的雜湊。先 `check` 再 `add`，輸入檔放在倉庫外。
+
+`fold.js` 是繁簡對照表，取自 OpenCC（Apache License 2.0）。
