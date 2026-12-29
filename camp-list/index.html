@@ -41,7 +41,7 @@ button{cursor:pointer}
 
 /* ---- 輸入密碼 ---- */
 #gate{min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:4rem 1rem 6rem;position:relative}
-#gate .home{position:absolute;right:max(1rem,env(safe-area-inset-right));top:max(.9rem,env(safe-area-inset-top))}
+#gate .home{position:absolute;left:max(1rem,env(safe-area-inset-left));top:max(.9rem,env(safe-area-inset-top))}
 .box{position:relative;z-index:1;width:min(31rem,100%);background:var(--card);border-radius:1.6rem;padding:1.6rem 1.8rem 1.5rem;box-shadow:0 16px 36px rgba(18,58,82,.13)}
 .box h1{margin:0;font-family:var(--kai);font-size:2rem;line-height:1.25}
 .box p{margin:.3rem 0 0;color:var(--ink-2)}
@@ -187,8 +187,8 @@ button{cursor:pointer}
 
 <div id="app" hidden>
   <header class="top">
-    <div class="t"><h1 id="h" tabindex="-1">AI 自駕車科學營</h1><small><span class="x">意願表 1/5（二）截止，活動 1/21（四）。</span><span id="upd"></span></small></div>
     <a class="btn quiet" href="../submit/"><svg aria-hidden="true"><use href="#s-home"/></svg>回主頁</a>
+    <div class="t"><h1 id="h" tabindex="-1">AI 自駕車科學營</h1><small><span class="x">意願表 1/5（二）截止，活動 1/21（四）。</span><span id="upd"></span></small></div>
     <button class="btn quiet" id="lock" type="button">看姓名</button>
   </header>
   <div class="tools">
