@@ -336,7 +336,7 @@ td.c, th.c { text-align: center; } .nw { white-space: nowrap; }
   </section>
 </div>
 
-<script src="assets/data.js?v=1229m"></script>
+<script src="assets/data.js?v=1229n"></script>
 <script src="assets/voices.js?v=1229b"></script>
 <script src="assets/common.js?v=1229b"></script>
 <script>
@@ -459,7 +459,7 @@ td.c, th.c { text-align: center; } .nw { white-space: nowrap; }
       '<tr><th colspan="4">小計</th><th class="c nw">' + fmt(sum) + ' 元</th><th></th></tr></tbody></table>';
   }).join('') + '<table style="margin-top:12px"><thead><tr><th>項目</th><th class="c">估算</th><th>說明</th></tr></thead><tbody>' +
     '<tr><th>教學材料費</th><td class="c nw">' + fmt(tot.mat) + ' 元</td><td>含 ' + Q('iPad 繪圖觸控筆') + ' 支觸控筆、' + Q('兒童耳機麥克風') + ' 副耳機麥克風、' + Q('平板俯拍支架') + ' 組翻拍站，都是學生上課直接使用的課程教具。這一項單獨的上限是 ' + fmt(MP.MATCAP) + ' 元，但全案合計不可超過 ' + fmt(MP.FORMCAP) + ' 元，要增加這一項必須從其他項目移出（見下方「還可以調整」）。</td></tr>' +
-    '<tr><th>印刷費</th><td class="c nw">' + fmt(tot.print) + ' 元</td><td>每位小作家一冊、共 ' + Q0('print') + ' 冊（A5 橫式、全彩、12 頁、精裝硬殼封面，每冊估價 ' + fmt(MP.MAT.filter(function (m) { return m.cat === 'print'; })[0].price) + ' 元）；另含學習單、作家護照與表單的影印 ' + fmt(MP.MAT.filter(function (m) { return /^影印費/.test(m.name); })[0].sum) + ' 元（碳粉匣、資料影印與印刷費視為同一項）。</td></tr>' +
+    '<tr><th>印刷費</th><td class="c nw">' + fmt(tot.print) + ' 元</td><td>學生自編作品，非採購圖書：每位小作家一冊、共 ' + Q0('print') + ' 冊（A5 橫式、全彩、12 頁、精裝硬殼封面，每冊估價 ' + fmt(MP.MAT.filter(function (m) { return m.cat === 'print'; })[0].price) + ' 元）；另含學習單、作家護照與表單的影印 ' + fmt(MP.MAT.filter(function (m) { return /^影印費/.test(m.name); })[0].sum) + ' 元（碳粉匣、資料影印與印刷費視為同一項）。</td></tr>' +
     '<tr><th>學生獎勵品</th><td class="c nw">' + fmt(tot.prize) + ' 元</td><td>依實際需求核實編列（每人約 ' + Math.round(tot.prize / MP.camp.perClass) + ' 元）。</td></tr>' +
     '<tr><th>雜支</th><td class="c nw">' + fmt(tot.misc) + ' 元</td><td>依核定總經費 10% 以內編列，文具用品、紙張、資料夾、郵資、冷氣使用費、運費等屬之，依實核支。</td></tr>' +
     '<tr><th>合計（不含鐘點費與保險）</th><td class="c nw"><b>' + fmt(tot.mat + tot.print + tot.prize + tot.misc) + ' 元</b></td><td>每班總經費上限 103,000 元，其餘留給講師、助理講師鐘點費與補充保費。</td></tr></tbody></table>';
