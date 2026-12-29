@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>土城國小 簿本訂購 115(下)</title>
+<link rel="icon" href="../lunch-box-lab/crest.webp">
+<style>
+/* 簿本訂購：一個畫面看完。#app 用固定的設計尺寸排版，再整個等比例放大縮小塞進視窗（fit()）。
+   寬的畫面（電腦、橫放的平板）兩區並排；直的畫面（手機）用分頁切換兩區。 */
+:root{
+  --ink:#1b2533; --sub:#5a6676; --line:#d3dae4; --bg:#eef3fa; --card:#fff;
+  --main:#1c5fd3; --maind:#1549a6; --mainbg:#e6efff;
+  --ok:#126b36; --okbg:#e2f5e8; --warn:#b3261e; --warnbg:#fde9e7;
+  --on:#fff5cf; --onb:#d9a400;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Heiti TC",system-ui,sans-serif;
+  -webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{position:fixed;inset:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:focus-visible,input:focus-visible{outline:3px solid #f59e0b;outline-offset:1px}
+
+#app{position:absolute;left:0;top:0;transform-origin:0 0;display:flex;flex-direction:column;gap:8px;padding:10px 12px 12px}
+
+/* 抬頭 */
+.top{display:flex;align-items:center;gap:10px;flex:none}
+.crest{width:44px;height:44px;object-fit:contain;flex:none}
+h1{margin:0;font-size:26px;line-height:1.15;font-weight:800;letter-spacing:.5px;white-space:nowrap}
+h1 small{font-size:16px;font-weight:600;color:var(--sub);margin-left:8px}
+.modes{margin-left:auto;display:flex;gap:6px;flex:none}
+.modes button{border:2px solid var(--main);background:#fff;color:var(--main);font-weight:800;font-size:19px;
+  border-radius:12px;padding:0 16px;height:46px;white-space:nowrap}
+.modes button[aria-selected=true]{background:var(--main);color:#fff}
+
+/* 班級 */
+.classes{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;flex:none}
+.classes button{border:2px solid var(--line);background:#fff;border-radius:12px;height:58px;padding:0 2px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.1;min-width:0}
+.classes b{font-size:21px;font-weight:800;white-space:nowrap}
+.classes span{font-size:15px;color:var(--sub);white-space:nowrap}
+.classes button.done{border-color:#7cc596;background:var(--okbg)}
+.classes button.done span{color:var(--ok);font-weight:700}
+.classes button.me{border-color:var(--main);background:var(--main);color:#fff}
+.classes button.me span{color:#fff}
+.classes button.me.done{box-shadow:inset 0 0 0 3px #7cc596}
+
+/* 提示列、分頁 */
+.hint{flex:none;font-size:17px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:22px;line-height:22px}
+.hint b{color:var(--ink)}
+.hint.bad{color:var(--warn);font-weight:700}
+.hint .tl{display:none}
+.hint.more{cursor:pointer}
+.sheet{position:absolute;inset:0;z-index:6;background:rgba(20,28,40,.45);display:flex;align-items:center;justify-content:center;padding:20px}
+.sheet div{background:#fff;border-radius:16px;padding:18px 20px;max-width:640px;width:100%;max-height:80%;overflow:auto;font-size:20px;line-height:1.5}
+.sheet h3{margin:0 0 6px;font-size:22px}
+.sheet p{margin:6px 0}
+.sheet button{margin-top:10px;width:100%;height:50px;border:0;border-radius:12px;background:var(--main);color:#fff;font-size:20px;font-weight:800}
+.tabs{display:none;flex:none;gap:6px}
+.tabs button{flex:1;height:44px;border:2px solid var(--line);background:#fff;border-radius:12px;font-size:18px;font-weight:800;white-space:nowrap;padding:0 4px}
+.tabs button[aria-selected=true]{border-color:var(--ink);background:var(--ink);color:#fff}
+.tabs i{font-style:normal;display:inline-block;min-width:22px;padding:0 6px;margin-left:6px;border-radius:11px;background:var(--onb);color:#fff;font-size:15px;line-height:22px}
+
+/* 主畫面：兩區 */
+main{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;position:relative}
+.pane{min-height:0;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;overflow:hidden}
+.pane h2{margin:0;flex:none;font-size:17px;font-weight:800;padding:6px 12px;background:#f5f7fb;border-bottom:1px solid var(--line);white-space:nowrap}
+.pane h2 small{font-weight:600;color:var(--warn);font-size:15px;margin-left:6px}
+.rows{flex:1;min-height:0;display:grid;grid-auto-rows:minmax(0,1fr)}
+.row{display:flex;align-items:center;gap:8px;padding:0 8px;border-top:1px solid #e7ebf1;min-height:0}
+.row:first-child{border-top:0}
+.row.on{background:var(--on)}
+.row.tip{padding:0 12px;font-size:17px;color:var(--sub);white-space:nowrap;overflow:hidden;background:#f8fafc}
+.row.tip b{color:var(--ink);margin:0 2px 0 10px}
+.row.tip b:first-child{margin-left:0}
+.nm{flex:1;min-width:0;height:100%;border:0;background:none;text-align:left;padding:0 2px;display:flex;align-items:center;gap:7px;white-space:nowrap;overflow:hidden}
+.nm b{font-size:20px;font-weight:700}
+.nm span{font-size:16px;color:var(--sub)}
+.vs,.st{display:flex;align-items:center;align-self:stretch;gap:4px;flex:none;padding:2px 0}
+.vs button,.st button{height:100%;max-height:40px;border:2px solid var(--line);background:#fff;border-radius:10px;font-weight:800;padding:0;line-height:1}
+.vs button{width:42px;font-size:19px}
+.vs button.on{background:var(--main);border-color:var(--main);color:#fff}
+.row.need .vs button{border-color:var(--warn);border-style:dashed;background:var(--warnbg)}
+.st .m,.st .p{width:42px;font-size:24px}
+.st .n{width:46px;font-size:22px;border-color:transparent;background:none}
+.row.on .st .n{background:#fff;border-color:var(--onb)}
+.st .m:disabled{opacity:1;color:#b6bfcc;background:#f3f5f8;cursor:default}
+.lock{position:absolute;inset:0;border-radius:14px;background:rgba(238,243,250,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;z-index:2}
+.lock b{font-size:34px;font-weight:800}
+.lock span{font-size:20px;color:var(--sub)}
+
+/* 全校結果 */
+table.res{width:100%;height:100%;border-collapse:collapse;table-layout:fixed}
+.res th,.res td{border-top:1px solid #e7ebf1;border-left:1px solid #e7ebf1;text-align:center;padding:0 2px;font-size:18px;overflow:hidden;white-space:nowrap}
+.res tr>:first-child{border-left:0}
+.res thead th{background:#f5f7fb;font-weight:800;border-top:0;height:34px}
+.res .c{width:40px}
+.res .t{width:46px;font-weight:800;background:#f8fafc}
+.res .a{width:64px;font-weight:700;background:#f8fafc}
+.res td.nmc{text-align:left;padding:0 4px 0 10px;font-weight:700}
+.res td.nmc small{font-weight:400;color:var(--sub);font-size:15px;margin-left:6px}
+.res th.nmc{text-align:left;padding-left:10px}
+.res .me{background:var(--on)}
+.res td.none{background:repeating-linear-gradient(135deg,#f3f5f8 0 6px,#fafbfc 6px 12px)}
+.res td.q{font-weight:800}
+.res td.q i{font-style:normal;font-weight:700;color:var(--main);font-size:.84em;margin-right:1px}
+.res tr.sum td{background:#eef3fa;font-weight:800;border-top:2px solid var(--line)}
+.res tr.sum td.c{font-size:15px;letter-spacing:-.3px}
+.res tr.sum td.a{font-size:17px}
+.res tr.zero td.nmc{color:#7a8594;font-weight:500}
+.msgbox{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:22px;color:var(--sub);background:var(--card);border:1px solid var(--line);border-radius:14px}
+.msgbox button{height:48px;padding:0 22px;border-radius:12px;border:2px solid var(--main);background:var(--main);color:#fff;font-weight:800;font-size:20px}
+
+/* 底部 */
+footer{flex:none;display:flex;align-items:center;gap:10px}
+.note{flex:1;min-width:0;height:54px;border:2px solid var(--line);border-radius:12px;padding:0 12px;font-size:18px;background:#fff}
+.sumtx{flex:none;font-size:20px;font-weight:800;white-space:nowrap}
+.sumtx small{font-size:16px;font-weight:600;color:var(--sub)}
+.restx{flex:1;min-width:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.restx small{font-weight:600;color:var(--sub);font-size:16px}
+.go{flex:none;height:54px;min-width:220px;padding:0 22px;border:0;border-radius:14px;background:var(--main);color:#fff;font-size:24px;font-weight:800;letter-spacing:1px;box-shadow:0 3px 0 var(--maind)}
+.go:active{transform:translateY(2px);box-shadow:0 1px 0 var(--maind)}
+.go:disabled{background:#9db4dd;box-shadow:none;cursor:default}
+.go.done{background:var(--ok);box-shadow:none}
+.go.ghost{background:#fff;color:var(--main);box-shadow:inset 0 0 0 2px var(--main);font-size:20px;letter-spacing:0}
+.go small{display:none}
+.act{flex:none;height:54px;padding:0 16px;border:2px solid var(--main);border-radius:12px;background:#fff;color:var(--main);font-size:19px;font-weight:800;white-space:nowrap}
+.acts{display:flex;gap:8px;flex:none}
+[hidden]{display:none!important}
+
+.toast{position:absolute;left:50%;top:8px;transform:translateX(-50%);white-space:nowrap;background:#1b2533;color:#fff;font-size:21px;font-weight:700;padding:12px 22px;border-radius:14px;z-index:5;max-width:92%;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:none}
+.toast.ok{background:var(--ok)}
+.toast.bad{background:var(--warn)}
+
+/* 直的畫面（手機、直放的平板） */
+body[data-lay=tall] #app{gap:7px;padding:8px 8px 10px}
+body[data-lay=tall] .crest{width:36px;height:36px}
+body[data-lay=tall] h1{font-size:22px}
+body[data-lay=tall] h1 small{display:block;margin:0;font-size:13px}
+body[data-lay=tall] .modes button{font-size:17px;padding:0 9px;height:44px}
+body[data-lay=tall] .classes button{height:50px}
+body[data-lay=tall] .classes b{font-size:20px}
+body[data-lay=tall] .classes span{font-size:13px}
+body[data-lay=tall] .hint{font-size:15px}
+body[data-lay=tall] .hint .wd{display:none}
+body[data-lay=tall] .hint .tl{display:inline}
+body[data-lay=tall] .tabs{display:flex}
+body[data-lay=tall] .tabs button{height:42px}
+body[data-lay=tall] main{grid-template-columns:1fr}
+body[data-lay=tall] .pane h2{display:none}
+body[data-lay=tall][data-grp=A] .pane[data-g=B],body[data-lay=tall][data-grp=B] .pane[data-g=A]{display:none}
+body[data-lay=tall] .row{gap:5px;padding:0 4px}
+body[data-lay=tall] .nm{padding:0 2px 0 3px;gap:6px}
+body[data-lay=tall] .nm b{font-size:19px}
+body[data-lay=tall] .nm span{font-size:14px}
+body[data-lay=tall] .pane[data-g=B] .nm span{display:none}
+body[data-lay=tall] .vs button{width:36px;font-size:18px}
+body[data-lay=tall] .st .m,body[data-lay=tall] .st .p{width:36px}
+body[data-lay=tall] .st .n{width:38px;font-size:20px}
+body[data-lay=tall] .pane[data-g=A] .st .m,body[data-lay=tall] .pane[data-g=A] .st .p{width:44px}
+body[data-lay=tall] .pane[data-g=A] .st .n{width:46px}
+body[data-lay=tall] .res th,body[data-lay=tall] .res td{font-size:16px}
+body[data-lay=tall] .res .c{width:36px}
+body[data-lay=tall] .pane[data-g=A] .res .c{width:30px}
+body[data-lay=tall] .res .t{width:42px}
+body[data-lay=tall] .res .a{display:none}
+body[data-lay=tall] .res td.nmc{padding:0 2px 0 6px;font-size:16px;white-space:normal;line-height:1.1;overflow-wrap:anywhere}
+body[data-lay=tall] .res tr.sum td.c{font-size:13px}
+body[data-lay=tall] .row.tip{font-size:15px;padding:0 6px}
+body[data-lay=tall] .res td.nmc small{display:none}
+body[data-lay=tall] footer{flex-wrap:wrap;gap:6px}
+body[data-lay=tall] .note{flex:1;height:52px;font-size:17px;padding:0 8px}
+body[data-lay=tall] .sumtx{display:none}
+body[data-lay=tall] .go{min-width:0;flex:none;width:188px;height:52px;font-size:22px;padding:0 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.08}
+body[data-lay=tall] .go.ghost{font-size:18px}
+body[data-lay=tall] .go small{display:block;font-size:14px;font-weight:600;letter-spacing:0}
+body[data-lay=tall] .restx{flex:1 0 100%;font-size:17px}
+body[data-lay=tall] .acts{flex:1}
+body[data-lay=tall] .act{flex:1;height:48px;font-size:17px;padding:0 4px}
+body[data-lay=tall] .toast{font-size:18px;padding:12px 14px}
+body[data-lay=tall] .lock b{font-size:28px}
+body[data-lay=tall] .lock span{font-size:17px}
+
+/* 列印：印成原本那張訂購單的樣子 */
+#print{display:none}
+@media print{
+  @page{size:A4 portrait;margin:12mm}
+  html,body{height:auto;overflow:visible;background:#fff;position:static}
+  #app{display:none!important}
+  #print{display:block;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei","DFKai-SB",sans-serif;color:#000}
+  #print h2{font-size:17pt;text-align:center;margin:0 0 3mm;letter-spacing:1pt}
+  #print table{width:100%;border-collapse:collapse;table-layout:fixed}
+  #print th.l{width:33%}
+  #print th,#print td{border:.6pt solid #000;font-size:11.5pt;padding:1.3mm 1mm;text-align:center}
+  #print td.l,#print th.l{text-align:left;padding-left:2mm}
+  #print tr.sec td{font-weight:700;text-align:center;background:#eee}
+  #print tr.sum td{font-weight:700}
+  #print p{font-size:11pt;margin:2.5mm 0 0}
+}
+</style>
+</head>
+<body data-lay="wide" data-grp="A">
+<div id="app">
+  <header class="top">
+    <img class="crest" src="../lunch-box-lab/crest.webp" alt="土城國小校徽" width="44" height="44">
+    <h1>簿本訂購<small>土城國小 115(下)學期</small></h1>
+    <nav class="modes" role="tablist" aria-label="畫面">
+      <button type="button" id="mForm" role="tab" aria-selected="true">✏️ 我要訂</button>
+      <button type="button" id="mRes" role="tab" aria-selected="false">📊 全校結果</button>
+    </nav>
+  </header>
+  <div class="classes" id="classes" role="group" aria-label="班級"></div>
+  <div class="hint" id="hint" aria-live="polite"></div>
+  <div class="tabs" id="tabs" role="tablist" aria-label="品項分類"></div>
+  <main id="main"></main>
+  <footer id="fForm">
+    <input class="note" id="note" type="text" maxlength="120" placeholder="備註（表上沒有、另外要訂的寫這裡）" aria-label="備註" autocomplete="off" enterkeyhint="done">
+    <div class="sumtx" id="sumtx"></div>
+    <button type="button" class="go" id="go">送出</button>
+  </footer>
+  <footer id="fRes" hidden>
+    <div class="restx" id="restx"></div>
+    <div class="acts">
+      <button type="button" class="act" id="bRef">🔄 更新</button>
+      <button type="button" class="act" id="bCopy">📋 複製</button>
+      <button type="button" class="act" id="bPrint">🖨 列印</button>
+    </div>
+  </footer>
+  <div class="toast" id="toast" role="status" hidden></div>
+</div>
+<div id="print" aria-hidden="true"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ===== 設定 ===== */
+// 資料存在教務組的 Google 試算表（後端是 Apps Script 網頁應用程式）。
+// 目前借用 drinks/ 那一個後端：一個班級一列，「姓名」欄是下面的 PREFIX＋班級，「飲料」欄是這一班訂單的 JSON。
+var API = 'https://script.google.com/macros/s/AKfycbwwusPoywi1BiCi0rkx1bqJCE4Bxy8dM7kc5qZfQptOgqlcdnu01IerJPoZcJRkur-2yQ/exec';
+var PREFIX = '簿本115下-';
+var TITLE = '土城國小　簿本訂購單　115(下)學期';
+var SHOP = '文學書局　電話 049-2319299　傳真 049-2357077';
+
+// 班級與人數（點品名一次＝加全班的量；人數不同可以用 ＋ － 改）
+var CLASSES = [['一甲','一',2],['二甲','二',2],['三甲','三',8],['四甲','四',5],['五甲','五',6],['六甲','六',5]]
+  .map(function(a){ return {id:a[0], s:a[1], n:a[2]}; });
+
+// 品項與售價：照「115-2 國小簿本訂購單」。A＝簿本；B＝要註明版本（南、康、翰）
+var ITEMS = [
+  ['a1','A','國語作業簿(低)6*10',12], ['a2','A','國語作業簿(高)7*12',12], ['a3','A','國語作業簿(高)8*14',12],
+  ['a4','A','國語作業簿(直行)',12],  ['a5','A','數學作業簿(8格)',12],   ['a6','A','數學作業簿(空白)',12],
+  ['a7','A','查生字練習簿',15],      ['a8','A','英語作業簿',15],        ['a9','A','作文簿(中高年級)',20],
+  ['a10','A','聯絡簿(低)',40],       ['a11','A','聯絡簿(中高)',35],     ['a12','A','聯絡簿(日記式)',50],
+  ['b1','B','國語重點複習',60], ['b2','B','數學重點複習',60], ['b3','B','生字甲乙簿',80],
+  ['b4','B','國語練習簿',50],   ['b5','B','數學練習簿',50],   ['b6','B','生活/自然練習簿',50], ['b7','B','社會練習簿',50],
+  ['b8','B','國語卷',50],       ['b9','B','數學卷',50],       ['b10','B','生活/自然卷',50],    ['b11','B','社會卷',50]
+].map(function(a){ return {id:a[0], g:a[1], name:a[2], price:a[3]}; });
+var VERS = ['南','康','翰'];
+var GROUPS = {A:'簿本', B:'複習、練習簿、考卷'};
+/* ================ */
+
+var CLS = {}; CLASSES.forEach(function(c){ CLS[c.id] = c; });
+var $ = function(id){ return document.getElementById(id); };
+var app = $('app');
+
+var LS = {
+  get: function(k){ try{ return JSON.parse(localStorage.getItem('nbo.'+k)); }catch(e){ return null; } },
+  set: function(k,v){ try{ if(v==null) localStorage.removeItem('nbo.'+k); else localStorage.setItem('nbo.'+k, JSON.stringify(v)); }catch(e){} }
+};
+
+var S = {
+  mode:'form', grp:'A', cls:null,
+  q:{}, ver:{}, note:'', dirty:false, need:{},
+  school:{}, loaded:false, err:false, loading:false, at:null, busy:false
+};
+
+function el(tag, attrs, kids){
+  var e = document.createElement(tag), k;
+  if(attrs) for(k in attrs){
+    if(attrs[k]==null || attrs[k]===false) continue;
+    if(k==='class') e.className = attrs[k];
+    else if(k==='text') e.textContent = attrs[k];
+    else if(k.slice(0,2)==='on') e[k] = attrs[k];
+    else e.setAttribute(k, attrs[k]===true ? '' : attrs[k]);
+  }
+  (kids||[]).forEach(function(c){ if(c!=null) e.append(c); });
+  return e;
+}
+function money(n){ return '$' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function pad(n){ return (n<10?'0':'') + n; }
+function nowIso(){
+  var d = new Date(), o = -d.getTimezoneOffset(), s = o>=0?'+':'-'; o = Math.abs(o);
+  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())+s+pad(Math.floor(o/60))+':'+pad(o%60);
+}
+function shortTime(t){
+  var d = new Date(t); if(!t || isNaN(d)) return '';
+  return (d.getMonth()+1)+'/'+d.getDate()+' '+pad(d.getHours())+':'+pad(d.getMinutes());
+}
+
+/* ---- 資料整理 ---- */
+function clean(o){
+  var q = {}, ver = {};
+  ITEMS.forEach(function(it){
+    var n = Math.floor(Number(o && o.q && o.q[it.id]));
+    if(n > 0 && n <= 999){
+      q[it.id] = n;
+      if(it.g==='B'){ var v = o.ver && o.ver[it.id]; if(VERS.indexOf(v) >= 0) ver[it.id] = v; }
+    }
+  });
+  return { q:q, ver:ver, note: typeof (o&&o.note)==='string' ? o.note.slice(0,120) : '', t: typeof (o&&o.t)==='string' ? o.t.slice(0,40) : '' };
+}
+function totals(q){
+  var n = 0, a = 0;
+  ITEMS.forEach(function(it){ var x = (q && q[it.id]) || 0; n += x; a += x * it.price; });
+  return {n:n, a:a};
+}
+function schoolTotals(){
+  var n = 0, a = 0, done = [], wait = [];
+  CLASSES.forEach(function(c){
+    var o = S.school[c.id];
+    if(o){ var t = totals(o.q); n += t.n; a += t.a; done.push(c.id); } else wait.push(c.id);
+  });
+  return {n:n, a:a, done:done, wait:wait};
+}
+function current(){ return clean({q:S.q, ver:S.ver, note:S.note.trim()}); }
+
+/* ---- 草稿：還沒送出的內容存在這台裝置，重新整理不會不見 ---- */
+function saveDraft(){ if(!S.cls) return; LS.set('draft.'+S.cls, S.dirty ? {q:S.q, ver:S.ver, note:S.note} : null); }
+function adopt(o){ S.q = Object.assign({}, o.q); S.ver = Object.assign({}, o.ver); S.note = o.note || ''; $('note').value = S.note; }
+function pickClass(c){
+  if(S.busy) return;
+  saveDraft();
+  S.cls = c; LS.set('cls', c); S.need = {};
+  var d = LS.get('draft.'+c);
+  if(d && typeof d==='object'){ adopt(clean(d)); S.dirty = true; }
+  else if(S.school[c]){ adopt(S.school[c]); S.dirty = false; }
+  else { adopt({q:{},ver:{},note:''}); S.dirty = false; }
+  render();
+}
+function touched(){ S.dirty = true; saveDraft(); render(); }
+
+/* ---- 點品名、＋－、版本 ---- */
+function setQty(it, n){
+  if(S.busy || !S.cls) return;
+  n = Math.max(0, Math.min(999, n));
+  if(n) S.q[it.id] = n; else { delete S.q[it.id]; delete S.ver[it.id]; delete S.need[it.id]; }
+  touched();
+}
+function setVer(it, v){
+  if(S.busy || !S.cls) return;
+  if(S.ver[it.id] === v){ delete S.ver[it.id]; delete S.q[it.id]; }
+  else { S.ver[it.id] = v; if(!S.q[it.id]) S.q[it.id] = CLS[S.cls].n; }
+  delete S.need[it.id];
+  touched();
+}
+
+/* ---- 後端 ---- */
+function getJson(url, opt, ms){
+  var ctl = typeof AbortController==='function' ? new AbortController() : null;
+  var tm = setTimeout(function(){ if(ctl) ctl.abort(); }, ms || 25000);
+  opt = opt || {}; if(ctl) opt.signal = ctl.signal;
+  return fetch(url, opt).then(function(r){ return r.json(); }).finally(function(){ clearTimeout(tm); });
+}
+var loadSeq = 0;
+function loadSchool(){
+  var my = ++loadSeq;
+  S.loading = true; paintHint();
+  return getJson(API + '?action=list&t=' + Date.now(), {cache:'no-store'}).then(function(j){
+    if(my !== loadSeq) return;
+    var map = {};
+    ((j && j.rows) || []).forEach(function(r){
+      var nm = String(r.name || '');
+      if(nm.indexOf(PREFIX) !== 0) return;
+      var c = nm.slice(PREFIX.length);
+      if(!CLS[c]) return;
+      try{ var o = JSON.parse(r.drink); if(o && typeof o==='object') map[c] = clean(o); }catch(e){}
+    });
+    S.school = map; S.loaded = true; S.err = false; S.at = new Date();
+    // 這一班已經送過、這台裝置又沒有改到一半的內容：把送過的帶進來，方便修改
+    if(S.cls && !S.dirty && !S.busy && map[S.cls]) adopt(map[S.cls]);
+  }).catch(function(){
+    if(my === loadSeq) S.err = true;
+  }).then(function(){
+    if(my === loadSeq){ S.loading = false; render(); }
+  });
+}
+function summaryText(o){
+  var parts = [];
+  ITEMS.forEach(function(it){ var n = o.q[it.id]; if(n) parts.push(it.name + (o.ver[it.id] ? '('+o.ver[it.id]+')' : '') + '×' + n); });
+  var t = totals(o.q);
+  return (parts.join('、') || '這次不訂') + '；共' + t.n + '本 ' + t.a + '元' + (o.note ? '；備註：' + o.note : '');
+}
+function submit(){
+  if(S.busy) return;
+  if(!S.cls){ toast('先點上面你的班級', 'bad'); return; }
+  var miss = ITEMS.filter(function(it){ return it.g==='B' && S.q[it.id] && !S.ver[it.id]; });
+  if(miss.length){
+    S.need = {}; miss.forEach(function(it){ S.need[it.id] = 1; });
+    S.grp = 'B'; render();
+    toast('還有 ' + miss.length + ' 項沒點版本（南、康、翰）', 'bad');
+    return;
+  }
+  var o = current(); o.v = 1; o.c = S.cls; o.n = CLS[S.cls].n; o.t = nowIso();
+  var body = JSON.stringify({ name: PREFIX + S.cls, drink: JSON.stringify(o), temp: '簿本訂購', note: summaryText(o).slice(0, 900) });
+  var hd = {'Content-Type':'text/plain;charset=utf-8'};      // text/plain：不會多一次預檢請求
+  var said = false, cls = S.cls;
+  S.busy = true; paintFoot();
+  getJson(API, {method:'POST', headers:hd, body:body}, 30000).then(function(j){ said = !!(j && j.ok); })
+    .catch(function(){ return fetch(API, {method:'POST', mode:'no-cors', headers:hd, body:body}).catch(function(){}); })
+    .then(function(){ S.busy = false; S.dirty = S.dirty && !said; return loadSchool(); })
+    .then(function(){
+      var got = S.school[cls];
+      var ok = said || (got && got.t === o.t);       // 後端說存好了，或讀回來就是剛剛這一筆
+      if(ok){
+        if(!got || got.t !== o.t) S.school[cls] = clean(o);
+        S.dirty = false; LS.set('draft.'+cls, null);
+        if(S.cls === cls) adopt(S.school[cls]);
+        S.mode = 'result'; render();
+        toast('✓ ' + cls + ' 已送出！下面是全校結果', 'ok');
+      }else{
+        S.dirty = true; saveDraft(); render();
+        toast('沒有送成功，請再按一次「送出」', 'bad');
+      }
+    });
+}
+
+/* ---- 畫面 ---- */
+function paintClasses(){
+  var box = $('classes'); box.textContent = '';
+  CLASSES.forEach(function(c){
+    var o = S.school[c.id], t = o ? totals(o.q) : null;
+    var sub = S.mode==='result' ? (o ? (t.n ? money(t.a) : '不訂') : (S.loaded ? '還沒送' : '…')) : (o ? '✓ 已送出' : c.n + ' 人');
+    box.append(el('button', {type:'button', class:(S.cls===c.id?'me ':'')+(o?'done':''), 'aria-pressed': S.cls===c.id ? 'true':'false',
+      title: o && o.t ? c.id + ' ' + shortTime(o.t) + ' 送出' : null, onclick:function(){ pickClass(c.id); }},
+      [el('b', {text:c.id}), el('span', {text:sub})]));
+  });
+}
+function paintHint(){
+  var h = $('hint'); h.className = 'hint'; h.textContent = ''; h.onclick = null; h.removeAttribute('title');
+  if(S.mode === 'form'){
+    if(!S.cls){ h.append(el('b', {text:'① 點你的班級'}), '　② 點要訂的品名　③ 按送出'); return; }
+    if(S.school[S.cls] && !S.dirty){ h.append(el('b', {text:S.cls + ' 已送出'}), '（' + shortTime(S.school[S.cls].t) + '）', el('span', {class:'wd', text:'。要改就直接改，再按一次送出。'}), el('span', {class:'tl', text:'，要改直接改再送出'})); return; }
+    h.append(el('b', {text:'點品名'}), '＝全班每人 1 本', el('span', {class:'wd', text:'，再點再加。'}), el('span', {class:'tl', text:'，'}), el('b', {text:'＋ －'}), ' 改數量，', el('b', {text:'點數字'}), '歸零', el('span', {class:'wd', text:'。'}));
+    return;
+  }
+  if(S.err && !S.loaded){ h.className = 'hint bad'; h.textContent = '讀不到資料，請檢查網路後按「更新」。'; return; }
+  var notes = CLASSES.filter(function(c){ return S.school[c.id] && S.school[c.id].note; })
+    .map(function(c){ return c.id + '：' + S.school[c.id].note; });
+  var tx = S.loading ? '讀取中…' : (S.err ? '剛剛沒更新成功。' : '') + (S.at ? pad(S.at.getHours()) + ':' + pad(S.at.getMinutes()) + ' 更新，每 30 秒自動更新。' : '');
+  h.append(tx);
+  if(notes.length){
+    h.append(el('b', {text:'　備註　'}), notes.join('；'));
+    h.className = 'hint more'; h.title = '點一下看全部備註';
+    h.onclick = function(){ showNotes(notes); };
+  }
+}
+function showNotes(notes){
+  var box = el('div', null, [el('h3', {text:'各班備註'})]);
+  notes.forEach(function(n){ box.append(el('p', {text:n})); });
+  var sh = el('div', {class:'sheet', role:'dialog', 'aria-label':'各班備註'}, [box]);
+  box.append(el('button', {type:'button', text:'關閉', onclick:function(){ sh.remove(); }}));
+  sh.onclick = function(e){ if(e.target === sh) sh.remove(); };
+  app.append(sh); box.lastChild.focus();
+}
+function paintTabs(){
+  var box = $('tabs'); box.textContent = '';
+  ['A','B'].forEach(function(g){
+    var n = S.mode==='form' ? ITEMS.filter(function(it){ return it.g===g && S.q[it.id]; }).length : 0;
+    var b = el('button', {type:'button', role:'tab', 'aria-selected': S.grp===g ? 'true':'false', onclick:function(){ S.grp = g; render(); }},
+      [g==='A' ? '簿本（12 項）' : '複習、練習簿、考卷']);
+    if(n) b.append(el('i', {text:String(n)}));
+    box.append(b);
+  });
+}
+function paneForm(g){
+  var cn = S.cls ? CLS[S.cls].n : 0;
+  var rows = el('div', {class:'rows'});
+  ITEMS.filter(function(it){ return it.g===g; }).forEach(function(it){
+    var n = S.q[it.id] || 0, v = S.ver[it.id];
+    var row = el('div', {class:'row' + (n?' on':'') + (S.need[it.id]?' need':''), 'data-id':it.id});
+    row.append(el('button', {type:'button', class:'nm', 'aria-label': it.name + '，' + it.price + ' 元，點一下加 ' + cn + ' 本',
+      onclick:function(){ if(g==='B' && !S.ver[it.id]) S.need[it.id] = 1; setQty(it, (S.q[it.id]||0) + cn); }},
+      [el('b', {text:it.name}), el('span', {text:'$' + it.price})]));
+    if(g === 'B'){
+      var vs = el('div', {class:'vs', role:'group', 'aria-label': it.name + ' 版本'});
+      VERS.forEach(function(x){
+        vs.append(el('button', {type:'button', class: x===v ? 'on':'', 'aria-pressed': x===v ? 'true':'false', 'aria-label':'版本 ' + x, text:x,
+          onclick:function(){ setVer(it, x); }}));
+      });
+      row.append(vs);
+    }
+    row.append(el('div', {class:'st'}, [
+      el('button', {type:'button', class:'m', 'aria-label': it.name + ' 少 1 本', disabled: !n, text:'−', onclick:function(){ setQty(it, (S.q[it.id]||0) - 1); }}),
+      el('button', {type:'button', class:'n', 'aria-label': it.name + ' ' + n + ' 本，點一下歸零', text:String(n), onclick:function(){ if(S.q[it.id]) setQty(it, 0); }}),
+      el('button', {type:'button', class:'p', 'aria-label': it.name + ' 多 1 本', text:'＋', onclick:function(){ if(g==='B' && !S.ver[it.id]) S.need[it.id] = 1; setQty(it, (S.q[it.id]||0) + 1); }})
+    ]));
+    rows.append(row);
+  });
+  if(g === 'B') rows.append(el('div', {class:'row tip'}, [el('b', {text:'版本要點'}), '：', el('b', {text:'南'}), '南一', el('b', {text:'康'}), '康軒', el('b', {text:'翰'}), '翰林']));
+  var h2 = el('h2', {text: g==='A' ? '一、簿本' : '二、複習、練習簿、考卷'});
+  if(g === 'B') h2.append(el('small', {text:'要點版本：南、康、翰'}));
+  return el('section', {class:'pane', 'data-g':g}, [h2, rows]);
+}
+function paneResult(g){
+  var tb = el('tbody');
+  var head = el('tr', null, [el('th', {class:'nmc', text: g==='A' ? '一、簿本' : '二、註明版本'})]);
+  CLASSES.forEach(function(c){ head.append(el('th', {class:'c' + (S.cls===c.id ? ' me':''), text:c.s})); });
+  head.append(el('th', {class:'t', text:'合計'}), el('th', {class:'a', text:'金額'}));
+  ITEMS.filter(function(it){ return it.g===g; }).forEach(function(it){
+    var sum = 0, tr = el('tr');
+    tr.append(el('td', {class:'nmc'}, [it.name, el('small', {text:'$' + it.price})]));
+    CLASSES.forEach(function(c){
+      var o = S.school[c.id], n = o ? (o.q[it.id] || 0) : 0, td = el('td', {class:'c q' + (S.cls===c.id ? ' me':'') + (o ? '' : ' none')});
+      if(n){ if(g==='B' && o.ver[it.id]) td.append(el('i', {text:o.ver[it.id]})); td.append(String(n)); sum += n; }
+      tr.append(td);
+    });
+    tr.append(el('td', {class:'t', text: sum ? String(sum) : ''}), el('td', {class:'a', text: sum ? money(sum * it.price) : ''}));
+    if(!sum) tr.className = 'zero';
+    tb.append(tr);
+  });
+  if(g === 'B'){       // 最後一列：各班兩區加起來的金額
+    var tr = el('tr', {class:'sum'}, [el('td', {class:'nmc', text:'各班金額（元）'})]), st = schoolTotals();
+    CLASSES.forEach(function(c){ var o = S.school[c.id]; tr.append(el('td', {class:'c' + (S.cls===c.id ? ' me':''), text: o ? String(totals(o.q).a) : ''})); });
+    tr.append(el('td', {class:'t', text:String(st.n)}), el('td', {class:'a', text:money(st.a)}));
+    tb.append(tr);
+  }
+  return el('section', {class:'pane', 'data-g':g}, [el('table', {class:'res'}, [el('thead', null, [head]), tb])]);
+}
+function paintMain(){
+  var m = $('main'); m.textContent = '';
+  if(S.mode === 'form'){
+    m.append(paneForm('A'), paneForm('B'));
+    if(!S.cls){
+      Array.prototype.forEach.call(m.children, function(p){ p.inert = true; });
+      m.append(el('div', {class:'lock'}, [el('b', {text:'☝️ 先點上面你的班級'}), el('span', {text:'點了班級，就可以開始訂'})]));
+    }
+    return;
+  }
+  if(!S.loaded){
+    var box = el('div', {class:'msgbox'}, [S.err ? '讀不到資料，請檢查網路。' : '讀取全校資料中…']);
+    if(S.err) box.append(el('button', {type:'button', text:'再試一次', onclick:function(){ S.err = false; render(); loadSchool(); }}));
+    m.append(box); return;
+  }
+  m.append(paneResult('A'), paneResult('B'));
+}
+function paintFoot(){
+  $('fForm').hidden = S.mode !== 'form'; $('fRes').hidden = S.mode !== 'result';
+  var t = totals(S.q), go = $('go'), sent = S.cls && S.school[S.cls] && !S.dirty;
+  $('sumtx').textContent = ''; $('sumtx').append((S.cls || '本班') + '　' + t.n + ' 本　' + money(t.a));
+  var empty = !t.n && !S.note.trim();
+  go.disabled = S.busy || !S.cls || !!sent;
+  go.className = 'go' + (sent && !S.busy ? ' done' : '') + (!S.busy && S.cls && !sent && empty ? ' ghost' : '');
+  go.textContent = S.busy ? '送出中…' : !S.cls ? '先點班級' : sent ? '✓ 已送出' : empty ? '這次都不訂，送出' : (S.school[S.cls] ? '送出修改' : '送出');
+  if(!S.busy && S.cls && !sent && !empty) go.append(el('small', {text: t.n + ' 本　' + money(t.a)}));
+  $('note').disabled = !S.cls || S.busy;
+  var st = schoolTotals(), r = $('restx'); r.textContent = '';
+  if(S.loaded){
+    r.append('全校 ' + st.n + ' 本　' + money(st.a) + '　');
+    r.append(el('small', {text: st.wait.length ? '已送 ' + st.done.length + '／6 班，還沒：' + st.wait.join('、') : '6 班都送出了 ✓'}));
+  }
+}
+function render(){
+  document.body.dataset.grp = S.grp;
+  app.dataset.mode = S.mode;
+  $('mForm').setAttribute('aria-selected', S.mode==='form' ? 'true':'false');
+  $('mRes').setAttribute('aria-selected', S.mode==='result' ? 'true':'false');
+  paintClasses(); paintHint(); paintTabs(); paintMain(); paintFoot();
+}
+var toastTm = 0;
+function toast(msg, kind){
+  var t = $('toast'); t.textContent = msg; t.className = 'toast' + (kind ? ' ' + kind : ''); t.hidden = false;
+  clearTimeout(toastTm); toastTm = setTimeout(function(){ t.hidden = true; }, kind==='bad' ? 4200 : 3200);
+}
+
+/* ---- 複製、列印 ---- */
+function cellText(o, it){ var n = o && o.q[it.id]; return n ? (it.g==='B' && o.ver[it.id] ? '(' + o.ver[it.id] + ')' : '') + n : ''; }
+function copyText(){
+  var L = [TITLE.replace(/　/g, ' ')], st = schoolTotals();
+  ['A','B'].forEach(function(g){
+    var part = [];
+    ITEMS.filter(function(it){ return it.g===g; }).forEach(function(it){
+      var cs = [], sum = 0;
+      CLASSES.forEach(function(c){ var o = S.school[c.id], n = o && o.q[it.id]; if(n){ cs.push(c.s + cellText(o, it)); sum += n; } });
+      if(sum) part.push(it.name + '（' + it.price + '元）：' + cs.join('、') + '　共 ' + sum + ' 本');
+    });
+    if(part.length){ L.push(g==='A' ? '【簿本】' : '【註明版本】'); L = L.concat(part); }
+  });
+  L.push('合計 ' + st.n + ' 本，' + st.a + ' 元');
+  CLASSES.forEach(function(c){ var o = S.school[c.id]; if(o && o.note) L.push('備註 ' + c.id + '：' + o.note); });
+  if(st.wait.length) L.push('（還沒送出：' + st.wait.join('、') + '）');
+  var text = L.join('\n');
+  var done = function(){ toast('已複製，可以貼到 LINE', 'ok'); };
+  var old = function(){
+    var ta = el('textarea', {style:'position:fixed;left:-999px;top:0'}); ta.value = text; document.body.append(ta); ta.select();
+    try{ document.execCommand('copy'); done(); }catch(e){ toast('這台裝置不能自動複製', 'bad'); }
+    ta.remove();
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, old); else old();
+}
+function buildPrint(){
+  var box = $('print'); box.textContent = '';
+  var tb = el('tbody'), st = schoolTotals();
+  var head = el('tr', null, [el('th', {class:'l', text:'項　目'}), el('th', {text:'售價'})]);
+  CLASSES.forEach(function(c){ head.append(el('th', {text:c.s})); });
+  head.append(el('th', {text:'合計'}), el('th', {text:'金額'}));
+  tb.append(head);
+  ITEMS.forEach(function(it, i){
+    if(it.g==='B' && ITEMS[i-1].g==='A') tb.append(el('tr', {class:'sec'}, [el('td', {colspan:'10', text:'以下訂單（ ）內為版本：南、康、翰'})]));
+    var sum = 0, tr = el('tr', null, [el('td', {class:'l', text:it.name}), el('td', {text:String(it.price)})]);
+    CLASSES.forEach(function(c){ var o = S.school[c.id]; tr.append(el('td', {text:cellText(o, it)})); sum += (o && o.q[it.id]) || 0; });
+    tr.append(el('td', {text: sum ? String(sum) : ''}), el('td', {text: sum ? String(sum * it.price) : ''}));
+    tb.append(tr);
+  });
+  var tr = el('tr', {class:'sum'}, [el('td', {class:'l', text:'各班金額'}), el('td')]);
+  CLASSES.forEach(function(c){ var o = S.school[c.id]; tr.append(el('td', {text: o ? String(totals(o.q).a) : ''})); });
+  tr.append(el('td', {text:String(st.n)}), el('td', {text:String(st.a)}));
+  tb.append(tr);
+  box.append(el('h2', {text:TITLE}), el('table', null, [tb]));
+  CLASSES.forEach(function(c){ var o = S.school[c.id]; if(o && o.note) box.append(el('p', {text:'備註　' + c.id + '：' + o.note})); });
+  if(st.wait.length) box.append(el('p', {text:'尚未送出的班級：' + st.wait.join('、')}));
+  var d = new Date();
+  box.append(el('p', {text: SHOP + '　　列印日期 ' + d.getFullYear() + '/' + (d.getMonth()+1) + '/' + d.getDate()}));
+}
+
+/* ---- 一個畫面：照視窗的形狀選排法，再整個等比例縮放 ---- */
+var lastW = 0;
+function fit(){
+  var vw = window.innerWidth, vh = window.innerHeight;
+  var a = document.activeElement;
+  if(a && a.id === 'note' && vw === lastW) return;       // 手機鍵盤跳出來時不要重排
+  lastW = vw;
+  var wide = vw / vh >= 1.2;
+  var minW = wide ? 1180 : (vw >= 700 ? 620 : 420), minH = wide ? 720 : 700;     // 排版至少要這麼大，不夠就整頁縮小
+  var s = Math.min(vw / minW, vh / minH);
+  var W = Math.round(vw / s), H = Math.round(vh / s);
+  document.body.dataset.lay = wide ? 'wide' : 'tall';
+  $('note').placeholder = wide ? '備註（表上沒有、另外要訂的寫這裡）' : '備註（另外要訂的）';
+  app.style.width = W + 'px'; app.style.height = H + 'px';
+  app.style.transform = 'scale(' + s + ')';
+}
+window.addEventListener('resize', fit);
+window.addEventListener('orientationchange', fit);
+
+/* ---- 事件 ---- */
+function setMode(m){
+  if(S.busy) return;
+  S.mode = m; render();
+  if(m === 'result' && (!S.at || Date.now() - S.at > 8000)) loadSchool();
+}
+$('mForm').onclick = function(){ setMode('form'); };
+$('mRes').onclick = function(){ setMode('result'); };
+$('go').onclick = submit;
+$('note').addEventListener('input', function(){ S.note = this.value; S.dirty = true; saveDraft(); paintHint(); paintFoot(); });
+$('note').addEventListener('keydown', function(e){ if(e.key === 'Enter') this.blur(); });
+$('note').addEventListener('blur', function(){ fit(); });
+$('bRef').onclick = function(){ loadSchool().then(function(){ if(!S.err) toast('已更新', 'ok'); }); };
+$('bCopy').onclick = copyText;
+$('bPrint').onclick = function(){ buildPrint(); window.print(); };
+window.addEventListener('beforeprint', buildPrint);
+setInterval(function(){ if(S.mode === 'result' && !document.hidden && !S.busy && !S.loading) loadSchool(); }, 30000);
+document.addEventListener('visibilitychange', function(){ if(!document.hidden && !S.busy && !S.loading && S.at && Date.now() - S.at > 30000) loadSchool(); });
+
+/* ---- 開始 ---- */
+fit();
+if(location.hash === '#result') S.mode = 'result';
+var c0 = LS.get('cls');
+if(c0 && CLS[c0]){ S.cls = null; pickClass(c0); } else render();
+loadSchool();
+})();
+</script>
+</body>
+</html>

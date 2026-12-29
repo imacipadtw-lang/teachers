@@ -252,7 +252,8 @@ async function load(){
   try{
     const r = await fetch(SCRIPT_URL + '?action=list&t=' + Date.now());
     const j = await r.json();
-    cache = j.rows || [];
+    // 「簿本」開頭的列是簿本訂購網頁（notebook-order/）借放在同一張試算表的資料，不是飲料訂單
+    cache = (j.rows || []).filter(r => String(r.name || '').indexOf('簿本') !== 0);
     render();
     $('#m2').className='msg';
   }catch(err){ msg($('#m2'),'讀取失敗，請重新整理。','err'); }
