@@ -786,6 +786,15 @@ footer{color:var(--ink-2)}
   .brand h1 span + span{background:none;animation:none}
   .item,.overall{box-shadow:none}
 }
+.names button[aria-busy]{background:var(--sun-soft);border-color:var(--sun-line);color:var(--sun-ink)}
+
+/* 回主頁（四項繳交的主頁 ../submit/） */
+.homelink,.homechip{display:inline-flex;align-items:center;gap:.4rem;text-decoration:none;font-weight:700;white-space:nowrap}
+.homelink svg,.homechip svg{flex:none;width:1.25em;height:1.25em}
+.homelink{position:absolute;z-index:3;right:max(18px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));min-height:40px;padding:.35rem 1rem;border-radius:99px;font-size:1rem;background:rgba(247,245,236,.14);color:var(--chalk);border:1.5px solid rgba(247,245,236,.55)}
+.homelink:hover,.homechip:hover{text-decoration:underline;text-underline-offset:.2em}
+.homelink:focus-visible,.homechip:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media (max-width:520px){.homechip{padding-left:10px;padding-right:10px}}
 </style>
 </head>
 <body>
@@ -816,6 +825,7 @@ footer{color:var(--ink-2)}
 
 <!-- ===================== 登入畫面 ===================== -->
 <main id="login">
+ <a class="homelink" href="../submit/"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M3.5 11.5 12 4l8.5 7.5M6 10v9.5h4.5V14h3v5.5H18V10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>回主頁</a>
  <p class="bdate" id="bDate" aria-hidden="true"></p>
  <div class="scene">
   <div class="gate">
@@ -833,7 +843,7 @@ footer{color:var(--ink-2)}
       <p class="sub" id="loginSub">教務組</p>
       <p class="say" id="loginSay" hidden></p>
     </div>
-    <ol class="steps" aria-label="登入步驟">
+    <ol class="steps" id="loginSteps" aria-label="登入步驟">
       <li id="st-who" aria-current="step"><i aria-hidden="true">1</i><span>選姓名</span><span class="sr"></span></li>
       <li id="st-mine"><i aria-hidden="true">2</i><span>個人密碼</span><span class="sr"></span></li>
     </ol>
@@ -873,14 +883,14 @@ footer{color:var(--ink-2)}
       <button class="btn back" id="mineBack" type="button">← 重新選擇姓名</button>
     </form>
 
-    <p class="privacy"><span aria-hidden="true">🔒</span><span>用自己的個人密碼登入，和試卷繳交網頁是同一組。網頁上只有座號、沒有學生姓名；沒交的學生與原因，只有您本人和教務組看得到。</span></p>
+    <p class="privacy" id="loginPriv"><span aria-hidden="true">🔒</span><span>用自己的個人密碼登入，和試卷繳交網頁是同一組。網頁上只有座號、沒有學生姓名；沒交的學生與原因，只有您本人和教務組看得到。</span></p>
     <p class="ver" id="loginVer"></p>
   </div>
   <!-- 登入框旁邊：一句話＋三個步驟（手機不顯示） -->
   <div class="pitch">
     <p class="pitch-line">作業放桌上，<br>打個勾就好。<svg class="bigck" viewBox="0 0 60 52" aria-hidden="true" focusable="false"><path d="M6 28 22 44 54 7" pathLength="100"/></svg><svg class="wav" viewBox="0 0 240 10" aria-hidden="true" focusable="false"><path d="M3 6C30 1 50 9 80 5s50-3 80 1 55 2 77-2" pathLength="100"/></svg></p>
     <ol class="pitch-steps" aria-label="繳交三步驟">
-      <li><b>點選自己的姓名</b><span>密碼和試卷繳交網頁同一組；還沒設定過的，第一次自己設定。</span></li>
+      <li><b>點選自己的姓名</b><span id="pitchPw">密碼和試卷繳交網頁同一組；還沒設定過的，第一次自己設定。</span></li>
       <li><b>作業放到教務組桌上</b><span>自己任教的習作、家長簽名的考卷，一班一項。</span></li>
       <li><b>在網頁打勾</b><span>有學生沒交，按「有學生沒交」選座號和原因。</span></li>
     </ol>
@@ -899,6 +909,7 @@ footer{color:var(--ink-2)}
     <img class="emblem" id="hEmblem" alt="" width="58" height="58" src="data:image/webp;base64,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">
     <div class="brand"><small id="hSchool"></small><h1><span id="hExam"></span><span><svg class="mark" aria-hidden="true" focusable="false"><use href="#i-mark"/></svg>作業繳交</span></h1></div>
     <div class="who">
+      <a class="chip homechip" id="homeLink" href="../submit/"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M3.5 11.5 12 4l8.5 7.5M6 10v9.5h4.5V14h3v5.5H18V10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>回主頁</a>
       <span class="chip plain" id="whoName"></span>
       <button class="chip" id="logoutBtn" type="button">登出</button>
     </div>
@@ -939,13 +950,13 @@ footer{color:var(--ink-2)}
     <section id="p-rules" role="tabpanel" aria-labelledby="tab-rules" tabindex="0" hidden>
       <h2>繳交說明</h2>
       <ol class="rules">
-        <li><b>登入：</b>點選自己的姓名，輸入個人密碼，和試卷繳交網頁是同一組。還沒設定過的話，第一次使用時自己設定一組（至少 6 個字）；忘記可以請教務組重設。用完可以按右上角的「登出」<span id="rIdleBox">；超過 <span id="rIdle"></span> 分鐘沒有操作，系統也會自動登出</span>。</li>
+        <li id="ruleLogin"><b>登入：</b>點選自己的姓名，輸入個人密碼，和試卷繳交網頁是同一組。還沒設定過的話，第一次使用時自己設定一組（至少 6 個字）；忘記可以請教務組重設。用完可以按右上角的「登出」<span id="rIdleBox">；超過 <span id="rIdle"></span> 分鐘沒有操作，系統也會自動登出</span>。</li>
         <li><b>交什麼：</b>自己任教班級的習作，以及家長簽名後繳回的考卷。要交的項目都列在「我的繳交」，一班一項。</li>
         <li><b>怎麼交：</b>把整班的作業放到教務組桌上，再回到這裡按那一項的「已放桌上」。全部都放好了，可以按上面的「全部打勾」。</li>
         <li><b>有學生沒交：</b>按「有學生沒交」，在那位學生的座號選原因（未寫完、請假…），需要時加一句補充說明。之後補交了，再改回「有交」。</li>
         <li id="ruleDeadline"><b>繳交期限：</b><span id="rDeadline"></span>。</li>
         <li><b>要拿回去、或按錯了：</b>取消打勾就可以。</li>
-        <li><b>誰看得到：</b>其他老師只看得到各個項目交了沒有。沒交學生的座號、原因與補充說明，只有您本人和教務組看得到；網頁上只有座號，沒有學生姓名。</li>
+        <li id="ruleSee"><b>誰看得到：</b>其他老師只看得到各個項目交了沒有。沒交學生的座號、原因與補充說明，只有您本人和教務組看得到；網頁上只有座號，沒有學生姓名。</li>
       </ol>
     </section>
 
@@ -975,7 +986,7 @@ footer{color:var(--ink-2)}
 <script>
 window.__hwBoot = function(){
 'use strict';
-var APP_VERSION = '2026.12.28b';
+var APP_VERSION = '2026.12.29a';
 var CFG = window.HW_CONFIG || {};
 var $ = function(id){ return document.getElementById(id); };
 // me＝這次登入的老師，由後端依登入憑證告訴網頁；gen 每次登入、登出加一，用來丟掉上一位老師還沒回來的回覆
@@ -1117,6 +1128,19 @@ if (!API){
   $('loginNotice').hidden = false;
 }
 var OPEN_LEAD = '點自己的姓名，輸入個人密碼（和試卷繳交網頁同一組）。還沒設定過的話，第一次使用時自己設定一組。';
+/* 要不要密碼由後端決定（試算表「設定」分頁的「登入要個人密碼」）；config.js 的 noPassword 只是讓網頁一打開就先顯示對的說明 */
+var PW_TEXT = {}; ['loginPriv', 'pitchPw', 'ruleLogin', 'ruleSee'].forEach(function(id){ PW_TEXT[id] = $(id).innerHTML; });
+var NOPW_TEXT = {
+  loginPriv: '<span aria-hidden="true">🌿</span><span>這裡不用密碼。沒交的學生座號與原因只送到教務組，網頁上只顯示幾位；網頁上沒有學生姓名。</span>',
+  pitchPw: '不用密碼，點了就進入。',
+  ruleLogin: '<b>進入：</b>點選自己的姓名就可以，不用密碼。要換另一位老師使用，按右上角的「換姓名」<span id="rIdleBox">；超過 <span id="rIdle"></span> 分鐘沒有操作，畫面也會自動回到選姓名</span>。',
+  ruleSee: '<b>誰看得到：</b>大家都看得到各個項目交了沒有。沒交學生的座號、原因與補充說明只有教務組看得到，這裡只顯示幾位；網頁上沒有學生姓名。'
+};
+function setMode(nopw){
+  state.nopw = nopw; var t = nopw ? NOPW_TEXT : PW_TEXT;
+  Object.keys(PW_TEXT).forEach(function(id){ $(id).innerHTML = t[id]; });
+  idleText(); $('loginSteps').hidden = nopw; $('logoutBtn').textContent = nopw ? '換姓名' : '登出';
+}
 var SHOWS = [['mineToggle', ['mine1', 'mine2']]];
 SHOWS.forEach(function(x){
   $(x[0]).addEventListener('click', function(){
@@ -1148,13 +1172,14 @@ function step(k){
 /* 網頁一打開就向後端要姓名（這一步不用密碼） */
 function openStart(msg, quiet){
   var gen = state.gen;
+  if (state.nopw === undefined) setMode(CFG.noPassword === true);
   $('names').textContent = ''; $('whoLead').textContent = API ? '載入中…' : OPEN_LEAD; $('whoErr').textContent = msg || '';
   $('whoRetry').hidden = true; $('adminBtn').hidden = true;
   step('who');
   if (!API) return;
   call('hw.login').then(function(res){
     if (gen !== state.gen || state.token) return;       // 這段時間已經登入，或又登出了一次
-    if (res && res.ok && res.lobby){ state.lobby = res.lobby; state.names = res.names || []; showWho(msg || '', quiet); return; }
+    if (res && res.ok && res.lobby){ setMode(!!res.nopw); state.lobby = res.lobby; state.names = res.names || []; showWho(msg || '', quiet); return; }
     whoFail(res && /不支援/.test(res.error || '') ? '作業繳交還在準備中，教務組設定完成後就可以登入。' : (res && res.error) || '目前連不上系統，請稍後再試。');
   }).catch(function(e){ if (gen === state.gen && !state.token) whoFail(e.message + '。'); });
 }
@@ -1165,14 +1190,28 @@ function showWho(msg, quiet){
   var box = $('names'); box.textContent = '';
   state.names.forEach(function(n){
     var b = el('button', '', n.name); b.type = 'button';
-    b.addEventListener('click', function(){ showMine(n.name, !n.set, ''); });
+    b.addEventListener('click', function(){ if (state.nopw) openEnter(n.name, b); else showMine(n.name, !n.set, ''); });
     box.appendChild(b);
   });
-  $('whoLead').textContent = !state.names.length ? '教務組還沒有放上這次的繳交名單，放好以後就可以登入。' : OPEN_LEAD;
+  $('whoLead').textContent = !state.names.length ? '教務組還沒有放上這次的繳交名單，放好以後就可以登入。' : state.nopw ? '點自己的姓名就可以進入，不用密碼。' : OPEN_LEAD;
   $('whoErr').textContent = msg || '';
   $('whoRetry').hidden = true; $('adminBtn').hidden = !state.lobby;
   $('mine1').value = ''; $('mine2').value = '';
   step('who'); if (!quiet) $('whoTitle').focus();
+}
+/* 不用密碼：點了姓名就進入 */
+function openEnter(name, b){
+  if (state.mineBusy || !state.lobby) return;
+  state.mineBusy = true; $('whoErr').textContent = ''; b.setAttribute('aria-busy', 'true'); b.classList.add('wait');
+  var gen = state.gen, off = function(){ state.mineBusy = false; b.removeAttribute('aria-busy'); b.classList.remove('wait'); };
+  call('hw.enter', state.lobby, { name:name, open:true }).then(function(res){
+    off(); if (gen !== state.gen) return;
+    if (res && res.ok && res.token && res.me){ state.token = res.token; store('tk', res.token); enter(res, true); return; }
+    if (res && res.expired) return logout(res.error);
+    if (res && res.names) state.names = res.names;
+    if (res && res.needPw){ setMode(false); return showMine(name, !state.names.some(function(n){ return n.name === name && n.set; }), res.error); }
+    showWho((res && res.error) || '沒有進入成功，請再點一次。');
+  }).catch(function(e){ off(); if (gen === state.gen) $('whoErr').textContent = e.message + '。'; });
 }
 /* 管理者登入：只輸入密碼（就是管理者自己的個人密碼）。登入後多一個「統計管理」分頁 */
 $('adminBtn').addEventListener('click', function(){ showAdminLogin(''); });
@@ -1244,7 +1283,7 @@ $('mineForm').addEventListener('submit', function(ev){
 
 function logout(msg){
   state.gen++; forget();
-  state.me = null; state.cfg = null; state.status = {}; state.busy = {}; state.peek = {}; state.allBusy = false;
+  state.typed = {}; state.me = null; state.cfg = null; state.status = {}; state.busy = {}; state.peek = {}; state.allBusy = false;
   state.lobby = null; state.names = []; state.pick = null; state.mineBusy = false;
   state.admin = false; state.ad = null; state.adminMode = false; state.viaAdmin = false; adBusy = false;
   $('tab-admin').hidden = true; $('adRefresh').disabled = false; $('adminBtn').hidden = true; dlgClose();
@@ -1263,6 +1302,8 @@ function wipe(){
   document.title = '作業繳交';
 }
 $('logoutBtn').addEventListener('click', function(){ logout(''); });
+/* 還在儲存時先不離開 */
+$('homeLink').addEventListener('click', function(ev){ if (state.allBusy || Object.keys(state.busy).length){ ev.preventDefault(); toast('還在儲存，好了就可以回主頁。'); } });
 
 /* 一段時間沒有操作就自動登出（辦公室共用的電腦忘了登出時，下一位使用的人看不到上一位的資料） */
 var IDLE_MS = (function(){ var m = typeof CFG.idleMinutes === 'number' ? CFG.idleMinutes : NaN; return (isFinite(m) && m >= 0 ? m : 30) * 60000; })();   // config.js 的 idleMinutes：預設 30 分鐘，0＝不自動登出
@@ -1307,10 +1348,12 @@ function idleCheck(){
   return true;
 }
 if (IDLE_MS) setInterval(idleCheck, Math.max(250, Math.min(30000, IDLE_MS / 4)));
-$('rIdleBox').hidden = !IDLE_MS; $('rIdle').textContent = Math.round(IDLE_MS / 60000);
+function idleText(){ $('rIdleBox').hidden = !IDLE_MS; $('rIdle').textContent = Math.round(IDLE_MS / 60000); }
+idleText();
 
 function enter(res, focus){
   state.gen++; state.lobby = null; state.names = []; state.pick = null; seenAt = 0; touch(); beat();
+  setMode(!!res.nopw); state.typed = {};
   state.cfg = res.config; state.status = res.status || {}; state.me = res.me;
   state.fresh = {}; state.wasFull = undefined;
   $('mine1').value = ''; $('mine2').value = ''; $('names').textContent = ''; mask();
@@ -1402,8 +1445,14 @@ function sparkle(box){
   setTimeout(function(){ var o = box.querySelectorAll('.spark'); for (var k = 0; k < o.length; k++) if (o[k].parentNode === box) box.removeChild(o[k]); }, 1900);
 }
 /* 一項作業一列：班級、科目圖示、項目、應交／實交、沒交的學生、打勾 */
+/* 不用密碼時，後端只回「登記了幾位沒交」（kept）；這次自己剛填的內容留在畫面上，換姓名或重新整理就沒有了 */
+function mineNow(it){
+  var s = st(it), t = state.nopw && state.typed && state.typed[it.id];
+  if (!t || Object.keys(t.miss).length !== (s.kept || 0)) return s;
+  return { done:s.done, at:s.at, miss:t.miss, note:t.note, kept:s.kept, own:true };
+}
 function row(it){
-  var s = st(it), busy = state.busy[it.id], miss = missList(it, s.miss), left = it.count - miss.length;
+  var s = mineNow(it), busy = state.busy[it.id], miss = missList(it, s.miss), kept = miss.length ? 0 : (s.kept || 0), left = it.count - miss.length - kept;
   var fresh = !!(state.fresh && state.fresh[it.id]); if (fresh) delete state.fresh[it.id];      // 剛打勾的那一列：勾畫出來（只播這一次）
   var a = el('article', 'item' + (s.done ? ' done' : '') + (busy ? ' busy' : '') + (fresh && s.done ? ' fresh' : ''));
   a.appendChild(el('div', 'cbadge', it.cls));
@@ -1414,10 +1463,12 @@ function row(it){
   a.appendChild(t);
   var m = el('div', 'im');
   if (miss.length){ m.appendChild(el('span', 'misslab', '沒交')); m.appendChild(el('span', 'misstxt', miss.join('、'))); }
+  if (kept){ m.appendChild(el('span', 'misslab', '沒交')); m.appendChild(el('span', 'misstxt', kept + ' 位（座號與原因已送教務組）')); }
   if (s.note) m.appendChild(el('span', 'notetxt', '補充：' + s.note));
+  else if (s.hasNote) m.appendChild(el('span', 'notetxt', '補充說明已送教務組'));
   if (s.done && s.at) m.appendChild(el('span', 'attxt', fmtTime(s.at) + ' 已放桌上'));
   a.appendChild(m);
-  var has = miss.length || s.note;
+  var has = miss.length || kept || s.note || s.hasNote;
   var eb = el('button', 'btn small', has ? '修改' : '有學生沒交'); eb.type = 'button'; eb.disabled = !!busy;
   eb.setAttribute('aria-label', it.cls + ' ' + it.name + '：' + (has ? '修改沒交的學生與補充說明' : '有學生沒交，登記座號與原因'));
   eb.setAttribute('data-key', it.id + '|edit');
@@ -1426,7 +1477,7 @@ function row(it){
   var lab = el('label', 'tick' + (s.done ? ' on' : '') + (busy ? ' wait' : ''));
   var cb = el('input'); cb.type = 'checkbox'; cb.checked = !!s.done; cb.disabled = !!busy;
   cb.setAttribute('aria-label', it.cls + ' ' + it.name + '：已放桌上'); cb.setAttribute('data-key', it.id + '|tick');
-  cb.addEventListener('change', function(){ save(it, { id:it.id, done:cb.checked, miss:s.miss || {}, note:s.note || '' }, !!s.done, it.id + '|tick'); });
+  cb.addEventListener('change', function(){ save(it, state.nopw ? { id:it.id, done:cb.checked, keep:true } : { id:it.id, done:cb.checked, miss:s.miss || {}, note:s.note || '' }, !!s.done, it.id + '|tick'); });
   lab.appendChild(tickBox(cb)); lab.appendChild(el('span', '', busy ? '儲存中…' : '已放桌上'));
   a.appendChild(lab);
   return a;
@@ -1443,6 +1494,7 @@ function save(it, req, wasDone, focusKey){
     if (!res || !res.ok){ render(focusKey); toast(label + '：' + ((res && res.error) || '沒有存好，請再試一次。'), true); return false; }
     state.cfg = res.config; state.status = res.status; if (res.adminData) state.ad = res.adminData;
     setAdmin(!!res.admin);
+    if (state.nopw && !req.keep) state.typed[it.id] = { miss:req.miss || {}, note:req.note || '' };
     if (req.done && !wasDone){ state.fresh = state.fresh || {}; state.fresh[it.id] = 1; }
     render(focusKey);
     toast(req.done && !wasDone ? '已記下：' + label + '放在教務組桌上。' : !req.done && wasDone ? '已取消 ' + label + ' 的打勾。' : label + ' 已儲存。');
@@ -1486,19 +1538,26 @@ function seatForm(it, base, body){
   return function(){ var miss = {}; it.seats.forEach(function(k){ if (sel[k].value) miss[k] = sel[k].value; }); return { miss:miss, note:inp.value }; };
 }
 function openMiss(it){
-  var s = st(it);
+  var s = mineNow(it), old = !s.own && ((s.kept || 0) > 0 || s.hasNote);      // 之前登記過、這裡看不到內容
   dlgOpen(it.cls + '　' + it.name, function(body, btns){
-    body.appendChild(el('p', '', '沒交的學生選原因，有交的不用動。之後補交了，改回「有交」就可以。'));
+    body.appendChild(el('p', '', old ? '之前登記過' + (s.kept ? ' ' + s.kept + ' 位沒交' : '補充說明') + '，內容只有教務組看得到。要更改的話在這裡重新選，會換成新的。' : '沒交的學生選原因，有交的不用動。之後補交了，改回「有交」就可以。'));
     var read = seatForm(it, s, body);
-    var go = el('button', 'btn primary', '儲存'); go.type = 'button';
-    go.addEventListener('click', function(){
-      var v = read(); go.disabled = true;
+    var send = function(v, b){
+      b.disabled = true;
       save(it, { id:it.id, done:!!st(it).done, miss:v.miss, note:v.note }, !!st(it).done).then(function(ok){
-        if (!ok){ go.disabled = false; return; }
+        if (!ok){ b.disabled = false; return; }
         dlgClose(); focusOn(it.id + '|edit');
       });
+    };
+    var go = el('button', 'btn primary', '儲存'); go.type = 'button';
+    go.addEventListener('click', function(){
+      var v = read();
+      if (old && !Object.keys(v.miss).length && !v.note.trim()){ dlgClose(); focusOn(it.id + '|edit'); toast('沒有更改，之前的登記照舊。'); return; }
+      send(v, go);
     });
-    btns.appendChild(closeBtn('取消')); btns.appendChild(go);
+    btns.appendChild(closeBtn('取消'));
+    if (old){ var all = el('button', 'btn', '都補交了'); all.type = 'button'; all.addEventListener('click', function(){ send({ miss:{}, note:'' }, all); }); btns.appendChild(all); }
+    btns.appendChild(go);
   });
 }
 

@@ -12,8 +12,11 @@ const HW_CONFIG = [
   ['學期', '115學年度第1學期', ''],
   ['抽查名稱', '第2次作業抽查', ''],
   ['繳交期限', '2027-01-14', ''],
-  ['登入有效小時', '12', '']
+  ['登入有效小時', '12', ''],
+  ['登入要個人密碼', '要', '']
 ];
+// 「不用密碼」的設定（115.12.29 起正式網站用這一種）
+const HW_CONFIG_OPEN = HW_CONFIG.map(r => r[0] === '登入要個人密碼' ? [r[0], '不用', ''] : r);
 const HW_ROSTER = [
   ['班級', '類別', '項目', '繳交教師', '應交本數', '座號（可留白）'],
   ['一甲', '習作', '國語習作', '王曉明', '2', ''],
@@ -58,4 +61,4 @@ function makeHw(opt) {
   return be;
 }
 
-module.exports = { makeHw, HW_CONFIG, HW_ROSTER, ADMIN, pwFor, CONFIG_OPEN, CODE: path.join(__dirname, '..', 'apps-script', 'Homework.gs') };
+module.exports = { makeHw, HW_CONFIG, HW_CONFIG_OPEN, HW_ROSTER, ADMIN, pwFor, CONFIG_OPEN, CODE: path.join(__dirname, '..', 'apps-script', 'Homework.gs') };

@@ -1,6 +1,6 @@
 // 後端測試：作業繳交（Homework.gs）與 LINE 通知（Notify.gs），和試卷繳交（Code.gs）放在同一個模擬的專案裡執行。
 // 執行：node tests/backend.test.js　　測試資料全部是假的。
-const { makeHw, HW_CONFIG, HW_ROSTER, ADMIN, pwFor } = require('./harness.js');
+const { makeHw, HW_CONFIG_OPEN, HW_CONFIG, HW_ROSTER, ADMIN, pwFor } = require('./harness.js');
 
 let pass = 0, fail = 0;
 const failed = [];
@@ -299,6 +299,44 @@ group('LINE 通知：有人繳交時', () => {
   const r5 = up(li, 'g2-國語文', 'paper', 'v5.docx');
   check('通知的程式出錯：老師的繳交照常完成，錯誤只留在執行紀錄', r5.ok === true && be.errors.length === 1 && /LINE-BOOM/.test(be.errors[0]));
   be.ctx.lineQueue_ = realQ;
+});
+
+group('不用密碼：點姓名就進入', () => {
+  const be = makeHw(); be.hwSeed(HW_CONFIG_OPEN);
+  const first = be.hw('login');
+  check('第一步告訴網頁不用密碼', first.nopw === true && first.names.length === 5, first);
+  const inn = be.hw('enter', [first.lobby, { name: '李大華', open: true }]);
+  check('點姓名就進入，身分是那位老師，不是管理者', inn.ok === true && inn.me === '李大華' && inn.nopw === true && !('admin' in inn) && /^HO:/.test(inn.token), inn);
+  const boss = be.hw('enter', [first.lobby, { name: ADMIN, open: true }]);
+  check('點管理者的姓名：可以交自己的作業，但不是管理者', boss.ok === true && boss.me === ADMIN && !('admin' in boss) && be.hw('admin', [boss.token, { op: 'data' }]).ok === false, boss);
+  check('不能重設密碼、不能改 LINE 設定、不能代別人登記', be.hw('admin', [boss.token, { op: 'reset', name: '李大華' }]).ok === false && be.hw('admin', [boss.token, { op: 'line', act: 'off' }]).ok === false && save(be, boss.token, '三甲|國語習作', true).ok === false);
+  const a = save(be, inn.token, '三甲|國語習作', true, { 3: '請假', 5: '未寫完' }, '3 號下週補交');
+  check('可以打勾、登記沒交的學生；回傳只有幾位，沒有座號、原因、補充說明', a.ok === true && a.status['三甲|國語習作'].done === true && a.status['三甲|國語習作'].kept === 2 && a.status['三甲|國語習作'].hasNote === true && !/請假"|3 號下週補交/.test(JSON.stringify(a.status)) && Object.keys(a.status['三甲|國語習作'].miss).length === 0, a.status);
+  const again = be.hw('enter', [be.hw('login').lobby, { name: '李大華', open: true }]);
+  check('別人再用同一個姓名進來，也看不到內容', again.status['三甲|國語習作'].kept === 2 && !/3 號下週補交/.test(JSON.stringify(again)) && Object.keys(again.status['三甲|國語習作'].miss).length === 0, again.status);
+  const off = save(be, inn.token, '三甲|國語習作', false, {}, '', { keep: true }), on = save(be, inn.token, '三甲|國語習作', true, {}, '', { keep: true });
+  check('只取消、再打勾：之前登記的照舊', off.ok && on.ok && on.status['三甲|國語習作'].kept === 2 && on.status['三甲|國語習作'].hasNote === true, on.status);
+  const adm = be.hw('admin', [be.hwAs(ADMIN), { op: 'data' }]);
+  const it = adm.adminData && adm.adminData.items.find(x => x.id === '三甲|國語習作');
+  check('管理者用密碼登入：看得到座號、原因、補充說明', !!it && it.miss['3'] === '請假' && it.miss['5'] === '未寫完' && it.note === '3 號下週補交', it);
+  check('管理者登入照樣要密碼', be.hw('adminEnter', [be.hw('login').lobby, { password: 'not-this-one-11' }]).ok === false);
+  const all = be.hw('tickAll', [be.hw('enter', [be.hw('login').lobby, { name: '陳小美', open: true }]).token]);
+  check('全部打勾', all.ok === true && all.ticked === 2, all.ticked);
+  check('名單上沒有的姓名不行；沒有第一步的憑證不行', be.hw('enter', [be.hw('login').lobby, { name: '沒有這個人', open: true }]).ok === false && be.hw('enter', ['', { name: '李大華', open: true }]).expired === true);
+  check('這種憑證不能用在試卷繳交；改了姓名就無效', be.post('status', [inn.token]).expired === true && status(be, inn.token.replace(encodeURIComponent('李大華'), encodeURIComponent('王曉明'))).expired === true);
+  be.hwSeed(HW_CONFIG);
+  check('設定改回「要」：原本不用密碼的憑證立刻失效，也不能再點姓名就進入', status(be, inn.token).expired === true && (r => r.ok === false && r.needPw === true && !r.token)(be.hw('enter', [be.hw('login').lobby, { name: '李大華', open: true }])) && be.hw('login').nopw === false);
+});
+
+group('「登入要個人密碼」那一列', () => {
+  const be = makeHw(); const sh = be.hwBook().getSheetByName('設定');
+  for (let c = 1; c <= 3; c++) { const cell = sh._cell(7, c); if (cell) { cell.v = ''; cell.f = null; } }
+  check('沒有這一列：照舊要個人密碼', be.hw('login').nopw === false && be.hw('enter', [be.hw('login').lobby, { name: '李大華', open: true }]).needPw === true);
+  const msg = be.ctx.hwSetup();
+  const rows = be.hwSheet('設定').filter(r => r[0] === '登入要個人密碼');
+  check('執行 hwSetup：補上這一列（不用），並寫在結果裡', rows.length === 1 && rows[0][1] === '不用' && be.hw('login').nopw === true && /不用密碼/.test(msg), [rows, msg]);
+  be.ctx.hwSetup();
+  check('重複執行不會多一列', be.hwSheet('設定').filter(r => r[0] === '登入要個人密碼').length === 1);
 });
 
 console.log('\n作業繳交後端測試：' + pass + ' 項通過' + (fail ? '，' + fail + ' 項沒過：\n  - ' + failed.join('\n  - ') : '，全部通過'));

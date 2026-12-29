@@ -431,7 +431,7 @@ const group = async (name, fn) => { if (ONLY && name.indexOf(ONLY) < 0) return; 
     await choose(page, '三年級英語文 聽力音檔：選擇檔案', '聽力.mp3');
     await waitToast(page, /聽力音檔/);
     check('我的命題：選交項目不算在必交數量裡', /已交 1 \/ 8 項/.test(await page.textContent('#myCount')), await page.textContent('#myCount'));
-    check('頁面上沒有任何下載或開啟檔案的連結', (await page.$$('#app a')).length === 0 && !/drive\.google|https?:\/\//.test(await page.evaluate(() => document.getElementById('app').innerHTML)));
+    check('頁面上沒有任何下載或開啟檔案的連結（只有「回主頁」）', await page.$$eval('#app a', as => as.map(a => a.getAttribute('href')).join()) === '../submit/' && !/drive\.google|https?:\/\//.test(await page.evaluate(() => document.getElementById('app').innerHTML)));
     check('後端回給網頁的資料裡沒有任何檔案連結', !(await bodies(page)).some(b => /https?:\/\/|drive\.google|"url"|"link"/i.test(b)));
     await page.click('#logoutBtn'); await page.waitForSelector('#loginForm:not([hidden])');
     check('登出後，選檔欄位裡沒有檔案', await pickLeft(page) === '0|', await pickLeft(page));

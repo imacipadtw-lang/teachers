@@ -16,7 +16,7 @@
  * ・第一次使用：在編輯器執行 hwSetup（會建立試算表與分頁），填好「設定」「繳交名單」後再執行一次檢查。
  */
 
-var HW_VER = '2026.12.28';
+var HW_VER = '2026.12.29';
 
 var HW = (function () {
   var T = { CONFIG: '設定', ROSTER: '繳交名單', SUMMARY: '進度總表', LOG: '繳交紀錄' };
@@ -42,6 +42,19 @@ var HW = (function () {
     return ss;
   }
 
+  /**
+   * 「設定」分頁的這一列決定老師要不要輸入個人密碼。沒有這一列、或寫「要」＝要；寫「不用」＝點自己的姓名就進入。
+   * 不用密碼時，後端不把沒交的學生座號、原因、補充說明回給網頁（只回幾位），統計管理仍然要管理者的密碼。
+   */
+  var PW_KEY = '登入要個人密碼', PW_NOTE = '不用＝點自己的姓名就進入；要＝輸入個人密碼（和試卷繳交同一組）。改了立刻生效。';
+  function ensurePwRow_(ss) {
+    var cf = ss.getSheetByName(T.CONFIG), n = cf ? cf.getLastRow() : 0;
+    if (!n) return;
+    var rows = grid_(cf, 1, n, 1), has = rows.some(function (r) { return half_(cell_(r[0])).replace(/[\s:：]/g, '') === PW_KEY; });
+    if (has) return;
+    cf.getRange(n + 1, 1, 1, 3).setNumberFormat('@').setValues([[PW_KEY, '不用', PW_NOTE].map(text_)]);
+  }
+
   function ensureTabs_(ss) {
     var existing = ss.getSheets();
     var blank = existing.length === 1 && existing[0].getLastRow() === 0 && !ours_(existing[0].getName()) ? existing[0] : null;
@@ -54,7 +67,8 @@ var HW = (function () {
         ['學期', '', '例：115學年度第1學期'],
         ['抽查名稱', '', '例：第2次作業抽查'],
         ['繳交期限', '', '例：2027-01-14（也可以寫 116/1/14）'],
-        ['登入有效小時', '12', '登入後多久要重新輸入密碼（1 到 168）。']
+        ['登入有效小時', '12', '登入後多久要重新輸入密碼（1 到 168）。'],
+        [PW_KEY, '不用', PW_NOTE]
       ];
       cf.getRange(1, 1, rows.length, 3).setValues(rows.map(function (r) { return r.map(text_); }));
       cf.getRange(1, 1, 1, 3).setFontWeight('bold');
@@ -81,7 +95,7 @@ var HW = (function () {
   function ours_(name) { return name === T.CONFIG || name === T.ROSTER || name === T.SUMMARY || name === T.LOG; }
 
   function readCfg_(ss) {
-    var cfg = { school: '', term: '', round: '', deadline: '', hours: 12 };
+    var cfg = { school: '', term: '', round: '', deadline: '', hours: 12, nopw: false };
     var sh = ss.getSheetByName(T.CONFIG);
     var n = sh ? sh.getLastRow() : 0;
     if (!n) return cfg;
@@ -95,6 +109,7 @@ var HW = (function () {
       else if (key === '抽查名稱') cfg.round = cell_(v);
       else if (key === '繳交期限') cfg.deadline = dateStr_(v, tz);
       else if (key === '登入有效小時') cfg.hours = clampNum_(v, 1, 168, 12);
+      else if (key === PW_KEY) cfg.nopw = /^(不用|不要|否)$/.test(cell_(v));
     });
     return cfg;
   }
@@ -176,7 +191,8 @@ var HW = (function () {
     c.names = names_(c.items);
     return c;
   }
-  function isAdmin_(c) { return !!c.me && c.admins.indexOf(c.me) >= 0; }
+  /** 沒有輸入密碼進來的（c.open），就算點的是管理者的姓名也不是管理者 */
+  function isAdmin_(c) { return !c.open && !!c.me && c.admins.indexOf(c.me) >= 0; }
 
   /* ---------- 登入憑證（和試卷繳交的不能互用） ---------- */
 
@@ -211,9 +227,25 @@ var HW = (function () {
     if (!acct || !acct.hash) return '';
     return sig_('H|' + p[1] + '|' + name + '|' + acct.hash) === p[3] ? name : '';
   }
+  /** 不用密碼時的憑證（HO: 開頭）：只有「設定」寫不用密碼時才有效，改回要密碼就立刻失效 */
+  function makeOpenToken_(c, name) {
+    var exp = String(Date.now() + c.cfg.hours * 3600000);
+    return 'HO:' + exp + ':' + encodeURIComponent(name) + ':' + sig_('HO|' + exp + '|' + name);
+  }
+  function openName_(token, c) {
+    if (!c.cfg.nopw || typeof token !== 'string') return '';
+    var p = token.split(':');
+    if (p.length !== 4 || p[0] !== 'HO' || !/^\d{10,16}$/.test(p[1]) || Number(p[1]) < Date.now()) return '';
+    var name = '';
+    try { name = decodeURIComponent(p[2]); } catch (err) { return ''; }
+    if (!name || c.names.indexOf(name) < 0) return '';
+    return sig_('HO|' + p[1] + '|' + name) === p[3] ? name : '';
+  }
   function auth_(token) {
     var c = ctx_();
     if (!c) return null;
+    var guest = openName_(token, c);
+    if (guest) { c.me = guest; c.open = true; return c; }
     var me = tokenName_(token, c);
     if (!me) return null;
     c.me = me;
@@ -257,7 +289,8 @@ var HW = (function () {
     var out = {};
     c.items.forEach(function (it) {
       var s = tidy_(it, st['i:' + it.id]);
-      if (it.teacher === c.me) out[it.id] = { done: s.done, at: s.at, miss: s.miss, note: s.note };
+      if (it.teacher === c.me && c.open) out[it.id] = { done: s.done, at: s.at, miss: {}, note: '', kept: missCount_(s), hasNote: !!s.note };
+      else if (it.teacher === c.me) out[it.id] = { done: s.done, at: s.at, miss: s.miss, note: s.note };
       else if (s.done) out[it.id] = { on: true };
     });
     return out;
@@ -271,6 +304,7 @@ var HW = (function () {
   function bundle_(c, st, extra) {
     var out = { ok: true, me: c.me, config: publicConfig_(c), status: publicStatus_(c, st) };
     if (isAdmin_(c)) out.admin = true;
+    if (c.open) out.nopw = true;
     if (extra) Object.keys(extra).forEach(function (k) { out[k] = extra[k]; });
     return out;
   }
@@ -301,7 +335,7 @@ var HW = (function () {
 
   function lobby_(c, extra) {
     var acct = readAccounts_(c.ss);
-    var out = { ok: true, backend: HW_VER, open: true, names: c.names.map(function (n) { return { name: n, set: !!(acct['n:' + n] && acct['n:' + n].hash) }; }) };
+    var out = { ok: true, backend: HW_VER, open: true, nopw: c.cfg.nopw, names: c.names.map(function (n) { return { name: n, set: !!(acct['n:' + n] && acct['n:' + n].hash) }; }) };
     if (extra) Object.keys(extra).forEach(function (k) { out[k] = extra[k]; });
     return out;
   }
@@ -318,6 +352,11 @@ var HW = (function () {
     req = req && typeof req === 'object' ? req : {};
     var name = typeof req.name === 'string' ? clean_(req.name) : '';
     if (!name || c.names.indexOf(name) < 0) return lobby_(c, { ok: false, error: '名單上沒有這個姓名，請重新選擇。' });
+    if (req.open === true) {
+      if (!c.cfg.nopw) return lobby_(c, { ok: false, needPw: true, error: '現在要輸入個人密碼才能進入。' });
+      c.me = name; c.open = true;
+      return bundle_(c, latest_(c.hw), { token: makeOpenToken_(c, name) });
+    }
     var pw = personalPw_(req.password);
     var acct = readAccounts_(c.ss)['n:' + name];
     var taken = { ok: false, taken: true, error: '這個姓名已經設定過個人密碼（和試卷繳交網頁是同一組），直接輸入即可。如果不是您設定的，可以請教務組重設。' };
@@ -408,6 +447,7 @@ var HW = (function () {
     try {
       var st = latest_(c.hw);
       var was = tidy_(it, st['i:' + it.id]);
+      if (req.keep === true) { miss = was.miss; note = was.note; }     // 只打勾或取消打勾：沒交的學生與補充說明照舊
       var same = was.done === req.done && was.note === note && JSON.stringify(sorted_(was.miss)) === JSON.stringify(sorted_(miss));
       if (same) return bundle_(c, st, isAdmin_(c) ? { adminData: adminData_(c, st) } : null);
       var now = { done: req.done, miss: miss, note: note };
@@ -416,7 +456,7 @@ var HW = (function () {
       var logSh = c.hw.getSheetByName(T.LOG) || textSheet_(c.hw, T.LOG, LOG_HEAD);
       logSh.appendRow([
         nowStr_(new Date()), it.id, it.cls, it.kind, it.name, c.me, act, String(it.count), String(left), missText_(it, now), note,
-        JSON.stringify({ d: req.done ? 1 : 0, m: sorted_(miss), n: note })
+        JSON.stringify(mark_(c, { d: req.done ? 1 : 0, m: sorted_(miss), n: note }))
       ].map(text_));
       st = latest_(c.hw);
       safeRebuild_(c, st);
@@ -448,7 +488,7 @@ var HW = (function () {
         var left = x.it.count - missCount_(x.was);
         logSh.appendRow([
           when, x.it.id, x.it.cls, x.it.kind, x.it.name, c.me, DONE_ON, String(x.it.count), String(left), missText_(x.it, x.was), x.was.note,
-          JSON.stringify({ d: 1, m: sorted_(x.was.miss), n: x.was.note })
+          JSON.stringify(mark_(c, { d: 1, m: sorted_(x.was.miss), n: x.was.note }))
         ].map(text_));
       });
       st = latest_(c.hw);
@@ -462,6 +502,8 @@ var HW = (function () {
       lock.releaseLock();
     }
   }
+  /** 沒有輸入密碼登記的，紀錄裡多記一個 o（查核用） */
+  function mark_(c, d) { if (c.open) d.o = 1; return d; }
   function sorted_(m) {
     var out = {};
     Object.keys(m).sort(function (a, b) { return a - b; }).forEach(function (k) { out[k] = m[k]; });
@@ -525,6 +567,7 @@ var HW = (function () {
   function setup() {
     var hw = book_(true);
     ensureTabs_(hw);
+    ensurePwRow_(hw);
     var ex = ss_(false);
     var lines = [];
     if (!ex) lines.push('找不到試卷繳交的試算表：這支程式要和「程式碼.gs」放在同一個專案（綁在那一份試算表上）。');
@@ -549,7 +592,7 @@ var HW = (function () {
     if (!c.cfg.round) warn.push('「' + T.CONFIG + '」分頁的抽查名稱還沒填。');
     lines = lines.concat([warn.length ? '設定還有地方要補：' : '設定完成。'])
       .concat(warn.map(function (w) { return '・' + w; }))
-      .concat(['名單：' + c.items.length + ' 項作業、' + c.names.length + ' 位老師（已經設定個人密碼 ' + set + ' 位）', '試算表：' + hw.getUrl()]);
+      .concat(['名單：' + c.items.length + ' 項作業、' + c.names.length + ' 位老師（已經設定個人密碼 ' + set + ' 位）', '老師登入：' + (c.cfg.nopw ? '不用密碼，點姓名就進入' : '要個人密碼'), '試算表：' + hw.getUrl()]);
     var msg = lines.join('\n');
     Logger.log(msg);
     return msg;

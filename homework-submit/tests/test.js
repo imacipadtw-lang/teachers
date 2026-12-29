@@ -3,7 +3,7 @@
 const path = require('path'), fs = require('fs');
 const { chromium } = require('playwright');
 const { start } = require('./server.js');
-const { pwFor, ADMIN } = require('./harness.js');
+const { pwFor, ADMIN, HW_CONFIG_OPEN } = require('./harness.js');
 
 let pass = 0, fail = 0; const failed = [];
 function check(name, cond, detail) {
@@ -114,6 +114,56 @@ async function group(name, fn) {
     await page.waitForSelector('#app:not([hidden])');
     check('用自己設定的那一組可以登入', (await page.$$('#myList .item')).length === 2);
     await page.done();
+  });
+
+  await group('不用密碼：點姓名就進入', async () => {
+    S.be.hwAs(ADMIN); S.be.hwSeed(HW_CONFIG_OPEN);
+    let page = await open();
+    await page.waitForSelector('#names button');
+    check('登入頁寫明不用密碼，沒有「個人密碼」那一步', /不用密碼/.test(await text(page, '#whoLead')) && await page.isHidden('#loginSteps') && !/個人密碼/.test(await text(page, '#login .pitch')) && !/個人密碼/.test(await text(page, '#loginPriv')), await text(page, '#loginPriv'));
+    await page.click('#names button:has-text("李大華")');
+    await page.waitForSelector('#app:not([hidden])');
+    check('點了就進入，右上角是「換姓名」，沒有統計管理', /李大華/.test(await text(page, '#whoName')) && await text(page, '#logoutBtn') === '換姓名' && await page.isHidden('#tab-admin'));
+    await page.click('#myList .item button.btn'); await page.waitForSelector('dialog[open]');
+    await page.selectOption('dialog[open] .seat:nth-child(3) select', '請假');
+    await page.fill('#missNote', '3 號下週一補交');
+    await page.click('dialog[open] .dlgbtns .btn.primary');
+    await page.waitForSelector('#myList .misstxt');
+    check('自己剛填的，畫面上看得到；實交少一本', /3 號（請假）/.test(await text(page, '#myList .item')) && /實交 7 本/.test(await text(page, '#myList .item')), await text(page, '#myList .item'));
+    await page.click('#myList .tick'); await page.waitForSelector('#myList .item.done');
+    check('打勾以後，沒交的登記照舊', /3 號（請假）/.test(await text(page, '#myList .item')));
+    check('後端回來的資料沒有原因與補充說明', !page.bodies.some(b => /下週一補交|"3":"請假"/.test(b)));
+    await page.click('#logoutBtn'); await page.waitForSelector('#names button');
+    await page.click('#names button:has-text("李大華")'); await page.waitForSelector('#app:not([hidden])');
+    check('換一個人再點同一個姓名：只看到幾位', /沒交\s*1 位/.test(await text(page, '#myList .item')) && !/3 號|請假|下週一/.test(await text(page, '#myList .item')), await text(page, '#myList .item'));
+    await page.click('#myList .item button.btn'); await page.waitForSelector('dialog[open]');
+    check('對話框說明之前登記過、內容只有教務組看得到', /1 位沒交/.test(await text(page, 'dialog[open]')) && /教務組/.test(await text(page, 'dialog[open]')));
+    await page.click('dialog[open] .dlgbtns .btn.primary'); await page.waitForFunction(() => !document.querySelector('dialog[open]'));
+    check('沒有選就按儲存：之前的登記不會被清掉', /沒交\s*1 位/.test(await text(page, '#myList .item')));
+    await page.click('#myList .item button.btn'); await page.waitForSelector('dialog[open]');
+    await page.click('dialog[open] .dlgbtns button:has-text("都補交了")'); await page.waitForFunction(() => !document.querySelector('#myList .misstxt'));
+    check('按「都補交了」：清掉登記，實交回到 8 本', /實交 8 本/.test(await text(page, '#myList .item')) && await page.$('#myList .item.done') !== null);
+    await page.click('#tab-rules');
+    check('繳交說明換成不用密碼的寫法', /不用密碼/.test(await text(page, '#ruleLogin')) && /30 分鐘/.test(await text(page, '#ruleLogin')) && !/輸入個人密碼/.test(await text(page, '#p-rules')), await text(page, '#ruleLogin'));
+    await page.done();
+    page = await adminIn();
+    check('管理者登入照樣要密碼，進去有統計管理', await page.isVisible('#tab-admin') && await text(page, '#logoutBtn') === '登出');
+    await page.done();
+  });
+
+  await group('回主頁', async () => {
+    for (const vp of [{ width: 1280, height: 551 }, { width: 390, height: 760 }]) {
+      const page = await open({ viewport: vp });
+      await page.waitForSelector('#names button');
+      const at = sel => page.$eval(sel, e => { const r = e.getBoundingClientRect(); return { href: e.getAttribute('href'), in: r.left >= 0 && r.right <= innerWidth && r.top >= 0, h: r.height, t: e.textContent.trim() }; });
+      let a = await at('.homelink');
+      const hit = await page.evaluate(() => { const r = document.querySelector('.homelink').getBoundingClientRect(), g = document.querySelector('.gate').getBoundingClientRect(); return !(r.right <= g.left || r.left >= g.right || r.bottom <= g.top || r.top >= g.bottom); });
+      check(vp.width + '：登入頁有「回主頁」，不蓋到登入框', a.href === '../submit/' && a.in && a.h >= 36 && a.t === '回主頁' && !hit, [a, hit]);
+      await pick(page, '陳小美'); await typeMine(page, pwFor('陳小美')); await page.waitForSelector('#app:not([hidden])');
+      a = await at('#homeLink');
+      check(vp.width + '：登入後也有「回主頁」', a.href === '../submit/' && a.in && a.h >= 32 && a.t === '回主頁', a);
+      await page.done(); S.be.hw('login');
+    }
   });
 
   await group('我的繳交：打勾、登記沒交的學生、全部打勾', async () => {
