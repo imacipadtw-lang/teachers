@@ -7,7 +7,7 @@
 <!-- © 2026 imacipadtw-lang 保留一切權利 -->
 <meta name="robots" content="noindex, noai, noimageai">
 <link rel="icon" href="assets/icon.svg">
-<link rel="stylesheet" href="assets/base.css?v=1229k">
+<link rel="stylesheet" href="assets/base.css?v=1229m">
 <style>
 body { overflow: hidden; background: linear-gradient(180deg, #e7f3ff, #fff4de) fixed; }
 #bar { position: fixed; left: 0; right: 0; top: 0; z-index: 40; display: flex; gap: 8px; align-items: center; justify-content: center; padding: 10px 14px 0 150px; flex-wrap: wrap; }
@@ -60,9 +60,9 @@ td.rs ul { list-style: none; margin: 0; padding: 0; display: inline; } td.rs li 
   <a href="plan.html">📘 完整教案</a>
 </div>
 <div id="wrap"></div>
-<script src="assets/data.js?v=1229k"></script>
-<script src="assets/voices.js?v=1229k"></script>
-<script src="assets/common.js?v=1229k"></script>
+<script src="assets/data.js?v=1229m"></script>
+<script src="assets/voices.js?v=1229m"></script>
+<script src="assets/common.js?v=1229m"></script>
 <script>
 (function () {
   var MP = window.MP, U = window.MPU, esc = U.esc, T = MP.T, names = U.names();
@@ -87,7 +87,7 @@ td.rs ul { list-style: none; margin: 0; padding: 0; display: inline; } td.rs li 
         }).join('') +
         '<td class="rs"><span class="k">✅ 下課前要看到：</span>' + esc(p.assess) + '<span class="pp"><span class="k p">🧺 準備：</span><ul>' + MP.prep(p.mat).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></span></td></tr>';
     }).join('');
-    return '<section class="card" id="c' + d.d + '"><div class="hd"><span class="no" style="background:' + ph.color + '">DAY ' + d.d + '</span><div><h1>' + esc(d.zh) + '<small>' + esc(d.en) + '</small></h1><div class="sub"><b>今日任務</b> ' + esc(d.big) + '　<b>今日完成</b> ' + esc(d.out) + '</div></div><div class="who">Magic Pages 土城魔法書城<br>每日操作卡（一班 15 人、5 個編輯部）</div></div>' +
+    return '<section class="card" id="c' + d.d + '"><div class="hd"><span class="no" style="background:' + ph.color + '">DAY ' + d.d + '</span><div><h1>' + esc(d.zh) + '<small>' + esc(d.en) + '</small></h1><div class="sub"><b>今日任務</b> ' + esc(d.big) + '　<b>今日完成</b> ' + esc(d.out) + '</div></div><div class="who">Magic Pages 土城魔法書城<br>每日操作卡（一班 ' + MP.camp.perClass + ' 人、' + MP.camp.groups + ' 個編輯部）</div></div>' +
       '<table class="op"><colgroup><col class="p"><col><col><col><col><col class="r"></colgroup><thead><tr><th>節次與教師</th>' + [5, 10, 20, 5].map(function (m, n) { return '<th>第 ' + (n + 1) + ' 步<i>' + m + ' 分鐘</i></th>'; }).join('') + '<th>評量與準備</th></tr></thead><tbody>' + rows + '</tbody></table>' +
       '<div class="ft">' + FT.map(function (f) { return '<div><b>' + f[0] + '</b>' + f[1] + '</div>'; }).join('') + '</div>' +
       '<div class="mark"><span>詳細步驟見完整教案 Day ' + d.d + '；每一節的上課簡報按 N 可看教學指引。</span><span>© 2026 土城國小 Magic Pages</span></div></section>';
@@ -130,6 +130,6 @@ td.rs ul { list-style: none; margin: 0; padding: 0; display: inline; } td.rs li 
   show(cur);
 })();
 </script>
-<script src="assets/crest.js?v=1229k" data-push="#bar"></script>
+<script src="assets/crest.js?v=1229m" data-push="#bar"></script>
 </body>
 </html>
