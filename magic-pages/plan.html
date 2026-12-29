@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow, noai, noimageai">
 <title>Magic Pages @ Tucheng 土城魔法書城｜課程計畫與教案</title>
 <link rel="icon" href="assets/icon.svg">
-<link rel="stylesheet" href="assets/base.css?v=1223a">
+<link rel="stylesheet" href="assets/base.css?v=1229b">
 <style>
 body { background: #f3f7fc; }
 .wrap { max-width: 1040px; margin: 0 auto; padding: 22px 18px 80px; }
@@ -59,6 +59,7 @@ td.c, th.c { text-align: center; } .nw { white-space: nowrap; }
 .pd { margin-top: 18px; break-inside: avoid-page; }
 .pd h3 { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 0 0 6px; font-size: 18px; }
 .pd h3 .tag { color: #fff; padding: 2px 12px; border-radius: 999px; font-size: 14px; } .pd h3 small { font: 500 15px 'Fredoka'; color: var(--sub); } .pd h3 .od { background: #dff7e6; color: #1e8b4c; padding: 2px 10px; border-radius: 999px; font-size: 13.5px; }
+.pd .md { display: inline-block; background: #fff3c4; color: #8a5a00; border-radius: 8px; padding: 0 6px; font-size: 13px; font-weight: 700; margin-top: 3px; white-space: nowrap; }
 .pd .kd { display: inline-block; color: #fff; border-radius: 8px; padding: 0 8px; font-size: 13.5px; font-weight: 700; white-space: nowrap; }
 .pd td.kid { color: #3f5d99; font-weight: 700; width: 24%; } .pd .gm { display: inline-block; background: #f1ecff; color: #6a4fd3; border-radius: 8px; padding: 0 8px; font-size: 13.5px; font-weight: 700; margin-top: 3px; text-decoration: none; }
 .open { font-size: 14px; font-weight: 700; color: var(--blue); text-decoration: none; margin-left: auto; }
@@ -82,11 +83,25 @@ td.c, th.c { text-align: center; } .nw { white-space: nowrap; }
 .selfig .sel1 i { font-style: normal; font-size: 28px; } .selfig .sel1 b { color: var(--c); font-size: 17px; } .selfig .sel1 small { font-size: 11px; color: #6a7891; } .selfig .sel1 span { font-size: 13px; line-height: 1.45; }
 @media (max-width: 760px) { .selfig { grid-template-columns: repeat(2, 1fr); } }
 @media print { .selfig { break-inside: avoid; } }
+.jr { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+.jr div { flex: 1 1 120px; background: #f4f8ff; border-radius: 12px; padding: 8px 10px; font-size: 14px; }
+.jr b { display: block; font-size: 16px; } .jr small { color: var(--sub); }
+.pass { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.pass div { border-radius: 14px; padding: 10px; background: #fff8e6; border: 2px solid #ffd36b; font-size: 14px; }
+.pass b { display: block; font-size: 17px; } .pass small { color: var(--sub); display: block; }
+.cgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.cgrid .ct { display: block; margin: 4px 0; font-size: 16px; }
+.grid div small { display: block; font-size: 10px; opacity: .9; font-weight: 500; }
+@media (max-width: 900px) { .cgrid { grid-template-columns: 1fr; } .pass { grid-template-columns: 1fr 1fr; } }
+.bsum { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 6px 0 12px; }
+.bsum div { background: #f4f8ff; border-radius: 12px; padding: 8px 10px; } .bsum small { display: block; color: var(--sub); font-size: 13px; } .bsum b { font-size: 20px; }
+#formT tr.zero td, #formT tr.zero th { color: #9aa7ba; }
+@media (max-width: 900px) { .bsum { grid-template-columns: 1fr 1fr; } }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <nav class="bar"><a href="index.html">🏠 首頁</a><a href="#s2">理念</a><a href="#sq">QPP</a><a href="#s3">SDGs／SEL</a><a href="#s4">課綱</a><a href="#s6">架構</a><a href="#s8">每日教案</a><a href="#s9">評量</a><a href="#s11">教材清單</a><span class="sp"></span><button onclick="print()">🖨️ 列印／存成 PDF</button></nav>
+  <nav class="bar"><a href="index.html">🏠 首頁</a><a href="#s2">理念</a><a href="#sq">QPP</a><a href="#s3">MAIL／SEL／能動性</a><a href="#s4">課綱</a><a href="#s6">架構</a><a href="#s8">每日教案</a><a href="#s9">評量</a><a href="#s11">教材清單</a><span class="sp"></span><button onclick="print()">🖨️ 列印／存成 PDF</button></nav>
 
   <section class="sheet cover">
     <span class="k">SUMMER CAMP · 15 DAYS · 60 PERIODS · QPP</span>
@@ -98,14 +113,18 @@ td.c, th.c { text-align: center; } .nw { white-space: nowrap; }
   <section class="sheet" id="s1"><h2 class="sec">一、課程基本資料<small>Overview</small></h2><table id="basic"></table></section>
 
   <section class="sheet" id="s2"><h2 class="sec">二、設計理念<small>Rationale</small></h2>
-    <p>這個營隊想讓孩子做一件完整的事：從一個自己關心的問題出發，寫成故事、畫成圖、錄下聲音，最後變成一本真的可以翻、可以聽、可以玩的英語電子繪本。十五天裡，每個孩子都是作者。</p>
-    <p>我們把英語放在「要用」的位置。孩子學單字和句型，是因為故事裡需要；練朗讀，是因為聲音要放進書裡給別人聽。故事的寫法採用準預測性繪本（Quasi-Predictable Picture Books，QPP）：每組只選一個「魔法句」，在書裡重複五次，再用第 7 頁的轉折讓讀者忍不住開口。單字全部選自本校英語護照的七百字，同一批字在示範書、遊戲和孩子自己的書裡一再出現。</p>
-    <p>混齡、程度不一的孩子在同一組怎麼都有事做？QPP 的做法是「同一頁，三種問法」：每一頁的圖都藏著小祕密，中年級用手指、用一個字回答，高年級用整句回答。每組 4 人、8 頁，每個人都有自己負責的兩頁、自己的句子和聲音。</p>
-    <p>題目由孩子自己選。永續發展目標（SDGs）在第二天用孩子聽得懂的話介紹，貼成教室裡的靈感牆；各組從牆上找自己在意的事，編成「英雄遇到問題，大家一起行動」的故事。書完成之後，各組再回頭看自己的故事對應到哪些目標。我們希望孩子最後記得的是「我可以做什麼」。</p>
-    <p>做一本書，也是在練習和自己、和別人相處。營隊同時融入社會情緒學習（SEL）的五大能力：自我覺察、自我管理、社會覺察、人際技巧與承擔決定，不另外開課，而是長在做書的每一步裡（見四之（二））。SDGs 讓孩子看見世界需要幫忙的地方；SEL 讓孩子學會把「我關心」變成「我們一起做到」。孩子在小組裡先被肯定、錄錯了可以重來、說不出來不扣分，是為了讓開口的壓力小一點：外語課堂焦慮是會干擾外語學習的特定焦慮（Horwitz et al., 1986）。</p>
-    <p>孩子畫的英雄還會動起來。第十一天，教師用 AI 動畫工具把孩子手繪的英雄變成一段動畫；孩子是「動畫導演」，先用身體演出動作，再決定英雄怎麼動、成果像不像、要不要重來。依教育部數位教學指引，13 歲以下學生應在教師指導下使用為教育目的所設計的生成式 AI 工具（教育部，2025a，頁 17-18），因此工具一律由教師操作，學生不直接使用。AI 只負責讓圖動起來，畫、句子和聲音都是孩子自己的；書的作者頁會寫清楚哪些是孩子做的、哪些是 AI 協助的。</p>
-    <p>四位老師各教自己最擅長的部分：英語老師帶語言與朗讀，美術老師帶紙上作畫，數位出版老師帶孩子把作品做成電子書，資訊老師帶孩子用 Scratch 把故事做成小遊戲，再用 QR Code 放進書裡。四條線每天交會在同一本書上，孩子不用切換主題，只是換一種方式繼續做同一個作品。</p>
-    <p>每節四十分鐘固定四步：暖身、學一學、做一做（或玩一玩）、收尾。流程固定，孩子知道接下來要做什麼，老師之間也容易銜接。十五天裡有 <span id="odn"></span> 節安排到戶外或走廊活動，每天第二、三節之間留二十分鐘大下課。</p>
+    <p>本計畫呼應教育部 115 至 118 年「AI 人才方舟計畫」、114 至 118 年「社會情緒學習中長程計畫」及南投縣數位學習與閱讀素養的推動，以培育具備媒體與人工智慧素養（MAIL）的未來小公民為核心，引導學生從數位生活、情緒覺察、人際互動及未來世界中選擇關心的議題，運用準預測性繪本進行英語寫作、圖像創作、語音錄製及互動遊戲設計，完成個人專屬的有聲互動電子繪本與紙本書。透過人機協作、自主學習與創意出版，培養學生英語聽、說、讀、寫能力、批判思考、同理心及負責任使用 AI 的能力，讓每位孩子都能勇敢用英語說出自己的故事。</p>
+    <p>四個面向各有位置：媒體與 AI 素養是核心理念，社會情緒學習是故事主題，英語是學習媒介，數位繪本是具體成果；學習的方式是讓孩子自己作主，走過預想、行動、反思的循環（OECD, 2019；見六）。</p>
+    <p>這個營隊想讓孩子做一件完整的事：從一個自己關心的問題出發，寫成故事、畫成圖、錄下聲音，最後出版成一本可以聽、可以唱、可以玩的電子書，再和同學的書一起編成精裝的英語繪本合集，正式印行。十五天裡，每個孩子都是作者：原則上一人一本，一、二年級也可以兩人合寫一本（最多兩人），28 位小作家出版 14–28 本電子書，紙本編成 3–6 冊精裝合集。</p>
+    <p>我們把英語放在「要用」的位置。孩子學單字和句型，是因為故事裡需要；練朗讀，是因為聲音要放進書裡給別人聽。故事的寫法採用準預測性繪本（Quasi-Predictable Picture Books，QPP）：每本書只選一個「魔法句」，在書裡重複五次，再用第 7 頁的轉折讓讀者忍不住開口。單字全部選自本校英語護照的七百字，同一批字在示範書、遊戲和孩子自己的書裡一再出現。</p>
+    <p>28 位孩子編成一班，再分成七個「編輯部」（每部 4 人，低、中、高年級都有）。編輯部不是一起寫一本書，而是互相幫忙、互相當第一位讀者的夥伴：高年級幫學弟妹查字、檢查拼字，低年級當小讀者，告訴作者哪裡看不懂。QPP「同一頁，三種問法」讓一到六年級都有事做：一、二年級用手指、用說的、跟著讀，三、四年級換字造句，五、六年級寫完整句子、多寫一句回應句（各年段的分工見四之（五））。</p>
+    <p>孩子怎麼從「一個想法」走到「一本書」？我們參考國際上帶兒童寫作與做書的做法：寫作工作坊讓孩子像真正的作家一樣選題、寫、和老師會談、修改、出版（Graves, 1983；Ray &amp; Cleaveland, 2004）；Talk for Writing 先說故事、畫故事地圖，再仿寫、再創新、再獨立寫作（Corbett &amp; Strong, n.d.）；英國文化協會的 <i>Tell it Again!</i> 以故事教兒童英語（Ellis &amp; Brewster, 2014）；繪本作家則先摺一本小假書，看每一次翻頁的效果（Shulevitz, 1985；Highlights Foundation, 2019）。營隊把這些做法整理成七站「小作家旅程」，並給孩子一副固定的故事骨架（Once upon a time… / Every day… / But one day… / Until finally…），讓每一頁要寫什麼一目了然（見四）。</p>
+    <p>一本書要讓人想讀下去，就要好笑、要有懸念。繪本的圖和字可以互相補充，也可以說不一樣的事，讀者因此發現主角沒發現的事而笑出來（Nikolajeva &amp; Scott, 2001）。我們教孩子八種讓讀者笑、讓讀者想翻頁的方法（讀者知道主角不知道、重複三次再打破、誇張、好笑的猜錯、狀聲詞、表情、翻頁的停頓、最後一頁回呼），並畫好五本範例電子書給孩子和美術教師參考（見四之（四）、四之（八））。整個營隊也用孩子熟悉的遊戲方式來進行：作家護照闖關升級、故事扭蛋、單字抓寶、猜猜我是誰、你畫我猜、找找看、內鬼大搜查、英雄卡牌、節奏舞台與校對密室（見五）。</p>
+    <p>題目由孩子自己選。第二天，孩子先學會分辨一張圖是照片、手畫的，還是 AI 做的，並說出理由；再從六個繪本主題（AI 可以當我的朋友嗎？、這是真的還是 AI 做的？、沒有螢幕的一天、我的情緒有顏色、學會善良的機器人、寫給未來自己的信）中選一個自己在意的，也可以自己提題目，貼成教室裡的主題靈感牆。我們希望孩子最後記得的是「我可以自己決定，也能負責任地使用 AI」。</p>
+    <p>做一本書，也是在練習和自己、和別人相處。營隊同時融入社會情緒學習（SEL）的五大能力：自我覺察、自我管理、社會覺察、人際技巧與承擔決定，不另外開課，而是長在做書的每一步裡（見六之（四））。MAIL 讓孩子看清楚眼前的圖片與聲音從哪裡來；SEL 讓孩子把「我在意」寫成故事，也學會和夥伴好好相處。孩子先被夥伴肯定、錄錯了可以重來、說不出來不扣分，是為了讓開口的壓力小一點：外語課堂焦慮是會干擾外語學習的特定焦慮（Horwitz et al., 1986）。</p>
+    <p>孩子畫的英雄還會動起來，書也會唱歌。第十天，教師用 AI 動畫工具把孩子手繪的英雄變成一段動畫，孩子是「動畫導演」：先用身體演出動作，再決定英雄怎麼動、成果像不像、要不要重來；第十一天，每個編輯部從大家的書裡選出歌詞，教師用 AI 音樂工具做成編輯部的主題曲。依教育部數位教學指引，13 歲以下學生應在教師指導下使用為教育目的所設計的生成式 AI 工具（教育部，2025a，頁 17-18），因此學生唯一使用的 AI 是教育部因材網的 AI 學習夥伴 e度，AI 動畫與 AI 音樂一律由教師操作。AI 只負責讓圖動起來、讓句子有旋律，畫、句子和聲音都是孩子自己的；書的作者頁會寫清楚哪些是孩子做的、哪些是 AI 協助的。這些安排對應教育部（2026）《臺灣中小學教師與學生 AI 素養框架》學生構面的 AI 倫理、AI 基礎與技術、AI 賦能學習（見六之（四））。</p>
+    <p>四位教師依專長分工。每一節由那一科的教師主教，另兩位教師副教：英語課由美術、資訊教師副教，美術課與資訊課由英語、數位出版教師副教，數位出版課由美術、資訊教師副教。四位教師互為主教與副教，每人主教 15 節、副教 30 節；數位出版教師本身也是英語教師，所以每一節課都有一位英語教師在場。英語課帶寫故事、練朗讀與錄音，美術課帶紙上作畫（Day 1–8）；資訊課帶孩子用 Scratch 把故事做成小遊戲（Day 8–15）；數位出版課把作品做成會動、會唱的電子書與紙本書並出版，遊戲的 QR Code 放在書的後頁（Day 8–15）。同一位教師一天最多主教兩節，孩子不會連著三節做同一件事。每個孩子一台 iPad：拍自己的畫、錄自己的聲音、做自己的電子書；兩人合寫的書共用一台。</p>
+    <p>每節四十分鐘固定四步：暖身、學一學、做一做（或玩一玩）、收尾。流程固定，孩子知道接下來要做什麼，教師之間也容易銜接。十五天裡有 <span id="odn"></span> 節安排到戶外或走廊活動，每天第二、三節之間留二十分鐘大下課。</p>
   </section>
 
   <section class="sheet" id="sq"><h2 class="sec">三、準預測性繪本（QPP）設計架構<small>Quasi-Predictable Picture Books</small></h2>
@@ -114,19 +133,19 @@ td.c, th.c { text-align: center; } .nw { white-space: nowrap; }
     <table><tbody>
       <tr><th>程式化語塊</th><td>程式化語塊（formulaic sequences）是儲存在記憶裡、可以整個提取的多詞單位（Wray, 2002），例如 I don't know.。課堂外語學習的研究發現，學生整句背下來的語塊，之後會被拆開，並幫助他們建立文法（Myles, Hooper, &amp; Mitchell, 1998）。工作坊把這個歷程整理成三層：整體記憶 → 拆解分析 → 創意重組，並指出強烈的溝通需求與高頻率出現，是孩子記得住語塊的兩個關鍵。</td></tr>
       <tr><th>故事基模</th><td>Brewer 與 Lichtenstein（1982）的結構情感理論指出，事件照順序排好還不算故事；讓讀者覺得「這是一個故事」的，是驚奇、懸疑、好奇這些情感反應。對缺少英語環境的孩子，故事也是真實語境最好的替代品。</td></tr>
-      <tr><th>QPP</th><td>把兩者接在一起：短篇、高度重複、語言受控制，又有讓孩子想開口的轉折。講者分享的試點觀察（偏鄉國小一、二年級 20 名零基礎學生、6 週、每週 40 分鐘全英語授課、未設對照組）中，多數孩子能依序排出故事圖卡，也能在還沒學拼讀時，靠字的形狀和句子長短把句子和圖片配對；講者也說明這是初步觀察。本營隊的評量用同樣的方式收集紀錄（見十、評量）。</td></tr>
+      <tr><th>QPP</th><td>把兩者接在一起：短篇、高度重複、語言受控制，又有讓孩子想開口的轉折。講者分享的試點觀察（偏鄉國小一、二年級 20 名零基礎學生、6 週、每週 40 分鐘全英語授課、未設對照組）中，多數孩子能依序排出故事圖卡，也能在還沒學拼讀時，靠字的形狀和句子長短把句子和圖片配對；講者也說明這是初步觀察。本營隊的評量用同樣的方式收集紀錄（見十二、評量）。</td></tr>
     </tbody></table>
     <h3>（二）四大指標在營隊裡的樣子</h3>
     <table><thead><tr><th>指標</th><th>給孩子的說法</th><th>示範書怎麼做</th><th>營隊在哪裡做</th></tr></thead><tbody id="qStars"></tbody></table>
-    <h3>（三）每一章都是一本 8 頁小書</h3>
+    <h3>（三）每一本書：8 頁 QPP 小書（電子書加上前後頁共 12 頁，見四之（三）；紙本合集見四之（七））</h3>
     <div class="q8" id="q8"></div>
     <h3>（四）工作坊的五個步驟，放進十五天</h3>
     <table><thead><tr><th>步驟</th><th>營隊日程</th><th>孩子做什麼</th></tr></thead><tbody>
-      <tr><th>1 選語塊與關鍵字</th><td class="nw">Day 3 第 2 節</td><td>從魔法句選單選一個句型當全書唯一的魔法句，寫下回應句、五個老朋友單字，新字最多 5 個（魔法字卡）。</td></tr>
-      <tr><th>2 找出故事轉折</th><td class="nw">Day 4 第 2 節</td><td>10 分鐘想五個轉折（圖文落差、情感轉折、角色反轉），用兩個問題篩選：會讓人想開口嗎？不用新句型也成立嗎？</td></tr>
-      <tr><th>3 分鏡與擴展細節</th><td class="nw">Day 4、Day 7、Day 8</td><td>畫 8 格分鏡，每一頁標出要藏的小祕密，替每一頁寫好三層提問。</td></tr>
-      <tr><th>4 互評測試</th><td class="nw">Day 5 第 2 節、Day 12 第 1 節</td><td>把別組當成一年級的小讀者，用動作與聲音朗讀；用四顆星互評卡回饋，修改一次。</td></tr>
-      <tr><th>5 帶回課堂</th><td class="nw">Day 8、Day 15</td><td>到校園角落讀給別組聽、用三層提問考聽眾；出版後全班共讀，每人換一個字說出書裡沒有的新句子。</td></tr>
+      <tr><th>1 選語塊與關鍵字</th><td class="nw">Day 3「拆解魔法書」</td><td>從魔法句選單選一個句型當全書唯一的魔法句，寫下回應句、五個老朋友單字，新字最多 5 個（魔法字卡）。</td></tr>
+      <tr><th>2 找出故事轉折</th><td class="nw">Day 4「轉折與笑點」</td><td>10 分鐘想五個轉折（圖文落差、情感轉折、角色反轉），用兩個問題篩選：會讓人想開口嗎？不用新句型也成立嗎？</td></tr>
+      <tr><th>3 分鏡與擴展細節</th><td class="nw">Day 4、Day 6–7、Day 14</td><td>摺一本 8 頁小假書當分鏡，每一頁標出要藏的小祕密與讓讀者笑的地方；畫原畫時把小祕密畫進每一頁；替自己的書寫好三層提問。</td></tr>
+      <tr><th>4 互評測試</th><td class="nw">Day 5「第 8 頁與互評測試」、Day 11「互評畫廊」</td><td>把夥伴當成一年級的小讀者，用動作與聲音朗讀；用四顆星互評卡回饋，修改一次。</td></tr>
+      <tr><th>5 帶回課堂</th><td class="nw">Day 14、Day 15</td><td>帶著電子書到校園角落讀給別人聽、用三層提問考聽眾；出版後全班共讀，每人換一個字說出書裡沒有的新句子。</td></tr>
     </tbody></table>
     <h3>（五）學習三階段</h3>
     <table><thead><tr><th>階段</th><th>時間</th><th>怎麼做</th></tr></thead><tbody id="qStage"></tbody></table>
@@ -136,21 +155,72 @@ td.c, th.c { text-align: center; } .nw { white-space: nowrap; }
     <p class="note" style="margin-top:12px">示範書是營隊自編的：用到的字（<span id="bkW"></span>）都在營隊的單字組裡，全書沒有新字。簡報、iPad 遊戲（魔法書共讀、故事排排站、句子配圖）和學習單的圖卡用的都是這一本。</p>
   </section>
 
-  <section class="sheet" id="s3"><h2 class="sec">四、永續發展目標（SDGs）與社會情緒學習（SEL）<small>SDGs &amp; SEL</small></h2>
-    <h3>（一）永續發展目標（SDGs）</h3>
-    <p>課程以聯合國 17 項永續發展目標為共同的背景。第二天全部介紹一次；之後各組自由選題，作品完成後再對應。示範書《Are You a Fish?》本身就是一個 SDG 故事：海裡的袋子和瓶子困住了小魚（目標 14、12），第 8 頁 Can you help? 把問題交給讀者。下表是課程本身（不論學生選什麼題目）已經涵蓋的目標。</p>
-    <table><thead><tr><th>目標</th><th>在課程裡怎麼出現</th><th>主要時間</th></tr></thead><tbody id="sdgT"></tbody></table>
-    <p class="note" style="margin-top:12px">其餘目標在 Day 2「世界的十七個願望」一併介紹，並放在 SDG 靈感牆上；學生的故事若選到這些目標，於 Day 15「SDGs 對應與回顧」貼上標章並說明理由。</p>
-    <h3>（二）社會情緒學習（SEL）五大能力</h3>
+  <section class="sheet" id="sw"><h2 class="sec">四、從構想到出版：小作家旅程<small>From an Idea to a Published Book</small></h2>
+    <h3>（一）小作家旅程：國際上怎麼帶孩子做出一本書</h3>
+    <p>七站的順序，整理自寫作工作坊（Graves, 1983；Ray &amp; Cleaveland, 2004）、Talk for Writing（Corbett &amp; Strong, n.d.）、以故事教兒童英語（Ellis &amp; Brewster, 2014）與繪本創作的小假書（Shulevitz, 1985；Highlights Foundation, 2019）。每一站都有固定的產出，孩子在作家護照上蓋章升級（見五）。</p>
+    <div class="jr" id="jr"></div>
+    <table><thead><tr><th>站</th><th>怎麼做</th><th class="nw">營隊日程</th><th>依據</th></tr></thead><tbody id="prT"></tbody></table>
+    <h3>（二）故事怎麼帶出來：從一個想法到一本英文故事</h3>
+    <p>由英語教師帶領，美術教師同步帶英雄設定與小假書。每一步都有教師固定問的問題與看得到的產出；同一個編輯部的低、中、高年級在同一步裡各做各的事。孩子直接用英文寫：先從單字卡與句型條找字，單字卡上沒有的字才查翻譯軟體。</p>
+    <table><thead><tr><th>步驟</th><th>教師怎麼問</th><th>大家一起做什麼</th><th>一、二年級</th><th>三、四年級</th><th>五、六年級</th><th>產出</th></tr></thead><tbody id="wrT"></tbody></table>
+    <h3>（三）故事撰寫架構：一頁一頁要決定什麼</h3>
+    <p>孩子拿到的是一張 12 格的「魔法書草稿單」：QPP 的 8 頁放在中間，前面加作者頁、後面加讀者挑戰頁與版權頁、封底，就是電子書的 12 頁；收進紙本合集時，每人一篇是作者頁加 8 頁故事。故事骨架改寫自 Kenn Adams 的 Story Spine（Detrow, 2026）：原本是八句的接龍，營隊配合 8 頁 QPP 只取其中四個開頭，第 3–6 頁都是 Every day…，所以魔法句一直重複。</p>
+    <table><thead><tr><th class="nw">頁</th><th>故事骨架</th><th>要決定什麼</th><th>句型</th><th>提醒</th></tr></thead><tbody id="frT"></tbody></table>
+    <h3>（四）讓讀者笑、讓讀者想翻頁</h3>
+    <p>Day 4「轉折與笑點」教這八種方法，每人至少放一種在自己的書裡。範例電子書裡每一種都有例子。</p>
+    <table><thead><tr><th>方法</th><th>給孩子的說法</th><th>範例</th></tr></thead><tbody id="funT"></tbody></table>
+    <h3>（五）一到六年級，各自做一本書</h3>
+    <p>七個編輯部，每部 4 人，低、中、高年級都有。課綱英語文的學習表現從第二學習階段（三、四年級）開始，一、二年級以聽、說、跟讀和參與活動為主。</p>
+    <table><thead><tr><th>年段</th><th>英語</th><th>寫故事</th><th>畫</th><th>錄音</th><th>小遊戲</th><th>電子書</th></tr></thead><tbody id="lvT"></tbody></table>
+    <h3>（六）畫筆與紙張：畫出來的書，要能掃描、也要能印</h3>
+    <table><thead><tr><th>紙張與版面</th><th>說明</th></tr></thead><tbody id="akP"></tbody></table>
+    <table style="margin-top:12px"><thead><tr><th>建議使用</th><th>怎麼用</th><th class="nw">適合</th></tr></thead><tbody id="akU"></tbody></table>
+    <table style="margin-top:12px"><thead><tr><th>不建議使用</th><th>原因</th></tr></thead><tbody id="akA"></tbody></table>
+    <p class="note" style="margin-top:10px" id="akD"></p>
+    <h3>（七）兩個版本：每人一本電子書，紙本編成精裝合集</h3>
+    <table><tbody id="edT"></tbody></table>
+    <h3>（八）五本範例電子書（給孩子與美術教師參考）</h3>
+    <p>教師先做好五本 8 頁範例書，每一本用一種畫法（粉蠟筆排水、色鉛筆加黑筆描邊、撕貼與紋理拓印、廣告顏料平塗、自然物拼貼與海綿蓋印），每一頁都標出用了哪一種讓讀者笑的方法、需要哪些材料與道具。範例只是示意，孩子的書用孩子自己的畫。<a href="samples.html">🎨 打開五本範例電子書</a></p>
+    <table><thead><tr><th>書名</th><th>畫法</th><th>魔法句</th><th>小祕密</th><th>SEL</th></tr></thead><tbody>
+      <tr><td class="en nw">What Do You See?</td><td>粉蠟筆＋淡顏料排水</td><td class="en">What do you see? — I see a ___.</td><td>一直躲在後面的大象</td><td class="nw">社會覺察</td></tr>
+      <tr><td class="en nw">How Do You Feel?</td><td>色鉛筆＋黑筆描邊</td><td class="en">How do you feel? — I feel ___.</td><td>跟著小熊的小鳥</td><td class="nw">情緒覺察</td></tr>
+      <tr><td class="en nw">Oh No, Turtle!</td><td>撕貼＋紋理拓印</td><td class="en">Oh no! ___ in the sea!</td><td>一直跟著的小螃蟹</td><td class="nw">承擔決定</td></tr>
+      <tr><td class="en nw">Let's Go, Rabbit!</td><td>廣告顏料平塗</td><td class="en">Let's ___! — OK!</td><td>學兔子做動作的猴子</td><td class="nw">人際技巧</td></tr>
+      <tr><td class="en nw">Are You a Monster?</td><td>自然物拼貼＋海綿蓋印</td><td class="en">Are you a monster? — No, I am a ___.</td><td>月亮的表情</td><td class="nw">自我覺察</td></tr>
+    </tbody></table>
+  </section>
+
+  <section class="sheet" id="sg"><h2 class="sec">五、遊戲化設計<small>Game-Based Learning</small></h2>
+    <p>營隊把孩子熟悉、喜歡的遊戲方式放進課程：大任務切成看得見的關卡，抽、抓、猜、找、收集、闖關都是為了讓孩子多聽、多說、多看自己的書。遊戲只用營隊自己的單字與孩子自己的作品，不用任何商業遊戲的角色或名稱；iPad 遊戲不需要登入，星星與圖鑑只存在各自的 iPad。上課簡報在用到遊戲模式的步驟會標出模式名稱。</p>
+    <table><thead><tr><th>模式</th><th>孩子怎麼玩</th><th>為什麼這樣設計</th><th>放在哪裡</th></tr></thead><tbody id="mdT"></tbody></table>
+    <h3>作家護照：五個等級</h3>
+    <div class="pass" id="pass"></div>
+  </section>
+
+  <section class="sheet" id="s3"><h2 class="sec">六、媒體與 AI 素養（MAIL）、社會情緒學習（SEL）與學生能動性<small>MAIL, SEL &amp; Student Agency</small></h2>
+    <h3>（一）課程的四個面向</h3>
+    <p>媒體與人工智慧素養（Media &amp; AI Literacy, MAIL）是 OECD 將在 PISA 2029 新增的評量領域；教育部 115 至 118 年推動「AI 人才方舟計畫」，目標之一是提升學生的 AI 素養與學習成效（行政院，2026）。營隊把 MAIL 放在核心，SEL 當故事主題，英語當學習媒介，數位繪本當具體成果。</p>
+    <table><thead><tr><th>面向</th><th>角色</th><th>學生怎麼做到</th></tr></thead><tbody id="coreT"></tbody></table>
+    <h3>（二）學生可以選的六個繪本主題</h3>
+    <p>六個主題是起點，孩子也可以自己提題目。每個主題都能寫成準預測性繪本：例如 A Letter to My Future Self 的魔法句可以是 Dear Future Me, I will ___.，每頁換一件想做到的事，第 7 頁寫一件意想不到的心願。</p>
+    <table><thead><tr><th>英語繪本主題</th><th>對應素養</th></tr></thead><tbody id="themeT"></tbody></table>
+    <h3>（三）學生能動性：預想、行動、反思</h3>
+    <p>學生能動性（Student Agency）是 OECD 學習羅盤 2030 的核心概念：學生不只是接受知識，而是自己設定目標、採取行動、反思調整（OECD, 2019）。營隊讓孩子自己選議題、英雄與魔法句，老師給選擇與鷹架，不給標準答案。</p>
+    <table><thead><tr><th>階段</th><th>學生做什麼</th><th>在哪幾天</th></tr></thead><tbody id="aarT"></tbody></table>
+    <h3>（四）社會情緒學習（SEL）五大能力</h3>
     <p>社會情緒學習（Social and Emotional Learning, SEL）培養五大能力：自我覺察、自我管理、社會覺察、人際技巧與承擔決定。五大能力出自美國學術、社會與情緒學習協作組織（Collaborative for Academic, Social, and Emotional Learning, CASEL）的架構，可以透過合作學習等教學實務，以及和語文等學科課程的整合來培養（CASEL, 2020）；其中人際技巧與承擔決定，教育部譯為人際關係技巧與負責任的決定（教育部，2025b，頁 5）。教育部社會情緒學習中長程計畫將「結合各領域/科目教學實施」列為實施策略（教育部，2025b，頁 23），並說明自我覺察、自我管理與核心素養的「自主行動」相近，人際關係與「溝通互動」相近，社會覺察、負責任的決定與「社會參與」相近（教育部，2025b，頁 3）；下表「對應課綱」一欄依此對照，是教學者的對照。</p>
     <p>一份涵蓋 213 個學校本位方案、270,034 名學生的後設分析發現，參與 SEL 方案的學生，社會情緒技能、態度、行為與學業表現都有提升，學業成就約高出 11 個百分等級（Durlak et al., 2011）。營隊不另外加 SEL 活動，五大能力都放在原本做書的流程裡；每一天的教案在評量欄標出這一節練到的能力（「SEL：…」）。</p>
     <div class="selfig" id="selFig"></div>
     <table><thead><tr><th>能力</th><th>營隊在哪裡練</th><th>看得到的行為（觀察記錄，不列入成績）</th><th>對應課綱</th></tr></thead><tbody id="selT"></tbody></table>
-    <h3>（三）每天都會出現的三個 SEL 小習慣</h3>
+    <h3>（五）每天都會出現的三個 SEL 小習慣</h3>
     <table><tbody id="selH"></tbody></table>
+    <h3>（六）AI 素養與學生使用的工具</h3>
+    <p>教育部（2026）《臺灣中小學教師與學生 AI 素養框架》的學生構面分為 AI 倫理、AI 基礎與技術、AI 賦能學習、AI 系統設計四項，每項有取得理解、深化應用、創造轉型三個層次。營隊在「取得理解」層次，對應前三項；工具的使用依教育部（2025a，頁 17-18）：13 歲以下學生在教師指導下，使用為教育目的所設計的生成式 AI 工具。</p>
+    <table><thead><tr><th>構面</th><th>營隊在哪裡做</th></tr></thead><tbody id="aiT"></tbody></table>
+    <table style="margin-top:12px"><thead><tr><th>工具</th><th>誰使用</th><th>怎麼用</th></tr></thead><tbody id="toolT"></tbody></table>
   </section>
 
-  <section class="sheet" id="s4"><h2 class="sec">五、課綱對應<small>Curriculum Alignment</small></h2>
+  <section class="sheet" id="s4"><h2 class="sec">七、課綱對應<small>Curriculum Alignment</small></h2>
     <p>營隊是混齡編組，學習重點同時列出第二學習階段（三、四年級）與第三學習階段（五、六年級）。條文依國家教育研究院公布的課綱與《議題融入說明手冊》原文。</p>
     <h3>（一）核心素養</h3><table id="stdCore"></table>
     <h3>（二）學習重點：語文領域－英語文</h3><table id="stdEng"></table>
@@ -158,123 +228,155 @@ td.c, th.c { text-align: center; } .nw { white-space: nowrap; }
     <h3>（四）議題融入</h3><table id="stdIssue"></table>
   </section>
 
-  <section class="sheet" id="s5"><h2 class="sec">六、學習目標<small>Learning Goals</small></h2>
+  <section class="sheet" id="s5"><h2 class="sec">八、學習目標<small>Learning Goals</small></h2>
     <table><tbody>
       <tr><th rowspan="4">英語</th><td>1. 能聽懂並說出六組共 48 個單字，並用一個魔法句和回應句說出一個完整的故事。</td></tr>
-      <tr><td>2. 能和組員合作寫出一本 8 頁的準預測性繪本：一個魔法句重複五次、第 7 頁有轉折，並正確使用大小寫與標點。</td></tr>
+      <tr><td>2. 能用故事骨架寫出一本自己的（或和一位夥伴合寫的）8 頁準預測性繪本：一個魔法句重複五次、第 7 頁有轉折、至少一個讓讀者笑的地方，並正確使用大小寫與標點。</td></tr>
       <tr><td>3. 能清楚、有感情地朗讀自己的句子並完成錄音；能換一個字，說出書裡沒有的新句子。</td></tr>
       <tr><td>4. 能用三層提問（指認、單字、句子）和別人討論一本書。</td></tr>
-      <tr><th>美術</th><td>5. 能設計角色、畫出 8 格分鏡、在每一頁藏一個小祕密，並用多種媒材完成繪本原畫。</td></tr>
-      <tr><th>數位</th><td>6. 能用 iPad 把圖、文、聲音整合成電子書，並用 Scratch 做出一個可以玩的小遊戲。</td></tr>
+      <tr><th>美術</th><td>5. 能設計英雄、摺小假書規劃 8 頁、在每一頁藏一個小祕密，並用適合掃描與印刷的媒材完成原畫與封面。</td></tr>
+      <tr><th>數位</th><td>6. 能用 iPad 把自己的圖、文、聲音整合成電子書，檢查自己在紙本合集裡的打樣，並用 Scratch 做出一個可以玩的小遊戲。</td></tr>
       <tr><th>永續</th><td>7. 能說出自己的故事和永續發展目標的關係，並寫下一項自己做得到的行動。</td></tr>
-      <tr><th>社會情緒</th><td>8. 能說出自己的心情與學習狀況，錄錯、畫錯願意再試；在小組裡先說優點再給建議，和組員一起做決定並完成（SEL 五大能力，觀察記錄，不列入成績）。</td></tr>
+      <tr><th>社會情緒</th><td>8. 能說出自己的心情與學習狀況，錄錯、畫錯願意再試；在編輯部裡先說優點再給建議，自己做決定並完成（SEL 五大能力，觀察記錄，不列入成績）。</td></tr>
+      <tr><th>AI 素養</th><td>9. 能說出書裡哪些是自己做的、哪些是 AI 協助的；能在教師指導下使用因材網 e度 與翻譯軟體，並自己判斷要不要採用。</td></tr>
     </tbody></table>
   </section>
 
-  <section class="sheet" id="s6"><h2 class="sec">七、課程架構與師資配課<small>Structure</small></h2>
-    <h3>（一）課程架構圖</h3><div class="arch" id="arch"></div><div class="strands" id="strands"></div>
-    <h3>（二）師資配課表（60 節）</h3><div class="grid" id="grid"></div><div class="legend" id="legend"></div>
-    <table style="margin-top:12px"><thead><tr><th>教師</th><th>負責內容</th><th class="c">節數</th><th>上課日</th></tr></thead><tbody id="cnt"></tbody></table>
-    <h3>（三）十五天流程總圖</h3><div class="map15" id="map15"></div>
+  <section class="sheet" id="s6"><h2 class="sec">九、課程架構與師資配課<small>Structure</small></h2>
+    <h3>（一）課程架構圖</h3>
+    <p class="note"><a href="arch.html">🗺️ 打開 A4 課程架構圖</a>（可另存 <a href="download/magic-pages-architecture.png">PNG</a>、<a href="download/magic-pages-architecture.pdf">PDF</a>、<a href="download/magic-pages-architecture.jpg">JPG</a>）</p>
+    <div class="arch" id="arch"></div><div class="strands" id="strands"></div>
+    <h3>（二）師資配課表（60 節，每節一位主教、兩位副教）</h3>
+    <p>格子裡的大字是主教，小字是兩位副教（助理講師）。英語課由美術、資訊教師副教；美術課由英語、數位出版教師副教；資訊課由英語、數位出版教師副教；數位出版課由美術、資訊教師副教。四位教師各主教 15 節、副教 30 節，每一節都有英語教師在場。</p>
+    <div class="grid" id="gridA"></div>
+    <div class="legend" id="legend"></div>
+    <table style="margin-top:12px"><thead><tr><th>教師</th><th>主教內容</th><th class="c">主教</th><th class="c">副教</th><th class="c">合計</th><th>副教時做什麼</th></tr></thead><tbody id="cnt"></tbody></table>
+    <h3>（三）課堂英語：每一科都用英語下指令</h3>
+    <p>主教先用英語說，副教或主教再用中文補一句；一、二年級看手勢與畫面就能跟上。</p>
+    <table><tbody id="ceT"></tbody></table>
+    <h3>（四）十五天流程總圖</h3><div class="map15" id="map15"></div>
   </section>
 
-  <section class="sheet" id="s7"><h2 class="sec">八、每一節課怎麼上<small>Lesson Routine</small></h2>
+  <section class="sheet" id="s7"><h2 class="sec">十、每一節課怎麼上<small>Lesson Routine</small></h2>
     <div class="flowline" id="routine"></div>
     <table><tbody>
       <tr><th>上課簡報</th><td>每天一份（封面、今日任務地圖、每節開場與四個步驟、出口卡，共 23 頁）。點畫面或按 → 換頁；右上角計時器按一下開始；按 N 看老師說明（流程、評量、教材）。簡報上的單字卡點一下會發音。</td></tr>
-      <tr><th>iPad 小遊戲</th><td>簡報上有 QR Code 的步驟，學生用 iPad 掃描就進到對應的遊戲（單字卡、翻牌配對、聽音點圖、句子積木、SDG 任務分類、聲音魔法、魔法書轉盤、總複習，以及示範書的魔法書共讀、故事排排站、句子配圖）。QR Code 點一下可以放大。遊戲不需要登入，星星只存在各自的 iPad。</td></tr>
-      <tr><th>魔法書時間</th><td>英語課常用示範書開場 5 分鐘：全班跟著錄音唸、配上動作，像唱歌一樣反覆（QPP 的整體記憶）。簡報上的示範書可以切換「有字／只看圖／找小魚」，一本書用到第 9 天。</td></tr>
+      <tr><th>iPad 小遊戲</th><td>簡報上有 QR Code 的步驟，學生用 iPad 掃描就進到對應的遊戲（單字卡、翻牌配對、聽音點圖、句子積木、聲音魔法、故事扭蛋、猜猜我是誰、單字抓寶、總複習，以及示範書的魔法書共讀、故事排排站、句子配圖）。QR Code 點一下可以放大。每人一台 iPad；遊戲不需要登入，星星只存在各自的 iPad。</td></tr>
+      <tr><th>魔法書時間</th><td>英語課常用示範書開場 5 分鐘：全班跟著錄音唸、配上動作，像唱歌一樣反覆（QPP 的整體記憶）。簡報上的示範書可以切換「有字／只看圖／找小魚」，一本書用到第 8 天。</td></tr>
       <tr><th>英語的使用</th><td>英語課以英語為主要教學語言，指令短，搭配手勢與畫面。其他三位教師的課把當天的英語帶進活動（例如戶外找顏色時說 I see green!）。</td></tr>
-      <tr><th>分組與角色</th><td>混齡分組，每組 4 人，高年級帶中年級。四種角色（Writer 小作家、Artist 小畫家、Voice 配音員、Tech 小工程師）每週輪替；8 頁小書每人負責畫兩頁、讀兩頁。</td></tr>
+      <tr><th>主教與副教</th><td>主教帶全班的暖身、學一學、收尾；做一做時三位教師分區巡視，兩位副教各照看幾個編輯部，其中一位固定陪一、二年級與合寫的兩人，並記錄口語與 SEL 觀察。各科副教的工作見九之（二）。</td></tr>
+      <tr><th>編輯部與作家</th><td>28 人分成七個編輯部（每部 4 人，低、中、高年級都有），全程不換。每個人寫自己的書（一、二年級可兩人合寫一本，最多兩人）；編輯部是互相幫忙、互相當第一位讀者的夥伴，查字、互評、試玩、練朗讀都先在編輯部裡做。</td></tr>
     </tbody></table>
   </section>
 
   <div id="s8"></div>
 
-  <section class="sheet" id="s9"><h2 class="sec">十、評量<small>Assessment</small></h2>
+  <section class="sheet" id="s9"><h2 class="sec">十二、評量<small>Assessment</small></h2>
     <h3>（一）評量方式</h3>
     <table><tbody>
-      <tr><th>形成性</th><td>口語觀察（每節的句型與朗讀）、iPad 遊戲紀錄、學習單（魔法句單、8 頁分鏡單、魔法書草稿單、三層提問卡）、出口卡（每天最後比大拇指回顧：朝上會了、朝旁邊有點熟、朝下還不熟）。</td></tr>
-      <tr><th>社會情緒學習</th><td>依五大能力「看得到的行為」做觀察記錄（見四之（二）），用來調整教學與小組安排，不列入成績。</td></tr>
+      <tr><th>形成性</th><td>口語觀察（每節的句型與朗讀）、iPad 遊戲紀錄、學習單（魔法句單、小假書、魔法書草稿單、三層提問卡）、作家護照（五個等級）、出口卡（每天最後比大拇指回顧：朝上會了、朝旁邊有點熟、朝下還不熟）。</td></tr>
+      <tr><th>社會情緒學習</th><td>依五大能力「看得到的行為」做觀察記錄（見六之（四）），用來調整教學與小組安排，不列入成績。</td></tr>
       <tr><th>同儕互評</th><td>四顆星互評卡（含「兩顆星一個願望」，用在草稿與電子書版面）、朗讀自評表、試玩回饋單（Scratch 遊戲）。</td></tr>
-      <tr><th>總結性</th><td>各組完成的章節（8 頁原畫、英文句子、錄音）、Scratch 小遊戲、營隊自評表。</td></tr>
+      <tr><th>總結性</th><td>每人完成的書（8 頁原畫與封面、英文句子、錄音、電子書與紙本打樣）、Scratch 小遊戲、營隊自評表。</td></tr>
     </tbody></table>
     <h3>（二）QPP 學習紀錄</h3>
     <p>依工作坊建議的簡易評量，沿著「整體記憶 → 拆解分析 → 創意重組」收集紀錄，和講者試點的觀察方式相同。營隊沒有對照組，紀錄用來調整教學、說明孩子的進步。</p>
     <table><thead><tr><th>階段</th><th>時間</th><th>看什麼</th><th>怎麼記</th></tr></thead><tbody>
       <tr><th>整體記憶</th><td class="nw">Day 1、Day 6</td><td>第 3 頁起能不能跟著說；能否跟著錄音的語調與重音朗讀。</td><td>全班大約幾成跟上；朗讀時個別勾選。</td></tr>
-      <tr><th>拆解分析</th><td class="nw">Day 3、Day 15</td><td>故事圖卡排序（Day 3 排示範書，Day 15 排別組的章節）。</td><td>是否一次排對；iPad「故事排排站」會記下排錯次數。</td></tr>
+      <tr><th>拆解分析</th><td class="nw">Day 3、Day 15</td><td>故事圖卡排序（Day 3 排示範書，Day 15 排夥伴的書）。</td><td>是否一次排對；iPad「故事排排站」會記下排錯次數。</td></tr>
       <tr><th>拆解分析</th><td class="nw">Day 4</td><td>句子配圖：讀一句話，找出對的那一頁。</td><td>答對題數／題數，並註明有幾張圖可以選：四選一時，單憑猜約有 1/4 答對。</td></tr>
-      <tr><th>拆解分析</th><td class="nw">Day 8</td><td>故事散步時，聽眾能回答哪一層提問。</td><td>指認、單字、句子三層各勾一格。</td></tr>
+      <tr><th>拆解分析</th><td class="nw">Day 14</td><td>故事散步時，聽眾能回答哪一層提問。</td><td>指認、單字、句子三層各勾一格。</td></tr>
       <tr><th>創意重組</th><td class="nw">Day 15</td><td>能不能換一個字，說出書裡沒有的新句子。</td><td>記下孩子自己造的句子。孩子把整句魔法句直接接上新字（講者稱為過度概括），代表他把魔法句當成一整塊記住了，先記錄、不急著糾正。</td></tr>
     </tbody></table>
     <h3>（三）評量規準</h3><table id="rubric"></table>
   </section>
 
-  <section class="sheet" id="s10"><h2 class="sec">十一、配套措施<small>Support</small></h2>
+  <section class="sheet" id="s10"><h2 class="sec">十三、配套措施<small>Support</small></h2>
     <table><tbody>
-      <tr><th>混齡與差異化</th><td>三層提問讓同一頁的孩子各有事做：中年級用手指、用一個字回答，高年級用整句回答，程度更好的孩子去找畫面裡藏的小祕密、多說一句。句型固定、字彙可增減：需要支持的學生使用句型條與單字卡完成句子；能力較好的學生可以向教師要「魔法字卡」加入新字，或為故事多寫一句。朗讀可以選擇獨讀或和夥伴合讀。</td></tr>
+      <tr><th>混齡與差異化</th><td>一到六年級同一個編輯部，依年段分工（見四之（五））；一、二年級可以兩人合寫一本書。三層提問讓同一頁的孩子各有事做：一、二年級用手指、用說的，三、四年級用一個字回答，五、六年級用整句回答，程度更好的孩子去找畫面裡藏的小祕密、多說一句。句型固定、字彙可增減：需要支持的學生使用句型條與單字卡完成句子；能力較好的學生可以向教師要「魔法字卡」加入新字，或為故事多寫一句。朗讀可以選擇獨讀或和夥伴合讀。</td></tr>
       <tr><th>戶外活動</th><td>出發前說明範圍與集合訊號，分區照看；備妥飲水與遮陽。雨天改在穿堂、走廊或教室窗邊進行（找顏色、光影觀察、寫生都可以在室內完成）。</td></tr>
       <tr><th>數位使用</th><td>只使用自己畫的圖、自己錄的聲音；翻拍與錄音只用在課程作品。「聲音魔法」遊戲只測量音量，不錄音、不上傳。連續使用 iPad 二十分鐘就看遠方休息。</td></tr>
-      <tr><th>生成式 AI 的使用</th><td>AI 動畫工具由教師操作，學生不直接使用生成式 AI（教育部，2025a，頁 17-18）。交給工具的只有英雄的全身站姿圖，不含姓名、照片與臉；選用不保留上傳檔案、條款允許作品公開使用的工具。作品參照〈國民中小學學生學習評量及作業使用生成式人工智慧注意事項〉（教育部 114 年 3 月 3 日臺教授國部字第 1145500214 號函）的作品標註原則，在作者頁分別寫出孩子自己創作與 AI 協助的部分。</td></tr>
-      <tr><th>作品授權與保存</th><td>營隊第一天請家長簽署作品授權同意書，寫明作品的使用範圍（公開展示、出版、網路分享）與作者署名方式。原畫收進各組作品夾；翻拍照片、錄音與電子書檔案存放在教師管理的共用空間。</td></tr>
+      <tr><th>生成式 AI 的使用</th><td>學生唯一使用的 AI 是教育部因材網的 AI 學習夥伴 e度（以教育雲端帳號登入，用提問引導、不直接給答案，教師可查看使用紀錄），只用來想故事與討論句子，不用來畫圖；翻譯軟體只用來查新字與確認句意，新字由教師確認。AI 動畫與 AI 音樂由教師操作，學生不直接使用（教育部，2025a，頁 17-18）。交給動畫工具的只有英雄的全身站姿圖、交給音樂工具的只有孩子寫的歌詞，不含姓名、照片與臉；選用不保留上傳檔案、條款允許作品公開使用的工具。作品參照〈國民中小學學生學習評量及作業使用生成式人工智慧注意事項〉（教育部 114 年 3 月 3 日臺教授國部字第 1145500214 號函）的作品標註原則，在作者頁分別寫出孩子自己創作與 AI 協助的部分。</td></tr>
+      <tr><th>作品授權與保存</th><td>營隊第一天請家長簽署作品授權同意書，寫明作品的使用範圍（公開展示、出版、網路分享，包含用孩子的句子做成的主題曲）與作者署名方式。原畫收進每個人的作品夾；翻拍照片、錄音與電子書檔案存放在教師管理的共用空間。精裝合集每冊印 5 本，給收在這一冊的小作家與學校圖書館。</td></tr>
+      <tr><th>翻拍與錄音</th><td>Day 8 設一個翻拍站（支架＋補光燈），編輯部輪流翻拍，拍不清楚的頁用教師課後掃描的檔案；錄音時每人戴自己的耳機麥克風，在教室角落或相鄰教室分散錄，互不干擾。</td></tr>
     </tbody></table>
   </section>
 
-  <section class="sheet" id="s11"><h2 class="sec">十二、教材教具與獎勵品申請清單<small>Materials &amp; Rewards</small></h2>
-    <p>依每一節課實際用到的東西列出，以 <span id="mN"></span> 位學生、<span id="mG"></span> 組（每組 4 人）估算。<b>單價是估價，申請前請以廠商報價為準。</b>學生使用學校的 iPad、教室大型觸控顯示器；Scratch 與 Padlet（免費版）不必另外付費。畫板、剪刀、白板筆如果學校已經有，可以不買，經費移到其他項目。</p>
+  <section class="sheet" id="s11"><h2 class="sec">十四、教材教具、印刷、獎勵品與雜支估算<small>Budget</small></h2>
+    <p>學校已經有每人一台 iPad，所以只列做書一定要用的東西：錄音用的兒童耳機麥克風（收音要清楚，每個編輯部一副，錄音時輪流）、翻拍站的支架與補光燈，以及畫原畫的紙與畫材。以一班 <span id="mN"></span> 位學生、<span id="mG"></span> 個編輯部估算：黑筆每人一份；蠟筆、色鉛筆、彩色筆每個編輯部一盒；顏料約每 9 人一組、輪流使用。鉛筆、剪刀、口紅膠、資料夾、影印紙等文具與紙張依規定列在雜支；學習單與作家護照用學校印表機列印。<b>單價是估價，申請前請以廠商報價為準。</b>學生使用學校的 iPad、教室大型觸控顯示器；Scratch 與 Padlet（免費版）不必另外付費；英文繪本、畫板等使用學校現有的。</p>
+    <h3>（一）經費申請表（甲班 60 節、28 人）</h3>
+    <div id="formT"></div>
+    <h3>（二）各項明細（附件2 教學材料費、附件3 印刷費、學生獎勵品、雜支）</h3>
     <div id="matT"></div>
   </section>
 
-  <section class="sheet" id="s13"><h2 class="sec">十三、教學場地與設備<small>Equipment</small></h2>
+  <section class="sheet" id="s13"><h2 class="sec">十五、教學場地與設備<small>Equipment</small></h2>
     <table><tbody>
-      <tr><th>學校現有</th><td>iPad（每人或兩人一台）、大型觸控顯示器、無線網路、教室與走廊、校園戶外空間。</td></tr>
-      <tr><th>本計畫購置</th><td>耳機麥克風、觸控筆、翻拍支架與補光燈（見十二），營隊結束後留在學校英語課與資訊課繼續使用。</td></tr>
+      <tr><th>學校現有</th><td>iPad（每人一台）、大型觸控顯示器、無線網路、教室與走廊、校園戶外空間。</td></tr>
+      <tr><th>本計畫購置</th><td>耳機麥克風、觸控筆、翻拍支架與補光燈（見十四），營隊結束後留在學校英語課與資訊課繼續使用。</td></tr>
     </tbody></table>
   </section>
 
-  <section class="sheet" id="s12"><h2 class="sec">十四、參考資料<small>References</small></h2>
-    <p class="refs" style="font-size:15px;line-height:1.9">教育部（2014，2021 修正）。十二年國民基本教育課程綱要總綱。<br>教育部（2018）。十二年國民基本教育課程綱要國民中小學暨普通型高級中等學校：語文領域－英語文。<br>教育部（2018）。十二年國民基本教育課程綱要國民中小學暨普通型高級中等學校：藝術領域。<br>教育部（2025a）。教育部中小學數位教學指引 3.0 版。https://pads.moe.edu.tw/news_detail.php?id=956<br>教育部（2025b）。教育部社會情緒學習中長程計畫第一期五年計畫（114-118 年）。<br>國家教育研究院（2020）。十二年國民基本教育課程綱要國民中小學暨普通型高級中等學校：議題融入說明手冊。<br>黃惠玲（2026 年 12 月 16 日）。準預測性繪本（QPP）閱讀藍圖：多齡、多程度英語教室的教材創新與實踐［工作坊簡報與學員手冊］。<br>Brewer, W. F., &amp; Lichtenstein, E. H. (1982). Stories are to entertain: A structural-affect theory of stories. <i>Journal of Pragmatics, 6</i>(5–6), 473–486. https://doi.org/10.1016/0378-2166(82)90021-2<br>Collaborative for Academic, Social, and Emotional Learning. (2020). <i>CASEL'S SEL framework: What are the core competence areas and where are they promoted?</i> https://casel.org/casel-sel-framework-11-2020/<br>Durlak, J. A., Weissberg, R. P., Dymnicki, A. B., Taylor, R. D., &amp; Schellinger, K. B. (2011). The impact of enhancing students' social and emotional learning: A meta-analysis of school-based universal interventions. <i>Child Development, 82</i>(1), 405–432. https://doi.org/10.1111/j.1467-8624.2010.01564.x<br>Horwitz, E. K., Horwitz, M. B., &amp; Cope, J. (1986). Foreign language classroom anxiety. <i>The Modern Language Journal, 70</i>(2), 125–132. https://doi.org/10.1111/j.1540-4781.1986.tb05256.x<br>Myles, F., Hooper, J., &amp; Mitchell, R. (1998). Rote or rule? Exploring the role of formulaic language in classroom foreign language learning. <i>Language Learning, 48</i>(3), 323–363.<br>United Nations. (2015). <i>Transforming our world: The 2030 Agenda for Sustainable Development</i>.<br>Wray, A. (2002). <i>Formulaic language and the lexicon</i>. Cambridge University Press.</p>
+  <section class="sheet" id="s12"><h2 class="sec">十六、參考資料<small>References</small></h2>
+    <p class="refs" style="font-size:15px;line-height:1.9">行政院（2026）。AI 人才方舟計畫。https://www.ey.gov.tw/Page/448DE008087A1971/69349d8a-b2be-406c-a997-8bf919259f85<br>教育部（2014，2021 修正）。十二年國民基本教育課程綱要總綱。<br>教育部（2018）。十二年國民基本教育課程綱要國民中小學暨普通型高級中等學校：語文領域－英語文。<br>教育部（2018）。十二年國民基本教育課程綱要國民中小學暨普通型高級中等學校：藝術領域。<br>教育部（2025a）。教育部中小學數位教學指引 3.0 版。https://pads.moe.edu.tw/news_detail.php?id=956<br>教育部（2025b）。教育部社會情緒學習中長程計畫第一期五年計畫（114-118 年）。<br>教育部（2026）。臺灣中小學教師與學生 AI 素養框架（115 年 4 月 17 日臺教資（一）字第 1152701134 號核定）。<br>國家教育研究院（2020）。十二年國民基本教育課程綱要國民中小學暨普通型高級中等學校：議題融入說明手冊。<br>黃惠玲（2026 年 12 月 16 日）。準預測性繪本（QPP）閱讀藍圖：多齡、多程度英語教室的教材創新與實踐［工作坊簡報與學員手冊］。<br>Brewer, W. F., &amp; Lichtenstein, E. H. (1982). Stories are to entertain: A structural-affect theory of stories. <i>Journal of Pragmatics, 6</i>(5–6), 473–486. https://doi.org/10.1016/0378-2166(82)90021-2<br>Collaborative for Academic, Social, and Emotional Learning. (2020). <i>CASEL'S SEL framework: What are the core competence areas and where are they promoted?</i> https://casel.org/casel-sel-framework-11-2020/<br>Corbett, P., &amp; Strong, J. (n.d.). <i>The Talk for Writing process</i>. Talk for Writing. https://www.talk4writing.com/wp-content/uploads/2015/04/T4W-overview-expanded.pdf<br>Detrow, S. (2026). <i>Meet the creator of the Story Spine, an 8-sentence tool to create and analyze stories</i> [Interview transcript]. NPR. https://www.npr.org/transcripts/nx-s1-5750619<br>Durlak, J. A., Weissberg, R. P., Dymnicki, A. B., Taylor, R. D., &amp; Schellinger, K. B. (2011). The impact of enhancing students' social and emotional learning: A meta-analysis of school-based universal interventions. <i>Child Development, 82</i>(1), 405–432. https://doi.org/10.1111/j.1467-8624.2010.01564.x<br>Ellis, G., &amp; Brewster, J. (2014). <i>Tell it again! The storytelling handbook for primary English language teachers</i> (3rd ed.). British Council.<br>Graves, D. H. (1983). <i>Writing: Teachers and children at work</i>. Heinemann.<br>Highlights Foundation. (2019, February 28). <i>How to craft a picture book dummy</i>. https://www.highlightsfoundation.org/?p=12445<br>Horwitz, E. K., Horwitz, M. B., &amp; Cope, J. (1986). Foreign language classroom anxiety. <i>The Modern Language Journal, 70</i>(2), 125–132. https://doi.org/10.1111/j.1540-4781.1986.tb05256.x<br>Myles, F., Hooper, J., &amp; Mitchell, R. (1998). Rote or rule? Exploring the role of formulaic language in classroom foreign language learning. <i>Language Learning, 48</i>(3), 323–363.<br>Nikolajeva, M., &amp; Scott, C. (2001). <i>How picturebooks work</i>. Garland.<br>OECD. (2019). <i>OECD learning compass 2030: A series of concept notes</i>. OECD.<br>Ray, K. W., &amp; Cleaveland, L. B. (2004). <i>About the authors: Writing workshop with our youngest writers</i>. Heinemann.<br>Resnick, M. (2017). <i>Lifelong kindergarten: Cultivating creativity through projects, passion, peers, and play</i>. MIT Press.<br>Shulevitz, U. (1985). <i>Writing with pictures: How to write and illustrate children's books</i>. Watson-Guptill.<br>United Nations. (2015). <i>Transforming our world: The 2030 Agenda for Sustainable Development</i>.<br>Wray, A. (2002). <i>Formulaic language and the lexicon</i>. Cambridge University Press.</p>
   </section>
 </div>
 
-<script src="assets/data.js?v=1223a"></script>
-<script src="assets/voices.js?v=1223a"></script>
-<script src="assets/common.js?v=1223a"></script>
+<script src="assets/data.js?v=1229g"></script>
+<script src="assets/voices.js?v=1229b"></script>
+<script src="assets/common.js?v=1229b"></script>
 <script>
 (function () {
   var MP = window.MP, U = window.MPU, esc = U.esc, $ = function (s) { return document.querySelector(s); };
-  var names = U.names(), T = MP.T, c = MP.count();
+  var names = U.names(), T = MP.T, c = MP.count(), sc = MP.staffCount();
   function who(k) { return T[k].role + (names[k] ? '　' + esc(names[k]) : ''); }
   var od = 0; MP.DAYS.forEach(function (d) { d.periods.forEach(function (p) { if (p.outdoor) od++; }); }); $('#odn').textContent = od;
 
   $('#basic').innerHTML = [
     ['課程名稱', 'Magic Pages @ Tucheng 土城魔法書城——跨領域英語創作與數位出版課程'],
-    ['實施對象', MP.camp.who + '；預計招收 ' + MP.camp.size + ' 人（' + MP.camp.groups + ' 組）'],
+    ['實施對象', MP.camp.who + '；預計招收 ' + MP.camp.size + ' 人'],
+    ['出版', MP.camp.books + '（電子書）；紙本編成 3–6 冊精裝英語繪本合集，每冊印 5 本'],
     ['節數與時間', MP.camp.total + '；建議時間 ' + MP.camp.times.join('／') + '（第 2、3 節之間大下課 20 分鐘，可依學校作息調整）'],
-    ['教學團隊', Object.keys(T).map(function (k) { return who(k) + '（' + c[k] + ' 節）'; }).join('、')],
+    ['教學團隊', Object.keys(T).map(function (k) { return who(k) + '（主教 ' + sc[k].lead + ' 節、副教 ' + sc[k].help + ' 節）'; }).join('、') + '；每節一位主教、兩位副教'],
     ['領域與議題', '語文領域－英語文、藝術領域（視覺藝術）；融入資訊教育、環境教育、戶外教育、閱讀素養教育、國際教育'],
     ['課程成果', MP.camp.product],
-    ['設備', '學生使用學校的 iPad（每人或兩人一台）、教室大型觸控顯示器、無線網路']
+    ['設備', '學生使用學校的 iPad（每人一台）、教室大型觸控顯示器、無線網路']
   ].map(function (r) { return '<tr><th>' + r[0] + '</th><td>' + r[1] + '</td></tr>'; }).join('');
 
   var S = [
-    [4, '跨領域完成一件完整的作品；混齡互助，每個孩子都有自己的頁面、句子與聲音。', '全程'],
-    [17, '小組合作創作、同儕回饋；四位教師協同，把四個專長接在同一本書上。', '全程'],
-    [12, '示範書裡困住小魚的袋子和瓶子；美術課使用校園紋理拓印、落葉等現成材料；行動片語 reuse bags；故事以數位方式出版。', 'Day 1、5、9、10'],
-    [6, '行動片語 save water；承諾卡。', 'Day 5、9'],
-    [7, '行動片語 turn off the light；承諾卡。', 'Day 5、9'],
-    [13, '行動片語 ride a bike、plant a tree；討論「地球需要什麼幫忙」。', 'Day 2、5、9'],
-    [14, '示範書 Are You a Fish?（海裡的袋子、瓶子困住小魚）、單字 sea、fish、turtle；故事情境。', 'Day 1–9'],
-    [15, '動物英雄角色、校園自然觀察與寫生、只撿落下的自然物。', 'Day 1–5、12'],
+    [4, '跨領域完成一件完整的作品；混齡互助，每個孩子都出版一本自己的書。', '全程'],
+    [17, '編輯部互相幫忙、同儕回饋；四位教師互為主教與副教，把四個專長接在同一本書上。', '全程'],
+    [12, '示範書裡困住小魚的袋子和瓶子；美術課使用校園紋理拓印、落葉等現成材料；行動片語 reuse bags；故事以數位方式出版。', 'Day 1、5、9–15'],
+    [6, '行動片語 save water；承諾卡。', 'Day 5、7'],
+    [7, '行動片語 turn off the light；承諾卡。', 'Day 5、7'],
+    [13, '行動片語 ride a bike、plant a tree；討論「地球需要什麼幫忙」。', 'Day 2、5、7'],
+    [14, '示範書 Are You a Fish?（海裡的袋子、瓶子困住小魚）、單字 sea、fish、turtle；故事情境；遊戲裡的「撿垃圾」。', 'Day 1–15'],
+    [15, '動物英雄角色、校園自然觀察與寫生、只撿落下的自然物。', 'Day 1–5'],
     [11, '觀察校園角落作為故事場景；故事地點（公園、城市）。', 'Day 3、4'],
-    [9, '用 iPad 數位出版、用 Scratch 設計小遊戲並以 QR Code 分享。', 'Day 10–15']
+    [9, '用 iPad 數位出版、用 Scratch 設計小遊戲並以 QR Code 分享。', 'Day 8–15']
   ];
+  $('#jr').innerHTML = MP.PROCESS.map(function (x) { return '<div><b>' + x.e + ' ' + x.n + '. ' + esc(x.zh) + '</b><small class="en">' + esc(x.en) + '</small><br><small>' + x.days + '</small></div>'; }).join('');
+  $('#prT').innerHTML = MP.PROCESS.map(function (x) { return '<tr><th class="nw">' + x.e + ' ' + x.n + '. ' + esc(x.zh) + '<br><small class="en" style="font-weight:500">' + esc(x.en) + '</small></th><td>' + esc(x.how) + '</td><td class="nw">' + x.days + '</td><td>' + esc(x.src) + '</td></tr>'; }).join('');
+  $('#frT').innerHTML = MP.FRAME.map(function (x) { return '<tr><th class="nw">' + esc(x.pg) + '</th><td class="en nw">' + esc(x.spine) + '</td><td>' + esc(x.decide) + '</td><td class="en">' + esc(x.pat) + '</td><td>' + esc(x.tip) + '</td></tr>'; }).join('');
+  $('#funT').innerHTML = MP.FUN.map(function (x) { return '<tr><th class="nw">' + x.e + ' ' + esc(x.zh) + '</th><td>' + esc(x.kid) + '</td><td>' + esc(x.ex) + '</td></tr>'; }).join('');
+  $('#akP').innerHTML = MP.ARTKIT.paper.map(function (r) { return '<tr><th class="nw">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('');
+  $('#akU').innerHTML = MP.ARTKIT.use.map(function (r) { return '<tr><th class="nw">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td><td class="nw">' + esc(r[2]) + '</td></tr>'; }).join('');
+  $('#akA').innerHTML = MP.ARTKIT.avoid.map(function (r) { return '<tr><th class="nw">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('');
+  $('#akD').textContent = MP.ARTKIT.digitize.join('');
+  $('#edT').innerHTML = '<tr><th class="nw">📱 電子書</th><td>' + MP.EDITIONS.ebook.map(esc).join('；') + '。</td></tr><tr><th class="nw">📕 精裝合集</th><td>' + MP.EDITIONS.print.map(esc).join('；') + '。</td></tr><tr><th class="nw">📄 每一冊</th><td>' + MP.EDITIONS.pages.map(esc).join('｜') + '</td></tr>';
+  $('#mdT').innerHTML = MP.MODES.map(function (m) { var at = m.at.map(function (a) { var d = MP.DAYS.filter(function (d) { return d.periods.some(function (p) { return p.zh === a[0]; }); })[0]; return 'Day ' + d.d + '「' + a[0] + '」'; }).filter(function (v, i, arr) { return arr.indexOf(v) === i; }); return '<tr><th class="nw">' + m.e + ' ' + esc(m.zh) + '</th><td>' + esc(m.kid) + '</td><td>' + esc(m.why) + '</td><td>' + at.join('、') + '</td></tr>'; }).join('');
+  $('#pass').innerHTML = MP.PASS.map(function (x) { return '<div><b>Lv' + x.lv + ' ' + esc(x.zh) + '</b><small class="en">' + esc(x.en) + '</small><small>' + x.day + '</small>' + esc(x.how) + '</div>'; }).join('');
+  $('#wrT').innerHTML = MP.WRITE.map(function (w) { return '<tr><th class="nw">' + w.e + ' ' + w.n + '. ' + w.zh + '<br><small style="font-weight:500">' + w.days + '</small></th><td><i>' + esc(w.q) + '</i></td><td>' + esc(w.how) + '</td><td>' + esc(w.low) + '</td><td>' + esc(w.mid) + '</td><td>' + esc(w.high) + '</td><td>' + esc(w.out) + '</td></tr>'; }).join('');
+  $('#lvT').innerHTML = MP.LEVELS.map(function (l) { return '<tr><th class="nw">' + l.e + ' ' + l.zh + '</th><td>' + esc(l.eng) + '</td><td>' + esc(l.story) + '</td><td>' + esc(l.art) + '</td><td>' + esc(l.voice) + '</td><td>' + esc(l.code) + '</td><td>' + esc(l.pub) + '</td></tr>'; }).join('');
+  $('#aiT').innerHTML = MP.AILIT.map(function (a) { return '<tr><th class="nw">' + a.zh + '</th><td>' + esc(a.where) + '</td></tr>'; }).join('');
+  $('#toolT').innerHTML = MP.TOOLS.map(function (t) { return '<tr><th class="nw">' + t.e + ' ' + t.zh + '</th><td class="nw">' + esc(t.who) + '</td><td>' + esc(t.how) + '</td></tr>'; }).join('');
   $('#selFig').innerHTML = '<div class="selc"><b>📖</b><span>Magic Pages</span><small>做一本書</small></div>' + MP.SEL.map(function (x) { return '<div class="sel1" style="--c:' + x.color + '"><i>' + x.e + '</i><b>' + x.zh + '</b><small>' + x.en + '</small><span>' + esc(x.kid) + '</span></div>'; }).join('');
   function code(c) { return '<span class="code">' + c.replace(/^(.)E(\d)/, '$1 E$2') + '</span>'; }
   $('#selT').innerHTML = MP.SEL.map(function (x) { return '<tr><th class="nw" style="color:' + x.color + '">' + x.e + ' ' + x.zh + '<br><small class="en">' + x.en + '</small></th><td>' + x.where.map(esc).join('<br>') + '</td><td>' + esc(x.look) + '</td><td class="nw">' + x.std.map(code).join('<br>') + '</td></tr>'; }).join('');
   $('#selH').innerHTML = MP.SELHABIT.map(function (h) { return '<tr><th class="nw">' + h.e + ' ' + h.zh + '</th><td>' + esc(h.how) + '</td><td class="nw">' + MP.selName(h.sel) + '</td></tr>'; }).join('');
-  $('#sdgT').innerHTML = S.map(function (r) { return '<tr><td class="nw">' + U.sdgChip(r[0]) + '</td><td>' + r[1] + '</td><td class="nw">' + r[2] + '</td></tr>'; }).join('');
+  $('#coreT').innerHTML = MP.CORE.map(function (c) { return '<tr><th class="nw">' + c.e + ' ' + c.zh + '<br><small class="en">' + c.en + '</small></th><td class="nw">' + c.role + '</td><td>' + esc(c.how) + '</td></tr>'; }).join('');
+  $('#themeT').innerHTML = MP.THEMES.map(function (t) { return '<tr><td><span class="en">' + t.en + '</span> ' + t.zh + '</td><td class="nw">' + t.tag + '</td></tr>'; }).join('');
+  $('#aarT').innerHTML = MP.AAR.map(function (a) { return '<tr><th class="nw">' + a.zh + '<br><small class="en">' + a.en + '</small></th><td>' + esc(a.how) + '</td><td class="nw">' + a.days + '</td></tr>'; }).join('');
 
   var D = MP.STD;
   function rows(list, pre) { return list.map(function (x) { return '<tr><td class="code">' + (pre || '') + x.c + '</td><td>' + esc(x.t) + '</td></tr>'; }).join(''); }
@@ -285,51 +387,74 @@ td.c, th.c { text-align: center; } .nw { white-space: nowrap; }
     }).join('');
   }
   $('#stdEng').innerHTML = byStage(D.engPerf, D.engCont); $('#stdArt').innerHTML = byStage(D.artPerf, D.artCont);
-  var where = { '環E1': '校園顏色尋寶、場景速寫、校園寫生', '環E2': '動物英雄的故事、只撿落下的自然物', '環E16': '行動片語 reuse、SDG 任務分類', '環E17': '行動片語 save water、turn off the light；承諾卡', '資E3': 'Scratch：用積木描述「碰到就得分」的規則', '資E5': '小組共用 iPad 完成章節與遊戲', '資E6': '用圖、文、聲音表達自己的故事', '資E9': 'Padlet 互評、以 QR Code 分享遊戲', '資E12': '只用自己的圖與聲音的數位約定', '戶E1': '戶外學習', '戶E3': '五感觀察', '閱E12': '賞析繪本、共讀自己的書', '國E12': '認識 SDGs，寫下 I can ___. 的行動' };
+  var where = { '環E1': '校園顏色尋寶、場景速寫、自然拼貼', '環E2': '動物英雄的故事、只撿落下的自然物', '環E16': '行動片語 reuse', '環E17': '行動片語 save water、turn off the light；承諾卡', '資E3': 'Scratch：用積木描述「碰到就得分」的規則', '資E5': '在編輯部裡互相幫忙完成電子書與遊戲', '資E6': '用圖、文、聲音表達自己的故事', '資E9': 'Padlet 互評、以 QR Code 分享遊戲', '資E12': '只用自己的圖與聲音的數位約定', '戶E1': '戶外學習', '戶E3': '五感觀察', '閱E12': '賞析繪本、共讀自己的書', '國E12': '從數位生活與未來世界選題，寫下 I can ___. 的行動' };
   var g0 = ''; $('#stdIssue').innerHTML = '<tr><th>議題</th><th>實質內涵</th><th>對應的課程活動</th></tr>' + D.issue.map(function (x) { var first = x.g !== g0; g0 = x.g; var n = D.issue.filter(function (y) { return y.g === x.g; }).length; return '<tr>' + (first ? '<th rowspan="' + n + '">' + x.g + '</th>' : '') + '<td><span class="code">' + x.c.replace(/^(.)E/, '$1 E') + '</span>　' + esc(x.t) + '</td><td>' + (where[x.c] || '') + '</td></tr>'; }).join('');
 
-  $('#arch').innerHTML = [1, 2, 3].map(function (n) { var p = MP.PHASES[n]; return '<div class="ph" style="background:' + p.color + '"><small>' + p.days + ' · ' + p.en + '</small><b>' + p.e + ' ' + p.zh + '</b><span>' + p.txt + '</span></div><div class="ar">➜</div>'; }).join('') + '<div class="prod"><b>📖 我們的英語電子繪本</b>每組一章：8 頁 QPP 小書（原畫＋英文句子＋錄音）＋ Scratch 小遊戲 QR Code</div>';
+  $('#arch').innerHTML = [1, 2, 3].map(function (n) { var p = MP.PHASES[n]; return '<div class="ph" style="background:' + p.color + '"><small>' + p.days + ' · ' + p.en + '</small><b>' + p.e + ' ' + p.zh + '</b><span>' + p.txt + '</span></div><div class="ar">➜</div>'; }).join('') + '<div class="prod"><b>📖 每人一本英語繪本</b>8 頁 QPP（原畫＋英文句子＋錄音）做成電子書，書的後頁是 Scratch 小遊戲 QR Code；紙本編成 3–6 冊精裝合集</div>';
   $('#strands').innerHTML = Object.keys(T).map(function (k) { return '<div style="background:' + T[k].soft + '"><b style="color:' + T[k].color + '">' + T[k].icon + ' ' + who(k) + '</b>' + T[k].job + '</div>'; }).join('');
-  var g = '<div class="h">Day</div>' + MP.DAYS.map(function (d) { return '<div class="h">' + d.d + '</div>'; }).join('');
-  for (var i = 0; i < 4; i++) g += '<div class="l">第 ' + (i + 1) + ' 節</div>' + MP.DAYS.map(function (d) { var p = d.periods[i]; return '<div style="background:' + T[p.t].color + ';color:#fff" title="' + esc(p.zh) + '">' + T[p.t].short.slice(0, 2) + (p.outdoor ? '🌳' : '') + '</div>'; }).join('');
-  $('#grid').innerHTML = g;
-  $('#legend').innerHTML = Object.keys(T).map(function (k) { return '<span><i style="background:' + T[k].color + '"></i>' + who(k) + ' ' + c[k] + ' 節</span>'; }).join('') + '<span>🌳 含戶外活動</span>';
-  $('#cnt').innerHTML = Object.keys(T).map(function (k) { var ds = MP.DAYS.filter(function (d) { return d.periods.some(function (p) { return p.t === k; }); }).map(function (d) { return d.d; }); return '<tr><td class="nw"><b style="color:' + T[k].color + '">' + T[k].icon + ' ' + who(k) + '</b></td><td>' + T[k].job + '</td><td class="c"><b>' + c[k] + '</b></td><td class="nw">Day ' + ds[0] + '–' + ds[ds.length - 1] + '</td></tr>'; }).join('') + '<tr><th colspan="2">合計</th><th class="c">60</th><th></th></tr>';
+  function grid(cls) {
+    var g = '<div class="h">Day</div>' + MP.DAYS.map(function (d) { return '<div class="h">' + d.d + '</div>'; }).join('');
+    for (var i = 0; i < 4; i++) g += '<div class="l">第 ' + (i + 1) + ' 節</div>' + MP.DAYS.map(function (d) { var p = d.periods[MP.order(d, cls)[i]], h = MP.HELP[p.t].by; return '<div style="background:' + T[p.t].color + ';color:#fff" title="' + esc(p.zh) + '（主教 ' + T[p.t].role + '／副教 ' + h.map(function (x) { return T[x].role; }).join('、') + '）">' + T[p.t].short.slice(0, 2) + (p.outdoor ? '🌳' : '') + '<small>' + h.map(function (x) { return T[x].short.slice(0, 2); }).join('・') + '</small></div>'; }).join('');
+    return g;
+  }
+  $('#gridA').innerHTML = grid('A');
+  $('#legend').innerHTML = Object.keys(T).map(function (k) { return '<span><i style="background:' + T[k].color + '"></i>' + who(k) + '</span>'; }).join('') + '<span>大字＝主教、小字＝兩位副教</span><span>🌳 含戶外活動</span>';
+  $('#cnt').innerHTML = Object.keys(T).map(function (k) { var ds = MP.DAYS.filter(function (d) { return d.periods.some(function (p) { return p.t === k; }); }).map(function (d) { return d.d; }); var hk = Object.keys(MP.HELP).filter(function (x) { return MP.HELP[x].by.indexOf(k) >= 0; }); return '<tr><td class="nw"><b style="color:' + T[k].color + '">' + T[k].icon + ' ' + who(k) + '</b></td><td>' + T[k].job + '（Day ' + ds[0] + '–' + ds[ds.length - 1] + '）</td><td class="c"><b>' + sc[k].lead + '</b></td><td class="c"><b>' + sc[k].help + '</b></td><td class="c">' + (sc[k].lead + sc[k].help) + '</td><td>' + hk.map(function (x) { return '副教' + T[x].short + '課：' + esc(MP.HELP[x].how[k]); }).join('<br>') + '</td></tr>'; }).join('') + '<tr><th colspan="2">合計（60 節，每節三位教師）</th><th class="c">60</th><th class="c">120</th><th class="c">180</th><th></th></tr>';
+  $('#ceT').innerHTML = Object.keys(T).map(function (k) { return '<tr><th class="nw" style="color:' + T[k].color + '">' + T[k].icon + ' ' + T[k].short + '課</th><td class="en">' + MP.CLASSEN[k].map(esc).join('　') + '</td></tr>'; }).join('');
   $('#map15').innerHTML = MP.DAYS.map(function (d) { return '<a href="#d' + d.d + '" style="background:' + MP.PHASES[d.phase].color + '"><small>DAY ' + d.d + '</small>' + d.zh + '</a>'; }).join('');
   $('#routine').innerHTML = [['warm', 5, '用一個小遊戲或問題把注意力帶進來'], ['learn', 10, '教師示範：單字、句型或技法'], ['do', 20, '學生動手做，或掃 QR Code 玩遊戲練習'], ['wrap', 5, '說一句、交一張，確認今天學會了']].map(function (r) { var k = MP.KIND[r[0]]; return '<div class="nd" style="background:' + k.c + '">' + k.e + ' ' + k.zh + (r[0] === 'do' ? '／玩一玩' : '') + '<small>' + r[1] + ' 分鐘</small>' + r[2] + '</div>'; }).join('<div class="ar">➜</div>');
 
-  $('#s8').innerHTML = '<section class="sheet"><h2 class="sec">九、十五天教學活動設計<small>Daily Lesson Plans</small></h2><p>每天一頁起：先看當天流程圖，再看四節課的活動。「學生任務」欄就是上課簡報上孩子看到的句子。</p></section>' + MP.DAYS.map(function (d) {
+  $('#s8').innerHTML = '<section class="sheet"><h2 class="sec">十一、十五天教學活動設計<small>Daily Lesson Plans</small></h2><p>每天一頁起：先看當天流程圖，再看四節課的活動。「學生任務」欄就是上課簡報上孩子看到的句子。</p></section>' + MP.DAYS.map(function (d) {
     var ph = MP.PHASES[d.phase];
     return '<section class="sheet day" id="d' + d.d + '"><div class="dhead"><span class="no" style="background:' + ph.color + '">DAY ' + d.d + '</span><h2>' + esc(d.zh) + '<small>' + esc(d.en) + '</small></h2><a class="open" href="class.html?d=' + d.d + '">🖥️ 開啟這一天的簡報</a></div>' +
-      '<div class="dmeta"><b>階段</b><span>' + ph.zh + '（' + ph.days + '）</span><b>今日任務</b><span>' + esc(d.big) + '</span><b>今日完成</b><span>' + esc(d.out) + '</span><b>SDGs</b><span>' + d.sdg.map(function (n) { return U.sdgChip(n); }).join(' ') + '</span></div>' +
+      '<div class="dmeta"><b>階段</b><span>' + ph.zh + '（' + ph.days + '）</span><b>小作家旅程</b><span>' + MP.stationsOf(d.d).map(function (x) { return x.e + ' ' + x.zh; }).join('、') + '</span><b>今日任務</b><span>' + esc(d.big) + '</span><b>今日完成</b><span>' + esc(d.out) + '</span><b>今日 SEL</b><span>' + (function () { var k = []; d.periods.forEach(function (p) { (p.sel || []).forEach(function (x) { if (k.indexOf(x) < 0) k.push(x); }); }); return k.map(MP.selName).join('、') || '—'; })() + '</span></div>' +
       '<div class="flowline">' + d.periods.map(function (p, i) { return '<div class="nd" style="background:' + T[p.t].color + '"><small>第 ' + (i + 1) + ' 節 · ' + MP.camp.times[i] + '</small>' + esc(p.zh) + (p.outdoor ? ' 🌳' : '') + '<small>' + T[p.t].icon + ' ' + T[p.t].role + '</small></div>'; }).join('<div class="ar">➜</div>') + '</div>' +
       d.periods.map(function (p, i) {
-        return '<div class="pd"><h3><span class="tag" style="background:' + T[p.t].color + '">第 ' + (i + 1) + ' 節</span>' + esc(p.zh) + '<small>' + esc(p.en) + '</small><small>' + T[p.t].icon + ' ' + who(p.t) + '</small>' + (p.outdoor ? '<span class="od">🌳 含戶外活動</span>' : '') + '</h3>' +
+        return '<div class="pd"><h3><span class="tag" style="background:' + T[p.t].color + '">第 ' + (i + 1) + ' 節</span>' + esc(p.zh) + '<small>' + esc(p.en) + '</small><small>主教：' + T[p.t].icon + ' ' + who(p.t) + '　副教：' + MP.HELP[p.t].by.map(who).join('、') + '</small>' + (p.outdoor ? '<span class="od">🌳 含戶外活動</span>' : '') + '</h3>' +
           '<table><tr><th>學習目標</th><td colspan="3">' + p.goals.map(esc).join('；') + '。</td></tr><tr><th class="c">時間</th><th>活動</th><th>學生任務</th><th>教學活動說明</th></tr>' +
-          p.steps.map(function (s) { var k = MP.KIND[s.k], gm = [s.x.g, s.x.g2].filter(Boolean).map(function (code) { var a = code.split(':'); return '<a class="gm" href="' + MP.gameUrl(code) + '">🎮 ' + MP.GAMES[a[0]].zh + '</a>'; }).join(' '); return '<tr><td class="c nw">' + s.m + '′</td><td class="nw"><span class="kd" style="background:' + k.c + '">' + k.zh + '</span><br>' + esc(s.n) + '</td><td class="kid">' + esc(s.kid) + (s.x.pat && s.kid.indexOf(s.x.pat) < 0 ? '<br><span class="en">' + esc(s.x.pat) + '</span>' : '') + (gm ? '<br>' + gm : '') + '</td><td>' + esc(s.how) + '</td></tr>'; }).join('') +
+          p.steps.map(function (s, j) { var md = MP.modeAt(p.zh, j), k = MP.KIND[s.k], gm = [s.x.g, s.x.g2].filter(Boolean).map(function (code) { var a = code.split(':'); return '<a class="gm" href="' + MP.gameUrl(code) + '">🎮 ' + MP.GAMES[a[0]].zh + '</a>'; }).join(' '); return '<tr><td class="c nw">' + s.m + '′</td><td class="nw"><span class="kd" style="background:' + k.c + '">' + k.zh + '</span><br>' + esc(s.n) + (md ? '<br><span class="md">' + md.e + ' ' + esc(md.zh) + '</span>' : '') + '</td><td class="kid">' + esc(s.kid) + (s.x.pat && s.kid.indexOf(s.x.pat) < 0 ? '<br><span class="en">' + esc(s.x.pat) + '</span>' : '') + (gm ? '<br>' + gm : '') + '</td><td>' + esc(s.how) + '</td></tr>'; }).join('') +
           '<tr><th>評量</th><td colspan="3">' + esc(p.assess) + (p.sel.length ? '<br><b>SEL：</b>' + p.sel.map(MP.selName).join('、') : '') + '</td></tr><tr><th>教材教具</th><td colspan="3">' + esc(p.mat) + '</td></tr></table></div>';
       }).join('') + '</section>';
   }).join('');
 
-  var WH = { fs: ['第 2–7 頁都是同一句 Are you a fish?，回答只換一個字。', 'Day 3 選魔法句、Day 4 寫草稿、Day 6 定稿時檢查「只有一個魔法句」。'],
-    kw: ['全書沒有新字：bag、bottle、light、bike、bus 都在營隊單字組裡。', '六組 48 字都選自英語護照；每章新字最多 5 個（魔法字卡）。'],
-    ex: ['每一頁都藏著同一條小魚，讀者會一直找。', 'Day 4 分鏡標出小祕密、Day 7 畫進每一頁、Day 8 寫三層提問卡。'],
+  var WH = { fs: ['第 2–7 頁都是同一句 Are you a fish?，回答只換一個字。', 'Day 3 選魔法句、Day 5 寫草稿、Day 6 定稿時檢查「只有一個魔法句」。'],
+    kw: ['全書沒有新字：bag、bottle、light、bike、bus 都在營隊單字組裡。', '六組 48 字都選自英語護照；每本書新字最多 5 個（魔法字卡）。'],
+    ex: ['每一頁都藏著同一條小魚，讀者會一直找。', 'Day 4 小假書標出小祕密、Day 7 畫進每一頁、Day 14 寫三層提問卡。'],
     st: ['第 7 頁終於有人回答 Yes，卻是被困在袋子裡的那條小魚；第 8 頁問讀者 Can you help?。', 'Day 4 想五個轉折選一個、Day 7 畫轉折頁、Day 13 預告停在轉折之前。'] };
   $('#qStars').innerHTML = MP.QPP.stars.map(function (r) { return '<tr><th class="nw">' + r.e + ' ' + r.zh + '<br><small style="font-weight:500">' + r.t + '</small></th><td>' + esc(r.kid) + '</td><td>' + WH[r.k][0] + '</td><td>' + WH[r.k][1] + '</td></tr>'; }).join('');
   $('#q8').innerHTML = MP.QPP.pages.map(function (r) { return '<div><b>' + r.p + '</b><span>' + r.e + ' ' + r.zh + '</span><small>' + r.kid + '</small></div>'; }).join('');
   $('#qStage').innerHTML = MP.QPP.stages.map(function (r) { return '<tr><th class="nw">' + r.e + ' ' + r.zh + '<br><small style="font:500 13px Fredoka">' + r.en + '</small></th><td class="nw">' + r.days + '</td><td>' + r.how + '</td></tr>'; }).join('');
   $('#bkT').textContent = MP.BOOK.title; $('#bkN').textContent = MP.BOOK.note; $('#bkW').textContent = MP.BOOK.words.join('、');
   $('#bkRows').innerHTML = MP.BOOK.pages.map(function (g) { return '<tr><td class="c">' + g.p + '</td><td class="en" style="white-space:nowrap">' + (g.lines.length ? g.lines.map(function (l) { return esc(l[1]); }).join('<br>') : '（封面）' + esc(MP.BOOK.title)) + '<br><small style="color:var(--sub)">' + esc(g.zh) + '</small></td><td>' + esc(g.hide) + '</td><td class="en">' + g.q3.map(esc).join('<br>') + '</td></tr>'; }).join('');
-  $('#mN').textContent = MP.camp.size; $('#mG').textContent = MP.camp.groups;
+  $('#mN').textContent = MP.camp.perClass; $('#mG').textContent = MP.camp.groups;
   var fmt = function (n) { return n.toLocaleString('en-US'); }, tot = {};
   $('#matT').innerHTML = Object.keys(MP.MATCAT).map(function (k) {
     var L = MP.MAT.filter(function (m) { return m.cat === k; }), sum = L.reduce(function (a, m) { return a + m.sum; }, 0); tot[k] = sum;
     return '<h3>' + MP.MATCAT[k] + '</h3><table><thead><tr><th>品名</th><th>規格與用途</th><th class="c">數量</th><th class="c">估價單價</th><th class="c">小計</th><th class="c">用在</th></tr></thead><tbody>' +
       L.map(function (m) { return '<tr><td class="nw"><b>' + m.name + '</b></td><td>' + m.spec + '</td><td class="c nw">' + m.qty + ' ' + m.unit + '</td><td class="c nw">' + fmt(m.price) + '</td><td class="c nw">' + fmt(m.sum) + '</td><td class="c nw">Day ' + m.days + '</td></tr>'; }).join('') +
       '<tr><th colspan="4">小計</th><th class="c nw">' + fmt(sum) + ' 元</th><th></th></tr></tbody></table>';
-  }).join('') + '<p class="note" style="margin-top:12px">教學材料費小計 <b>' + fmt(tot.mat) + ' 元</b>，方案三 60–69 節的上限是 ' + fmt(MP.MATCAP) + ' 元（每班總經費上限 103,000 元），還有 ' + fmt(MP.MATCAP - tot.mat) + ' 元可以調整。印刷費 ' + fmt(tot.print) + ' 元、學生獎勵品 ' + fmt(tot.prize) + ' 元另列；獎勵品沒有金額上限，但要依實際需求核實編列（每人約 ' + Math.round(tot.prize / MP.camp.size) + ' 元）。</p>';
+  }).join('') + '<table style="margin-top:12px"><thead><tr><th>項目</th><th class="c">估算</th><th>說明</th></tr></thead><tbody>' +
+    '<tr><th>教學材料費</th><td class="c nw">' + fmt(tot.mat) + ' 元</td><td>方案三 60–69 節每班上限 ' + fmt(MP.MATCAP) + ' 元，還有 ' + fmt(MP.MATCAP - tot.mat) + ' 元可以調整。</td></tr>' +
+    '<tr><th>印刷費</th><td class="c nw">' + fmt(tot.print) + ' 元</td><td>精裝合集以 4 冊、每冊 5 本、共 20 本估算；出到 6 冊時每多一冊多 2,650 元。</td></tr>' +
+    '<tr><th>學生獎勵品</th><td class="c nw">' + fmt(tot.prize) + ' 元</td><td>依實際需求核實編列（每人約 ' + Math.round(tot.prize / MP.camp.perClass) + ' 元）。</td></tr>' +
+    '<tr><th>雜支</th><td class="c nw">' + fmt(tot.misc) + ' 元</td><td>依核定總經費 10% 以內編列，文具用品、紙張、資料夾、郵資、冷氣使用費、運費等屬之，依實核支。</td></tr>' +
+    '<tr><th>合計（不含鐘點費與保險）</th><td class="c nw"><b>' + fmt(tot.mat + tot.print + tot.prize + tot.misc) + ' 元</b></td><td>每班總經費上限 103,000 元，其餘留給講師、助理講師鐘點費與補充保費。</td></tr></tbody></table>';
+  (function () {
+    var T2 = {}; MP.MAT.forEach(function (m) { T2[m.cat] = (T2[m.cat] || 0) + m.sum; });
+    var bycat = { '教學材料費': T2.mat, '印刷費': T2.print, '學生獎勵品': T2.prize, '雜支': T2.misc };
+    var L = MP.FORM.map(function (r) { return { name: r[0], price: r[1], qty: r[2], unit: r[3], desc: r[4], note: r[5] }; });
+    var fee = 0; L.forEach(function (r) { if (/^鐘點費/.test(r.name)) fee += r.price * r.qty; });
+    L.forEach(function (r) { if (r.name === '補充保費') r.price = Math.round(fee * 0.0211); if (bycat[r.name] != null) r.price = bycat[r.name]; r.sum = r.price * r.qty; });
+    var total = L.reduce(function (a, r) { return a + r.sum; }, 0), misc = bycat['雜支'], lunch = L.filter(function (r) { return /弱勢學生午餐/.test(r.name); })[0].sum;
+    $('#formT').innerHTML = '<div class="bsum"><div><small>經費申請表合計</small><b>' + fmt(total) + ' 元</b></div><div><small>最高核定金額</small><b>' + fmt(MP.FORMCAP) + ' 元</b></div><div><small>還可以調整</small><b>' + fmt(MP.FORMCAP - total) + ' 元</b></div><div><small>雜支占合計（上限 10%）</small><b>' + (misc / total * 100).toFixed(1) + '%</b></div><div><small>弱勢生午餐占合計（上限 30%）</small><b>' + (lunch / total * 100).toFixed(1) + '%</b></div></div>' +
+      '<table><thead><tr><th>經費項目</th><th class="c">單價（元）</th><th class="c">數量</th><th class="c">單位</th><th class="c">總價（元）</th><th>說明</th><th>備註</th></tr></thead><tbody>' +
+      L.map(function (r) { return '<tr' + (r.sum ? '' : ' class="zero"') + '><th class="nw">' + esc(r.name) + '</th><td class="c nw">' + fmt(r.price) + '</td><td class="c nw">' + r.qty + '</td><td class="c nw">' + esc(r.unit) + '</td><td class="c nw"><b>' + fmt(r.sum) + '</b></td><td>' + esc(r.desc) + '</td><td>' + esc(r.note) + '</td></tr>'; }).join('') +
+      '<tr><th colspan="4">合計</th><th class="c nw">' + fmt(total) + ' 元</th><th colspan="2"></th></tr></tbody></table>' +
+      '<p class="note" style="margin-top:8px">單價依線上經費申請表：一般師資每節 486 元、助理講師每節 243 元；補充保費以講師與助理講師鐘點費合計的 2.11% 計算。教材、印刷、獎勵品與雜支的單價是估價，申請前請以廠商報價為準。每節一位主教、兩位副教，鐘點費占了大部分；講師（含助教）午餐費（4 位 × 15 天＝7,200 元）、iPad 觸控筆、第二個翻拍站、每 2 人一副耳機麥克風（另需 3,500 元）在這個版本沒有編；耳機每個編輯部一副、錄音時輪流，獎勵用標籤機印的點數卡與每天 10 組獎勵文具，鉛筆、橡皮、剪刀、口紅膠由學生自備，簽字筆組兩人一組，要編時需從其他項目移出，總額不可超過最高核定金額。</p>';
+  })();
   $('#rubric').innerHTML = '<tr><th>面向</th><th>⭐⭐⭐ 做得很好</th><th>⭐⭐ 做到了</th><th>⭐ 還在努力</th></tr>' + MP.RUBRIC.map(function (r) { return '<tr><th>' + r.k + '</th><td>' + r.a + '</td><td>' + r.b + '</td><td>' + r.c + '</td></tr>'; }).join('');
 })();
 </script>
+<script src="assets/crest.js?v=1229g" data-push="nav.bar"></script>
 </body>
 </html>

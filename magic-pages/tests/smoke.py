@@ -30,13 +30,19 @@ def data_checks():
     ok(r['days'] == 15, '應該有 15 天')
     ok(all(n == 4 for n in r['per']), '每天 4 節')
     ok(r['bad'] == [], '每節 4 步、合計 40 分鐘：%s' % r['bad'])
-    ok(r['count'] == {'EN': 21, 'ART': 21, 'PUB': 12, 'CODE': 6}, '配課節數 21／21／12／6：%s' % r['count'])
-    js2 = "global.window={};require('%s');const M=window.MP;const W=new Set(Object.values(M.SETS).flatMap(s=>s.words.map(w=>w.w)));const mat=M.MAT.filter(m=>m.cat==='mat').reduce((a,m)=>a+m.sum,0);console.log(JSON.stringify({pages:M.BOOK.pages.length,miss:M.BOOK.words.filter(w=>!W.has(w)),mat:mat,cap:M.MATCAP,stars:M.QPP.stars.length,pats:M.QPAT.filter(p=>!M.SETS[p.set]).length,sel:M.SEL.map(x=>x.zh).join('、'),selBad:M.DAYS.flatMap(d=>d.periods.flatMap(p=>p.sel.filter(k=>!M.selName(k)))).length,selLast:M.DAYS.every(d=>d.periods[3].sel.indexOf('aw')>=0),selStd:M.SEL.flatMap(x=>x.std).filter(c=>![].concat(M.STD.general,M.STD.core,M.STD.engPerf,M.STD.issue).some(y=>y.c===c)),hero:M.DAYS[10].periods[3].zh}))" % os.path.join(HERE, '..', 'assets', 'data.js').replace('\\', '/')
+    ok(r['count'] == {'EN': 15, 'ART': 15, 'PUB': 15, 'CODE': 15}, '配課節數四位教師各 15 節：%s' % r['count'])
+    js2 = "global.window={};require('%s');const M=window.MP;const W=new Set(Object.values(M.SETS).flatMap(s=>s.words.map(w=>w.w)));const mat=M.MAT.filter(m=>m.cat==='mat').reduce((a,m)=>a+m.sum,0);console.log(JSON.stringify({pages:M.BOOK.pages.length,miss:M.BOOK.words.filter(w=>!W.has(w)),mat:mat,cap:M.MATCAP,stars:M.QPP.stars.length,pats:M.QPAT.filter(p=>!M.SETS[p.set]).length,sel:M.SEL.map(x=>x.zh).join('、'),selBad:M.DAYS.flatMap(d=>d.periods.flatMap(p=>p.sel.filter(k=>!M.selName(k)))).length,selLast:M.DAYS.every(d=>d.periods[3].sel.indexOf('aw')>=0),selStd:M.SEL.flatMap(x=>x.std).filter(c=>![].concat(M.STD.general,M.STD.core,M.STD.engPerf,M.STD.issue).some(y=>y.c===c)),hero:M.DAYS[9].periods[3].zh,song:M.DAYS[10].periods[2].zh,staff:M.staffCount(),slotOk:M.DAYS.every(d=>[0,1,2,3].every(k=>M.slot(d,k).every(y=>y.help.length===2&&y.help.indexOf(y.lead)<0&&y.help[0]!==y.help[1]&&(y.lead==='EN'||y.lead==='PUB'||y.help.indexOf('EN')>=0||y.help.indexOf('PUB')>=0)))),runB:Math.max(...M.DAYS.map(d=>{const o=M.order(d,'B').map(i=>d.periods[i].t);let r=1,m=1;for(let i=1;i<4;i++){r=o[i]===o[i-1]?r+1:1;m=Math.max(m,r)}return m})),modeBad:M.MODES.flatMap(m=>m.at).filter(a=>!M.DAYS.some(d=>d.periods.some(p=>p.zh===a[0]&&p.steps[a[1]]))).length,games:['who','catch'].every(g=>M.GAMES[g]),pass:M.PASS.length,proc:M.PROCESS.length,fun:M.FUN.length,matN:M.MAT.filter(m=>m.cat==='mat').length,size:M.camp.size,groups:M.camp.groups,cls:M.CLASSES.length,odn:M.DAYS.reduce((a,d)=>a+d.periods.filter(p=>p.outdoor).length,0),maxRun:Math.max(...M.DAYS.map(d=>{let r=1,m=1;for(let i=1;i<4;i++){r=d.periods[i].t===d.periods[i-1].t?r+1:1;m=Math.max(m,r)}return m}))}))" % os.path.join(HERE, '..', 'assets', 'data.js').replace('\\', '/')
     q = json.loads(subprocess.run(['node', '-e', js2], capture_output=True, text=True).stdout)
     ok(q['pages'] == 8, '示範書 8 頁'); ok(q['miss'] == [], '示範書的字都在單字組裡：%s' % q['miss'])
     ok(q['mat'] <= q['cap'], '教學材料費 %s 不超過上限 %s' % (q['mat'], q['cap'])); ok(q['stars'] == 4 and q['pats'] == 0, 'QPP 四大指標與魔法句選單')
     ok(q['sel'] == '自我覺察、自我管理、社會覺察、人際技巧、承擔決定', 'SEL 五大能力的名稱：%s' % q['sel']); ok(q['selBad'] == 0 and q['selLast'], '每節的 SEL 標記都對得上，每天最後一節有大拇指回顧')
-    ok(q['selStd'] == [], 'SEL 對應的課綱代碼都在 MP.STD（核對過原文）：%s' % q['selStd']); ok(q['hero'] == '讓英雄動起來', 'Day 11 第 4 節是讓英雄動起來')
+    ok(q['selStd'] == [], 'SEL 對應的課綱代碼都在 MP.STD（核對過原文）：%s' % q['selStd']); ok(q['hero'] == '讓英雄動起來' and q['song'] == '我們的書會唱歌', 'Day 10 第 4 節讓英雄動起來、Day 11 第 3 節我們的書會唱歌（甲班順序）')
+    ok(q['staff'] == {k: {'lead': 15, 'help': 30} for k in ('EN', 'ART', 'PUB', 'CODE')}, '四位教師各主教 15 節、副教 30 節：%s' % q['staff'])
+    ok(q['slotOk'], '每一節一位主教、兩位副教，三位都不同，而且有英語教師在場'); ok(q['size'] == 28 and q['groups'] == 7 and q['cls'] == 1, '一班 28 人、7 個編輯部')
+    ok(q['modeBad'] == 0 and q['games'], '遊戲模式都對得到節次與步驟；猜猜我是誰、單字抓寶都在遊戲清單')
+    ok(q['pass'] == 5 and q['proc'] == 7 and q['fun'] == 8, '作家護照 5 級、小作家旅程 7 站、笑點 8 種')
+    ok(q['matN'] == 14, '教學材料只列 14 項（iPad 周邊與畫材）：%s' % q['matN'])
+    ok(q['odn'] >= 7 and q['maxRun'] <= 2, '戶外或走廊 %s 節；同一位老師最多連上 %s 節' % (q['odn'], q['maxRun']))
 
 
 def main():
@@ -71,7 +77,7 @@ def main():
         # 遊戲
         def play(q):
             g = page(); g.goto('%s/play.html%s' % (BASE, q)); g.wait_for_timeout(500); return g
-        g = play(''); ok(g.locator('.setrow').count() == 6 and g.locator('.sp').count() == 7, '遊戲樂園：6 組單字＋7 個特別遊戲'); g.close()
+        g = play(''); ok(g.locator('.setrow').count() == 6 and g.locator('.sp').count() == 9, '遊戲樂園：6 組單字＋9 個特別遊戲'); g.close()
         g = play('?g=cards&s=s2')
         for _ in range(8): g.click('.flip'); g.wait_for_timeout(60); g.click('#nx'); g.wait_for_timeout(60)
         ok(g.locator('.end').count() == 1, '單字卡可以玩到結束'); g.close()
@@ -118,6 +124,15 @@ def main():
             n = g.evaluate("(t) => window.MP.BOOK.pages.find(p => p.lines.map(l => l[1]).join(' ') === t).p", t)
             g.click('.po[data-p="%d"]' % n); g.wait_for_timeout(1150)
         ok(g.locator('.end').count() == 1, '句子配圖可以玩到結束'); g.close()
+        g = play('?g=who')
+        g.evaluate('''async () => { const sleep = (m) => new Promise(r => setTimeout(r, m));
+            for (let k = 0; k < 40 && !document.querySelector('.end'); k++) { const c = document.querySelector('.wcard:not(.down):not(.ok)'); if (!c) { await sleep(300); continue; } c.click(); await sleep(800);
+              if (document.querySelector('.wcard.ok')) await sleep(1500); } }''')
+        g.wait_for_timeout(600); ok(g.locator('.end').count() == 1, '猜猜我是誰可以猜到結束'); g.close()
+        g = play('?g=catch&s=s2')
+        g.evaluate('''async () => { const sleep = (m) => new Promise(r => setTimeout(r, m));
+            for (let k = 0; k < 60 && !document.querySelector('.end'); k++) { for (const b of [...document.querySelectorAll('.bub:not(.ok)')]) { b.click(); await sleep(120); if (document.querySelector('.bub.ok')) break; } await sleep(1100); } }''')
+        g.wait_for_timeout(600); ok(g.locator('.end').count() == 1 and g.evaluate("JSON.parse(localStorage.getItem('mp.dex') || '[]').length") == 8, '單字抓寶可以抓到結束，圖鑑記下 8 個字'); g.close()
         g = play('?g=voice&s=s3'); g.click('#mic'); g.wait_for_timeout(700)
         for _ in range(8):
             if g.locator('.end').count(): break
@@ -131,10 +146,17 @@ def main():
         pg.goto(BASE + '/plan.html'); pg.wait_for_timeout(500)
         ok(pg.locator('section.day').count() == 15 and pg.locator('.pd').count() == 60, '教案：15 天、60 節')
         plan = pg.inner_text('body'); ok('60' in pg.inner_text('#cnt'), '教案：節數合計 60')
-        ok(pg.locator('#bkRows tr').count() == 8 and pg.locator('#matT table').count() == 3, '教案：示範書 8 頁、教材清單三類')
+        ok(pg.locator('#bkRows tr').count() == 8 and pg.locator('#matT table').count() == 5, '教案：示範書 8 頁、經費四類＋總表')
+        ok(pg.locator('#wrT tr').count() == 5 and pg.locator('#lvT tr').count() == 3 and pg.locator('#aiT tr').count() == 4 and pg.locator('#toolT tr').count() == 4, '教案：帶寫故事五步、三個年段、AI 素養、工具表')
         ok(pg.locator('#selT tr').count() == 5 and pg.locator('#selFig .sel1').count() == 5 and pg.locator('#selH tr').count() == 3, '教案：SEL 五大能力表、圖與三個小習慣')
         ok(plan.count('SEL：') >= 15 and 'Durlak' in plan and 'CASEL' in plan and '教育部（2025b）' in plan, '教案：每天的評量欄有 SEL 標記，參考資料有 SEL 文獻')
         pg.goto(BASE + '/sheets.html'); ok(pg.locator('.pg').count() == 9, '學習單 9 張'); ok(pg.evaluate("[...document.querySelectorAll('.pg')].every(e => e.offsetHeight <= 1125)"), '學習單每張都在一頁 A4 內')
+        pg.goto(BASE + '/flyer.html'); pg.wait_for_timeout(800)
+        ok(pg.locator('#books svg').count() == 3 and pg.locator('#qr svg').count() == 1, '宣傳單有三張範例書與 QR Code')
+        ok(pg.evaluate("(() => { const b = document.querySelector('.body'), sl = document.querySelector('.slip').getBoundingClientRect(), i = document.querySelector('.info').getBoundingClientRect(); return b.scrollHeight <= b.clientHeight + 1 && i.bottom <= sl.top; })()"), '宣傳單一張 A4 放得下，回條沒有被蓋住')
+        pg.goto(BASE + '/plan.html'); pg.wait_for_timeout(500)
+        ok(pg.locator('#coreT tr').count() == 4 and pg.locator('#themeT tr').count() == 6 and pg.locator('#aarT tr').count() == 3, '教案有四個面向、六個主題、預想行動反思')
+        ok('SDG' not in pg.locator('#s2').inner_text(), '設計理念不再以 SDGs 為主軸')
         pg.goto(BASE + '/credits.html'); ok(pg.locator('#t tbody tr').count() == 48, '授權頁列出 48 個單字的錄音')
         pg.close()
         ok(errs == [], '頁面錯誤：%s' % errs[:5])

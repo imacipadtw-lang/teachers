@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, noai">
+<title>五本範例電子書（給美術教師）｜Magic Pages</title>
+<link rel="icon" href="assets/icon.svg">
+<style>
+  :root { --ink: #24324f; --sub: #5d6a85; --bd: #e6e9f2; --c: #ff7f9c; font-size: clamp(17px, .5vw + .9vh + 2px, 24px); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { font-family: 'Noto Sans TC', 'Noto Sans CJK TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--ink); background: radial-gradient(circle at 0 0, #fff1f5, transparent 40%), radial-gradient(circle at 100% 100%, #eaf1ff, transparent 45%), #fffdf9; }
+  .app { height: 100dvh; display: grid; grid-template-rows: auto 1fr; gap: .6rem; padding: .7rem .9rem; }
+  header { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; }
+  header a.home { text-decoration: none; font-size: 1.5rem; }
+  header h1 { font-size: 1.15rem; font-weight: 900; line-height: 1.2; }
+  header h1 small { display: block; font-size: .78rem; color: var(--sub); font-weight: 700; }
+  .tabs { display: flex; gap: .4rem; flex-wrap: wrap; margin-left: auto; }
+  .tabs button { border: 2px solid var(--bd); background: #fff; border-radius: 99px; padding: .3rem .8rem; font: inherit; font-size: .82rem; font-weight: 800; color: var(--ink); cursor: pointer; }
+  .tabs button b { display: block; font-size: .7rem; color: var(--sub); font-weight: 700; }
+  .tabs button.on { background: var(--c); border-color: var(--c); color: #fff; }
+  .tabs button.on b { color: #fff; }
+  main { min-height: 0; display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: .8rem; }
+  .stage { min-height: 0; display: grid; grid-template-rows: 1fr auto; gap: .5rem; }
+  .pagebox { min-height: 0; display: grid; place-items: center; }
+  .pagebox svg { max-width: 100%; max-height: 100%; width: auto; height: 100%; aspect-ratio: 4/3; border-radius: 1rem; box-shadow: 0 .4rem 1.4rem rgba(36,50,79,.18); background: #fff; display: block; }
+  .ctrl { display: flex; align-items: center; gap: .5rem; justify-content: center; flex-wrap: wrap; }
+  .ctrl button { font: inherit; border: 2px solid var(--bd); background: #fff; border-radius: .8rem; padding: .25rem .7rem; font-weight: 800; cursor: pointer; color: var(--ink); }
+  .ctrl .nav { font-size: 1.3rem; padding: .1rem .9rem; }
+  .dots { display: flex; gap: .3rem; }
+  .dots button { width: 2.1rem; height: 2.1rem; padding: 0; border-radius: 50%; font-size: .8rem; }
+  .dots button.on { background: var(--c); border-color: var(--c); color: #fff; }
+  .ctrl .mode.on { background: #24324f; color: #fff; border-color: #24324f; }
+  aside { min-height: 0; overflow: auto; background: #fff; border: 2px solid var(--bd); border-radius: 1rem; padding: .7rem .9rem; display: flex; flex-direction: column; gap: .55rem; }
+  aside h2 { font-size: 1.05rem; font-weight: 900; }
+  aside h2 small { font-size: .78rem; color: var(--sub); font-weight: 700; margin-left: .4rem; }
+  .tech { display: inline-block; background: var(--c); color: #fff; border-radius: 99px; padding: .1rem .7rem; font-weight: 900; font-size: .85rem; }
+  .story { font-size: .85rem; line-height: 1.55; color: var(--sub); }
+  .note { background: #fff7e6; border-radius: .8rem; padding: .5rem .7rem; font-size: .88rem; line-height: 1.55; }
+  .note b { display: block; color: #c0570d; }
+  table { width: 100%; border-collapse: collapse; font-size: .8rem; line-height: 1.45; }
+  th, td { text-align: left; vertical-align: top; padding: .28rem .35rem; border-bottom: 1px solid #eef0f6; }
+  th { white-space: nowrap; color: var(--ink); }
+  td { color: var(--sub); }
+  ol, ul { padding-left: 1.2rem; font-size: .8rem; line-height: 1.55; color: var(--sub); }
+  h3 { font-size: .9rem; font-weight: 900; }
+  .foot { font-size: .7rem; color: #8a93a8; line-height: 1.45; }
+  @media (max-width: 860px), (orientation: portrait) {
+    .app { height: auto; }
+    main { grid-template-columns: 1fr; }
+    .pagebox svg { height: auto; width: 100%; }
+    aside { overflow: visible; }
+  }
+  @media print {
+    @page { size: A4 landscape; margin: 10mm; }
+    .app { height: auto; padding: 0; } header .tabs, .ctrl, .home { display: none; }
+    main { display: block; } .stage { display: none; } aside { border: 0; overflow: visible; }
+    .printpages { display: grid !important; grid-template-columns: repeat(4, 1fr); gap: 6mm; margin-top: 4mm; }
+    .printpages svg { width: 100%; height: auto; border: 1px solid #ddd; border-radius: 3mm; }
+  }
+  .printpages { display: none; }
+  .ov-hatch * { fill: url(#pt-hatch) !important; stroke: none !important; }
+  .ov-tex * { fill: url(#pt-stripe) !important; stroke: none !important; }
+  .ov-tex text, .ov-hatch text { display: none; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <a class="home" href="index.html" aria-label="回首頁">📖</a>
+    <h1>五本範例電子書：給美術教師看畫材與構圖<small>每一本用一種畫材的效果畫成，附材料與道具。圖都是程式畫的示意，孩子的書一律手繪。</small></h1>
+    <div class="tabs" id="tabs" role="tablist"></div>
+  </header>
+  <main>
+    <section class="stage">
+      <div class="pagebox" id="pagebox"></div>
+      <div class="ctrl">
+        <button class="nav" id="prev" aria-label="上一頁">‹</button>
+        <div class="dots" id="dots"></div>
+        <button class="nav" id="next" aria-label="下一頁">›</button>
+        <button class="mode on" id="mDone">完成的頁</button>
+        <button class="mode" id="mRaw">原畫（留字區）</button>
+        <button id="print">🖨 列印這一本</button>
+      </div>
+    </section>
+    <aside id="side"></aside>
+  </main>
+</div>
+<script src="assets/samples.js?v=1229b"></script>
+<script>
+(function () {
+  var S = window.MPS, esc = S.esc, $ = function (s) { return document.querySelector(s); };
+  document.body.insertAdjacentHTML('afterbegin', S.defs);
+  var COL = { crayon: '#ff7f9c', pencil: '#5b8cff', collage: '#22b8a0', tempera: '#ffa63d', nature: '#3f8a4a' };
+  var qs = new URLSearchParams(location.search), bi = Math.max(0, Math.min(4, (+qs.get('b') || 1) - 1)), pi = 0, raw = false;
+  $('#tabs').innerHTML = S.BOOKS.map(function (b, i) { return '<button role="tab" data-b="' + i + '">' + (i + 1) + '. ' + esc(b.title) + '<b>' + S.STYLES[b.st].zh + '</b></button>'; }).join('');
+  function side() {
+    var b = S.BOOKS[bi], pg = b.pages[pi];
+    $('#side').innerHTML = '<h2>' + esc(b.title) + '<small>' + esc(b.zh) + '</small></h2>' +
+      '<div><span class="tech">' + S.STYLES[b.st].zh + '</span>　<span style="font-size:.8rem;color:var(--sub)">魔法句：' + esc(b.pat) + (b.fresh.length ? '　新字：' + b.fresh.join('、') : '　沒有新字') + '　SDG ' + b.sdg.join('、') + '</span></div>' +
+      '<p class="story">' + esc(b.story) + '</p>' +
+      '<div class="note"><b>第 ' + (pi + 1) + ' 頁｜' + esc(pg.note[0]) + '</b>' + esc(pg.note[1]) + '</div>' +
+      '<h3>材料與道具（一位孩子畫一本 8 頁＋封面）</h3><table>' + b.mats.map(function (m) { return '<tr><th>' + esc(m[0]) + '</th><td>' + esc(m[1]) + '</td></tr>'; }).join('') + '</table>' +
+      '<h3>畫法步驟（8 頁一起做，一步做完再做下一步）</h3><ol>' + b.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
+      '<h3>要注意</h3><ul>' + b.tips.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>' +
+      '<p class="foot">所有書都一樣：A4 橫式厚畫紙、四邊留 1 公分不畫重要的東西、下方留一條「留字區」（原畫不寫字，排版時放英文句子），主角每一頁放在差不多的位置，每一頁藏同一個小祕密。</p>' +
+      '<div class="printpages">' + b.pages.map(function (x, i) { return S.page(b, i); }).join('') + '</div>';
+  }
+  function draw() {
+    var b = S.BOOKS[bi];
+    document.documentElement.style.setProperty('--c', COL[b.st]);
+    [].forEach.call(document.querySelectorAll('#tabs button'), function (t, i) { t.classList.toggle('on', i === bi); t.setAttribute('aria-selected', i === bi); });
+    $('#pagebox').innerHTML = raw ? S.raw(b, pi) : S.page(b, pi);
+    $('#dots').innerHTML = b.pages.map(function (x, i) { return '<button data-p="' + i + '" class="' + (i === pi ? 'on' : '') + '" aria-label="第 ' + (i + 1) + ' 頁">' + (i + 1) + '</button>'; }).join('');
+    $('#mDone').classList.toggle('on', !raw); $('#mRaw').classList.toggle('on', raw);
+    side();
+    history.replaceState(null, '', '?b=' + (bi + 1) + '#p' + (pi + 1));
+  }
+  $('#tabs').onclick = function (e) { var t = e.target.closest('[data-b]'); if (t) { bi = +t.dataset.b; pi = 0; draw(); } };
+  $('#dots').onclick = function (e) { var t = e.target.closest('[data-p]'); if (t) { pi = +t.dataset.p; draw(); } };
+  $('#prev').onclick = function () { pi = Math.max(0, pi - 1); draw(); };
+  $('#next').onclick = function () { pi = Math.min(7, pi + 1); draw(); };
+  $('#mDone').onclick = function () { raw = false; draw(); };
+  $('#mRaw').onclick = function () { raw = true; draw(); };
+  $('#print').onclick = function () { window.print(); };
+  document.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') $('#next').click(); if (e.key === 'ArrowLeft') $('#prev').click(); });
+  function fromUrl() { var q = new URLSearchParams(location.search); bi = Math.max(0, Math.min(4, (+q.get('b') || 1) - 1)); var h = /#p(\d)/.exec(location.hash); pi = h ? Math.max(0, Math.min(7, +h[1] - 1)) : 0; }
+  fromUrl(); draw();
+  window.addEventListener('hashchange', function () { fromUrl(); draw(); });
+})();
+</script>
+<script src="assets/crest.js?v=1229g" data-push="header"></script>
+</body>
+</html>

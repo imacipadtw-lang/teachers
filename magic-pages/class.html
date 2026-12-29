@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Magic Pages 上課簡報</title>
 <link rel="icon" href="assets/icon.svg">
-<link rel="stylesheet" href="assets/base.css?v=1223a">
+<link rel="stylesheet" href="assets/base.css?v=1229b">
 <style>
 html, body { overflow: hidden; }
 #stage { z-index: 5; pointer-events: none; }
@@ -26,6 +26,7 @@ html, body { overflow: hidden; }
 .cover h2 { font-size: 66px; margin-top: 16px; font-weight: 700; }
 .cover .big { margin-top: 36px; font-size: 38px; font-weight: 700; padding: 22px 30px; display: flex; gap: 18px; align-items: center; }
 .cover .big .emoji { font-size: 54px; }
+.cover .selchip { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 999px; background: #fff; border: 3px solid var(--c); color: var(--ink); font-weight: 800; }
 .cover .sdgs { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 12px; font-size: 26px; }
 
 /* 今日任務地圖 */
@@ -168,6 +169,19 @@ html, body { overflow: hidden; }
 #notes .x { position: absolute; right: 16px; top: 14px; font-size: 28px; }
 #notes table { border-collapse: collapse; width: 100%; font-size: 17px; } #notes td { border-top: 1px solid var(--line); padding: 8px 6px; vertical-align: top; } #notes td:first-child { white-space: nowrap; font-weight: 700; }
 #notes tr.cur td { background: #fff7d6; }
+.cover .jour { margin-top: 18px; font-size: 26px; font-weight: 700; color: var(--sub); }
+.cover .cls { display: flex; gap: 14px; justify-content: center; margin-top: 16px; }
+.cover .cls a { font-size: 24px; text-decoration: none; color: var(--ink, #2b3f6b); background: #fff; border: 3px solid #e3e7f1; }
+.cover .cls a.on { background: #2b3f6b; color: #fff; border-color: #2b3f6b; }
+.chip.help { background: #fff; border: 3px solid #e3e7f1; }
+.qg.fun .qc { padding: 10px 14px; gap: 4px; } .qg.fun .qc b { font-size: 25px; } .qg.fun .qc span { font-size: 20px; } .qg.fun .qc .emoji { font-size: 34px; }
+.chip.mode { background: #fff3c4; color: #8a5a00; font-size: 28px; }
+.qc .pn { font: 700 22px 'Fredoka'; color: var(--sub); }
+#guideTab { position: fixed; z-index: 30; right: 0; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 8px; border-radius: 18px 0 0 18px; background: #2b3f6b; color: #fff; font-size: 26px; box-shadow: -4px 6px 18px rgba(34, 49, 77, .25); }
+#guideTab span { writing-mode: vertical-rl; font-size: 17px; font-weight: 800; letter-spacing: .15em; }
+#guideTab:hover { background: #3b5590; } #notes.on ~ #guideTab { display: none; }
+#notes .gflow, #notes .gtips { margin: 4px 0 0; padding-left: 1.4em; font-size: 17px; line-height: 1.55; } #notes .gsrc { font-size: 14px; color: var(--sub); margin-top: 4px; }
+@media print { #guideTab { display: none; } }
 </style>
 </head>
 <body>
@@ -188,24 +202,27 @@ html, body { overflow: hidden; }
   <a class="btn" href="plan.html">📘 完整教案</a>
 </div></div>
 <aside id="notes"><button class="x" aria-label="關閉">×</button><div id="notesBody"></div></aside>
+<button id="guideTab" aria-label="教學指引">👩‍🏫<span>教學指引</span></button>
 
 <script src="vendor/qrcode.js"></script>
-<script src="assets/voices.js?v=1223a"></script>
-<script src="assets/data.js?v=1223a"></script>
-<script src="assets/common.js?v=1223a"></script>
-<script src="assets/clips.js?v=1223a"></script>
-<script src="assets/book.js?v=1223a"></script>
+<script src="assets/voices.js?v=1229b"></script>
+<script src="assets/data.js?v=1229g"></script>
+<script src="assets/common.js?v=1229b"></script>
+<script src="assets/clips.js?v=1229b"></script>
+<script src="assets/book.js?v=1229b"></script>
 <script type="module">
-import { createStage } from './assets/stage3d.js?v=1223a';
+import { createStage } from './assets/stage3d.js?v=1229b';
 const MP = window.MP, U = window.MPU, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const qs = new URLSearchParams(location.search);
 const dn = Math.max(1, Math.min(15, +qs.get('d') || 1)), day = MP.DAYS[dn - 1], phase = MP.PHASES[day.phase];
-document.title = `Day ${dn} ${day.zh}｜Magic Pages`;
+/* 只有一班時照教案的順序；若分成兩班（MP.CLASSES 兩筆），?c=B 用 MP.order 的順序 */
+const multi = MP.CLASSES.length > 1, cls = multi && (qs.get('c') || 'A').toUpperCase() === 'B' ? 'B' : 'A', PER = MP.order(day, cls).map((i) => day.periods[i]), CZ = multi ? '（' + MP.CLASSES.filter((c) => c.k === cls)[0].zh + '）' : '';
+document.title = `Day ${dn} ${day.zh}${CZ}｜Magic Pages`;
 const esc = U.esc;
 
 /* 這一天的所有頁面 */
 const slides = [{ t: 'cover' }, { t: 'map' }];
-day.periods.forEach((p, i) => { slides.push({ t: 'period', i }); p.steps.forEach((s, j) => slides.push({ t: 'step', i, j })); });
+PER.forEach((p, i) => { slides.push({ t: 'period', i }); p.steps.forEach((s, j) => slides.push({ t: 'step', i, j })); });
 slides.push({ t: 'exit' });
 let cur = Math.max(0, Math.min(slides.length - 1, +(location.hash.slice(1)) || 0));
 
@@ -230,6 +247,9 @@ function qppHtml(k) {
   if (k === 'pat') return `<div class="qpat">${MP.QPAT.map((r) => `<button class="qp" data-say="${esc(r.ex.join(' '))}"><span class="emoji">${r.e}</span><i>${r.zh}</i><span>${fill([r.q, r.a].filter(Boolean).join(' / '))}<small>${esc(r.tip)}</small></span></button>`).join('')}</div>`;
   return '';
 }
+/* 讓讀者笑、想翻頁的方法；故事骨架 */
+function funHtml() { return `<div class="qg c4 fun">${MP.FUN.map((r, i) => `<div class="qc" style="--c:${QC[i % 5]}"><div class="qh"><span class="emoji">${r.e}</span><b>${esc(r.zh)}</b></div><span>${esc(r.kid)}</span></div>`).join('')}</div>`; }
+function frameHtml() { const L = [['Once upon a time…', '第 2 頁', '英雄出場、第一次說魔法句'], ['Every day…', '第 3–6 頁', '魔法句一直重複，每頁換一個字'], ['But one day…', '第 7 頁', '意想不到的事'], ['Until finally…', '第 8 頁', '問讀者一個問題']]; return `<div class="qg c4">${L.map((r, i) => `<button class="qc" data-say="${esc(r[0])}" style="--c:${QC[i]}"><span class="pn">${r[1]}</span><b class="en">${esc(r[0])}</b><span>${esc(r[2])}</span></button>`).join('')}</div>`; }
 /* 示範書檢視器：翻頁、只看圖、找小魚 */
 function bkPaint(v) {
   const B = MP.BOOK, n = +v.dataset.pg, pg = B.pages[n - 1], mode = v.dataset.mode, found = v.dataset.found ? v.dataset.found.split(',').filter(Boolean) : [];
@@ -261,8 +281,10 @@ function render(sl) {
     <div class="kicker"><span class="chip" style="background:${phase.color}">DAY ${dn}</span><span class="chip">${phase.e} ${phase.zh}</span></div>
     <h1 class="en">${esc(day.en)}</h1><h2>${esc(day.zh)}</h2>
     <p class="big card"><span class="emoji">🎯</span><span>${esc(day.big)}</span></p>
-    <div class="sdgs">${day.sdg.map((n) => U.sdgChip(n)).join('')}</div></div></section>`;
-  if (sl.t === 'map') return `<section class="s map"><h2><span class="en">Today's Missions</span>今天的四個任務</h2><div class="path">${day.periods.map((p, i) => {
+    <div class="sdgs">${day.sdg.length ? day.sdg.map((n) => U.sdgChip(n)).join('') : [...new Set(day.periods.flatMap((p) => p.sel || []))].map((k) => { const x = MP.SEL.find((y) => y.k === k); return x ? `<span class="selchip" style="--c:${x.color}">${x.e} ${x.zh}</span>` : ''; }).join('')}</div>
+    <div class="jour">✍️ 小作家旅程：${MP.stationsOf(dn).map((x) => x.e + ' ' + esc(x.zh)).join('　')}</div>
+    ${multi ? `<div class="cls">${MP.CLASSES.map((c) => `<a class="chip${c.k === cls ? ' on' : ''}" href="?d=${dn}&c=${c.k}">${c.zh}</a>`).join('')}</div>` : ''}</div></section>`;
+  if (sl.t === 'map') return `<section class="s map"><h2><span class="en">Today's Missions</span>今天的四個任務</h2><div class="path">${PER.map((p, i) => {
     const t = MP.T[p.t], go = slides.findIndex((x) => x.t === 'period' && x.i === i);
     return `<button class="isl card" data-go="${go}"><span class="no" style="background:${t.color}">${i + 1}</span><span class="time">${MP.camp.times[i]}</span><strong>${esc(p.zh)}</strong><em>${esc(p.en)}</em>${p.outdoor ? '<span class="chip od">🌳 戶外</span>' : ''}${tch(p.t)}</button>`;
   }).join('')}</div><div class="out card"><span class="emoji">🎒</span><span>今天完成：${esc(day.out)}</span></div></section>`;
@@ -272,23 +294,25 @@ function render(sl) {
     <button class="face card"><span class="emoji">👎</span><b>Not yet!</b><i>還不熟</i></button></div>
     <div class="next">${nx ? `下一次：Day ${nx.d}　${esc(nx.zh)} <span class="en">${esc(nx.en)}</span>` : '我們的書出版了。Thank you!'}</div>
     <div class="out card"><span class="emoji">🎒</span><span>今天完成：${esc(day.out)}</span></div></section>`; }
-  const p = day.periods[sl.i], t = MP.T[p.t];
+  const p = PER[sl.i], t = MP.T[p.t];
   if (sl.t === 'period') return `<section class="s period"><div class="pno" style="background:${t.color}"><small>第</small><b>${sl.i + 1}</b><small>節</small></div>
-    <div class="pinfo"><div class="row">${tch(p.t)}<span class="chip en">${MP.camp.times[sl.i]}</span>${p.outdoor ? '<span class="chip" style="background:#dff7e6;color:#1e8b4c">🌳 戶外</span>' : ''}</div>
+    <div class="pinfo"><div class="row">${tch(p.t)}<span class="chip help">🤝 副教：${MP.HELP[p.t].by.map((h) => `<b style="color:${MP.T[h].color}">${esc(U.tname(h, true))}</b>`).join('、')}</span><span class="chip en">${MP.camp.times[sl.i]}</span>${p.outdoor ? '<span class="chip" style="background:#dff7e6;color:#1e8b4c">🌳 戶外</span>' : ''}</div>
     <h1>${esc(p.zh)}</h1><h3>${esc(p.en)}</h3><ul class="goals card">${p.goals.map((g) => `<li><span class="emoji">✅</span><span>${esc(g)}</span></li>`).join('')}</ul></div>
     <div class="flow">${p.steps.map((s) => { const k = MP.KIND[s.k]; return `<span class="chip" style="background:${k.c}">${k.e} ${k.zh}<small>${s.m}′</small></span>`; }).join('<i>➜</i>')}</div></section>`;
   if (sl.t === 'step') {
     const s = p.steps[sl.j], k = MP.KIND[s.k], x = s.x, games = [x.g, x.g2].filter(Boolean);
-    const tight = !!(x.w || x.sdg || x.book || x.qpp);
+    const tight = !!(x.w || x.sdg || x.book || x.qpp || x.fun || x.frame), md = MP.modeAt(p.zh, sl.j);
     let body = `<span class="deco emoji">${k.e}</span><p class="kid">${esc(s.kid)}</p>`;
     const say = x.pat || x.en; if (say) body += `<button class="say en" data-say="${esc(say)}">${fill(say)}</button>`;
     if (x.w) body += `<div class="words">${MP.SETS[x.w].words.map((w) => `<button class="wd" data-w="${w.w}"><span class="emoji">${w.e}</span><b>${w.w}</b><small>${w.zh}</small></button>`).join('')}</div>`;
     if (x.book) body += `<div class="bkv" data-mode="${x.book}" data-pg="${x.at || 1}" data-found=""></div>`;
     if (x.qpp) body += qppHtml(x.qpp);
+    if (x.fun) body += funHtml();
+    if (x.frame) body += frameHtml();
     if (x.sdg) body += `<div class="sdgrid">${MP.SDG.map((g) => `<button class="sg" data-n="${g.n}" data-c="${g.color}"><b>${g.n}</b><span class="emoji">${g.e}</span><span>${g.zh}</span><small>${g.kid}</small></button>`).join('')}<button class="sg all" data-all="1">✨<br>全部點亮</button></div>`;
     if (games.length && !tight) body += `<div class="how3">${MP.GAMES[games[0].split(':')[0]].how.map((h, i) => `<span><b>${i + 1}</b>${h}</span>`).join('')}</div>`;
     if (x.mic) body += `<div class="micbox"><button class="micbtn" aria-label="聲音魔法">🎤</button><div class="meter"><i></i><span class="emoji">✨</span></div></div>`;
-    return `<section class="s step"><header><span class="chip kind" style="background:${k.c}">${k.e} ${k.zh}</span><h2>${esc(s.n)}</h2><span class="where">第 ${sl.i + 1} 節・${sl.j + 1}／4</span>
+    return `<section class="s step"><header><span class="chip kind" style="background:${k.c}">${k.e} ${k.zh}</span>${md ? `<span class="chip mode">${md.e} ${esc(md.zh)}</span>` : ''}<h2>${esc(s.n)}</h2><span class="where">第 ${sl.i + 1} 節・${sl.j + 1}／4</span>
       <button class="timer" data-m="${s.m}" aria-label="計時 ${s.m} 分鐘"><i></i><span>⏱</span><span class="tt">${s.m}:00</span></button></header>
       <div class="panel card${tight ? ' tight' : ''}">${body}</div>
       <div class="sidecol${games.length > 1 ? ' two' : ''}">${games.map(qrCard).join('')}</div></section>`;
@@ -315,31 +339,35 @@ function show(i, dir) {
   stopTimer(); if (U.mic.on) { U.mic.stop(); S.setGlow(0); }
   $('#frame').innerHTML = render(sl); history.replaceState(null, '', '#' + cur);
   $$('.qr .code').forEach((c) => U.qr(c, U.abs(c.parentElement.dataset.qr)));
-  const games = sl.t === 'step' ? [day.periods[sl.i].steps[sl.j].x.g, day.periods[sl.i].steps[sl.j].x.g2].filter(Boolean).length : 0;
-  const xx = sl.t === 'step' ? day.periods[sl.i].steps[sl.j].x : {}, tightS = !!(xx.w || xx.sdg || xx.book || xx.qpp);
+  const games = sl.t === 'step' ? [PER[sl.i].steps[sl.j].x.g, PER[sl.i].steps[sl.j].x.g2].filter(Boolean).length : 0;
+  const xx = sl.t === 'step' ? PER[sl.i].steps[sl.j].x : {}, tightS = !!(xx.w || xx.sdg || xx.book || xx.qpp || xx.fun || xx.frame);
   $$('.bkv').forEach(bkPaint);
   S.setPose(sl.t === 'cover' ? 'cover' : sl.t === 'exit' ? 'cheer' : sl.t === 'map' ? 'low' : games ? (games > 1 ? 'sideQR2' : 'sideQR') : sl.t === 'step' && !tightS ? 'plain' : 'side');
   if (sl.t === 'exit') setTimeout(() => S.cheer(), 500); else S.hop();
-  if (sl.t === 'step') { const x = day.periods[sl.i].steps[sl.j].x; if (x.w) U.preload(MP.SETS[x.w].words.map((w) => w.w)); }
+  if (sl.t === 'step') { const x = PER[sl.i].steps[sl.j].x; if (x.w) U.preload(MP.SETS[x.w].words.map((w) => w.w)); }
   U.sfx('flip');
   /* 進度條：一節一段 */
   const pi = sl.t === 'cover' || sl.t === 'map' ? -1 : sl.t === 'exit' ? 4 : sl.i;
-  $('#bar').innerHTML = day.periods.map((p, k) => `<i class="${k <= pi ? 'on' : ''}" style="--c:${MP.T[p.t].color}"></i>`).join('');
+  $('#bar').innerHTML = PER.map((p, k) => `<i class="${k <= pi ? 'on' : ''}" style="--c:${MP.T[p.t].color}"></i>`).join('');
   notes();
 }
 function notes() {
-  const sl = slides[cur]; let h = `<h2>Day ${dn}　${esc(day.zh)}</h2><p>${esc(day.big)}</p>`;
+  const sl = slides[cur]; let h = `<h2>👩‍🏫 教學指引　Day ${dn}　${esc(day.zh)}${CZ}</h2><p>${esc(day.big)}</p><h3>今天在小作家旅程的哪一站</h3><table>${MP.stationsOf(dn).map((x) => `<tr><td>${x.e} ${esc(x.zh)}<br><small class="en">${esc(x.en)}</small></td><td>${esc(x.how)}<br><small>依據：${esc(x.src)}</small></td></tr>`).join('')}</table>`;
   if (sl.t === 'step' || sl.t === 'period') {
-    const p = day.periods[sl.i];
+    const p = PER[sl.i];
     h += `<h3>第 ${sl.i + 1} 節　${esc(p.zh)}（${esc(U.tname(p.t, true))}）</h3><p>${p.goals.map(esc).join('；')}</p>
       <h3>流程</h3><table>${p.steps.map((s, j) => `<tr class="${sl.t === 'step' && sl.j === j ? 'cur' : ''}"><td>${s.m}′ ${MP.KIND[s.k].zh}<br>${esc(s.n)}</td><td>${esc(s.how)}</td></tr>`).join('')}</table>
-      <h3>評量</h3><p>${esc(p.assess)}</p>${p.sel.length ? `<p><b>SEL：</b>${p.sel.map(MP.selName).join('、')}</p>` : ''}<h3>教材教具</h3><p>${esc(p.mat)}</p>`;
+      <h3>${esc(MP.GUIDE[p.t].title)}</h3><ol class="gflow">${MP.GUIDE[p.t].flow.map((x) => `<li>${esc(x)}</li>`).join('')}</ol><h3>教學提醒</h3><ul class="gtips">${MP.GUIDE[p.t].tips.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="gsrc">依據：${esc(MP.GUIDE[p.t].src)}</p>
+      <h3>評量</h3><p>${esc(p.assess)}</p>${p.sel.length ? `<p><b>SEL：</b>${p.sel.map(MP.selName).join('、')}</p>` : ''}<h3>教材教具</h3><p>${esc(p.mat)}</p>
+      <h3>兩位副教做什麼</h3><table>${MP.HELP[p.t].by.map((h) => `<tr><td>${esc(U.tname(h, true))}</td><td>${esc(MP.HELP[p.t].how[h])}</td></tr>`).join('')}</table><h3>課堂英語</h3><p class="en">${MP.CLASSEN[p.t].map(esc).join('　')}</p>`;
     const sx = sl.t === 'step' ? p.steps[sl.j].x : {};
+    if (sx.fun) h += `<h3>八種笑點與範例電子書</h3><table>${MP.FUN.map((r) => `<tr><td>${r.e} ${esc(r.zh)}</td><td>${esc(r.kid)}<br>範例：${esc(r.ex)}</td></tr>`).join('')}</table>`;
+    const md = sl.t === 'step' ? MP.modeAt(p.zh, sl.j) : null; if (md) h += `<h3>遊戲模式：${md.e} ${esc(md.zh)}</h3><p>${esc(md.kid)}。${esc(md.why)}</p>`;
     if (sx.book) h += `<h3>示範書 ${esc(MP.BOOK.title)}：每頁的小祕密與三層提問</h3><table>${MP.BOOK.pages.map((g) => `<tr><td>第 ${g.p} 頁</td><td>${g.lines.length ? esc(g.lines.map((l) => l[1]).join(' ')) + '<br>' : ''}🔍 ${esc(g.hide)}<br>👉 ${esc(g.q3[0])}　🔤 ${esc(g.q3[1])}　💬 ${esc(g.q3[2])}</td></tr>`).join('')}</table>`;
     if (sx.qpp) h += `<h3>QPP 四大指標（檢核時問自己）</h3><table>${MP.QPP.stars.map((r) => `<tr><td>${r.e} ${esc(r.zh)}</td><td>${esc(r.t)}：${esc(r.q)}</td></tr>`).join('')}</table>`;
   } else {
-    h += `<h3>今天的四節課</h3><table>${day.periods.map((p, i) => `<tr><td>第 ${i + 1} 節<br>${MP.camp.times[i]}</td><td><b>${esc(p.zh)}</b>（${esc(U.tname(p.t, true))}）${p.outdoor ? '・含戶外活動' : ''}<br>${p.goals.map(esc).join('；')}</td></tr>`).join('')}</table>
-      <h3>今天完成</h3><p>${esc(day.out)}</p><h3>對應的永續發展目標</h3><p>${day.sdg.map((n) => 'SDG ' + n + ' ' + MP.SDG[n - 1].zh).join('、')}</p>`;
+    h += `<h3>今天的四節課</h3><table>${PER.map((p, i) => `<tr><td>第 ${i + 1} 節<br>${MP.camp.times[i]}</td><td><b>${esc(p.zh)}</b>（${esc(U.tname(p.t, true))}）${p.outdoor ? '・含戶外活動' : ''}<br>${p.goals.map(esc).join('；')}</td></tr>`).join('')}</table>
+      <h3>今天完成</h3><p>${esc(day.out)}</p>${day.sdg.length ? `<h3>對應的永續發展目標</h3><p>${day.sdg.map((n) => 'SDG ' + n + ' ' + MP.SDG[n - 1].zh).join('、')}</p>` : `<h3>今天練的 SEL</h3><p>${[...new Set(day.periods.flatMap((p) => p.sel || []))].map((k) => MP.selName(k)).join('、') || '—'}</p>`}`;
   }
   $('#notesBody').innerHTML = h;
 }
@@ -355,7 +383,7 @@ function toggleMic(btn) {
 
 /* 點擊 */
 document.addEventListener('pointerdown', (e) => {
-  if (e.target.closest('#menu,#notes,#zoom,.nav,#menuBtn')) return;
+  if (e.target.closest('#menu,#notes,#zoom,.nav,#menuBtn,#guideTab,#mpcrest')) return;
   const hit = S.pick(e.clientX, e.clientY);
   if (hit === 'lumi') { S.cheer(); U.sfx('magic'); skip = true; } else if (hit === 'planet' && !e.target.closest('button,a')) { S.spin(8); U.sfx('pop'); skip = true; }
 }, true);
@@ -381,10 +409,10 @@ $('#prev').onclick = () => show(cur - 1); $('#next').onclick = () => show(cur + 
 $('#menuBtn').onclick = () => $('#menu').classList.add('on');
 $('#menu').addEventListener('click', (e) => { if (e.target.id === 'menu') $('#menu').classList.remove('on'); });
 const toggleNotes = () => { $('#menu').classList.remove('on'); $('#notes').classList.toggle('on'); };
-$('#mNotes').onclick = toggleNotes; $('#notes .x').onclick = () => $('#notes').classList.remove('on');
+$('#mNotes').onclick = toggleNotes; $('#guideTab').onclick = toggleNotes; $('#notes .x').onclick = () => $('#notes').classList.remove('on');
 const full = () => { const d = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else if (d.requestFullscreen) d.requestFullscreen().catch(() => {}); $('#menu').classList.remove('on'); };
 $('#mFull').onclick = full; $('#mMute').onclick = () => { U.mute = !U.mute; $('#mMute').textContent = U.mute ? '🔇 音效已關' : '🔈 音效開／關'; };
-$('#days').innerHTML = MP.DAYS.map((d) => `<a href="class.html?d=${d.d}" class="${d.d === dn ? 'on' : ''}" title="${esc(d.zh)}">${d.d}</a>`).join('');
+$('#days').innerHTML = MP.DAYS.map((d) => `<a href="class.html?d=${d.d}${cls === 'B' ? '&c=B' : ''}" class="${d.d === dn ? 'on' : ''}" title="${esc(d.zh)}">${d.d}</a>`).join('');
 addEventListener('keydown', (e) => {
   if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); show(cur + 1); }
   else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(cur - 1); }
@@ -397,5 +425,6 @@ function fit() { const k = Math.min(innerWidth / 1600, innerHeight / 900); $('#f
 addEventListener('resize', fit); fit(); show(cur);
 window.__deck = { slides, show, get cur() { return cur; } };
 </script>
+<script src="assets/crest.js?v=1229g"></script>
 </body>
 </html>

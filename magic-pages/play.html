@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Magic Games 遊戲樂園｜Magic Pages</title>
 <link rel="icon" href="assets/icon.svg">
-<link rel="stylesheet" href="assets/base.css?v=1223a">
+<link rel="stylesheet" href="assets/base.css?v=1229b">
 <style>
 #stage { z-index: 5; pointer-events: none; }
 #app { position: relative; z-index: 2; max-width: 1000px; margin: 0 auto; padding: 14px 16px 110px; min-height: 100vh; display: flex; flex-direction: column; gap: 14px; }
@@ -111,18 +111,32 @@
 .end h2 { font: 700 clamp(40px, 8vw, 72px) 'Fredoka'; margin: 6px 0; color: #2b3f6b; }
 .end .row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 18px; font-size: 22px; }
 @media (max-width: 560px) { .top { padding-right: 84px; } .setrow { grid-template-columns: 1fr; } .gbtns { justify-content: flex-start; } .reels { grid-template-columns: repeat(2, 1fr); } }
+.whog { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; width: min(760px, 100%, calc((100vh - 360px) * 2)); }
+.wcard { aspect-ratio: 1; border-radius: 22px; background: #fff; box-shadow: 0 7px 0 #cfdcec; display: grid; place-items: center; align-content: center; gap: 2px; font-size: clamp(40px, 7vw, 66px); transition: transform .25s, filter .25s; }
+.wcard b { font: 700 clamp(15px, 2.2vw, 22px) Fredoka, sans-serif; color: #2b3f6b; }
+.wcard.down { transform: rotateY(180deg) scale(.92); filter: grayscale(1) opacity(.35); pointer-events: none; }
+.wcard.ok { background: #dff7e6; box-shadow: 0 7px 0 #9fdcb4; animation: pop .4s; }
+.whotop { display: flex; align-items: center; gap: 18px; }
+.shadow { font-size: clamp(70px, 12vw, 120px); line-height: 1; transition: filter .4s; }
+.bubble2 { background: #fff; border-radius: 22px; padding: 10px 18px; font: 700 clamp(20px, 3vw, 30px) Fredoka, sans-serif; color: #2b3f6b; box-shadow: 0 5px 0 #d5e2f2; min-height: 1.6em; }
+.pond { position: relative; width: min(820px, 100%); height: min(52vh, 440px); border-radius: 30px; background: linear-gradient(180deg, #e8f7ff, #c9ecff); box-shadow: inset 0 -10px 30px rgba(0, 80, 140, .12); overflow: hidden; }
+.bub { position: absolute; width: clamp(96px, 15vw, 140px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 32% 28%, #fff 0 12%, rgba(255, 255, 255, .55) 13% 30%, rgba(180, 225, 255, .55) 60%, rgba(120, 190, 240, .6)); box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .8), 0 8px 20px rgba(60, 120, 180, .25); font-size: clamp(48px, 8vw, 70px); display: grid; place-items: center; animation: drift var(--t, 6s) ease-in-out infinite alternate; }
+.bub.no { animation: shake .4s; } .bub.ok { animation: caught .6s forwards; }
+@keyframes drift { 0% { transform: translate(0, 0); } 50% { transform: translate(var(--dx, 30px), var(--dy, -40px)); } 100% { transform: translate(calc(var(--dx, 30px) * -1), 20px); } }
+@keyframes caught { 60% { transform: scale(1.3); } 100% { transform: scale(0); opacity: 0; } }
+.dex { font: 700 20px Fredoka, sans-serif; color: #2b3f6b; }
 </style>
 </head>
 <body>
 <div id="app"></div>
 <canvas id="stage" aria-hidden="true"></canvas>
-<script src="assets/voices.js?v=1223a"></script>
-<script src="assets/data.js?v=1223a"></script>
-<script src="assets/common.js?v=1223a"></script>
-<script src="assets/clips.js?v=1223a"></script>
-<script src="assets/book.js?v=1223a"></script>
+<script src="assets/voices.js?v=1229b"></script>
+<script src="assets/data.js?v=1229g"></script>
+<script src="assets/common.js?v=1229b"></script>
+<script src="assets/clips.js?v=1229b"></script>
+<script src="assets/book.js?v=1229b"></script>
 <script type="module">
-import { createStage } from './assets/stage3d.js?v=1223a';
+import { createStage } from './assets/stage3d.js?v=1229b';
 const MP = window.MP, U = window.MPU, app = document.getElementById('app'), $ = (s, r = app) => r.querySelector(s), $$ = (s, r = app) => [...r.querySelectorAll(s)];
 const qs = new URLSearchParams(location.search), G = qs.get('g'), SK = qs.get('s') || 's1';
 let stage = null; try { stage = createStage(document.getElementById('stage'), { pose: 'play', maxDpr: 2 }); } catch (e) { document.getElementById('stage').style.display = 'none'; }
@@ -147,7 +161,7 @@ function hub() {
   document.title = 'Magic Games 遊戲樂園｜Magic Pages';
   const wg = ['cards', 'match', 'listen', 'voice'];
   app.innerHTML = `<div class="top"><a class="home" href="index.html" aria-label="回首頁">📖</a><h1>Magic Games<small style="font-family:var(--font)">遊戲樂園</small></h1><span class="stars">⭐ ${U.stars()}</span></div>
-    <div class="specials">${['book', 'order', 'pair', 'story', 'build', 'sdg', 'quiz'].map((g) => `<a class="sp card" href="${MP.gameUrl(g === 'quiz' ? 'quiz:all' : g)}"><span class="emoji">${MP.GAMES[g].e}</span><span><b>${MP.GAMES[g].zh}</b><span>${MP.GAMES[g].en}</span></span></a>`).join('')}</div>
+    <div class="specials">${['book', 'order', 'pair', 'story', 'who', 'catch', 'build', 'sdg', 'quiz'].map((g) => `<a class="sp card" href="${MP.gameUrl(g === 'quiz' ? 'quiz:all' : g === 'catch' ? 'catch:s2' : g === 'who' ? 'who:s1' : g)}"><span class="emoji">${MP.GAMES[g].e}</span><span><b>${MP.GAMES[g].zh}</b><span>${MP.GAMES[g].en}</span></span></a>`).join('')}</div>
     <div class="hub">${Object.keys(MP.SETS).map((k) => { const s = MP.SETS[k]; return `<div class="setrow card"><div><h3>${s.name}</h3><p>${s.zh}・${s.pat.replace(/_{3}/g, '＿＿')}</p><div class="em emoji">${s.words.map((w) => w.e).join(' ')}</div></div><div class="gbtns">${wg.map((g) => `<a class="gb" href="${MP.gameUrl(g + ':' + k)}"><span class="emoji">${MP.GAMES[g].e}</span>${{ cards: '單字卡', match: '配對', listen: '聽音', voice: '說說看' }[g]}</a>`).join('')}</div></div>`; }).join('')}</div>`;
 }
 
@@ -343,9 +357,43 @@ function story() {
   };
 }
 
+/* ── 猜猜我是誰：用 Are you a ___? 猜出藏起來的動物 ── */
+function who() {
+  const W = words(SK === 's1' || !qs.get('s') ? 's1' : SK), R = 3; let round = 0, tries = 0; U.preload(W.map((w) => w.w));
+  const draw = () => {
+    const secret = W[Math.floor(Math.random() * W.length)], cards = U.shuffle(W); let wrong = 0;
+    app.innerHTML = top('who', setName(W === MP.SETS.s1.words ? 's1' : SK)) + prog(R, round) + `<div class="board"><div class="whotop"><span class="shadow emoji" id="sh">${secret.e}</span><div class="bubble2" id="bb">Who am I? 點一張卡問問看</div></div><div class="whog">${cards.map((w) => `<button class="wcard" data-w="${w.w}"><span class="emoji">${w.e}</span><b>${w.w}</b></button>`).join('')}</div></div>`;
+    const shade = () => { $('#sh').style.filter = `brightness(${wrong >= 4 ? 1 : 0}) blur(${Math.max(0, 6 - wrong * 1.5)}px)`; };
+    shade();
+    $$('.wcard').forEach((b) => (b.onclick = async () => {
+      tries++; const w = b.dataset.w; $('#bb').textContent = `Are you a${/^[aeiou]/.test(w) ? 'n' : ''} ${w}?`; U.say(w); await sleep(700);
+      if (w === secret.w) { b.classList.add('ok'); $('#bb').textContent = `Yes! I am a${/^[aeiou]/.test(w) ? 'n' : ''} ${w}!`; $('#sh').style.filter = 'none'; good(b); $$('.wcard').forEach((x) => (x.onclick = null)); await sleep(1300); if (++round >= R) return end('who', tries <= 9 ? 3 : tries <= 15 ? 2 : 1, who); draw(); }
+      else { b.classList.add('down'); $('#bb').textContent = 'No!'; wrong++; shade(); bad(); }
+    }));
+  };
+  draw();
+}
+/* ── 單字抓寶：聽到哪個字，就抓住那個泡泡，收進自己的圖鑑 ── */
+function caught(add) { let d = []; try { d = JSON.parse(localStorage.getItem('mp.dex') || '[]'); if (add && d.indexOf(add) < 0) { d.push(add); localStorage.setItem('mp.dex', JSON.stringify(d)); } } catch (e) {} return d; }
+function catchGame() {
+  const W = words(SK), Q = U.shuffle(W); let i = 0, score = 0; U.preload(W.map((w) => w.w));
+  const total = Object.values(MP.SETS).reduce((a, x) => a + x.words.length, 0);
+  const draw = () => {
+    const w = Q[i], opts = U.shuffle([w].concat(U.shuffle(W.filter((x) => x.w !== w.w)).slice(0, 3))); let first = true;
+    app.innerHTML = top('catch', setName(SK)) + prog(Q.length, i) + `<div class="board"><div class="whotop"><button class="spk sm pulse" id="sp" aria-label="聽一聽">🔊</button><span class="dex">📒 我的圖鑑 ${caught().length} / ${total}</span></div><div class="pond">${opts.map((o, k) => `<button class="bub emoji" data-w="${o.w}" aria-label="泡泡" style="left:${8 + k * 22}%;top:${20 + (k % 2) * 34}%;--t:${4 + k * .9}s;--dx:${(k % 2 ? -1 : 1) * (20 + k * 8)}px;--dy:${-30 - k * 6}px">${o.e}</button>`).join('')}</div></div>`;
+    $('#sp').onclick = () => U.say(w.w); setTimeout(() => U.say(w.w), 350);
+    $$('.bub').forEach((b) => (b.onclick = async () => {
+      if (b.dataset.w === w.w) { b.classList.add('ok'); good(b); caught(w.w); if (first) score++; $$('.bub').forEach((x) => (x.onclick = null)); await sleep(900); if (++i >= Q.length) return end('catch', score >= Q.length * 0.9 ? 3 : score >= Q.length * 0.6 ? 2 : 1, catchGame); draw(); }
+      else { first = false; b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); bad(); }
+    }));
+  };
+  draw();
+}
+
 if (!G || !MP.GAMES[G]) hub();
-else { document.title = MP.GAMES[G].zh + '｜Magic Pages'; ({ cards, match, listen: () => listen('listen'), quiz: () => listen('quiz'), build, sdg, voice, story, book, order, pair })[G](); }
+else { document.title = MP.GAMES[G].zh + '｜Magic Pages'; ({ cards, match, listen: () => listen('listen'), quiz: () => listen('quiz'), build, sdg, voice, story, book, order, pair, who, catch: catchGame })[G](); }
 window.__play = { end };
 </script>
+<script src="assets/crest.js?v=1229g" data-push=".top"></script>
 </body>
 </html>

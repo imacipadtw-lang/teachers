@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>招生宣傳單｜Magic Pages 土城魔法書城</title>
+<!-- © 2026 imacipadtw-lang 保留一切權利 -->
+<meta name="robots" content="noindex, noai, noimageai">
+<link rel="icon" href="assets/icon.svg">
+<link rel="stylesheet" href="assets/base.css?v=1229g">
+<style>
+body { overflow: hidden; background: linear-gradient(180deg, #ffe4ec, #e7f3ff 60%, #fff4de) fixed; }
+#bar { position: fixed; right: 14px; top: 12px; z-index: 40; display: flex; gap: 10px; }
+#bar a, #bar button { background: #fff; border-radius: 999px; padding: 10px 18px; font-size: 17px; font-weight: 800; box-shadow: 0 4px 0 #d5e2f2; text-decoration: none; }
+#wrap { position: fixed; inset: 0; display: grid; place-items: center; }
+.sheet { width: 794px; height: 1123px; background: #fffdf7; border-radius: 18px; box-shadow: 0 20px 60px rgba(60, 80, 120, .25); overflow: hidden; position: relative; transform-origin: center; display: flex; flex-direction: column; }
+.top { position: relative; padding: 22px 34px 12px 150px; background: radial-gradient(circle at 85% 20%, #fff6c9 0 60px, transparent 61px), linear-gradient(135deg, #ff7f9c, #ffa63d 55%, #ffd166); color: #fff; min-height: 176px; flex: none; }
+.top .crest { position: absolute; left: 26px; top: 26px; width: 104px; height: 104px; border-radius: 50%; background: #fff url(assets/crest.webp) center/88% no-repeat; box-shadow: 0 0 0 5px #f4c542, 0 8px 18px rgba(0, 0, 0, .18); animation: spinY 8s linear infinite; }
+.top .crest + small { position: absolute; left: 26px; top: 140px; width: 104px; text-align: center; font-size: 12px; font-weight: 800; color: #fff; }
+@keyframes spinY { from { transform: rotateY(0); } to { transform: rotateY(360deg); } }
+.kick { display: inline-block; background: rgba(255, 255, 255, .25); border-radius: 999px; padding: 4px 14px; font-size: 16px; font-weight: 800; letter-spacing: .08em; }
+.top h1 { margin: 6px 0 0; font: 700 64px/1 'Fredoka', var(--font); text-shadow: 0 4px 0 rgba(160, 60, 40, .35); }
+.top h2 { margin: 6px 0 0; font-size: 34px; font-weight: 900; letter-spacing: .06em; text-shadow: 0 3px 0 rgba(160, 60, 40, .3); }
+.top p { margin: 8px 0 0; font-size: 22px; font-weight: 900; color: #2b3f6b; background: #fff; display: inline-block; padding: 4px 14px; border-radius: 12px; transform: rotate(-1.5deg); }
+.body { flex: 1; min-height: 0; padding: 12px 30px 0; display: flex; flex-direction: column; gap: 9px; }
+.books { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding: 0 70px; }
+.books figure { margin: 0; background: #fff; border-radius: 14px; padding: 6px; box-shadow: 0 6px 16px rgba(60, 80, 120, .14); transform: rotate(var(--r, 0deg)); }
+.books svg { display: block; width: 100%; height: auto; border-radius: 10px; }
+.books figcaption { font-size: 13px; text-align: center; color: var(--sub); font-weight: 700; margin-top: 3px; }
+h3 { margin: 0; font-size: 22px; font-weight: 900; color: #2b3f6b; display: flex; align-items: center; gap: 8px; }
+h3::before { content: ''; width: 8px; height: 24px; border-radius: 4px; background: var(--pink); }
+.do { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.do div { background: #fff; border-radius: 14px; padding: 8px 10px; box-shadow: 0 3px 0 #ffe0b8; border: 2px solid #ffe7c4; display: flex; gap: 8px; align-items: center; }
+.do i { font-style: normal; font-size: 30px; line-height: 1; }
+.do b { font-size: 17px; display: block; } .do span { font-size: 13.5px; color: var(--sub); font-weight: 700; }
+.games { display: flex; flex-wrap: wrap; gap: 8px; }
+.games span { background: #eef4ff; color: #2b3f6b; border-radius: 999px; padding: 5px 12px; font-size: 15px; font-weight: 800; }
+.easy { background: #e9fbf2; border: 2px dashed #3fbf6f; border-radius: 14px; padding: 8px 14px; font-size: 16px; font-weight: 800; color: #1f6b43; }
+.info { display: grid; grid-template-columns: 1fr 150px; gap: 14px; align-items: center; }
+.info table { border-collapse: collapse; width: 100%; font-size: 15.5px; }
+.info th { text-align: left; white-space: nowrap; padding: 3px 10px 3px 0; color: var(--pink); font-weight: 900; vertical-align: top; }
+.info td { padding: 3px 0; font-weight: 700; }
+.qr { text-align: center; font-size: 13px; font-weight: 800; color: var(--sub); }
+.qr .code { width: 130px; height: 130px; margin: 0 auto 4px; background: #fff; padding: 6px; border-radius: 10px; }
+.qr .code svg { width: 100%; height: 100%; display: block; }
+.slip { flex: none; margin-top: auto; border-top: 2px dashed #9aa7ba; padding: 12px 30px 16px; position: relative; background: #fff; }
+.slip::before { content: '✂'; position: absolute; left: 22px; top: -14px; font-size: 20px; color: #9aa7ba; background: #fffdf7; padding: 0 4px; }
+.slip b.t { font-size: 18px; color: #2b3f6b; }
+.slip .row { display: flex; gap: 18px; margin-top: 8px; font-size: 16px; font-weight: 700; }
+.slip .row span { flex: 1; border-bottom: 1.5px solid #9aa7ba; padding-bottom: 2px; white-space: nowrap; }
+.foot { flex: none; font-size: 11.5px; color: #9aa7ba; text-align: right; padding: 0 30px 8px; background: #fff; }
+@media print {
+  @page { size: A4 portrait; margin: 0; }
+  body { background: #fff; overflow: visible; } #bar { display: none; }
+  #wrap { position: static; display: block; }
+  .sheet { transform: none !important; box-shadow: none; border-radius: 0; width: 210mm; height: 297mm; }
+  .top .crest { animation: none; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+<div id="bar"><a href="index.html">🏠 首頁</a><button onclick="print()">🖨️ 列印宣傳單</button></div>
+<div id="wrap"><div class="sheet" id="sheet">
+  <div class="top">
+    <div class="crest" aria-hidden="true"></div><small>© 土城國小</small>
+    <span class="kick">116 年暑假．英語繪本創作營</span>
+    <h1>Magic Pages</h1>
+    <h2>土城魔法書城</h2>
+    <p>暑假，來當英文繪本小作家！</p>
+  </div>
+  <div class="body">
+    <div class="books" id="books"></div>
+    <h3>15 天，你會做到這些事</h3>
+    <div class="do">
+      <div><i>🦸</i><p style="margin:0"><b>畫出自己的英雄</b><span>用蠟筆、顏料、撕貼來畫</span></p></div>
+      <div><i>✍️</i><p style="margin:0"><b>寫一本英文書</b><span>寫好再錄音，書會唸給你聽</span></p></div>
+      <div><i>🔍</i><p style="margin:0"><b>當 AI 小偵探</b><span>真的，還是 AI 做的？</span></p></div>
+      <div><i>🎬</i><p style="margin:0"><b>英雄會動起來</b><span>你當導演，決定英雄怎麼動</span></p></div>
+      <div><i>🎵</i><p style="margin:0"><b>書會唱歌</b><span>用你寫的句子變成主題曲</span></p></div>
+      <div><i>🎮</i><p style="margin:0"><b>做一個英語小遊戲</b><span>QR Code 印在書的後頁</span></p></div>
+    </div>
+    <h3>每天都有好玩的關卡</h3>
+    <div class="games"><span>⭐ 作家護照闖關升級</span><span>🎰 故事扭蛋</span><span>🫧 單字抓寶</span><span>🕵️ 猜猜我是誰</span><span>🔐 校對密室</span></div>
+    <div class="easy">🐣 英文還不太會也沒關係！低年級用畫的、跟著唸；高年級寫句子、當學弟妹的小幫手。最後，你的書會收進精裝的英語繪本合集。</div>
+    <div class="info">
+      <table>
+        <tr><th>故事主題</th><td>AI 可以當我的朋友嗎？我的情緒有顏色、寫給未來自己的信，或自己想</td></tr>
+        <tr><th>對象</th><td>土城國小一到六年級學生，共 28 名（額滿為止）</td></tr>
+        <tr><th>時間</th><td>116 年 7 月，共 15 天，下午 13:10–16:30（日期以學校公告為準）</td></tr>
+        <tr><th>地點</th><td>土城國小（每人使用一台學校 iPad）</td></tr>
+        <tr><th>報名</th><td>填寫下方回條，交給導師或教務組</td></tr>
+      </table>
+      <div class="qr"><div class="code" id="qr"></div>掃我，看營隊介紹</div>
+    </div>
+  </div>
+  <div class="slip">
+    <b class="t">報名回條　□ 我要參加 Magic Pages 土城魔法書城英語繪本創作營</b>
+    <div class="row"><span>學生姓名：</span><span>　　年　　班　　號</span></div>
+    <div class="row"><span>家長簽名：</span><span>聯絡電話：</span></div>
+  </div>
+  <div class="foot">Magic Pages @ Tucheng 土城魔法書城．土城國小教務處</div>
+</div></div>
+<script src="vendor/qrcode.js"></script>
+<script src="assets/data.js?v=1229g"></script>
+<script src="assets/voices.js?v=1229g"></script>
+<script src="assets/common.js?v=1229g"></script>
+<script src="assets/samples.js?v=1229g"></script>
+<script>
+(function () {
+  var S = window.MPS, U = window.MPU;
+  document.body.insertAdjacentHTML('afterbegin', '<div style="position:absolute;width:0;height:0;overflow:hidden">' + S.defs + '</div>');
+  var pick = [[2, 0, '-2deg'], [0, 0, '1.5deg'], [4, 0, '-1deg']];
+  document.getElementById('books').innerHTML = pick.map(function (x) { var b = S.BOOKS[x[0]]; return '<figure style="--r:' + x[2] + '">' + S.page(b, x[1]) + '<figcaption class="en">' + b.title + '</figcaption></figure>'; }).join('');
+  try { U.qr(document.getElementById('qr'), U.abs('index.html')); } catch (e) {}
+  var sh = document.getElementById('sheet');
+  function fit() { var k = Math.min(innerWidth / 820, (innerHeight - 10) / 1140); sh.style.transform = 'scale(' + Math.min(1.4, k) + ')'; }
+  addEventListener('resize', fit); fit();
+})();
+</script>
+<script src="assets/crest.js?v=1229g"></script>
+</body>
+</html>
