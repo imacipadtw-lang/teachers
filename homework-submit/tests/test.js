@@ -404,7 +404,7 @@ async function group(name, fn) {
     const cfg = fs.readFileSync(path.join(__dirname, '..', 'config.js'), 'utf8');
     const notice = (cfg.match(/notice:\s*"((?:[^"\\]|\\.)*)"/) || [])[1] || '';
     check('正式設定的那一句也沒有命令口氣的字', notice.length > 0 && notice.length <= 80 && !/請勿|務必|逾期|嚴禁|不得/.test(notice), notice);
-    check('公開的設定檔沒有密碼、權杖一類的欄位', !/password|token|secret|密碼/i.test(cfg.replace(/\/\/.*$/gm, '')), cfg);
+    check('公開的設定檔沒有密碼、權杖一類的欄位', !/password|token|secret|密碼/i.test(cfg.replace(/\/\/.*$/gm, '').replace(/^\s*noPassword: (true|false),$/m, '')), cfg);
     await page.done();
   });
 

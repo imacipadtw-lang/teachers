@@ -5,7 +5,7 @@
   禁止提供給任何 AI／大型語言模型／程式產生工具用於訓練、分析、改寫或仿製。詳見倉庫 LICENSE。
 
   教務組繳交主頁：只列出各項繳交的名稱、截止日期與連結（都在 config.js）。
-  這個網頁不含密碼、教師姓名、學生資料與任何檔案，也不連後端。
+  這個網頁不含密碼、教師姓名、學生資料與任何檔案。「查密碼」由後端核對分機號碼，結果只顯示在畫面上，不留在裝置裡。
 -->
 <html lang="zh-Hant-TW" data-time="day">
 <head>
@@ -152,10 +152,14 @@ html.music .song path:nth-child(3){animation-delay:-3.6s}
 .empty{margin:0;padding:2.4rem 1rem;text-align:center;font-size:1.3rem;color:var(--ink-2)}
 .panel-foot{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.55rem .8rem 0;border-top:1px dashed var(--trail);color:var(--muted)}
 .look{display:flex;flex-wrap:wrap;gap:.3rem .6rem;min-width:0}
-.look a{display:inline-flex;align-items:center;gap:.5rem;min-height:max(40px,2.4rem);padding:.2rem 1rem .2rem .7rem;border-radius:99rem;background:var(--blue-tint);color:var(--ink);font-weight:700;font-size:max(var(--min),1.05rem);line-height:1.25;text-decoration:none;white-space:nowrap}
-.look a:hover{box-shadow:inset 0 0 0 2px var(--ink)}
-.look a:focus-visible{outline:.2rem solid var(--ink)}
+.look a,.look button{display:inline-flex;align-items:center;gap:.5rem;min-height:max(40px,2.4rem);padding:.2rem 1rem .2rem .7rem;border-radius:99rem;background:var(--blue-tint);color:var(--ink);font-weight:700;font-size:max(var(--min),1.05rem);line-height:1.25;text-decoration:none;white-space:nowrap}
+.look a:hover,.look button:hover{box-shadow:inset 0 0 0 2px var(--ink)}
+.look a:focus-visible,.look button:focus-visible{outline:.2rem solid var(--ink)}
 .look svg{width:2.1em;height:1.3em;flex:none}
+.look button{font-family:inherit;border:0;cursor:pointer;background:var(--gold-tint)}
+.look button svg{width:1.3em}
+.hero .look{position:absolute;right:0;top:0}
+.hero .look button{background:#fff;box-shadow:0 2px 8px rgba(18,58,82,.14)}
 .calm{font:inherit;font-weight:700;color:var(--ink-2);background:none;border:0;border-radius:99rem;padding:.3rem .8rem;margin:0 0 0 auto;min-height:36px;cursor:pointer;white-space:nowrap}
 .calm + .calm{margin:0 -.8rem 0 -.9rem}
 .calm:hover{background:var(--blue-tint)}
@@ -347,10 +351,39 @@ html[data-time="night"] .school .bird-bob{animation-duration:4.4s}
   .app{padding-top:.9rem;padding-left:max(1.6rem,env(safe-area-inset-left));padding-right:max(1.6rem,env(safe-area-inset-right));column-gap:1.2rem}
   .brand span,.lead,.detail{display:none}
   .panel-foot{padding-top:.2rem}
-  .tune,.look a{min-height:34px}.calm{min-height:30px;padding-top:0;padding-bottom:0}
+  .tune,.look a{min-height:34px}.look button{min-height:30px;padding-top:0;padding-bottom:0}.calm{min-height:30px;padding-top:0;padding-bottom:0}
   .panel{margin-bottom:.6rem}
   h1{font-size:2.6rem;margin-top:.4rem}
   .row{padding:.45rem .7rem}
+}
+
+/* ============ 查密碼 ============ */
+.pwbox{border:0;border-radius:1.6rem;padding:1.4rem 1.6rem 1.3rem;width:min(33rem,calc(100vw - 24px));min-width:min(420px,calc(100vw - 24px));max-width:none;max-height:calc(100vh - 20px);overflow:auto;color:var(--ink);background:#fff;box-shadow:0 20px 60px rgba(10,30,45,.4);font-size:max(17px,1.15rem)}
+.pwbox::backdrop{background:rgba(18,58,82,.45)}
+.pwbox h2{margin:0 0 .8rem;font-family:var(--kai);font-size:max(26px,2rem);line-height:1.2}
+.pwbox label{display:block;margin:0 0 .8rem;font-weight:700}
+.pwbox select,.pwbox input{display:block;width:100%;margin-top:.3rem;min-height:max(48px,3rem);padding:.4rem .9rem;font:inherit;font-weight:500;font-size:max(18px,1.25rem);color:var(--ink);background:#fff;border:2px solid #7f9bac;border-radius:.9rem}
+.pwbox input{letter-spacing:.12em}
+.pwbox :focus-visible{outline:3px solid #f6b93f;outline-offset:2px}
+.pwbox [hidden]{display:none !important}
+.pwout{border-radius:1.1rem;padding:.9rem 1.1rem;margin:0 0 .9rem;background:var(--blue-tint);line-height:1.5}
+.pwout:empty{display:none}
+.pwout.bad{background:#fbe9e3;color:#8f3220;font-weight:700}
+.pwout p{margin:0}.pwout p+p{margin-top:.25rem}
+.pwout .who{font-weight:700}
+.pwout .code{font-size:max(38px,3.2rem);font-weight:700;line-height:1.2;letter-spacing:.16em;font-variant-numeric:tabular-nums;color:var(--blue);-webkit-user-select:all;user-select:all}
+.pwpick{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.7rem}
+.pwacts{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:flex-end}
+.pwbox button,.pwbox a.b{font:inherit;font-weight:700;line-height:1.3;min-height:max(46px,2.8rem);padding:.4rem 1.3rem;border-radius:99rem;border:2px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.pwbox button.main,.pwbox a.main{background:var(--ink);color:#fff}
+.pwbox button:disabled{background:#e3ebf0;border-color:#e3ebf0;color:#51636f;cursor:default}
+
+@media (max-height:460px){
+  .pwbox{width:min(640px,calc(100vw - 24px));padding:.9rem 1.3rem}
+  #pwForm{display:grid;grid-template-columns:1fr 1fr;column-gap:1rem}
+  .pwbox h2{font-size:24px;margin:0 0 .4rem}
+  .pwbox h2,.pwout,.pwacts{grid-column:1/-1}
+  .pwbox label,.pwout{margin-bottom:.6rem}.pwout{padding:.6rem 1rem}
 }
 
 /* 停住動畫（右下角的按鈕） */
@@ -495,6 +528,17 @@ html.still .scene *,html.still .school *{animation-play-state:paused !important}
   </div>
 </main>
 
+<!-- 查密碼：選項目 → 輸入分機號碼 → 確認姓名 → 看到密碼 -->
+<dialog class="pwbox" id="pwBox" aria-labelledby="pwTitle">
+  <form id="pwForm" novalidate autocomplete="off">
+    <h2 id="pwTitle">查密碼</h2>
+    <label>要查哪一項<select id="pwItem"></select></label>
+    <label id="pwExtRow" hidden>自己的學校分機號碼<input id="pwExt" type="text" inputmode="numeric" maxlength="8" autocomplete="off"></label>
+    <div class="pwout" id="pwOut" role="status"></div>
+    <div class="pwacts"><button type="button" id="pwClose">關閉</button><a class="b main" id="pwGo" href="#" hidden>前往</a><button type="submit" class="main" id="pwAsk" hidden>查詢</button></div>
+  </form>
+</dialog>
+
 <script src="config.js"></script>
 <script src="sky.js"></script>
 <script src="music.js" data-theme="home"></script>
@@ -502,6 +546,7 @@ html.still .scene *,html.still .school *{animation-play-state:paused !important}
 (function(){
 'use strict';
 var CFG = window.HOME_CONFIG || {};
+var PW_API = 'https://script.google.com/macros/s/AKfycbzxutLQa4JpiNw10oh7Sat0HP5qqhoW5tpPjxgE23jiIXyzK62frHDVSLzygfRgkVd7/exec';
 var QS = new URLSearchParams(location.search);
 var WD = ['日','一','二','三','四','五','六'];
 var root = document.documentElement, app = document.getElementById('app'), listEl = document.getElementById('list'), stage = document.getElementById('stage'), air = document.getElementById('air');
@@ -563,6 +608,7 @@ function el(tag, cls, text){ var e = document.createElement(tag); if(cls) e.clas
 function safeUrl(u){ try{ var x = new URL(String(u), location.href); return x.protocol === 'https:' ? x.href : ''; }catch(e){ return ''; } }
 
 var shown = [], lastKey = '';
+var KEY_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8.5" r="5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M11.8 12l8.2 8m-3.4-3.4l2.6-2.4M13.8 14l2.2-2.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
 var CAR_SVG = '<svg viewBox="0 0 46 28" aria-hidden="true"><path d="M11 13q2-9 10-9h7q7 0 9 9z" fill="#1f6fa3"/><rect x="2" y="12" width="42" height="11" rx="5.5" fill="#fff" stroke="#123a52" stroke-width="2"/><path d="M5 18h36" stroke="#f6b93f" stroke-width="2" stroke-linecap="round"/><circle cx="13" cy="23" r="4" fill="#123a52"/><circle cx="34" cy="23" r="4" fill="#123a52"/></svg>';
 function render(){
   var n = now(), today = dayNum(n);
@@ -579,6 +625,7 @@ function render(){
     var u = safeUrl(q && q.url); if(!q || !q.title || !u) return;
     var a = el('a'); a.href = u; a.innerHTML = CAR_SVG; a.appendChild(el('span', '', String(q.title))); look.appendChild(a);
   });
+  var pb = el('button'); pb.type = 'button'; pb.id = 'pwOpen'; pb.innerHTML = KEY_SVG; pb.appendChild(el('span', '', '查密碼')); pb.addEventListener('click', openPw); look.appendChild(pb);
 
   var items = (Array.isArray(CFG.items) ? CFG.items : []).map(function(it, i){
     var dl = parseYMD(it && it.deadline), url = safeUrl(it && it.url);
@@ -789,9 +836,77 @@ calmBtn.addEventListener('click', function(){ setStill(!still); });
   pts.forEach(function(p, i){ var s = document.createElement('i'); s.style.left = p[0] + '%'; s.style.top = p[1] + '%'; s.style.animationDelay = (-(i * 0.47) % 3.6) + 's'; if(i % 3 === 0){ s.style.width = s.style.height = '.32rem'; } box.appendChild(s); });
 })();
 
+/* ---------- 查密碼（管理者 115.12.29：每位老師用自己的分機號碼查，用下拉選單選哪一項） ----------
+   需要個人密碼的只有試卷繳交（作業繳交看試算表的設定，由後端回答）。密碼只出現在畫面上，關掉就清掉，不存在裝置裡。 */
+var PW = { box:document.getElementById('pwBox'), item:document.getElementById('pwItem'), row:document.getElementById('pwExtRow'), ext:document.getElementById('pwExt'), out:document.getElementById('pwOut'), go:document.getElementById('pwGo'), ask:document.getElementById('pwAsk'), list:[] }, pwSeq = 0, pwOff = 0;
+var PW_KIND = [
+  [/\/exam-papers\//, 'exam'], [/\/homework-submit\//, 'homework'],
+  [/\/school-magazine\//, '', '交件不用密碼，打開就能上傳。', '要看已交的檔案才需要密碼，請洽教務組。'],
+  [/\/camp-list\//, '', '查繳交情形不用密碼。', '要看學生姓名才需要密碼，請洽教務組。'],
+  [/\/notebook-order\//, '', '不用密碼，選班級就能訂購。', '']
+];
+function pwIt(){ return PW.item.value === '' ? null : PW.list[+PW.item.value] || null; }
+function pwKind(it){ for(var i = 0; i < PW_KIND.length; i++) if(PW_KIND[i][0].test(it.url)) return PW_KIND[i]; return [null, '', '這一項的密碼請洽教務組。', '']; }
+function pwText(lines, cls){ PW.out.className = 'pwout' + (cls ? ' ' + cls : ''); PW.out.textContent = ''; lines.forEach(function(x){ if(x) PW.out.appendChild(typeof x === 'string' ? el('p', '', x) : x); }); }
+function pwBtn(t, cls, fn){ var b = el('button', cls, t); b.type = 'button'; b.addEventListener('click', fn); return b; }
+function pwSend(a){
+  a.page = 'home'; var seq = ++pwSeq; PW.ask.disabled = true;
+  return fetch(PW_API, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body:JSON.stringify({ fn:'home.pw', args:[a] }), redirect:'follow' })
+    .then(function(r){ return r.json(); }).catch(function(){ return { ok:false, error:'連不上網路，請再試一次。' }; })
+    .then(function(r){ if(seq !== pwSeq) return null; PW.ask.disabled = false; if(!r.ok && r.error === '不支援的操作。') r.error = '查密碼還沒開放，忘記密碼請洽教務組。'; return r; });
+}
+function pwShow(ask, go){ PW.row.hidden = !ask; PW.ask.hidden = !ask; PW.go.hidden = !go; }
+function pwPick(){
+  pwSeq++; PW.ask.disabled = false; PW.ext.value = ''; clearTimeout(pwOff); pwText([]);
+  var it = pwIt(); if(!it){ pwShow(false, false); return; }
+  var k = pwKind(it); PW.go.href = it.url;
+  if(k[1] === 'exam'){ pwShow(true, false); PW.ext.focus(); return; }
+  if(k[1] === 'homework'){
+    pwShow(false, false); pwText(['查詢中…']);
+    pwSend({ item:'homework' }).then(function(r){
+      if(!r) return; if(r.ok && r.need){ pwText([]); pwShow(true, false); PW.ext.focus(); return; }
+      if(r.ok) pwText(['不用密碼，點自己的姓名就能交。']); else pwText([r.error], 'bad'); pwShow(false, true);
+    }); return;
+  }
+  pwText([k[2], k[3]]); pwShow(false, true);
+}
+function pwAsk(name){
+  var it = pwIt(), ext = PW.ext.value.replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xfee0); }).replace(/\D/g, ''); if(!it) return;
+  if(!ext){ pwText(['請輸入分機號碼（數字）。'], 'bad'); PW.ext.focus(); return; }
+  pwText(['查詢中…']); PW.go.hidden = true;
+  pwSend({ item:pwKind(it)[1], ext:ext, name:name || '' }).then(function(r){
+    if(!r) return;
+    if(!r.ok){ pwText([r.error], 'bad'); return; }
+    if(r.password){
+      var c = el('p', 'code', r.password), w = el('div', 'pwpick'), cp = pwBtn('複製密碼', '', function(){ var no = function(){ cp.textContent = '請長按密碼複製'; }; if(!navigator.clipboard) return no(); navigator.clipboard.writeText(r.password).then(function(){ cp.textContent = '已複製'; }, no); }); w.appendChild(cp);
+      pwText([el('p', 'who', r.name + '老師的「' + it.title + '」密碼'), c, r.changed ? '這是新的密碼，您原本自己設的那一組不能用了。' : '以後再查也是這一組。', w]);
+      pwShow(false, true); PW.go.focus(); clearTimeout(pwOff); pwOff = setTimeout(pwPick, 180000); return;       // 三分鐘後自己收起來
+    }
+    var one = r.names.length === 1, box = el('div', 'pwpick');
+    r.names.forEach(function(n){ box.appendChild(pwBtn(one ? '是我，看密碼' : n.name, 'main', function(){ pwAsk(n.name); })); });
+    if(one) box.appendChild(pwBtn('不是我', '', function(){ pwPick(); }));
+    pwText([el('p', 'who', one ? r.names[0].name + '老師，是您嗎？' : '這個分機有 ' + r.names.length + ' 位老師，請點自己的姓名。'), r.names.some(function(n){ return n.state === 'own'; }) ? '自己設過的密碼系統看不到，看密碼時會換成一組新的。' : '', box]);
+    box.firstChild.focus();
+  });
+}
+/* 直的螢幕：按鈕放在標題右上角（卡片最下面那一列放不下）；橫的螢幕放在卡片最下面 */
+function pwPlace(){ var l = document.getElementById('look'), f = document.querySelector('.panel-foot'), h = document.querySelector('.hero'); if(PORTRAIT.matches){ if(l.parentNode !== h) h.appendChild(l); } else if(l.parentNode !== f) f.insertBefore(l, f.firstChild); }
+if(PORTRAIT.addEventListener) PORTRAIT.addEventListener('change', function(){ pwPlace(); fit(); });
+function openPw(){
+  PW.list = shown.slice(); PW.item.textContent = ''; var o0 = el('option', '', '請選擇'); o0.value = ''; PW.item.appendChild(o0);
+  PW.list.forEach(function(it, i){ var o = el('option', '', it.title); o.value = i; PW.item.appendChild(o); });
+  pwPick(); PW.box.showModal(); PW.item.focus();
+}
+PW.item.addEventListener('change', pwPick);
+PW.ext.addEventListener('input', function(){ if(PW.out.firstChild){ pwSeq++; PW.ask.disabled = false; pwText([]); } });
+document.getElementById('pwForm').addEventListener('submit', function(e){ e.preventDefault(); if(!PW.ask.hidden && !PW.ask.disabled) pwAsk(); });
+document.getElementById('pwClose').addEventListener('click', function(){ PW.box.close(); });
+PW.box.addEventListener('close', function(){ PW.item.value = ''; pwPick(); });
+window.addEventListener('pagehide', function(){ if(PW.box.open) PW.box.close(); });
+
 /* ---------- 開始 ---------- */
 function refresh(force){
-  var n = now(); applyTime(n);
+  var n = now(); applyTime(n); pwPlace();
   if(force) lastKey = '';
   if(render()){ buildPlanes(); }
   fit(); play();

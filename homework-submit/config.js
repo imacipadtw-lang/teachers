@@ -6,6 +6,9 @@ window.HW_CONFIG = {
   //    以 https://script.google.com/macros/s/ 開頭、/exec 結尾。還沒填時，網站會顯示「系統準備中」。
   apiUrl: "https://script.google.com/macros/s/AKfycbzxutLQa4JpiNw10oh7Sat0HP5qqhoW5tpPjxgE23jiIXyzK62frHDVSLzygfRgkVd7/exec",
 
+  // 老師不用密碼、點姓名就進入（115.12.29）。真正的開關在試算表「設定」分頁的「登入要個人密碼」，這裡只讓網頁一打開就顯示對的說明
+  noPassword: true,
+
   // ② 顯示在登入頁標題下方的文字
   schoolName: "南投縣草屯鎮土城國民小學",
   unitName: "教務組",
