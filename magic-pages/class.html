@@ -206,7 +206,7 @@ html, body { overflow: hidden; }
 
 <script src="vendor/qrcode.js"></script>
 <script src="assets/voices.js?v=1229b"></script>
-<script src="assets/data.js?v=1229h"></script>
+<script src="assets/data.js?v=1229i"></script>
 <script src="assets/common.js?v=1229b"></script>
 <script src="assets/clips.js?v=1229b"></script>
 <script src="assets/book.js?v=1229b"></script>
@@ -354,12 +354,13 @@ function show(i, dir) {
 function notes() {
   const sl = slides[cur]; let h = `<h2>👩‍🏫 教學指引　Day ${dn}　${esc(day.zh)}${CZ}</h2><p>${esc(day.big)}</p><h3>今天在小作家旅程的哪一站</h3><table>${MP.stationsOf(dn).map((x) => `<tr><td>${x.e} ${esc(x.zh)}<br><small class="en">${esc(x.en)}</small></td><td>${esc(x.how)}<br><small>依據：${esc(x.src)}</small></td></tr>`).join('')}</table>`;
   if (sl.t === 'step' || sl.t === 'period') {
-    const p = PER[sl.i];
-    h += `<h3>第 ${sl.i + 1} 節　${esc(p.zh)}（${esc(U.tname(p.t, true))}）</h3><p>${p.goals.map(esc).join('；')}</p>
-      <h3>流程</h3><table>${p.steps.map((s, j) => `<tr class="${sl.t === 'step' && sl.j === j ? 'cur' : ''}"><td>${s.m}′ ${MP.KIND[s.k].zh}<br>${esc(s.n)}</td><td>${esc(s.how)}</td></tr>`).join('')}</table>
+    const p = PER[sl.i], ck = MP.clock(sl.i, p.steps);
+    h += `<h3>第 ${sl.i + 1} 節　${MP.camp.times[sl.i]}　${esc(p.zh)}（${esc(U.tname(p.t, true))}）</h3><p>${p.goals.map(esc).join('；')}</p>
+      <h3>流程</h3><table>${p.steps.map((s, j) => { const a = MP.acts(s.how); return `<tr class="${sl.t === 'step' && sl.j === j ? 'cur' : ''}"><td>${ck[j]}<br>${MP.KIND[s.k].zh} ${s.m} 分<br>${esc(s.n)}</td><td>${a.length > 1 ? `<ol class="gflow">${a.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : esc(a[0] || '')}</td></tr>`; }).join('')}</table>
       <h3>${esc(MP.GUIDE[p.t].title)}</h3><ol class="gflow">${MP.GUIDE[p.t].flow.map((x) => `<li>${esc(x)}</li>`).join('')}</ol><h3>教學提醒</h3><ul class="gtips">${MP.GUIDE[p.t].tips.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="gsrc">依據：${esc(MP.GUIDE[p.t].src)}</p>
-      <h3>評量</h3><p>${esc(p.assess)}</p>${p.sel.length ? `<p><b>SEL：</b>${p.sel.map(MP.selName).join('、')}</p>` : ''}<h3>教材教具</h3><p>${esc(p.mat)}</p>
-      <h3>兩位副教做什麼</h3><table>${MP.HELP[p.t].by.map((h) => `<tr><td>${esc(U.tname(h, true))}</td><td>${esc(MP.HELP[p.t].how[h])}</td></tr>`).join('')}</table><h3>課堂英語</h3><p class="en">${MP.CLASSEN[p.t].map(esc).join('　')}</p>`;
+      <h3>評量：下課前要看到</h3><p>${esc(p.assess)}</p>${p.sel.length ? `<p><b>SEL：</b>${p.sel.map(MP.selName).join('、')}</p>` : ''}<h3>教材教具</h3><p>${esc(p.mat)}</p>
+      <h3>副教做什麼</h3><table>${MP.HELP[p.t].by.map((h) => `<tr><td>${esc(U.tname(h, true))}</td><td>${esc(MP.HELP[p.t].how[h])}</td></tr>`).join('')}</table><h3>課堂英語</h3><p class="en">${MP.CLASSEN[p.t].map(esc).join('　')}</p>
+      <h3>每一節都一樣的掌控做法</h3><table>${MP.OPS.map((o) => `<tr><td>${o.e} ${esc(o.zh)}</td><td>${esc(o.how)}</td></tr>`).join('')}</table>`;
     const sx = sl.t === 'step' ? p.steps[sl.j].x : {};
     if (sx.fun) h += `<h3>八種笑點與範例電子書</h3><table>${MP.FUN.map((r) => `<tr><td>${r.e} ${esc(r.zh)}</td><td>${esc(r.kid)}<br>範例：${esc(r.ex)}</td></tr>`).join('')}</table>`;
     const md = sl.t === 'step' ? MP.modeAt(p.zh, sl.j) : null; if (md) h += `<h3>遊戲模式：${md.e} ${esc(md.zh)}</h3><p>${esc(md.kid)}。${esc(md.why)}</p>`;
@@ -367,7 +368,7 @@ function notes() {
     if (sx.qpp) h += `<h3>QPP 四大指標（檢核時問自己）</h3><table>${MP.QPP.stars.map((r) => `<tr><td>${r.e} ${esc(r.zh)}</td><td>${esc(r.t)}：${esc(r.q)}</td></tr>`).join('')}</table>`;
   } else {
     h += `<h3>今天的四節課</h3><table>${PER.map((p, i) => `<tr><td>第 ${i + 1} 節<br>${MP.camp.times[i]}</td><td><b>${esc(p.zh)}</b>（${esc(U.tname(p.t, true))}）${p.outdoor ? '・含戶外活動' : ''}<br>${p.goals.map(esc).join('；')}</td></tr>`).join('')}</table>
-      <h3>今天完成</h3><p>${esc(day.out)}</p>${day.sdg.length ? `<h3>對應的永續發展目標</h3><p>${day.sdg.map((n) => 'SDG ' + n + ' ' + MP.SDG[n - 1].zh).join('、')}</p>` : `<h3>今天練的 SEL</h3><p>${[...new Set(day.periods.flatMap((p) => p.sel || []))].map((k) => MP.selName(k)).join('、') || '—'}</p>`}`;
+      <h3>今天完成</h3><p>${esc(day.out)}</p><h3>今天要準備</h3><p>${MP.dayPrep(day).map((x) => '☐ ' + esc(x)).join('　')}</p><p><a href="cards.html?d=${dn}" target="_blank" rel="noopener">🖨️ 開啟今天的操作卡（A4 一頁，可列印）</a></p>${day.sdg.length ? `<h3>對應的永續發展目標</h3><p>${day.sdg.map((n) => 'SDG ' + n + ' ' + MP.SDG[n - 1].zh).join('、')}</p>` : `<h3>今天練的 SEL</h3><p>${[...new Set(day.periods.flatMap((p) => p.sel || []))].map((k) => MP.selName(k)).join('、') || '—'}</p>`}`;
   }
   $('#notesBody').innerHTML = h;
 }
@@ -425,6 +426,6 @@ function fit() { const k = Math.min(innerWidth / 1600, innerHeight / 900); $('#f
 addEventListener('resize', fit); fit(); show(cur);
 window.__deck = { slides, show, get cur() { return cur; } };
 </script>
-<script src="assets/crest.js?v=1229h"></script>
+<script src="assets/crest.js?v=1229i"></script>
 </body>
 </html>

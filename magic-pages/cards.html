@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>每日操作卡｜Magic Pages 土城魔法書城</title>
+<!-- © 2026 imacipadtw-lang 保留一切權利 -->
+<meta name="robots" content="noindex, noai, noimageai">
+<link rel="icon" href="assets/icon.svg">
+<link rel="stylesheet" href="assets/base.css?v=1229i">
+<style>
+body { overflow: hidden; background: linear-gradient(180deg, #e7f3ff, #fff4de) fixed; }
+#bar { position: fixed; left: 0; right: 0; top: 0; z-index: 40; display: flex; gap: 8px; align-items: center; justify-content: center; padding: 10px 14px 0 150px; flex-wrap: wrap; }
+#bar a, #bar button, #bar select { background: #fff; border: 0; border-radius: 999px; padding: 9px 16px; font: 800 17px var(--font); color: #2b3f6b; box-shadow: 0 4px 0 #d5e2f2; text-decoration: none; cursor: pointer; }
+#bar select { padding-right: 10px; }
+#bar .pri { background: #3b5590; color: #fff; box-shadow: 0 4px 0 #22345e; }
+#wrap { position: fixed; left: 0; right: 0; bottom: 0; top: 64px; display: flex; align-items: center; justify-content: center; }
+.card { display: none; box-sizing: border-box; width: 1123px; height: 794px; flex: none; background: #fff; border-radius: 16px; box-shadow: 0 20px 60px rgba(60, 80, 120, .22); padding: 22px 26px 16px; flex-direction: column; gap: 8px; transform-origin: center; color: #22314d; overflow: hidden; }
+.card.on { display: flex; }
+.hd { display: grid; grid-template-columns: auto 1fr auto; gap: 16px; align-items: center; }
+.hd .no { font: 700 22px 'Fredoka', var(--font); color: #fff; padding: 6px 18px; border-radius: 999px; letter-spacing: .06em; }
+.hd h1 { margin: 0; font-size: 26px; line-height: 1.2; } .hd h1 small { font: 500 18px 'Fredoka', var(--font); color: #5b6b86; margin-left: 8px; }
+.hd .sub { font-size: 14px; line-height: 1.4; margin-top: 2px; } .hd .sub b { color: #3b5590; }
+.hd .who { font-size: 12.5px; color: #5b6b86; text-align: right; line-height: 1.4; }
+table.op { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 14px; line-height: 1.38; }
+table.op th, table.op td { border: 1.5px solid #d9e3f0; padding: 5px 7px; vertical-align: top; }
+table.op thead th { background: #eef4fb; font-size: 14.5px; text-align: left; padding: 5px 8px; }
+table.op thead th i { font-style: normal; font-size: 12px; color: #5b6b86; font-weight: 600; margin-left: 4px; }
+table.op col.p { width: 142px; } table.op col.r { width: 300px; }
+td.per b { display: block; font-size: 1.07em; line-height: 1.3; } td.per .tm { font: 700 0.893em 'Fredoka', var(--font); color: #fff; display: inline-block; border-radius: 8px; padding: 1px 7px; margin-bottom: 3px; line-height: 1.25; }
+td.per .t { display: block; font-size: 0.857em; color: #5b6b86; margin-top: 3px; line-height: 1.3; } td.per .od { display: inline-block; margin-top: 3px; background: #dff7e6; color: #1e8b4c; border-radius: 6px; padding: 0 6px; font-size: 0.857em; font-weight: 800; }
+td.st .ck { font: 700 0.857em 'Fredoka', var(--font); color: #5b6b86; display: flex; gap: 5px; align-items: center; flex-wrap: wrap; } td.st .kd { color: #fff; border-radius: 6px; padding: 0 4px; white-space: nowrap; font: 800 0.95em var(--font); }
+td.st b { display: block; font-size: 1.04em; } td.st .kid { display: block; color: #3f5d99; font-weight: 700; font-size: 0.964em; margin-top: 1px; }
+td.st .gm { display: inline-block; background: #f1ecff; color: #6a4fd3; border-radius: 6px; padding: 0 6px; font-size: 0.857em; font-weight: 800; margin-top: 3px; }
+td.st .md { display: inline-block; background: #fff3c4; color: #8a5a00; border-radius: 6px; padding: 0 6px; font-size: 0.857em; font-weight: 800; margin-top: 3px; }
+td.rs { font-size: 0.929em; line-height: 1.38; } td.rs .k { font-weight: 800; color: #1e8b4c; font-size: 0.893em; } td.rs .k.p { color: #8a5a00; } td.rs .pp { display: block; margin-top: 3px; color: #4a5872; font-size: 0.93em; } td.rs .pp .k { font-size: 1em; }
+td.rs ul { list-style: none; margin: 0; padding: 0; display: inline; } td.rs li { display: inline; } td.rs li::before { content: '☐'; color: #b0893a; margin-right: 1px; } td.rs li + li { margin-left: 5px; }
+.ft { margin-top: auto; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.ft div { background: #f6f9fd; border-radius: 10px; padding: 5px 8px; font-size: 12px; line-height: 1.35; } .ft b { display: block; font-size: 13px; }
+.ft .en { font-family: 'Fredoka', var(--font); }
+.mark { font-size: 11px; color: #8a97ad; display: flex; justify-content: space-between; }
+@media print {
+  @page { size: A4 landscape; margin: 0; }
+  html, body { overflow: visible; background: #fff; }
+  #bar, #mpcrest { display: none !important; }
+  #wrap { position: static; display: block; }
+  .card { box-shadow: none; border-radius: 0; transform: none !important; break-after: page; }
+  .card:last-child { break-after: auto; }
+  body.all .card { display: flex; }
+}
+</style>
+</head>
+<body>
+<div id="bar">
+  <button id="prev" aria-label="前一天">◀</button>
+  <select id="day" aria-label="選擇哪一天"></select>
+  <button id="next" aria-label="後一天">▶</button>
+  <button id="p1" class="pri">🖨️ 列印這一天</button>
+  <button id="pAll">🖨️ 列印 15 天</button>
+  <a href="plan.html">📘 完整教案</a>
+</div>
+<div id="wrap"></div>
+<script src="assets/data.js?v=1229i"></script>
+<script src="assets/voices.js?v=1229i"></script>
+<script src="assets/common.js?v=1229i"></script>
+<script>
+(function () {
+  var MP = window.MP, U = window.MPU, esc = U.esc, T = MP.T, names = U.names();
+  var who = function (k) { return T[k].role + (names[k] ? ' ' + esc(names[k]) : ''); };
+  var FT = [
+    ['✋ 收心', '<span class="en">One, two, three, eyes on me!</span> 學生回 <span class="en">One, two, eyes on you!</span>'],
+    ['⏱️ 換步驟', '按 → 再按計時器；先說做什麼、做多久、做完放哪裡'],
+    ['📱 iPad', '螢幕朝下＝聽老師說；出現 QR Code 才拿起來'],
+    ['🐬 音量', '做一做開音量小幫手；海豚醒來就降低音量（錄音時關掉）'],
+    ['⭐ 點數卡', '出口卡做到貼一格；每天 10 份獎勵文具'],
+    ['⏳ 時間不夠', '收尾 5 分鐘一定保留；沒做完的放作品資料夾']
+  ];
+  function card(d) {
+    var ph = MP.PHASES[d.phase];
+    var rows = d.periods.map(function (p, i) {
+      var ck = MP.clock(i, p.steps), c = T[p.t].color;
+      return '<tr><td class="per"><span class="tm" style="background:' + c + '">第 ' + (i + 1) + ' 節<br>' + MP.camp.times[i] + '</span><b>' + esc(p.zh) + '</b>' + (p.outdoor ? '<span class="od">🌳 含戶外</span>' : '') +
+        '<span class="t">主教：' + T[p.t].icon + ' ' + who(p.t) + '<br>副教：' + MP.HELP[p.t].by.map(who).join('、') + '</span></td>' +
+        p.steps.map(function (s, j) {
+          var kd = MP.KIND[s.k], md = MP.modeAt(p.zh, j), gm = [s.x.g, s.x.g2].filter(Boolean).map(function (code) { return '<span class="gm">🎮 ' + MP.GAMES[code.split(':')[0]].zh + '</span>'; }).join(' ');
+          return '<td class="st"><span class="ck">' + ck[j] + '<span class="kd" style="background:' + kd.c + '">' + kd.e + ' ' + kd.zh + '</span></span><b>' + esc(s.n) + '</b><span class="kid">' + esc(s.kid) + '</span>' + (md ? '<span class="md">' + md.e + ' ' + esc(md.zh) + '</span> ' : '') + gm + '</td>';
+        }).join('') +
+        '<td class="rs"><span class="k">✅ 下課前要看到：</span>' + esc(p.assess) + '<span class="pp"><span class="k p">🧺 準備：</span><ul>' + MP.prep(p.mat).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></span></td></tr>';
+    }).join('');
+    return '<section class="card" id="c' + d.d + '"><div class="hd"><span class="no" style="background:' + ph.color + '">DAY ' + d.d + '</span><div><h1>' + esc(d.zh) + '<small>' + esc(d.en) + '</small></h1><div class="sub"><b>今日任務</b> ' + esc(d.big) + '　<b>今日完成</b> ' + esc(d.out) + '</div></div><div class="who">Magic Pages 土城魔法書城<br>每日操作卡（一班 15 人、5 個編輯部）</div></div>' +
+      '<table class="op"><colgroup><col class="p"><col><col><col><col><col class="r"></colgroup><thead><tr><th>節次與教師</th>' + [5, 10, 20, 5].map(function (m, n) { return '<th>第 ' + (n + 1) + ' 步<i>' + m + ' 分鐘</i></th>'; }).join('') + '<th>評量與準備</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<div class="ft">' + FT.map(function (f) { return '<div><b>' + f[0] + '</b>' + f[1] + '</div>'; }).join('') + '</div>' +
+      '<div class="mark"><span>詳細步驟見完整教案 Day ' + d.d + '；每一節的上課簡報按 N 可看教學指引。</span><span>© 2026 土城國小 Magic Pages</span></div></section>';
+  }
+  var wrap = document.getElementById('wrap');
+  wrap.innerHTML = MP.DAYS.map(card).join('');
+  var sel = document.getElementById('day');
+  sel.innerHTML = MP.DAYS.map(function (d) { return '<option value="' + d.d + '">Day ' + d.d + '　' + esc(d.zh) + '</option>'; }).join('');
+  /* 每張卡片的字太多時，先把表格字縮小一點（最小 12px），讓一天剛好一頁 */
+  function shrink(el) {
+    var tb = el.querySelector('table.op'), f = 14, over = function () { return el.scrollHeight > el.clientHeight; };
+    el.style.display = 'flex';
+    while (!over() && f < 15.5) { f += 0.5; tb.style.fontSize = f + 'px'; }
+    while (over() && f > 12) { f -= 0.5; tb.style.fontSize = f + 'px'; }
+    el.style.display = '';
+  }
+  function shrinkAll() { Array.prototype.forEach.call(document.querySelectorAll('.card'), function (c) { c.querySelector('table.op').style.fontSize = ''; shrink(c); }); }
+  shrinkAll();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { shrinkAll(); fit(); });
+  var q = new URLSearchParams(location.search), cur = Math.min(15, Math.max(1, parseInt(q.get('d'), 10) || 1));
+  function show(n) {
+    cur = Math.min(15, Math.max(1, n)); sel.value = cur;
+    Array.prototype.forEach.call(document.querySelectorAll('.card'), function (c) { c.classList.toggle('on', c.id === 'c' + cur); });
+    history.replaceState(null, '', '?d=' + cur); fit();
+  }
+  function fit() {
+    var c = document.getElementById('c' + cur); if (!c) return;
+    var k = Math.min((innerWidth - 24) / 1123, (innerHeight - 76) / 794);
+    c.style.transform = 'scale(' + Math.min(1.5, k) + ')';
+  }
+  sel.onchange = function () { show(+sel.value); };
+  document.getElementById('prev').onclick = function () { show(cur - 1); };
+  document.getElementById('next').onclick = function () { show(cur + 1); };
+  document.getElementById('p1').onclick = function () { document.body.classList.remove('all'); print(); };
+  document.getElementById('pAll').onclick = function () { document.body.classList.add('all'); print(); };
+  addEventListener('afterprint', function () { document.body.classList.remove('all'); });
+  addEventListener('keydown', function (e) { if (e.target.tagName === 'SELECT') return; if (e.key === 'ArrowLeft') show(cur - 1); if (e.key === 'ArrowRight') show(cur + 1); });
+  addEventListener('resize', fit);
+  if (q.get('all') === '1') document.body.classList.add('all');
+  show(cur);
+})();
+</script>
+<script src="assets/crest.js?v=1229i" data-push="#bar"></script>
+</body>
+</html>

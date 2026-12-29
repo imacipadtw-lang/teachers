@@ -4,7 +4,7 @@
   python3 -m http.server 8770 &
   python3 tools/make_full_pdf.py
 
-順序：課程架構圖 → 完整教案（含經費）→ 五本範例電子書 → 學習單 → 招生宣傳單。
+順序：課程架構圖 → 完整教案（含經費）→ 每日操作卡（15 張）→ 五本範例電子書 → 學習單 → 招生宣傳單。
 每日上課簡報（15 天 × 23 頁）太長，不放進這一份；要印某一天，在簡報頁按「列印」。
 改了任何一頁的內容，重跑這支程式再推上線。
 """
@@ -22,6 +22,7 @@ OUT = HERE / 'download' / 'magic-pages-full.pdf'
 PAGES = [
     ('課程架構圖', 'arch.html?shot=1&print=1'),
     ('完整教案', 'plan.html?print=1'),
+    ('每日操作卡', 'cards.html?all=1'),
     ('五本範例電子書', 'samples.html?print=1'),
     ('學習單', 'sheets.html?print=1'),
     ('招生宣傳單', 'flyer.html?print=1'),
