@@ -60,7 +60,7 @@ window.HOME_CONFIG = {
       title: "簿本訂購",
       sub: "115 下學期用",
       detail: "選班級、點品名就能送出",
-      deadline: "",
+      deadline: "2027-01-11",
       url: "https://imacipadtw-lang.github.io/teachers/notebook-order/",
       action: "前往訂購",
       color: "rose"
