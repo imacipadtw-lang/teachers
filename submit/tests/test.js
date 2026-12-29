@@ -16,6 +16,7 @@ const CFG = d => `window.HOME_CONFIG={unitName:"教務組",schoolName:"測試國
     p.on('pageerror', e => errs.push(e.message));
     await p.route('**/config.js', r => o.real ? r.continue() : r.fulfill({ contentType: 'text/javascript', body: CFG(o.d || '') }));
     await p.route('https://api.open-meteo.com/**', r => { hits.push(r.request().url()); return o.wx ? r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ current: { temperature_2m: o.wx[1], weather_code: o.wx[0] } }) }) : r.abort(); });
+    await p.route('https://script.google.com/**', r => o.api ? r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(o.api(r.request().postData())) }) : r.abort());
     await p.route('https://example.com/**', r => r.fulfill({ contentType: 'text/html', body: '<title>ok</title>到了' }));
     await p.goto(URL0 + (q || '')); await p.waitForTimeout(350); return p;
   };

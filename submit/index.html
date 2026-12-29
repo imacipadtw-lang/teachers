@@ -156,7 +156,8 @@ html.music .song path:nth-child(3){animation-delay:-3.6s}
 .look a:hover{box-shadow:inset 0 0 0 2px var(--ink)}
 .look a:focus-visible{outline:.2rem solid var(--ink)}
 .look svg{width:2.1em;height:1.3em;flex:none}
-.calm{font:inherit;font-weight:700;color:var(--ink-2);background:none;border:0;border-radius:99rem;padding:.3rem .8rem;margin:0 -.8rem 0 auto;min-height:32px;cursor:pointer;white-space:nowrap}
+.calm{font:inherit;font-weight:700;color:var(--ink-2);background:none;border:0;border-radius:99rem;padding:.3rem .8rem;margin:0 0 0 auto;min-height:36px;cursor:pointer;white-space:nowrap}
+.calm + .calm{margin:0 -.8rem 0 -.9rem}
 .calm:hover{background:var(--blue-tint)}
 .calm:focus-visible{outline:.2rem solid var(--ink)}
 
@@ -304,7 +305,7 @@ html[data-time="night"] .school .bird-bob{animation-duration:4.4s}
   .glow{left:-15rem;top:-16rem;width:30rem;height:30rem}
   .moon{left:auto;right:7%;top:2.6%;width:2.5rem;height:2.5rem}
 }
-@media (max-aspect-ratio:4/5) and (max-width:600px){ .detail,#term{display:none} .row{padding:.85rem .3rem;column-gap:.5rem} }
+@media (max-aspect-ratio:4/5) and (max-width:600px){ .src span{display:none} .panel-foot{gap:.3rem} .calm{padding:.3rem .5rem} .calm + .calm{margin:0 -.3rem 0 0} .detail,#term{display:none} .row{padding:.85rem .3rem;column-gap:.5rem} }
 @media (max-aspect-ratio:4/5) and (max-width:374px){ .row{column-gap:.45rem;padding-left:.2rem;padding-right:.2rem} .when{min-width:calc(5.7rem + 2*var(--min));gap:.2rem} .panel{padding-left:.5rem;padding-right:.5rem} }
 /* 接近正方形的橫式畫面（橫放的平板、4:3 螢幕） */
 @media (min-aspect-ratio:4/5) and (max-aspect-ratio:7/5){
@@ -346,7 +347,7 @@ html[data-time="night"] .school .bird-bob{animation-duration:4.4s}
   .app{padding-top:.9rem;padding-left:max(1.6rem,env(safe-area-inset-left));padding-right:max(1.6rem,env(safe-area-inset-right));column-gap:1.2rem}
   .brand span,.lead,.detail{display:none}
   .panel-foot{padding-top:.2rem}
-  .tune,.look a{min-height:34px}
+  .tune,.look a{min-height:34px}.calm{min-height:30px;padding-top:0;padding-bottom:0}
   .panel{margin-bottom:.6rem}
   h1{font-size:2.6rem;margin-top:.4rem}
   .row{padding:.45rem .7rem}
@@ -410,13 +411,13 @@ html.still .scene *,html.still .school *{animation-play-state:paused !important}
       <div><b id="unit">教務組</b><span id="school">南投縣草屯鎮土城國民小學</span></div>
     </div>
     <h1>要交的，<br>都在這裡。</h1>
-    <p class="lead"><span id="greet">老師辛苦了。</span> <span class="wx" id="wx"></span></p>
+    <p class="lead"><span id="greet"><span id="hi">您好</span>，老師辛苦了。</span> <span class="wx" id="wx"></span></p>
   </header>
 
   <section class="panel" aria-label="繳交項目與截止日">
     <div class="panel-head"><span>今天 <b id="today"></b></span><span class="hd-r"><span id="term"></span><button class="tune" id="tune" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V6l10-2v11.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="6.5" cy="17.8" rx="3" ry="2.4" fill="currentColor"/><ellipse cx="16.5" cy="15.8" rx="3" ry="2.4" fill="currentColor"/></svg><span>播放音樂</span></button></span></div>
     <ol class="list" id="list"></ol>
-    <div class="panel-foot"><nav class="look" id="look" aria-label="查詢"></nav><a class="src" id="src" href="https://open-meteo.com/" hidden>天氣資料 Open-Meteo.com</a><button class="calm" id="calm" type="button" aria-pressed="false">暫停動畫</button></div>
+    <div class="panel-foot"><nav class="look" id="look" aria-label="查詢"></nav><a class="src" id="src" href="https://open-meteo.com/" hidden>天氣<span>資料</span> Open-Meteo.com</a><button class="calm" id="calm" type="button" aria-pressed="false">暫停動畫</button><button class="calm" id="admin" type="button">管理員</button></div>
   </section>
 
   <div class="rainbox" aria-hidden="true"><div class="rain front"></div><div class="mist" style="bottom:-4vh"></div></div>
@@ -544,7 +545,7 @@ function leftInfo(n){
 /* ---------- 時段：白天、傍晚、晚上 ---------- */
 function applyTime(n){
   var i = Sky.paint(n), h = Math.floor(i.min / 60);   /* 預覽：?clock=17:05、?sky=rain、?time=day｜dusk｜night */
-  document.getElementById('greet').textContent = (h >= 5 && h < 11 ? '早安' : h >= 11 && h < 18 ? '午安' : '晚安') + '，老師辛苦了。';
+  document.getElementById('hi').textContent = h >= 5 && h < 11 ? '早安' : h >= 11 && h < 18 ? '午安' : '晚安';
   root.setAttribute('data-h', h);
   if(window.BGM) BGM.theme(root.getAttribute('data-time') === 'night' ? 'calm' : 'home');   /* 晚上換慢一點的曲子 */
 }
@@ -768,15 +769,15 @@ calmBtn.addEventListener('click', function(){ setStill(!still); });
 
 /* ---------- 輕音樂（music.js 現場合成的音樂盒；瀏覽器規定要先點一下畫面才能出聲） ---------- */
 (function(){
-  var b = document.getElementById('tune'), t = b.lastElementChild, held = null, at = 0;
+  var b = document.getElementById('tune'), t = b.lastElementChild, held = null, at = 0, now = null;
   if(!window.BGM || !(window.AudioContext || window.webkitAudioContext)){ b.hidden = true; return; }
   function playing(){ var s = BGM._state(); return BGM.on() && s.ac === 'running'; }
   function paint(){
     if(Date.now() - at < 700) return;                      // 按下去的那一刻先不換字，才知道他按的是「播放」還是「關掉」
     var on = playing(); b.classList.toggle('on', on); root.classList.toggle('music', on);
-    if(t.textContent !== (on ? '關掉音樂' : '播放音樂')) t.textContent = on ? '關掉音樂' : '播放音樂';
+    if(now !== on){ now = on; t.textContent = on ? '關掉音樂' : '播放音樂'; }
   }
-  function press(){ held = t.textContent === '播放音樂'; at = Date.now(); }
+  function press(){ held = !now; at = Date.now(); }
   b.addEventListener('pointerdown', press); b.addEventListener('keydown', press);
   b.addEventListener('click', function(){ var want = held === null ? !playing() : held; held = null; BGM.set(want); at = 0; setTimeout(paint, 60); });
   setInterval(paint, 300); paint();
@@ -806,7 +807,28 @@ if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){
 if(document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function(){ fit(); });
 if(REDUCED.addEventListener) REDUCED.addEventListener('change', play);
 setInterval(function(){ refresh(false); }, 60000);     /* 過了午夜，倒數天數自己更新 */
+
+/* ---------- 管理員：按「管理員」登入後，點哪一項就改哪一項；其他的字交給 edit.js ---------- */
+document.getElementById('admin').addEventListener('click', function(){ if(window.DPEdit) DPEdit.login(); });
+window.HOME_EDIT = function(D){
+  var base = String(CFG.stamp || ''), own = CFG.items;
+  D.ondata = function(d){ CFG.items = d.items && d.base === base ? d.items : own; refresh(true); };
+  function put(list, msg){ return D.send('items', { items:list, base:base }).then(function(r){ D.take(r); D.say(msg); }); }
+  function item(i){
+    var list = CFG.items.map(function(x){ return Object.assign({}, x); }), x = i < 0 ? { action:'前往繳交', color:'violet' } : list[i];
+    D.form(i < 0 ? '新增一項' : '修改「' + x.title + '」', [
+      { k:'title', label:'名稱（2 到 5 個字最好看）', value:x.title, max:12 }, { k:'sub', label:'這一次是什麼', value:x.sub, max:20 }, { k:'detail', label:'說明（要交什麼、怎麼交）', value:x.detail, max:40 },
+      { k:'deadline', label:'截止日（可以空著）', type:'date', value:x.deadline, half:true }, { k:'action', label:'按鈕上的字', value:x.action || '前往繳交', max:8, half:true },
+      { k:'url', label:'按下去打開的網址', type:'url', value:x.url, max:300 }, { k:'color', label:'顏色', type:'select', value:x.color, options:[['gold','金色'],['blue','藍色'],['violet','紫色'],['green','綠色'],['rose','粉紅色']] }
+    ], { extra: i < 0 || list.length < 2 ? [] : [{ t:'刪除這一項', cls:'warn', fn:function(){ return put(list.filter(function(o, k){ return k !== i; }), '已刪除，要找回來按「復原上一次」'); } }],
+      run:function(v){ Object.keys(v).forEach(function(k){ v[k] = v[k].trim(); }); var next = list.slice(); if(i < 0) next.push(v); else next[i] = v; return put(next, '已更新，大家看到的就是新的'); } });
+  }
+  D.hook = function(t){ var a = t.closest && t.closest('a.row'); if(!a) return false; item(shown[+a.getAttribute('data-k')].i); return true; };
+  D.bar = function(bar, btn){ if(CFG.items.length < 5) bar.appendChild(btn('新增一項', 'ghost', function(){ item(-1); })); };
+};
 })();
 </script>
+<script src="edit.js" data-page="home"></script>
+<script>if(window.DPEdit) HOME_EDIT(DPEdit);</script>
 </body>
 </html>

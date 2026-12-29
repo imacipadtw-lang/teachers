@@ -3,8 +3,9 @@
   著作權所有 (c) 2026 imacipadtw-lang，保留一切權利。All rights reserved. 詳見倉庫 LICENSE。
 
   AI 自駕車科學營：意願表繳交情形與報名名單查詢。
-  這個網頁不含任何學生資料。名單與回覆是加密檔（tucheng-schedule/ai-car-camp/*.enc.json），
-  輸入管理者密碼後在這台裝置上解開，只留在記憶體裡；密碼不送出、不儲存。
+  不用密碼：只看得到班級、座號、意願（tucheng-schedule/ai-car-camp/results.public.json，管理者 115.12.29 同意公開這三樣）。
+  姓名、回覆時間、報名順序在加密檔裡（同一個資料夾的 *.enc.json），輸入管理者密碼後在這台裝置上解開，只留在記憶體裡；
+  密碼不送出、不儲存。這個網頁本身不含任何學生資料。
 -->
 <html lang="zh-Hant-TW">
 <head>
@@ -129,6 +130,7 @@ button{cursor:pointer}
 /* 矮的電腦視窗 */
 @media (min-width:901px) and (max-height:620px){
   html{font-size:clamp(16px,1.3vw,18px)}
+  #gate{padding-top:3rem;padding-bottom:3.6rem}.box{padding:1.1rem 1.6rem 1rem}.box form{margin-top:.6rem}
   #app{gap:.45rem;padding-top:.55rem}
   .cls li{min-height:2.05rem}.road{height:2.6rem}.car{width:4rem}
 }
@@ -166,7 +168,7 @@ button{cursor:pointer}
   <symbol id="s-home" viewBox="0 0 24 24"><path d="M3.5 11.5 12 4l8.5 7.500M6 10v9.500h4.500V14h3v5.500H18V10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
-<main id="gate">
+<main id="gate" hidden>
   <a class="btn quiet home" href="../submit/"><svg aria-hidden="true"><use href="#s-home"/></svg>回主頁</a>
   <div class="box">
     <h1>AI 自駕車科學營<br>報名名單查詢</h1>
@@ -177,7 +179,8 @@ button{cursor:pointer}
       <div class="pw"><input id="pw" type="password" autocomplete="current-password" required aria-describedby="err"><button class="btn dark" id="go" type="submit">查看名單</button></div>
       <p class="err" id="err" role="alert"></p>
     </form>
-    <p>名單有學生姓名，所以要輸入密碼。和意願表結果頁是同一組。</p>
+    <p>學生姓名要輸入密碼才看得到。和意願表結果頁是同一組。</p>
+    <button class="btn" id="back" type="button">不看姓名，回到名單</button>
   </div>
   <div class="road" aria-hidden="true"><svg class="car" viewBox="0 0 100 58"></svg></div>
 </main>
@@ -186,7 +189,7 @@ button{cursor:pointer}
   <header class="top">
     <div class="t"><h1 id="h" tabindex="-1">AI 自駕車科學營</h1><small><span class="x">意願表 1/5（二）截止，活動 1/21（四）。</span><span id="upd"></span></small></div>
     <a class="btn quiet" href="../submit/"><svg aria-hidden="true"><use href="#s-home"/></svg>回主頁</a>
-    <button class="btn quiet" id="lock" type="button">鎖上</button>
+    <button class="btn quiet" id="lock" type="button">看姓名</button>
   </header>
   <div class="tools">
     <div class="seg" id="state" role="group" aria-label="依意願篩選"></div>
@@ -206,6 +209,7 @@ var DATA = '../../tucheng-schedule/ai-car-camp/';           // 加密檔在意�
 var XLSX_LIB = '../daike-calendar/vendor/exceljs-4.4.0.min.js';   // 按「下載 Excel」時才載入
 var LOCK_MS = 15 * 60000;                                   // 15 分鐘沒有操作就鎖上
 var CLASSES = ['三年甲班', '四年甲班', '五年甲班', '六年甲班'];
+var SEATS = { '三年甲班':8, '四年甲班':5, '五年甲班':6, '六年甲班':5 };   // 各班人數（和家長意願表的座號選單相同）；不看姓名時用
 var $ = function(id){ return document.getElementById(id); };
 var S = null;                                               // 解開的資料，只在記憶體裡
 
@@ -231,16 +235,16 @@ async function getEnc(name){
 
 /* ---------- 整理：一位學生一筆；同一個座號回覆多次以最後一次為準。
    報名順序：從哪一次開始答「參加」就算那一次（重複送出「參加」不會往後排；改成不參加再改回來，從改回來那一次算） ---------- */
-function build(data, roster){
+function build(data, roster, open){
   var order = 0, out = [], seen = {};
   data.rows.forEach(function(r, i){ var k = r.cls + '|' + r.seat; if(!seen[k] || seen[k].go !== r.go) seen[k] = { go:r.go, time:r.time, at:i }; });
   Object.keys(seen).filter(function(k){ return seen[k].go === '參加'; }).sort(function(a, b){ return seen[a].at - seen[b].at; }).forEach(function(k){ seen[k].no = ++order; });
   CLASSES.concat(Object.keys(roster || {}).filter(function(c){ return CLASSES.indexOf(c) < 0; })).forEach(function(c){
-    var m = (roster && roster[c]) || {}, seats = Object.keys(m);
+    var m = (roster && roster[c]) || {}, seats = Object.keys(m); if(open) for(var n = 1; n <= SEATS[c]; n++) seats.push(String(n));
     Object.keys(seen).forEach(function(k){ var p = k.split('|'); if(p[0] === c && seats.indexOf(p[1]) < 0) seats.push(p[1]); });      // 回覆了名單上沒有的座號
     seats.sort(function(a, b){ return a - b; }).forEach(function(s){
       var a = seen[c + '|' + s];
-      out.push({ cls:c, seat:s, name: m[s] || '（名單上沒有）', st: !a ? '尚未填寫' : a.go, time: a ? a.time : '', no: (a && a.no) || '' });
+      out.push({ cls:c, seat:s, name: open ? s + ' 號' : m[s] || '（名單上沒有）', st: !a ? '尚未填寫' : a.go, time: a ? a.time : '', no: (a && a.no) || '' });
     });
   });
   return out;
@@ -273,10 +277,10 @@ function render(){
   S.classes.forEach(function(c){
     var mine = rows.filter(function(x){ return x.cls === c; }), all = S.all.filter(function(x){ return x.cls === c; });
     if(!mine.length) return;
-    var box = el('section', 'cls'), h = el('h2', '', c); h.appendChild(el('span', '', '已填 ' + all.filter(function(x){ return x.time; }).length + '／' + all.length)); box.appendChild(h);
+    var box = el('section', 'cls'), h = el('h2', '', c); h.appendChild(el('span', '', '已填 ' + all.filter(function(x){ return x.st !== '尚未填寫'; }).length + '／' + all.length)); box.appendChild(h);
     var ul = el('ul');
     mine.forEach(function(x){
-      var li = el('li'); li.appendChild(el('span', 'seat', x.seat)); li.appendChild(el('span', 'nm', x.name)); li.appendChild(el('span', 'st ' + (KIND[x.st] || 'n'), x.st));
+      var li = el('li'); if(!S.open) li.appendChild(el('span', 'seat', x.seat)); li.appendChild(el('span', 'nm', x.name)); li.appendChild(el('span', 'st ' + (KIND[x.st] || 'n'), x.st));
       if(x.time) li.title = '回覆時間 ' + x.time;
       ul.appendChild(li);
     });
@@ -292,7 +296,9 @@ function render(){
 function drive(p){ var r = $('car').parentNode, room = r.clientWidth - $('car').getBoundingClientRect().width - $('prog').offsetWidth - 60; $('car').style.setProperty('--x', Math.max(8, room * p) + 'px'); }
 
 /* ---------- 列印：目前篩選的名單，A4 直式 ---------- */
-var HEAD = ['序號', '班級', '座號', '姓名', '意願', '報名順序', '回覆時間', '同意書收回', '備註'];
+var HEAD = ['序號', '班級', '座號', '姓名', '意願', '報名順序', '回覆時間', '同意書收回', '備註'], HIDE = { '姓名':1, '報名順序':1, '回覆時間':1 };
+function head(){ return S.open ? HEAD.filter(function(h){ return !HIDE[h]; }) : HEAD; }
+function cut(a){ return S.open ? a.filter(function(v, i){ return !HIDE[HEAD[i]]; }) : a; }     // 不看姓名時，列印和 Excel 也沒有姓名
 function title(st){ return st === '參加' ? '參加名單' : st ? st + '名單' : '意願表繳交情形'; }
 function today(){ var d = new Date(); return (d.getFullYear() - 1911) + ' 年 ' + (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日'; }
 $('bPrint').addEventListener('click', function(){
@@ -300,10 +306,10 @@ $('bPrint').addEventListener('click', function(){
   box.appendChild(el('h1', '', '智慧車車停看聽：AI 自駕車科學營　' + title(F.st)));
   box.appendChild(el('p', '', '土城國小　活動日期 116 年 1 月 21 日（四）09:00–16:00　共 ' + rows.length + ' 人'));
   var t = el('table'), hd = el('thead'), tr = el('tr'), tb = el('tbody');
-  HEAD.forEach(function(h){ tr.appendChild(el('th', '', h)); }); hd.appendChild(tr); t.appendChild(hd);
-  rows.forEach(function(x, i){ var r = el('tr'); [i + 1, x.cls, x.seat, x.name, x.st, x.no, x.time.slice(5, 16), '□', ''].forEach(function(v, k){ r.appendChild(el('td', k === 3 ? 'nm' : '', v)); }); tb.appendChild(r); });
+  head().forEach(function(h){ tr.appendChild(el('th', '', h)); }); hd.appendChild(tr); t.appendChild(hd);
+  rows.forEach(function(x, i){ var r = el('tr'); cut([i + 1, x.cls, x.seat, x.name, x.st, x.no, x.time.slice(5, 16), '□', '']).forEach(function(v, k){ r.appendChild(el('td', k === 3 && !S.open ? 'nm' : '', v)); }); tb.appendChild(r); });
   t.appendChild(tb); box.appendChild(t);
-  box.appendChild(el('p', 'end', '資料更新 ' + S.updated + '　列印日期 ' + today() + '　名單含學生姓名，請妥善保管。'));
+  box.appendChild(el('p', 'end', '資料更新 ' + S.updated + '　列印日期 ' + today() + (S.open ? '' : '　名單含學生姓名，請妥善保管。')));
   window.print();
 });
 
@@ -326,11 +332,11 @@ function sheet(wb, name, head, widths, rows, sub){
 async function makeXlsx(){
   await lib();
   var wb = new ExcelJS.Workbook(); wb.created = new Date(); wb.creator = '土城國小';
-  var info = '活動日期 116 年 1 月 21 日（四）　資料更新 ' + S.updated, W = [7, 12, 7, 13, 11, 10, 19, 12, 16];
-  var line = function(x, i){ return [i + 1, x.cls, Number(x.seat), x.name, x.st, x.no, x.time ? x.time.slice(0, 16) : '', '', '']; };
+  var info = '活動日期 116 年 1 月 21 日（四）　資料更新 ' + S.updated, W = cut([7, 12, 7, 13, 11, 10, 19, 12, 16]);
+  var line = function(x, i){ return cut([i + 1, x.cls, Number(x.seat), x.name, x.st, x.no, x.time ? x.time.slice(0, 16) : '', '', '']); };
   var yes = S.all.filter(function(x){ return x.st === '參加'; });
-  sheet(wb, '參加名單', HEAD, W, yes.map(line), '共 ' + yes.length + ' 人　' + info);
-  sheet(wb, '全部繳交情形', HEAD, W, S.all.map(line), '應填 ' + S.all.length + ' 人，已填 ' + (S.all.length - count('尚未填寫')) + ' 人　' + info).autoFilter = { from:{ row:3, column:1 }, to:{ row:3 + S.all.length, column:9 } };
+  sheet(wb, '參加名單', head(), W, yes.map(line), '共 ' + yes.length + ' 人　' + info);
+  sheet(wb, '全部繳交情形', head(), W, S.all.map(line), '應填 ' + S.all.length + ' 人，已填 ' + (S.all.length - count('尚未填寫')) + ' 人　' + info).autoFilter = { from:{ row:3, column:1 }, to:{ row:3 + S.all.length, column:head().length } };
   var stat = S.classes.map(function(c){ var a = S.all.filter(function(x){ return x.cls === c; }), n = function(s){ return a.filter(function(x){ return x.st === s; }).length; }; return [c, a.length, n('參加'), n('不參加'), n('尚未填寫')]; });
   var ws = sheet(wb, '各班統計', ['班級', '應填人數', '參加', '不參加', '尚未填寫'], [16, 14, 14, 14, 14], stat, info), r = 4 + stat.length;
   ['合計'].concat(['B', 'C', 'D', 'E'].map(function(L, i){ return { formula:'SUM(' + L + '4:' + L + (r - 1) + ')', result: stat.reduce(function(s, x){ return s + x[i + 1]; }, 0) }; })).forEach(function(v, i){ var c = ws.getCell(r, i + 1); c.value = v; c.style = JSON.parse(JSON.stringify(ws.getCell(r - 1, i + 1).style)); c.font = { name:'微軟正黑體', size:12, bold:true }; }); ws.getRow(r).height = 24;
@@ -355,21 +361,33 @@ $('form').addEventListener('submit', async function(ev){
     var enc = await getEnc('results.enc.json'), data;
     try{ data = await decrypt(pw, enc); }catch(e){ throw new Error('密碼不正確，請再試一次。'); }
     var roster = null; try{ roster = (await decrypt(pw, await getEnc('roster.enc.json'))).roster; }catch(e){ }
-    S = { all:build(data, roster), updated:data.updated }; S.classes = S.all.reduce(function(a, x){ if(a.indexOf(x.cls) < 0) a.push(x.cls); return a; }, []);
-    F = { st:'', cls: narrow() ? S.classes[0] : '', q:'' }; $('q').value = ''; $('pw').value = '';
-    $('gate').hidden = true; $('app').hidden = false; touch(); render(); $('h').focus();
+    show({ all:build(data, roster), updated:data.updated }); $('h').focus();
   }catch(e){ $('err').textContent = e.message; $('pw').select(); }
   b.disabled = false; b.textContent = '查看名單';
 });
-function lock(){ S = null; F = { st:'', cls:'', q:'' }; ['list', 'print', 'state', 'cls', 'prog', 'upd'].forEach(function(id){ $(id).textContent = ''; }); $('app').hidden = true; $('gate').hidden = false; $('pw').value = ''; $('err').textContent = ''; }
-$('lock').addEventListener('click', function(){ lock(); $('pw').focus(); });
+function show(s){
+  S = s; S.classes = S.all.reduce(function(a, x){ if(a.indexOf(x.cls) < 0) a.push(x.cls); return a; }, []);
+  F = { st:'', cls: narrow() ? S.classes[0] : '', q:'' }; $('q').value = ''; $('pw').value = ''; $('err').textContent = '';
+  $('lock').textContent = S.open ? '看姓名' : '收起姓名'; $('q').placeholder = S.open ? '找座號' : '找姓名、座號'; $('q').setAttribute('aria-label', S.open ? '找座號' : '找姓名或座號');
+  $('gate').hidden = true; $('app').hidden = false; touch(); render();
+}
+function wipe(){ S = null; F = { st:'', cls:'', q:'' }; ['list', 'print', 'state', 'cls', 'prog', 'upd'].forEach(function(id){ $(id).textContent = ''; }); }
+function gate(msg){ wipe(); $('app').hidden = true; $('gate').hidden = false; $('pw').value = ''; $('err').textContent = msg || ''; $('back').hidden = !pub; $('pw').focus(); }
+/* 不用密碼的那一份：只有班級、座號、意願 */
+var pub = null;
+function open(){ show({ all:build(pub, null, true), updated:pub.updated, open:true }); }
+function lock(){ wipe(); if(pub) open(); else gate(); }
+$('lock').addEventListener('click', function(){ if(S && S.open) gate(); else lock(); });
+$('back').addEventListener('click', open);
+getEnc('results.public.json').then(function(d){ if(!d || !Array.isArray(d.rows)) throw 0; pub = { updated:String(d.updated || ''), rows:d.rows.map(function(r){ return { cls:String(r.cls), seat:String(r.seat), go:r.go === '參加' ? '參加' : '不參加', time:'' }; }) }; open(); }).catch(function(){ gate(); });
 var act = 0; function touch(){ act = Date.now(); }
 ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function(t){ window.addEventListener(t, touch, { passive:true, capture:true }); });
-setInterval(function(){ if(S && Date.now() - act > LOCK_MS){ lock(); $('err').textContent = '一段時間沒有操作，已經先鎖上。'; } }, 15000);
-window.addEventListener('pageshow', function(e){ if(e.persisted && S) lock(); });
+setInterval(function(){ if(S && !S.open && Date.now() - act > LOCK_MS) lock(); }, 15000);
+window.addEventListener('pageshow', function(e){ if(e.persisted && S && !S.open) lock(); });
 $('q').addEventListener('input', function(){ F.q = this.value; if(F.q.trim() && narrow()) F.cls = ''; render(); });
 var rz = 0; window.addEventListener('resize', function(){ clearTimeout(rz); rz = setTimeout(render, 120); });
 })();
 </script>
+<script src="../submit/edit.js" data-page="camp"></script>
 </body>
 </html>

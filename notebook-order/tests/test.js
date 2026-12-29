@@ -49,7 +49,7 @@ async function open(browser, vw, vh, opt) {
   const ctx = await browser.newContext({ viewport: { width: vw, height: vh }, deviceScaleFactor: 1, hasTouch: vw < 800 });
   const page = await ctx.newPage();
   const be = backend(opt);
-  await page.route(/script\.google\.com\/macros\//, be.handle);
+  await page.route(/script\.google\.com\/macros\//, be.handle); await page.route(/submit\/edit\.js/, r => r.fulfill({ contentType: 'text/javascript', body: '' }));
   const errs = [];
   page.on('pageerror', e => errs.push(String(e)));
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|net::ERR_FAILED/.test(m.text())) errs.push(m.text()); });
@@ -271,7 +271,7 @@ async function measure(page) {
     const ctx = await browser.newContext({ viewport: { width: 1366, height: 650 } });
     const page = await ctx.newPage();
     const be = backend(); be.failGet = true;
-    await page.route(/script\.google\.com\/macros\//, be.handle);
+    await page.route(/script\.google\.com\/macros\//, be.handle); await page.route(/submit\/edit\.js/, r => r.fulfill({ contentType: 'text/javascript', body: '' }));
     await page.goto(BASE + '#result');
     await page.waitForSelector('.msgbox button');
     check('全校結果：說明讀不到、有再試一次', /讀不到資料/.test(await page.locator('.msgbox').textContent()));

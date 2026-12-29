@@ -21,7 +21,7 @@
  *   改了這支程式要「部署 → 管理部署作業 → 編輯 → 新版本 → 部署」，存檔不等於部署。
  */
 
-var BACKEND_VER = '2026.12.28';
+var BACKEND_VER = '2026.12.29';
 var TZ = 'Asia/Taipei';
 
 /* 試算表分頁（名稱請勿更改） */
@@ -103,9 +103,12 @@ var FAILED = { ok: false, error: '系統暫時無法處理，請稍後再試；�
 function doPost(e) {
   var body;
   try { body = JSON.parse(e.postData.contents); } catch (err) { return json_({ ok: false, error: '請求格式不正確。' }); }
-  // 作業繳交：fn 以「hw.」開頭的，交給同一個專案裡的「作業繳交.gs」（沒有放那個檔案就當成不支援）
-  if (body && typeof body === 'object' && typeof body.fn === 'string' && body.fn.indexOf('hw.') === 0 && typeof hwPost_ === 'function') {
-    try { return json_(hwPost_(body)); }
+  // 作業繳交：fn 以「hw.」開頭的，交給同一個專案裡的「作業繳交.gs」；繳交主頁的改字：「home.」開頭的，交給「主頁設定.gs」（沒有放那個檔案就當成不支援）
+  var other = !body || typeof body !== 'object' || typeof body.fn !== 'string' ? null
+    : body.fn.indexOf('hw.') === 0 && typeof hwPost_ === 'function' ? hwPost_
+    : body.fn.indexOf('home.') === 0 && typeof homePost_ === 'function' ? homePost_ : null;
+  if (other) {
+    try { return json_(other(body)); }
     catch (err) {
       try { console.error('[' + body.fn + '] ' + (err && err.stack || err)); } catch (e2) { }
       return json_(FAILED);
