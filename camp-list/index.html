@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<!--
+  著作權所有 (c) 2026 imacipadtw-lang，保留一切權利。All rights reserved. 詳見倉庫 LICENSE。
+
+  AI 自駕車科學營：意願表繳交情形與報名名單查詢。
+  這個網頁不含任何學生資料。名單與回覆是加密檔（tucheng-schedule/ai-car-camp/*.enc.json），
+  輸入管理者密碼後在這台裝置上解開，只留在記憶體裡；密碼不送出、不儲存。
+-->
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, noai, noimageai">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#bfe2f8">
+<title>AI 自駕車科學營 報名名單查詢</title>
+<link rel="icon" href="../lunch-box-lab/crest.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{
+  --ink:#123a52;--ink-2:#2c5469;--muted:#4f6b7c;--line:#d5e4ee;--card:#fff;--wash:#f1f8fd;
+  --yes:#1d6b52;--yes-bg:#e2f4ea;--no:#55656f;--no-bg:#edf1f4;--wait:#a23a24;--wait-bg:#fdeae4;--gold:#f6b93f;
+  --kai:"LXGW WenKai TC","BiauKai","DFKai-SB","標楷體",serif;--sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none !important}
+html{font-size:clamp(16px,min(1.25vw,2.6vh),26px);-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font-family:var(--sans);line-height:1.45;min-height:100vh;min-height:100dvh;background:linear-gradient(180deg,#bfe2f8,#e4f3fc 55%,#fbf8ec) fixed;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:2.6rem;padding:.35rem 1.1rem;border-radius:99rem;border:2px solid var(--ink);background:#fff;color:var(--ink);font-weight:700;white-space:nowrap;text-decoration:none}
+.btn svg{width:1.2em;height:1.2em;flex:none}
+.btn.dark{background:var(--ink);color:#fff}
+.btn.quiet{border-color:transparent;background:rgba(255,255,255,.75)}
+.btn:disabled{background:#e3ebf0;border-color:#e3ebf0;color:#51636f;cursor:default}
+
+/* ---- 輸入密碼 ---- */
+#gate{min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:4rem 1rem 6rem;position:relative}
+#gate .home{position:absolute;right:max(1rem,env(safe-area-inset-right));top:max(.9rem,env(safe-area-inset-top))}
+.box{position:relative;z-index:1;width:min(31rem,100%);background:var(--card);border-radius:1.6rem;padding:1.6rem 1.8rem 1.5rem;box-shadow:0 16px 36px rgba(18,58,82,.13)}
+.box h1{margin:0;font-family:var(--kai);font-size:2rem;line-height:1.25}
+.box p{margin:.3rem 0 0;color:var(--ink-2)}
+.box form{margin-top:1.1rem}
+.box label{display:block;font-weight:700;margin-bottom:.35rem}
+.pw{display:flex;gap:.5rem}
+.pw input{flex:1;min-width:0;min-height:3rem;border:2px solid var(--line);border-radius:.9rem;padding:.3rem .9rem;font-size:1.2rem;background:#fff}
+.box .err{color:var(--wait);font-weight:700;min-height:1.5em}
+
+/* ---- 名單 ---- */
+#app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:.6rem;padding:max(.8rem,env(safe-area-inset-top)) max(1.6rem,env(safe-area-inset-right)) 0 max(1.6rem,env(safe-area-inset-left))}
+.top{display:flex;align-items:center;gap:.6rem 1rem}
+.top .t{margin-right:auto;min-width:0}
+.top h1{margin:0;font-family:var(--kai);font-size:1.85rem;line-height:1.2}
+.top small{display:block;font-size:max(15px,.9rem);color:var(--ink-2)}
+.tools{display:flex;flex-wrap:wrap;gap:.5rem .7rem;align-items:center}
+.seg{display:flex;gap:.4rem}
+.seg button{min-height:2.7rem;border-radius:.95rem;border:2px solid transparent;background:rgba(255,255,255,.75);padding:.2rem .9rem;font-weight:700;white-space:nowrap}
+.seg button b{font-size:1.35rem;margin-left:.3rem}
+.seg button[aria-pressed=true]{background:#fff;border-color:var(--ink)}
+.seg .g{color:var(--yes)}.seg .n{color:var(--no)}.seg .r{color:var(--wait)}
+#cls{display:none}
+#q{min-height:2.7rem;width:11rem;border:2px solid transparent;border-radius:.95rem;padding:.2rem .9rem;background:#fff}
+#q::placeholder{color:var(--muted);opacity:1}
+.acts{margin-left:auto;display:flex;gap:.5rem}
+.list{min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem;align-content:start;padding-bottom:.4rem}
+.cls{background:var(--card);border-radius:1.2rem;padding:.55rem .75rem .6rem;box-shadow:0 6px 18px rgba(18,58,82,.08)}
+.cls h2{margin:0 .2rem .2rem;font-size:1.15rem;display:flex;justify-content:space-between;align-items:baseline}
+.cls h2 span{font-size:max(15px,.92rem);font-weight:500;color:var(--muted)}
+.cls ul{list-style:none;margin:0;padding:0}
+.cls li{display:flex;align-items:center;gap:.55rem;min-height:2.3rem;border-top:1px solid var(--line);padding:.12rem .2rem}
+.seat{flex:none;width:1.75rem;height:1.75rem;border-radius:50%;display:grid;place-items:center;background:var(--wash);font-weight:700}
+.nm{font-weight:700;font-size:1.1rem;white-space:nowrap;margin-right:auto}
+.st{flex:none;font-weight:700;font-size:max(15px,.92rem);border-radius:99rem;padding:.1rem .7rem;white-space:nowrap}
+.st.g{background:var(--yes-bg);color:var(--yes)}.st.n{background:var(--no-bg);color:var(--no)}.st.r{background:var(--wait-bg);color:var(--wait)}
+.none{grid-column:1/-1;background:var(--card);border-radius:1.2rem;padding:1.6rem;text-align:center;font-size:1.1rem}
+/* 馬路：小車停在「已回覆的比例」那裡 */
+.road{position:relative;height:3.3rem;margin:0 -1.6rem;background:#5d6f7b;border-top:.3rem solid #a8d8b3;color:#fff}
+.road::before{content:"";position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1px;background:repeating-linear-gradient(90deg,#fff 0 1.4rem,transparent 1.4rem 2.6rem);opacity:.55}
+.car{position:absolute;bottom:.35rem;left:0;width:5rem;height:auto;transform:translateX(var(--x,1rem));transition:transform 1.8s cubic-bezier(.3,.8,.3,1)}
+.car .w{transform-box:fill-box;transform-origin:center;animation:spin 1.8s cubic-bezier(.3,.8,.3,1) 1}
+.car .b{animation:bob 2.4s ease-in-out infinite}
+.road p{position:absolute;right:1.6rem;top:50%;transform:translateY(-50%);margin:0;background:#43535e;border-radius:99rem;padding:.1rem 1rem;line-height:1.25;font-weight:700}
+#gate .road{position:absolute;left:0;right:0;bottom:0;margin:0;overflow:hidden}
+#gate .car{animation:drive 16s linear infinite}
+#gate .car .w{animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.2px)}}
+@keyframes drive{from{transform:translateX(-6rem)}to{transform:translateX(100vw)}}
+@media (prefers-reduced-motion:reduce){.car,.car .w,.car .b{transition:none;animation:none !important}#gate .car{transform:translateX(12vw)}}
+
+/* ---- 手機、直放的平板 ---- */
+@media (max-width:900px){
+  #app{gap:.5rem;padding-left:.8rem;padding-right:.8rem}
+  .top h1{font-size:1.45rem;white-space:nowrap}
+  .top .btn{padding:.3rem .8rem}
+  .tools{gap:.45rem}
+  #state{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}
+  #state button{padding:.15rem .1rem;line-height:1.2;font-size:max(15px,.92rem)}
+  #state button b{display:block;margin:0}
+  .acts{margin:0;flex:1;justify-content:flex-end}
+  #q{flex:1;width:auto;min-width:0}
+  .road{margin:0 -.8rem;height:2.7rem}.road p{right:.8rem}.car{width:4.2rem}
+}
+@media (max-width:900px) and (min-width:600px){.list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:599px){
+  #cls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%}
+  #cls button{padding:.1rem 0;min-height:2.6rem}
+  .list{grid-template-columns:minmax(0,1fr)}
+  .top small .x{display:none}
+  .top{gap:.4rem}.top h1{font-size:1.25rem}.top .btn{padding:.3rem .7rem}.top .btn svg{display:none}
+  .acts .btn{padding:.3rem .8rem}
+  .cls li{min-height:2.5rem}
+}
+@media (max-width:599px) and (max-height:720px){
+  #app{gap:.35rem;padding-top:max(.45rem,env(safe-area-inset-top))}
+  .top .btn{min-height:2.5rem}
+  .cls{padding:.3rem .7rem .35rem}.cls h2{margin-bottom:0;font-size:1.05rem}
+  .cls li{min-height:2.05rem;padding:0 .2rem}.seat{width:1.6rem;height:1.6rem}.st{padding:0 .6rem}
+  .list{padding-bottom:0}.road{height:2.2rem}.car{width:3.4rem;bottom:.2rem}
+}
+@media (max-width:599px) and (max-height:655px){
+  .top small{display:none}#app{gap:.3rem;padding-top:max(.35rem,env(safe-area-inset-top))}#app .road{height:1.8rem}#app .road .car{width:2.8rem}
+  #state button{font-size:15px;line-height:1.1}#state button b{font-size:1.2rem;line-height:1.05}
+}
+/* 矮的電腦視窗 */
+@media (min-width:901px) and (max-height:620px){
+  html{font-size:clamp(16px,1.3vw,18px)}
+  #app{gap:.45rem;padding-top:.55rem}
+  .cls li{min-height:2.05rem}.road{height:2.6rem}.car{width:4rem}
+}
+#print{display:none}
+@media print{
+  @page{size:A4 portrait;margin:12mm}
+  html{font-size:12pt}
+  body{background:#fff;color:#000;min-height:0}
+  #gate,#app{display:none !important}
+  #print{display:block;font-family:var(--sans)}
+  #print h1{font-size:17pt;margin:0;text-align:center}
+  #print p{margin:1.5mm 0 3mm;font-size:11pt;text-align:center}
+  #print table{width:100%;border-collapse:collapse}
+  #print thead{display:table-header-group}
+  #print tr{break-inside:avoid}
+  #print th,#print td{border:.6pt solid #000;padding:1.35mm 1mm;font-size:11.5pt;line-height:1.25;text-align:center}
+  #print th{background:#e8eef2;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #print td.nm{font-size:13pt}
+  #print .end{text-align:left;font-size:10.5pt;margin-top:3mm}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="s-car" viewBox="0 0 100 58">
+    <g class="b"><path d="M62 9a9 9 0 0 1 12 0M58 4a15 15 0 0 1 20 0" fill="none" stroke="#69b8ea" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="68" cy="13" r="2.6" fill="#f6b93f"/>
+      <path d="M26 32q4-16 20-16h18q12 0 18 16z" fill="#eaf5fd" stroke="#fff" stroke-width="3"/>
+      <path d="M33 31q3-10 13-10h6v10zM56 21h7q8 0 12 10H56z" fill="#1f6fa3"/>
+      <rect x="6" y="29" width="88" height="19" rx="9.5" fill="#fff"/><path d="M10 41h80" stroke="#f6b93f" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="70" cy="35" r="1.7" fill="#123a52"/><circle cx="80" cy="35" r="1.7" fill="#123a52"/><path d="M73 37.500q2 1.8 4 0" fill="none" stroke="#123a52" stroke-width="1.5" stroke-linecap="round"/><circle cx="66" cy="38" r="1.9" fill="#f7a99b"/><circle cx="84" cy="38" r="1.9" fill="#f7a99b"/></g>
+    <g class="w"><circle cx="27" cy="48" r="8.5" fill="#123a52"/><circle cx="27" cy="48" r="4" fill="#cfe1ec"/><path d="M27 44v8M23 48h8" stroke="#123a52" stroke-width="1.4"/></g>
+    <g class="w"><circle cx="74" cy="48" r="8.5" fill="#123a52"/><circle cx="74" cy="48" r="4" fill="#cfe1ec"/><path d="M74 44v8M70 48h8" stroke="#123a52" stroke-width="1.4"/></g>
+  </symbol>
+  <symbol id="s-home" viewBox="0 0 24 24"><path d="M3.5 11.5 12 4l8.5 7.500M6 10v9.500h4.500V14h3v5.500H18V10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<main id="gate">
+  <a class="btn quiet home" href="../submit/"><svg aria-hidden="true"><use href="#s-home"/></svg>回主頁</a>
+  <div class="box">
+    <h1>AI 自駕車科學營<br>報名名單查詢</h1>
+    <p>意願表 1 月 5 日（二）截止。活動 1 月 21 日（四），三至六年級</p>
+    <form id="form">
+      <input type="text" autocomplete="username" value="AI自駕車科學營" hidden>
+      <label for="pw">管理者密碼</label>
+      <div class="pw"><input id="pw" type="password" autocomplete="current-password" required aria-describedby="err"><button class="btn dark" id="go" type="submit">查看名單</button></div>
+      <p class="err" id="err" role="alert"></p>
+    </form>
+    <p>名單有學生姓名，所以要輸入密碼。和意願表結果頁是同一組。</p>
+  </div>
+  <div class="road" aria-hidden="true"><svg class="car" viewBox="0 0 100 58"></svg></div>
+</main>
+
+<div id="app" hidden>
+  <header class="top">
+    <div class="t"><h1 id="h" tabindex="-1">AI 自駕車科學營</h1><small><span class="x">意願表 1/5（二）截止，活動 1/21（四）。</span><span id="upd"></span></small></div>
+    <a class="btn quiet" href="../submit/"><svg aria-hidden="true"><use href="#s-home"/></svg>回主頁</a>
+    <button class="btn quiet" id="lock" type="button">鎖上</button>
+  </header>
+  <div class="tools">
+    <div class="seg" id="state" role="group" aria-label="依意願篩選"></div>
+    <div class="seg" id="cls" role="group" aria-label="班級"></div>
+    <input id="q" type="search" placeholder="找姓名、座號" aria-label="找姓名或座號" autocomplete="off">
+    <div class="acts"><button class="btn" id="bPrint" type="button">列印</button><button class="btn dark" id="bXlsx" type="button">下載 Excel</button></div>
+  </div>
+  <main class="list" id="list" aria-live="polite" tabindex="0" aria-label="名單"></main>
+  <div class="road"><svg class="car" id="car" viewBox="0 0 100 58" aria-hidden="true"></svg><p id="prog"></p></div>
+</div>
+<div id="print" aria-hidden="true"></div>
+
+<script>
+(function(){
+'use strict';
+var DATA = '../../tucheng-schedule/ai-car-camp/';           // 加密檔在意願表那個倉庫（同一個網域），每小時更新
+var XLSX_LIB = '../daike-calendar/vendor/exceljs-4.4.0.min.js';   // 按「下載 Excel」時才載入
+var LOCK_MS = 15 * 60000;                                   // 15 分鐘沒有操作就鎖上
+var CLASSES = ['三年甲班', '四年甲班', '五年甲班', '六年甲班'];
+var $ = function(id){ return document.getElementById(id); };
+var S = null;                                               // 解開的資料，只在記憶體裡
+
+/* 小車：<use> 裡的動畫各瀏覽器支援不一，直接把圖放進去 */
+Array.prototype.forEach.call(document.querySelectorAll('.car'), function(c){ c.innerHTML = $('s-car').innerHTML; });
+
+function el(t, c, x){ var e = document.createElement(t); if(c) e.className = c; if(x != null) e.textContent = x; return e; }
+function b64(s){ return Uint8Array.from(atob(s), function(c){ return c.charCodeAt(0); }); }
+function short(c){ return c.charAt(0) + '甲'; }
+
+/* ---------- 解密（和意願表結果頁同一種格式） ---------- */
+async function decrypt(pw, d){
+  var base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  var key = await crypto.subtle.deriveKey({ name:'PBKDF2', salt:b64(d.salt), iterations:d.iter, hash:'SHA-256' }, base, { name:'AES-GCM', length:256 }, false, ['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name:'AES-GCM', iv:b64(d.iv) }, key, b64(d.ct))));
+}
+async function getEnc(name){
+  var r;
+  try{ r = await fetch(DATA + name + '?t=' + Date.now(), { cache:'no-store' }); }catch(e){ throw new Error('連不上網路，請確認後再試一次。'); }
+  if(!r.ok) throw new Error('目前讀不到名單資料，請稍後再試。');
+  return r.json();
+}
+
+/* ---------- 整理：一位學生一筆；同一個座號回覆多次以最後一次為準。
+   報名順序：從哪一次開始答「參加」就算那一次（重複送出「參加」不會往後排；改成不參加再改回來，從改回來那一次算） ---------- */
+function build(data, roster){
+  var order = 0, out = [], seen = {};
+  data.rows.forEach(function(r, i){ var k = r.cls + '|' + r.seat; if(!seen[k] || seen[k].go !== r.go) seen[k] = { go:r.go, time:r.time, at:i }; });
+  Object.keys(seen).filter(function(k){ return seen[k].go === '參加'; }).sort(function(a, b){ return seen[a].at - seen[b].at; }).forEach(function(k){ seen[k].no = ++order; });
+  CLASSES.concat(Object.keys(roster || {}).filter(function(c){ return CLASSES.indexOf(c) < 0; })).forEach(function(c){
+    var m = (roster && roster[c]) || {}, seats = Object.keys(m);
+    Object.keys(seen).forEach(function(k){ var p = k.split('|'); if(p[0] === c && seats.indexOf(p[1]) < 0) seats.push(p[1]); });      // 回覆了名單上沒有的座號
+    seats.sort(function(a, b){ return a - b; }).forEach(function(s){
+      var a = seen[c + '|' + s];
+      out.push({ cls:c, seat:s, name: m[s] || '（名單上沒有）', st: !a ? '尚未填寫' : a.go, time: a ? a.time : '', no: (a && a.no) || '' });
+    });
+  });
+  return out;
+}
+var KIND = { '參加':'g', '不參加':'n', '尚未填寫':'r' };
+var F = { st:'', cls:'', q:'' };
+function count(st){ return S.all.filter(function(x){ return !st || x.st === st; }).length; }
+function picked(){
+  var q = F.q.trim();
+  return S.all.filter(function(x){ return (!F.st || x.st === F.st) && (!F.cls || x.cls === F.cls) && (!q || (/^\d+$/.test(q) ? x.seat === String(+q) : x.name.indexOf(q) >= 0)); });
+}
+
+/* ---------- 畫面 ---------- */
+function seg(box, items, cur, fn){
+  box.textContent = '';
+  items.forEach(function(it){
+    var b = el('button', it.c || '', it.t); b.type = 'button'; b.setAttribute('aria-pressed', String(cur === it.v));
+    if(it.n != null) b.appendChild(el('b', '', it.n));
+    b.addEventListener('click', function(){ fn(it.v); render(); var n = box.querySelector('[aria-pressed=true]'); if(n) n.focus(); });
+    box.appendChild(b);
+  });
+}
+function narrow(){ return window.matchMedia('(max-width:599px)').matches; }
+function render(){
+  if(!S) return;
+  if(!narrow()) F.cls = '';                                 // 電腦、平板一次看全部班級
+  seg($('state'), [{ t:'全部', v:'', n:count('') }, { t:'參加', v:'參加', n:count('參加'), c:'g' }, { t:'不參加', v:'不參加', n:count('不參加'), c:'n' }, { t:'尚未填寫', v:'尚未填寫', n:count('尚未填寫'), c:'r' }], F.st, function(v){ F.st = v; if(v && narrow()) F.cls = ''; });
+  seg($('cls'), [{ t:'全部', v:'' }].concat(S.classes.map(function(c){ return { t:short(c), v:c }; })), F.cls, function(v){ F.cls = v; });
+  var list = $('list'), rows = picked(); list.textContent = ''; list.scrollTop = 0;
+  S.classes.forEach(function(c){
+    var mine = rows.filter(function(x){ return x.cls === c; }), all = S.all.filter(function(x){ return x.cls === c; });
+    if(!mine.length) return;
+    var box = el('section', 'cls'), h = el('h2', '', c); h.appendChild(el('span', '', '已填 ' + all.filter(function(x){ return x.time; }).length + '／' + all.length)); box.appendChild(h);
+    var ul = el('ul');
+    mine.forEach(function(x){
+      var li = el('li'); li.appendChild(el('span', 'seat', x.seat)); li.appendChild(el('span', 'nm', x.name)); li.appendChild(el('span', 'st ' + (KIND[x.st] || 'n'), x.st));
+      if(x.time) li.title = '回覆時間 ' + x.time;
+      ul.appendChild(li);
+    });
+    box.appendChild(ul); list.appendChild(box);
+  });
+  if(!rows.length) list.appendChild(el('p', 'none', '沒有符合的學生。'));
+  var done = S.all.length - count('尚未填寫');
+  $('prog').textContent = '已回覆 ' + done + '／' + S.all.length;
+  $('upd').textContent = '資料更新 ' + S.updated ;
+  $('bPrint').textContent = '列印' + (F.st ? '「' + F.st + '」' : '');
+  drive(S.all.length ? done / S.all.length : 0);
+}
+function drive(p){ var r = $('car').parentNode, room = r.clientWidth - $('car').getBoundingClientRect().width - $('prog').offsetWidth - 60; $('car').style.setProperty('--x', Math.max(8, room * p) + 'px'); }
+
+/* ---------- 列印：目前篩選的名單，A4 直式 ---------- */
+var HEAD = ['序號', '班級', '座號', '姓名', '意願', '報名順序', '回覆時間', '同意書收回', '備註'];
+function title(st){ return st === '參加' ? '參加名單' : st ? st + '名單' : '意願表繳交情形'; }
+function today(){ var d = new Date(); return (d.getFullYear() - 1911) + ' 年 ' + (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日'; }
+$('bPrint').addEventListener('click', function(){
+  var rows = picked(), box = $('print'); box.textContent = '';
+  box.appendChild(el('h1', '', '智慧車車停看聽：AI 自駕車科學營　' + title(F.st)));
+  box.appendChild(el('p', '', '土城國小　活動日期 116 年 1 月 21 日（四）09:00–16:00　共 ' + rows.length + ' 人'));
+  var t = el('table'), hd = el('thead'), tr = el('tr'), tb = el('tbody');
+  HEAD.forEach(function(h){ tr.appendChild(el('th', '', h)); }); hd.appendChild(tr); t.appendChild(hd);
+  rows.forEach(function(x, i){ var r = el('tr'); [i + 1, x.cls, x.seat, x.name, x.st, x.no, x.time.slice(5, 16), '□', ''].forEach(function(v, k){ r.appendChild(el('td', k === 3 ? 'nm' : '', v)); }); tb.appendChild(r); });
+  t.appendChild(tb); box.appendChild(t);
+  box.appendChild(el('p', 'end', '資料更新 ' + S.updated + '　列印日期 ' + today() + '　名單含學生姓名，請妥善保管。'));
+  window.print();
+});
+
+/* ---------- Excel：三張工作表，每張都設好 A4 列印 ---------- */
+function lib(){
+  return window.ExcelJS ? Promise.resolve() : new Promise(function(ok, no){ var s = document.createElement('script'); s.src = XLSX_LIB; s.onload = ok; s.onerror = function(){ no(new Error('Excel 元件沒有載入，請確認網路後再按一次。')); }; document.head.appendChild(s); });
+}
+function sheet(wb, name, head, widths, rows, sub){
+  var ws = wb.addWorksheet(name, { pageSetup:{ paperSize:9, orientation:'portrait', fitToPage:true, fitToWidth:1, fitToHeight:0, horizontalCentered:true, margins:{ left:.45, right:.45, top:.55, bottom:.6, header:.3, footer:.3 }, printTitlesRow:'3:3' }, views:[{ state:'frozen', ySplit:3 }] });
+  var F0 = '微軟正黑體', thin = { style:'thin', color:{ argb:'FF9DB2BF' } }, all = { top:thin, left:thin, right:thin, bottom:thin }, n = head.length;
+  ws.headerFooter.oddFooter = '&C第 &P 頁，共 &N 頁';
+  widths.forEach(function(w, i){ ws.getColumn(i + 1).width = w; });
+  ws.mergeCells(1, 1, 1, n); ws.getCell(1, 1).value = '智慧車車停看聽：AI 自駕車科學營　' + name; ws.getCell(1, 1).font = { name:F0, size:16, bold:true, color:{ argb:'FF123A52' } }; ws.getCell(1, 1).alignment = { horizontal:'center', vertical:'middle' }; ws.getRow(1).height = 30;
+  ws.mergeCells(2, 1, 2, n); ws.getCell(2, 1).value = sub; ws.getCell(2, 1).font = { name:F0, size:11, color:{ argb:'FF4F6B7C' } }; ws.getCell(2, 1).alignment = { horizontal:'center', vertical:'middle' }; ws.getRow(2).height = 20;
+  head.forEach(function(h, i){ var c = ws.getCell(3, i + 1); c.value = h; c.font = { name:F0, size:12, bold:true, color:{ argb:'FFFFFFFF' } }; c.fill = { type:'pattern', pattern:'solid', fgColor:{ argb:'FF1F6FA3' } }; c.alignment = { horizontal:'center', vertical:'middle' }; c.border = all; }); ws.getRow(3).height = 24;
+  var TINT = { '參加':['FFE2F4EA', 'FF1D6B52'], '不參加':['FFEDF1F4', 'FF55656F'], '尚未填寫':['FFFDEAE4', 'FFA23A24'] };
+  rows.forEach(function(r, k){ r.forEach(function(v, i){ var c = ws.getCell(4 + k, i + 1), t = TINT[v]; c.value = v; c.font = { name:F0, size:12, bold: !!t || head[i] === '姓名', color:{ argb: t ? t[1] : 'FF123A52' } }; if(t) c.fill = { type:'pattern', pattern:'solid', fgColor:{ argb:t[0] } }; c.alignment = { horizontal:'center', vertical:'middle' }; c.border = all; }); ws.getRow(4 + k).height = 22; });
+  return ws;
+}
+async function makeXlsx(){
+  await lib();
+  var wb = new ExcelJS.Workbook(); wb.created = new Date(); wb.creator = '土城國小';
+  var info = '活動日期 116 年 1 月 21 日（四）　資料更新 ' + S.updated, W = [7, 12, 7, 13, 11, 10, 19, 12, 16];
+  var line = function(x, i){ return [i + 1, x.cls, Number(x.seat), x.name, x.st, x.no, x.time ? x.time.slice(0, 16) : '', '', '']; };
+  var yes = S.all.filter(function(x){ return x.st === '參加'; });
+  sheet(wb, '參加名單', HEAD, W, yes.map(line), '共 ' + yes.length + ' 人　' + info);
+  sheet(wb, '全部繳交情形', HEAD, W, S.all.map(line), '應填 ' + S.all.length + ' 人，已填 ' + (S.all.length - count('尚未填寫')) + ' 人　' + info).autoFilter = { from:{ row:3, column:1 }, to:{ row:3 + S.all.length, column:9 } };
+  var stat = S.classes.map(function(c){ var a = S.all.filter(function(x){ return x.cls === c; }), n = function(s){ return a.filter(function(x){ return x.st === s; }).length; }; return [c, a.length, n('參加'), n('不參加'), n('尚未填寫')]; });
+  var ws = sheet(wb, '各班統計', ['班級', '應填人數', '參加', '不參加', '尚未填寫'], [16, 14, 14, 14, 14], stat, info), r = 4 + stat.length;
+  ['合計'].concat(['B', 'C', 'D', 'E'].map(function(L, i){ return { formula:'SUM(' + L + '4:' + L + (r - 1) + ')', result: stat.reduce(function(s, x){ return s + x[i + 1]; }, 0) }; })).forEach(function(v, i){ var c = ws.getCell(r, i + 1); c.value = v; c.style = JSON.parse(JSON.stringify(ws.getCell(r - 1, i + 1).style)); c.font = { name:'微軟正黑體', size:12, bold:true }; }); ws.getRow(r).height = 24;
+  return wb.xlsx.writeBuffer();
+}
+$('bXlsx').addEventListener('click', function(){
+  var b = this; b.disabled = true; b.textContent = '製作中…';
+  makeXlsx().then(function(buf){
+    var d = new Date(), p = function(n){ return (n < 10 ? '0' : '') + n; }, a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([buf], { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })); a.download = 'AI-car-camp-list-' + (d.getFullYear() - 1911) + p(d.getMonth() + 1) + p(d.getDate()) + '.xlsx';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 30000);
+    b.textContent = '下載 Excel'; b.disabled = false;
+  }).catch(function(e){ b.textContent = '下載 Excel'; b.disabled = false; alertLine(e.message); });
+});
+function alertLine(t){ $('upd').textContent = t; }
+
+/* ---------- 開、鎖 ---------- */
+$('form').addEventListener('submit', async function(ev){
+  ev.preventDefault(); var b = $('go'), pw = $('pw').value; if(b.disabled) return;
+  $('err').textContent = ''; b.disabled = true; b.textContent = '讀取中…';
+  try{
+    var enc = await getEnc('results.enc.json'), data;
+    try{ data = await decrypt(pw, enc); }catch(e){ throw new Error('密碼不正確，請再試一次。'); }
+    var roster = null; try{ roster = (await decrypt(pw, await getEnc('roster.enc.json'))).roster; }catch(e){ }
+    S = { all:build(data, roster), updated:data.updated }; S.classes = S.all.reduce(function(a, x){ if(a.indexOf(x.cls) < 0) a.push(x.cls); return a; }, []);
+    F = { st:'', cls: narrow() ? S.classes[0] : '', q:'' }; $('q').value = ''; $('pw').value = '';
+    $('gate').hidden = true; $('app').hidden = false; touch(); render(); $('h').focus();
+  }catch(e){ $('err').textContent = e.message; $('pw').select(); }
+  b.disabled = false; b.textContent = '查看名單';
+});
+function lock(){ S = null; F = { st:'', cls:'', q:'' }; ['list', 'print', 'state', 'cls', 'prog', 'upd'].forEach(function(id){ $(id).textContent = ''; }); $('app').hidden = true; $('gate').hidden = false; $('pw').value = ''; $('err').textContent = ''; }
+$('lock').addEventListener('click', function(){ lock(); $('pw').focus(); });
+var act = 0; function touch(){ act = Date.now(); }
+['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function(t){ window.addEventListener(t, touch, { passive:true, capture:true }); });
+setInterval(function(){ if(S && Date.now() - act > LOCK_MS){ lock(); $('err').textContent = '一段時間沒有操作，已經先鎖上。'; } }, 15000);
+window.addEventListener('pageshow', function(e){ if(e.persisted && S) lock(); });
+$('q').addEventListener('input', function(){ F.q = this.value; if(F.q.trim() && narrow()) F.cls = ''; render(); });
+var rz = 0; window.addEventListener('resize', function(){ clearTimeout(rz); rz = setTimeout(render, 120); });
+})();
+</script>
+</body>
+</html>

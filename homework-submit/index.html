@@ -891,7 +891,7 @@ footer{color:var(--ink-2)}
     <p class="pitch-line">作業放桌上，<br>打個勾就好。<svg class="bigck" viewBox="0 0 60 52" aria-hidden="true" focusable="false"><path d="M6 28 22 44 54 7" pathLength="100"/></svg><svg class="wav" viewBox="0 0 240 10" aria-hidden="true" focusable="false"><path d="M3 6C30 1 50 9 80 5s50-3 80 1 55 2 77-2" pathLength="100"/></svg></p>
     <ol class="pitch-steps" aria-label="繳交三步驟">
       <li><b>點選自己的姓名</b><span id="pitchPw">密碼和試卷繳交網頁同一組；還沒設定過的，第一次自己設定。</span></li>
-      <li><b>作業放到教務組桌上</b><span>自己任教的習作、家長簽名的考卷，一班一項。</span></li>
+      <li><b>作業放到檔案室桌上</b><span>自己任教的習作、家長簽名的考卷，一班一項。</span></li>
       <li><b>在網頁打勾</b><span>有學生沒交，按「有學生沒交」選座號和原因。</span></li>
     </ol>
   </div>
@@ -929,7 +929,7 @@ footer{color:var(--ink-2)}
     <section id="p-mine" role="tabpanel" aria-labelledby="tab-mine" tabindex="0">
       <div class="overall"><b id="myCount"></b><div class="bar" aria-hidden="true"><i id="myBar"></i></div><button class="btn small primary" id="allBtn" type="button" hidden></button></div>
       <h2>我要繳交的作業</h2>
-      <p class="lead">整班的作業放到教務組桌上以後，按那一項的「已放桌上」。有學生沒交：按「有學生沒交」，選座號和原因。</p>
+      <p class="lead">整班的作業放到檔案室桌上以後，按那一項的「已放桌上」。有學生沒交：按「有學生沒交」，選座號和原因。</p>
       <div class="hwlist" id="myList"></div>
     </section>
 
@@ -943,7 +943,7 @@ footer{color:var(--ink-2)}
           <thead><tr id="matrixHead"></tr><tr id="matrixHead2"></tr></thead>
           <tbody id="matrix"></tbody>
         </table></div>
-        <p class="legend">每一格是負責繳交的老師；打勾、綠色代表已經放到教務組桌上。這一班沒有的項目以「—」表示。</p>
+        <p class="legend">每一格是負責繳交的老師；打勾、綠色代表已經放到檔案室桌上。這一班沒有的項目以「—」表示。</p>
       </div>
     </section>
 
@@ -952,7 +952,7 @@ footer{color:var(--ink-2)}
       <ol class="rules">
         <li id="ruleLogin"><b>登入：</b>點選自己的姓名，輸入個人密碼，和試卷繳交網頁是同一組。還沒設定過的話，第一次使用時自己設定一組（至少 6 個字）；忘記可以請教務組重設。用完可以按右上角的「登出」<span id="rIdleBox">；超過 <span id="rIdle"></span> 分鐘沒有操作，系統也會自動登出</span>。</li>
         <li><b>交什麼：</b>自己任教班級的習作，以及家長簽名後繳回的考卷。要交的項目都列在「我的繳交」，一班一項。</li>
-        <li><b>怎麼交：</b>把整班的作業放到教務組桌上，再回到這裡按那一項的「已放桌上」。全部都放好了，可以按上面的「全部打勾」。</li>
+        <li><b>怎麼交：</b>把整班的作業放到檔案室桌上，再回到這裡按那一項的「已放桌上」。全部都放好了，可以按上面的「全部打勾」。</li>
         <li><b>有學生沒交：</b>按「有學生沒交」，在那位學生的座號選原因（未寫完、請假…），需要時加一句補充說明。之後補交了，再改回「有交」。</li>
         <li id="ruleDeadline"><b>繳交期限：</b><span id="rDeadline"></span>。</li>
         <li><b>要拿回去、或按錯了：</b>取消打勾就可以。</li>
@@ -969,7 +969,7 @@ footer{color:var(--ink-2)}
         <tbody id="adBody"></tbody>
       </table></div>
       <ul class="adpeople" id="adPeople" aria-label="每位老師的進度與個人密碼"></ul>
-      <p class="legend">打勾的格子是已經放到教務組桌上，數字是「實交／應交」本數；還沒交的格子寫「應」幾本。點一格看沒交的學生與原因，也可以代老師登記。這一頁只有管理者看得到。</p>
+      <p class="legend">打勾的格子是已經放到檔案室桌上，數字是「實交／應交」本數；還沒交的格子寫「應」幾本。點一格看沒交的學生與原因，也可以代老師登記。這一頁只有管理者看得到。</p>
     </section>
   </main>
   <footer id="foot"></footer>
@@ -986,7 +986,7 @@ footer{color:var(--ink-2)}
 <script>
 window.__hwBoot = function(){
 'use strict';
-var APP_VERSION = '2026.12.29a';
+var APP_VERSION = '2026.12.29b';
 var CFG = window.HW_CONFIG || {};
 var $ = function(id){ return document.getElementById(id); };
 // me＝這次登入的老師，由後端依登入憑證告訴網頁；gen 每次登入、登出加一，用來丟掉上一位老師還沒回來的回覆
@@ -1497,7 +1497,7 @@ function save(it, req, wasDone, focusKey){
     if (state.nopw && !req.keep) state.typed[it.id] = { miss:req.miss || {}, note:req.note || '' };
     if (req.done && !wasDone){ state.fresh = state.fresh || {}; state.fresh[it.id] = 1; }
     render(focusKey);
-    toast(req.done && !wasDone ? '已記下：' + label + '放在教務組桌上。' : !req.done && wasDone ? '已取消 ' + label + ' 的打勾。' : label + ' 已儲存。');
+    toast(req.done && !wasDone ? '已記下：' + label + '放在檔案室桌上。' : !req.done && wasDone ? '已取消 ' + label + ' 的打勾。' : label + ' 已儲存。');
     return true;
   }).catch(function(e){ if (gen !== state.gen) return false; delete state.busy[it.id]; render(focusKey); toast(label + ' 沒有存好：' + e.message + '。', true); return false; });
 }
@@ -1515,7 +1515,7 @@ $('allBtn').addEventListener('click', function(){
     state.cfg = res.config; state.status = res.status;
     state.fresh = {}; itemsOf(state.me).forEach(function(it){ if (!was[it.id] && isDone(it)) state.fresh[it.id] = 1; });
     render(); $('tab-mine').focus();
-    toast(res.ticked ? '已記下：' + res.ticked + ' 項都放在教務組桌上。' : '都已經打勾了。');
+    toast(res.ticked ? '已記下：' + res.ticked + ' 項都放在檔案室桌上。' : '都已經打勾了。');
   }).catch(function(e){ if (gen !== state.gen) return; state.allBusy = false; render(); toast('沒有存好：' + e.message + '。', true); });
 });
 /* 登記沒交的學生：每個座號一個選單（有交／沒交的原因），加一句補充說明。base＝目前的資料（管理者代為登記時由統計資料帶入） */
@@ -1722,7 +1722,7 @@ function openItem(it){
     var dl = el('dl', 'dl');
     ddRow(dl, '繳交教師', it.teacher + ' 老師');
     ddRow(dl, '本數', '應交 ' + it.count + ' 本・實交 ' + (it.count - miss.length) + ' 本');
-    ddRow(dl, '繳交情形', a.done ? '已放教務組桌上' : '尚待繳交', a.done ? fmtTime(a.at) + (a.by && a.by !== it.teacher ? '　' + a.by + ' 老師代為登記' : '') : '', a.done ? '' : 'no');
+    ddRow(dl, '繳交情形', a.done ? '已放檔案室桌上' : '尚待繳交', a.done ? fmtTime(a.at) + (a.by && a.by !== it.teacher ? '　' + a.by + ' 老師代為登記' : '') : '', a.done ? '' : 'no');
     body.appendChild(dl);
     body.appendChild(el('p', 'hint', '代老師登記：沒交的學生選原因，再按下面的按鈕。'));
     var read = seatForm(it, a, body);

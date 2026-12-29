@@ -105,7 +105,7 @@ group('打勾、未交學生與原因', () => {
   const a = save(be, tk, '三甲|英語習作', true);
   check('打勾：記下已放桌上與時間', a.ok === true && a.status['三甲|英語習作'].done === true && /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/.test(a.status['三甲|英語習作'].at) && JSON.stringify(a.status['三甲|英語習作'].miss) === '{}', a.status);
   const log1 = be.hwSheet('繳交紀錄');
-  check('繳交紀錄多一列：誰、哪一項、應交 8 實交 8', log1.length === 2 && log1[1].slice(1, 9).join('|') === '三甲|英語習作|三甲|習作|英語習作|陳小美|已放教務組桌上|8|8', log1[1]);
+  check('繳交紀錄多一列：誰、哪一項、應交 8 實交 8', log1.length === 2 && log1[1].slice(1, 9).join('|') === '三甲|英語習作|三甲|習作|英語習作|陳小美|已放檔案室桌上|8|8', log1[1]);
   save(be, tk, '三甲|英語習作', true);
   check('內容沒變再存一次：不重複記錄', be.hwSheet('繳交紀錄').length === 2);
   const b = save(be, tk, '三甲|英語習作', true, { '3': '請假', '7': '未寫完' }, '3 號下週一補交');

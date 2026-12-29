@@ -25,7 +25,7 @@
 :root{
   --sky-a:#bfe2f8; --sky-b:#e4f3fc; --sky-c:#fbf8ec;
   --ridge-far:#d3ecdc; --ridge-near:#a8d8b3; --mound:#93cfa2;
-  --cloud:rgba(255,255,255,.92);
+  --cloud:#fff;
   --hero-ink:#123a52; --hero-sub:#2c5469;
   --ink:#123a52; --ink-2:#2c5469; --muted:#4f6b7c;
   --card:#fff; --line:#e1ecf3; --trail:#cfe1ec;
@@ -34,20 +34,26 @@
   --blue:#1f6fa3;  --blue-fill:#69b8ea;  --blue-shade:#3f97d1;  --blue-tint:#eaf5fd;
   --green:#1d6b52; --green-fill:#5cb893; --green-shade:#33946f; --green-tint:#e6f5ee;
   --rose:#a63d63; --rose-fill:#ee93b0; --rose-shade:#d96a8f; --rose-tint:#fdeef3;
+  --violet:#5f4aa8; --violet-fill:#ab9cec; --violet-shade:#8a78d6; --violet-tint:#f1edfd;
   --kai:"LXGW WenKai TC","BiauKai","DFKai-SB","標楷體",serif;
   --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
 }
 html[data-time="dusk"]{
   --sky-a:#a9c9ea; --sky-b:#f8d6bb; --sky-c:#fff0dc;
   --ridge-far:#cfe2c6; --ridge-near:#9fcba5; --mound:#89c195;
-  --cloud:rgba(255,246,236,.9); --win:#ffe08a;
+  --cloud:#fff6ec; --win:#ffe08a;
 }
 html[data-time="night"]{
   --sky-a:#0e2942; --sky-b:#1c4564; --sky-c:#336684;
   --ridge-far:#2a5b57; --ridge-near:#1d4740; --mound:#1a3f39;
-  --cloud:rgba(255,255,255,.13);
+  --cloud:#fff;--cloud-o:.13;
   --hero-ink:#f3f9fd; --hero-sub:#d3e6f2; --win:#ffd964;
 }
+
+@property --sky-a{syntax:'<color>';inherits:true;initial-value:#bfe2f8}
+@property --sky-b{syntax:'<color>';inherits:true;initial-value:#e4f3fc}
+@property --sky-c{syntax:'<color>';inherits:true;initial-value:#fbf8ec}
+html.ready{transition:--sky-a 2.5s,--sky-b 2.5s,--sky-c 2.5s}
 
 /* ============ 版面：一個畫面，不用下拉。小字一律有下限（電腦 17px、手機 16px） ============ */
 *,*::before,*::after{box-sizing:border-box}
@@ -84,6 +90,23 @@ h1{font-family:var(--kai);font-weight:700;font-size:4.2rem;line-height:1.22;lett
 }
 .panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding:.1rem .8rem .5rem;color:var(--muted)}
 .panel-head b{color:var(--ink);font-weight:700}
+.panel-head{align-items:center}
+.hd-r{display:flex;align-items:center;gap:1rem;margin-left:auto}
+.tune{display:inline-flex;align-items:center;gap:.35rem;font:inherit;font-weight:700;font-size:max(var(--min),1.05rem);line-height:1.2;color:var(--ink);background:var(--gold-tint);border:0;border-radius:99rem;min-height:max(38px,2.2rem);padding:.15rem 1rem .15rem .7rem;margin:0 -.4rem 0 0;cursor:pointer;white-space:nowrap}
+.tune:hover{box-shadow:inset 0 0 0 2px var(--ink)}
+.tune:focus-visible{outline:.2rem solid var(--ink)}
+.tune svg{width:1.25em;height:1.25em;flex:none}
+.tune.on{background:var(--blue-tint)}
+.tune.on svg{transform-origin:50% 90%;animation:tuneSway 1.7s ease-in-out infinite}
+@keyframes tuneSway{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+html.still .tune svg{animation:none}
+/* 音樂響起時，麻雀跟著唱：音符從嘴邊慢慢飄上去 */
+.song{stroke:#1d6fa8}html[data-time="night"] .song{stroke:#ffe9a8}
+.song path{opacity:0}
+html.music .song path{animation:notes 5.4s ease-out infinite}
+html.music .song path:nth-child(2){animation-delay:-1.8s}
+html.music .song path:nth-child(3){animation-delay:-3.6s}
+@keyframes notes{0%{opacity:0;transform:translate(0,4px) scale(.6)}18%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translate(16px,-30px) scale(1)}}
 .list{list-style:none;margin:0;padding:0;position:relative}
 .list::before{content:"";position:absolute;z-index:0;left:calc(.9rem + 1.6rem - 1px);top:3rem;bottom:3rem;border-left:2px dashed var(--trail)}
 .list li+li{border-top:1px solid var(--line)}
@@ -95,6 +118,7 @@ h1{font-family:var(--kai);font-weight:700;font-size:4.2rem;line-height:1.22;lett
   color:inherit;text-decoration:none;transition:background-color .18s ease;
 }
 .row.c-gold{--c:var(--gold);--fill:var(--gold-fill);--shade:var(--gold-shade);--tint:var(--gold-tint)}
+.row.c-violet{--c:var(--violet);--fill:var(--violet-fill);--shade:var(--violet-shade);--tint:var(--violet-tint)}
 .row.c-rose{--c:var(--rose);--fill:var(--rose-fill);--shade:var(--rose-shade);--tint:var(--rose-tint)}
 .row.c-green{--c:var(--green);--fill:var(--green-fill);--shade:var(--green-shade);--tint:var(--green-tint)}
 .row:hover,.row:focus-visible,.row:active{background:var(--tint)}
@@ -127,7 +151,12 @@ h1{font-family:var(--kai);font-weight:700;font-size:4.2rem;line-height:1.22;lett
 .row.is-tba .date{font-size:1.75rem;line-height:1.5}
 .empty{margin:0;padding:2.4rem 1rem;text-align:center;font-size:1.3rem;color:var(--ink-2)}
 .panel-foot{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.55rem .8rem 0;border-top:1px dashed var(--trail);color:var(--muted)}
-.calm{font:inherit;font-weight:700;color:var(--ink-2);background:none;border:0;border-radius:99rem;padding:.3rem .8rem;margin:0 -.8rem 0 0;min-height:32px;cursor:pointer;white-space:nowrap}
+.look{display:flex;flex-wrap:wrap;gap:.3rem .6rem;min-width:0}
+.look a{display:inline-flex;align-items:center;gap:.5rem;min-height:max(40px,2.4rem);padding:.2rem 1rem .2rem .7rem;border-radius:99rem;background:var(--blue-tint);color:var(--ink);font-weight:700;font-size:max(var(--min),1.05rem);line-height:1.25;text-decoration:none;white-space:nowrap}
+.look a:hover{box-shadow:inset 0 0 0 2px var(--ink)}
+.look a:focus-visible{outline:.2rem solid var(--ink)}
+.look svg{width:2.1em;height:1.3em;flex:none}
+.calm{font:inherit;font-weight:700;color:var(--ink-2);background:none;border:0;border-radius:99rem;padding:.3rem .8rem;margin:0 -.8rem 0 auto;min-height:32px;cursor:pointer;white-space:nowrap}
 .calm:hover{background:var(--blue-tint)}
 .calm:focus-visible{outline:.2rem solid var(--ink)}
 
@@ -147,6 +176,13 @@ h1{font-family:var(--kai);font-weight:700;font-size:4.2rem;line-height:1.22;lett
 .c-blue{--fill:var(--blue-fill);--shade:var(--blue-shade)}
 .c-green{--fill:var(--green-fill);--shade:var(--green-shade)}
 .c-rose{--fill:var(--rose-fill);--shade:var(--rose-shade)}
+.c-violet{--fill:var(--violet-fill);--shade:var(--violet-shade)}
+.rainbox{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+.src{color:var(--muted);font-size:var(--min);line-height:1.3;text-decoration:none;white-space:nowrap;margin-right:auto}
+.look:empty{display:none}
+.src:hover{text-decoration:underline}
+.src:focus-visible{outline:.2rem solid var(--ink)}
+.wx{display:inline-block}
 /* 按下去：那一項的紙飛機從卡片飛向小學校 */
 .fly{position:fixed;z-index:5;left:0;top:0;width:3.4rem;height:3.4rem;margin:-1.7rem 0 0 -1.7rem;pointer-events:none}
 .fly svg{display:block;width:100%;height:100%;overflow:visible}
@@ -156,7 +192,34 @@ h1{font-family:var(--kai);font-weight:700;font-size:4.2rem;line-height:1.22;lett
 .glow{position:absolute;left:-17rem;top:-19rem;width:40rem;height:40rem;border-radius:50%;
   background:radial-gradient(closest-side,rgba(255,244,210,.8),rgba(255,246,220,.28) 55%,rgba(255,246,220,0));
   animation:breathe 9s ease-in-out infinite}
-html[data-time="dusk"] .glow{background:radial-gradient(closest-side,rgba(255,236,205,.95),rgba(255,222,186,.4) 55%,rgba(255,222,186,0))}
+html[data-time="dusk"] .glow{opacity:.45}
+/* 太陽：平常只有左上角的光；下午往山後面落下，清晨從山後面升起 */
+.sun{display:none;position:absolute;left:var(--sx0,25vw);top:0;width:7.5rem;height:7.5rem;margin:-3.75rem 0 0 -3.75rem;border-radius:50%;
+  background:radial-gradient(circle at 50% 42%,#fff4c4 0,#ffd977 45%,#ff9d57 100%);box-shadow:0 0 2.2rem .6rem rgba(255,196,110,.55),0 0 8rem 3.5rem rgba(255,170,95,.38);
+  transform:translateY(calc(var(--sun0,46vh) + var(--sun,0)*(var(--sun1,82vh) - var(--sun0,46vh))));transition:transform 2.5s}
+html[data-sun="set"] .sun,html[data-sun="rise"] .sun{display:block}
+html[data-sun="rise"] .sun{--sx0:29vw;background:radial-gradient(circle at 50% 42%,#fffbe0 0,#ffe9a0 50%,#ffc48a 100%)}
+/* 天氣 */
+.cloud.more{display:none}
+html[data-wx="cloudy"] .cloud.more,html[data-wx="overcast"] .cloud.more,html[data-wx="rain"] .cloud.more,html[data-wx="storm"] .cloud.more,html[data-wx="fog"] .cloud.more{display:block}
+html[data-wx="clear"] .cloud:nth-of-type(3),html[data-wx="clear"] .cloud:nth-of-type(4){display:none}
+.mist,.rain,.flash{display:none}
+html[data-wx="fog"] .mist{display:block;position:absolute;left:-20vw;right:-20vw;height:38vh;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.72),rgba(255,255,255,0));animation:mist 26s ease-in-out infinite alternate}
+html[data-wx="fog"] .mist.m2{animation-duration:38s;animation-direction:alternate-reverse}
+html[data-wx="fog"][data-time="night"] .mist{opacity:.3}
+@keyframes mist{from{transform:translateX(-9vw)}to{transform:translateX(9vw)}}
+html:is([data-wx="rain"],[data-wx="storm"]) .rain{display:block;position:absolute;left:0;right:-90px;top:-360px;bottom:0;pointer-events:none;background-size:90px 360px;opacity:.75;animation:rain .95s linear infinite;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='360'%3E%3Cg stroke='%234f86ab' stroke-opacity='.6' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M20 30l-5 20M66 92l-5 20M38 168l-5 20M80 236l-5 20M14 286l-5 20M54 322l-5 20'/%3E%3C/g%3E%3C/svg%3E")}
+html:is([data-wx="rain"],[data-wx="storm"]) .rain.r2{background-size:62px 248px;animation:rain2 1.15s linear infinite;opacity:.45}
+html[data-time="night"]:is([data-wx="rain"],[data-wx="storm"]) .rain{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='360'%3E%3Cg stroke='%23c4dcee' stroke-opacity='.6' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M20 30l-5 20M66 92l-5 20M38 168l-5 20M80 236l-5 20M14 286l-5 20M54 322l-5 20'/%3E%3C/g%3E%3C/svg%3E")}
+@keyframes rain{to{transform:translate3d(-90px,360px,0)}}
+@keyframes rain2{to{transform:translate3d(-62px,248px,0)}}
+.rain.front{z-index:1}
+/* 打雷：很柔的亮一下，十一秒一次，不會一直閃 */
+html[data-wx="storm"] .flash{display:block;position:absolute;inset:0;background:radial-gradient(60vw 40vh at 24vw 8vh,rgba(255,252,228,.9),rgba(255,252,228,0));opacity:0;animation:flash 11s linear infinite}
+@keyframes flash{0%,86%{opacity:0}88%{opacity:.75}94%,100%{opacity:0}}
+.umb{display:none}
+html:is([data-wx="rain"],[data-wx="storm"]) .umb{display:block}
 html[data-time="night"] .glow{display:none}
 .moon{display:none;position:absolute;left:35%;top:7%;width:3.4rem;height:3.4rem;border-radius:50%;background:#fdf3c4;
   box-shadow:0 0 0 .7rem rgba(253,243,196,.10),0 0 0 1.6rem rgba(253,243,196,.06),0 0 3rem rgba(253,243,196,.45);
@@ -164,8 +227,9 @@ html[data-time="night"] .glow{display:none}
 html[data-time="night"] .moon{display:block}
 .stars{display:none;position:absolute;inset:0}
 html[data-time="night"] .stars{display:block}
+html:is([data-wx="overcast"],[data-wx="rain"],[data-wx="storm"],[data-wx="fog"]) :is(.glow,.sun,.moon,.stars){display:none}
 .stars i{position:absolute;width:.22rem;height:.22rem;border-radius:50%;background:#fff;animation:twinkle 3.6s ease-in-out infinite}
-.cloud{position:absolute;left:0;top:var(--y);width:var(--w);height:auto;color:var(--cloud);
+.cloud{position:absolute;left:0;top:var(--y);width:var(--w);height:auto;color:var(--cloud);opacity:calc(var(--o,1)*var(--cloud-o,.92));
   animation:drift var(--d) linear infinite;animation-delay:var(--s)}
 .ridge{position:absolute;left:0;right:0;bottom:0;width:100%;height:9.5rem;display:block}
 .ridge .far{fill:var(--ridge-far);stroke:var(--ridge-far)}
@@ -222,7 +286,7 @@ html[data-time="night"] .school .bird-bob{animation-duration:4.4s}
   .panel-head{padding:.15rem .4rem .35rem}
   .list::before,.mark{display:none}
   .row{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"when what go" "left what go";column-gap:.7rem;row-gap:.3rem;padding:.7rem .4rem;border-radius:1rem}
-  .when{min-width:calc(5.9rem + 2*var(--min));gap:.35rem}
+  .when{min-width:calc(6.3rem + 2*var(--min));gap:.25rem}
   .date{font-size:2.05rem}
   .left{padding:.22rem .7rem}
   .title{font-size:1.65rem}
@@ -231,16 +295,16 @@ html[data-time="night"] .school .bird-bob{animation-duration:4.4s}
   .go b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .go svg{display:block}
   .panel-foot{padding:.35rem .4rem 0}
-  .panel-foot .fine{display:none}
-  .calm{margin-left:auto}
   .stage{min-height:6.4rem}
   .school{left:-.4rem;bottom:.3rem;height:min(100%,9.5rem)}
   .plane{width:2.3rem;height:2.3rem;margin:-1.15rem 0 0 -1.15rem}
   .ridge{height:5.4rem}
+  .sun{--sx0:64vw;--sun0:78vh;--sun1:95vh;width:5rem;height:5rem;margin:-2.5rem 0 0 -2.5rem}
+  html[data-sun="rise"] .sun{--sx0:64vw}
   .glow{left:-15rem;top:-16rem;width:30rem;height:30rem}
   .moon{left:auto;right:7%;top:2.6%;width:2.5rem;height:2.5rem}
 }
-@media (max-aspect-ratio:4/5) and (max-width:600px){ .detail,#term{display:none} .row{padding:.85rem .4rem} }
+@media (max-aspect-ratio:4/5) and (max-width:600px){ .detail,#term{display:none} .row{padding:.85rem .3rem;column-gap:.5rem} }
 @media (max-aspect-ratio:4/5) and (max-width:374px){ .row{column-gap:.45rem;padding-left:.2rem;padding-right:.2rem} .when{min-width:calc(5.7rem + 2*var(--min));gap:.2rem} .panel{padding-left:.5rem;padding-right:.5rem} }
 /* 接近正方形的橫式畫面（橫放的平板、4:3 螢幕） */
 @media (min-aspect-ratio:4/5) and (max-aspect-ratio:7/5){
@@ -280,8 +344,9 @@ html[data-time="night"] .school .bird-bob{animation-duration:4.4s}
   html{--min:15px;font-size:clamp(11px,min(1.5vw,3.3vh),30px)}
   @supports (height:1dvh){html{font-size:clamp(11px,min(1.5vw,3.3dvh),30px)}}
   .app{padding-top:.9rem;padding-left:max(1.6rem,env(safe-area-inset-left));padding-right:max(1.6rem,env(safe-area-inset-right));column-gap:1.2rem}
-  .brand span,.lead,.detail,.panel-foot .fine{display:none}
-  .panel-foot{border-top:0;justify-content:flex-end;padding-top:0}
+  .brand span,.lead,.detail{display:none}
+  .panel-foot{padding-top:.2rem}
+  .tune,.look a{min-height:34px}
   .panel{margin-bottom:.6rem}
   h1{font-size:2.6rem;margin-top:.4rem}
   .row{padding:.45rem .7rem}
@@ -291,7 +356,8 @@ html[data-time="night"] .school .bird-bob{animation-duration:4.4s}
 html.still .scene *,html.still .school *{animation-play-state:paused !important}
 /* 系統設定「減少動態效果」：雲和太陽停住；小學校裡很小的動作照舊，紙飛機放慢、不翻圈 */
 @media (prefers-reduced-motion:reduce){
-  .glow,.moon,.stars i,.cloud{animation:none !important}
+  .tune svg{animation:none !important}
+  .glow,.moon,.stars i,.cloud,.mist,.rain,.flash{animation:none !important}
   .cloud{transform:translate3d(var(--still),0,0)}
   .mark svg,.row,.say{transition:none}
 }
@@ -318,15 +384,22 @@ html.still .scene *,html.still .school *{animation-play-state:paused !important}
 <div class="scene" aria-hidden="true">
   <div class="glow"></div>
   <div class="moon"></div>
+  <div class="flash"></div>
   <div class="stars" id="stars"></div>
   <svg class="cloud" style="--y:12%;--w:11rem;--d:96s;--s:-50s;--still:58vw" viewBox="0 0 200 90"><use href="#s-cloud" x="0" y="0" width="200" height="90"/></svg>
-  <svg class="cloud" style="--y:27%;--w:7.5rem;--d:128s;--s:-92s;--still:18vw;opacity:.85" viewBox="0 0 200 90"><use href="#s-cloud" x="0" y="0" width="200" height="90"/></svg>
-  <svg class="cloud" style="--y:40%;--w:9rem;--d:112s;--s:-40s;--still:34vw;opacity:.7" viewBox="0 0 200 90"><use href="#s-cloud" x="0" y="0" width="200" height="90"/></svg>
-  <svg class="cloud" style="--y:3%;--w:6rem;--d:150s;--s:-118s;--still:82vw;opacity:.8" viewBox="0 0 200 90"><use href="#s-cloud" x="0" y="0" width="200" height="90"/></svg>
+  <svg class="cloud" style="--y:27%;--w:7.5rem;--d:128s;--s:-92s;--still:18vw;--o:.85" viewBox="0 0 200 90"><use href="#s-cloud" x="0" y="0" width="200" height="90"/></svg>
+  <svg class="cloud" style="--y:40%;--w:9rem;--d:112s;--s:-40s;--still:34vw;--o:.7" viewBox="0 0 200 90"><use href="#s-cloud" x="0" y="0" width="200" height="90"/></svg>
+  <svg class="cloud" style="--y:3%;--w:6rem;--d:150s;--s:-118s;--still:82vw;--o:.8" viewBox="0 0 200 90"><use href="#s-cloud" x="0" y="0" width="200" height="90"/></svg>
+  <svg class="cloud more" style="--y:6%;--w:15rem;--d:140s;--s:-20s;--still:4vw;--o:.9" viewBox="0 0 200 90"><use href="#s-cloud" x="0" y="0" width="200" height="90"/></svg>
+  <svg class="cloud more" style="--y:19%;--w:13rem;--d:118s;--s:-76s;--still:70vw;--o:.8" viewBox="0 0 200 90"><use href="#s-cloud" x="0" y="0" width="200" height="90"/></svg>
+  <svg class="cloud more" style="--y:-2%;--w:17rem;--d:160s;--s:-102s;--still:40vw" viewBox="0 0 200 90"><use href="#s-cloud" x="0" y="0" width="200" height="90"/></svg>
+  <div class="sun"></div>
   <svg class="ridge" viewBox="0 0 1200 160" preserveAspectRatio="none">
     <path class="far" d="M0 160V96L60 70l50 22 60-48 45 36 45-22 70 42 70-48 50 32 70-54 55 46 65-22 60 42 70-56 50 38 60-18 70 42 70-54 55 38 55-24 70 34v64z"/>
     <path class="near" d="M0 160v-40l80-24 70 28 90-36 70 30 90-18 70 28 90-36 80 30 90-24 70 28 90-32 70 26 90-20 70 26 80-6v40z"/>
   </svg>
+  <div class="mist m2" style="bottom:12vh"></div>
+  <div class="rain r2"></div>
 </div>
 
 <main class="app" id="app">
@@ -337,14 +410,16 @@ html.still .scene *,html.still .school *{animation-play-state:paused !important}
       <div><b id="unit">教務組</b><span id="school">南投縣草屯鎮土城國民小學</span></div>
     </div>
     <h1>要交的，<br>都在這裡。</h1>
-    <p class="lead" id="greet">老師辛苦了。</p>
+    <p class="lead"><span id="greet">老師辛苦了。</span> <span class="wx" id="wx"></span></p>
   </header>
 
   <section class="panel" aria-label="繳交項目與截止日">
-    <div class="panel-head"><span>今天 <b id="today"></b></span><span id="term"></span></div>
+    <div class="panel-head"><span>今天 <b id="today"></b></span><span class="hd-r"><span id="term"></span><button class="tune" id="tune" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V6l10-2v11.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="6.5" cy="17.8" rx="3" ry="2.4" fill="currentColor"/><ellipse cx="16.5" cy="15.8" rx="3" ry="2.4" fill="currentColor"/></svg><span>播放音樂</span></button></span></div>
     <ol class="list" id="list"></ol>
-    <div class="panel-foot"><span class="fine">依截止日先後排列。日期如有更動，以教務組通知為準。</span><button class="calm" id="calm" type="button" aria-pressed="false">暫停動畫</button></div>
+    <div class="panel-foot"><nav class="look" id="look" aria-label="查詢"></nav><a class="src" id="src" href="https://open-meteo.com/" hidden>天氣資料 Open-Meteo.com</a><button class="calm" id="calm" type="button" aria-pressed="false">暫停動畫</button></div>
   </section>
+
+  <div class="rainbox" aria-hidden="true"><div class="rain front"></div><div class="mist" style="bottom:-4vh"></div></div>
 
   <!-- 小學校、麻雀、貓咪、紙飛機（純裝飾；麻雀和貓可以點） -->
   <div class="stage" id="stage" aria-hidden="true">
@@ -392,8 +467,10 @@ html.still .scene *,html.still .school *{animation-play-state:paused !important}
         <ellipse cx="266" cy="163" rx="8" ry="3.4" fill="#fff3e2"/>
         <text class="cat-z" x="270" y="128" font-size="13" font-weight="700" fill="var(--hero-sub)" font-family="sans-serif">z</text>
         <text class="cat-z z2" x="279" y="121" font-size="10" font-weight="700" fill="var(--hero-sub)" font-family="sans-serif">z</text>
+        <g class="umb"><path d="M263 112v46" stroke="#8a6a4a" stroke-width="2.6" stroke-linecap="round"/><path d="M219 116q3-32 44-34q41 2 44 34q-7-6-14.7 0q-7.3-6-14.7 0q-7.3-6-14.6 0q-7.3-6-14.7 0q-7.3-6-14.7 0q-7.3-6-14.6 0z" fill="#ee93b0"/><path d="M248.4 116q1-24 14.6-34q13.6 10 14.6 34q-7.3-6-14.6 0q-7.3-6-14.6 0z" fill="#fbd3de"/><circle cx="263" cy="81" r="2.6" fill="#d96a8f"/></g>
         <path class="heart" id="heart" d="M262 124 c-6 -5 -10 -8 -10 -12 a5 5 0 0 1 10 -2 a5 5 0 0 1 10 2 c0 4 -4 7 -10 12 z" fill="#ee7f78"/>
       </g>
+      <g class="song" transform="translate(182 34)" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0a3 2.4 0 1 1-.1-.1V-12l5 2.5"/><path d="M8 0a3 2.4 0 1 1-.1-.1V-12l7-1.5v11a3 2.4 0 1 1-.1-.1"/><path d="M3 -2a3 2.4 0 1 1-.1-.1V-14l5 2.5"/></g>
       <!-- 屋頂上的麻雀 -->
       <g class="tap" id="bird" transform="translate(134 49) scale(1.45)">
         <rect x="-20" y="-28" width="42" height="30" fill="transparent"/>
@@ -408,6 +485,7 @@ html.still .scene *,html.still .school *{animation-play-state:paused !important}
         <ellipse class="eye" cx="10.4" cy="-18.4" rx="1.3" ry="1.4" fill="#1c1410"/>
         <path class="eye-shut" d="M8.9 -18.2 q1.5 1.3 3 0" fill="none" stroke="#1c1410" stroke-width="1" stroke-linecap="round"/>
         <path d="M14.2 -17.6 l4.4 1.5 l-4.4 1.7 z" fill="#4a3a2c"/>
+        <g class="umb"><path d="M-3 -9L3 -31" stroke="#8a6a4a" stroke-width="1.4" stroke-linecap="round"/><path d="M-16 -27q3-14 21-13q16 1.5 17 17q-5-3.5-9-1q-3.5-4-9-1.5q-5-3.5-10-.5q-4-3-10-1z" fill="#69b8ea"/><path d="M-6 -26q3-10 11-14q6 6 8 16q-3.5-4-9-1.5q-5-3.5-10-.5z" fill="#bfe2f8"/></g>
         <path d="M-3 -1.2 v1.4 M3 -1.2 v1.4" stroke="#b07a42" stroke-width="1.3" stroke-linecap="round"/>
         </g></g>
       </g>
@@ -417,6 +495,8 @@ html.still .scene *,html.still .school *{animation-play-state:paused !important}
 </main>
 
 <script src="config.js"></script>
+<script src="sky.js"></script>
+<script src="music.js" data-theme="home"></script>
 <script>
 (function(){
 'use strict';
@@ -431,12 +511,12 @@ var PORTRAIT = window.matchMedia('(max-aspect-ratio: 4/5)');
 function taipei(d){
   var o = {};
   try{
-    new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'})
+    new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
       .formatToParts(d).forEach(function(p){ o[p.type] = p.value; });
-    return { y:+o.year, m:+o.month, d:+o.day, h:(+o.hour)%24 };
+    return { y:+o.year, m:+o.month, d:+o.day, h:(+o.hour)%24, i:+o.minute };
   }catch(e){
     var t = new Date(d.getTime() + 8*36e5);
-    return { y:t.getUTCFullYear(), m:t.getUTCMonth()+1, d:t.getUTCDate(), h:t.getUTCHours() };
+    return { y:t.getUTCFullYear(), m:t.getUTCMonth()+1, d:t.getUTCDate(), h:t.getUTCHours(), i:t.getUTCMinutes() };
   }
 }
 function parseYMD(s){
@@ -462,25 +542,27 @@ function leftInfo(n){
 }
 
 /* ---------- 時段：白天、傍晚、晚上 ---------- */
-function applyTime(h){
-  var q = QS.get('time');                      /* 預覽用：?time=day｜dusk｜night */
-  var t = (q === 'day' || q === 'dusk' || q === 'night') ? q : (h >= 6 && h < 17 ? 'day' : (h < 19 && h >= 17 ? 'dusk' : 'night'));
-  root.setAttribute('data-time', t);
-  var meta = document.querySelector('meta[name="theme-color"]');
-  if(meta) meta.setAttribute('content', t === 'night' ? '#0e2942' : (t === 'dusk' ? '#a9c9ea' : '#bfe2f8'));
-  var g = (q === 'night') ? '晚安' : (q === 'dusk' ? '午安' : (q === 'day' ? (h < 11 ? '早安' : '午安') : (h >= 5 && h < 11 ? '早安' : (h >= 11 && h < 18 ? '午安' : '晚安'))));
-  document.getElementById('greet').textContent = g + '，老師辛苦了。';
+function applyTime(n){
+  var i = Sky.paint(n), h = Math.floor(i.min / 60);   /* 預覽：?clock=17:05、?sky=rain、?time=day｜dusk｜night */
+  document.getElementById('greet').textContent = (h >= 5 && h < 11 ? '早安' : h >= 11 && h < 18 ? '午安' : '晚安') + '，老師辛苦了。';
   root.setAttribute('data-h', h);
+  if(window.BGM) BGM.theme(root.getAttribute('data-time') === 'night' ? 'calm' : 'home');   /* 晚上換慢一點的曲子 */
 }
+Sky.onchange = function(){
+  var w = Sky.now(); if(!w) return;
+  document.getElementById('wx').textContent = '草屯現在' + (w.temp === null ? '' : ' ' + w.temp + '°C，') + w.text + '。';
+  document.getElementById('src').hidden = false; fit(); play();
+};
 
 /* ---------- 畫出三項繳交 ---------- */
-var COLORS = { gold:1, blue:1, green:1, rose:1 };
+var COLORS = { gold:1, blue:1, green:1, rose:1, violet:1 };
 var PLANE_SVG = '<svg viewBox="-15 -15 30 30" aria-hidden="true" focusable="false"><use href="#s-plane" x="-15" y="-15" width="30" height="30"/></svg>';
 var CHEVRON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function el(tag, cls, text){ var e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; }
 function safeUrl(u){ try{ var x = new URL(String(u), location.href); return x.protocol === 'https:' ? x.href : ''; }catch(e){ return ''; } }
 
 var shown = [], lastKey = '';
+var CAR_SVG = '<svg viewBox="0 0 46 28" aria-hidden="true"><path d="M11 13q2-9 10-9h7q7 0 9 9z" fill="#1f6fa3"/><rect x="2" y="12" width="42" height="11" rx="5.5" fill="#fff" stroke="#123a52" stroke-width="2"/><path d="M5 18h36" stroke="#f6b93f" stroke-width="2" stroke-linecap="round"/><circle cx="13" cy="23" r="4" fill="#123a52"/><circle cx="34" cy="23" r="4" fill="#123a52"/></svg>';
 function render(){
   var n = now(), today = dayNum(n);
   var key = n.y + '-' + n.m + '-' + n.d;
@@ -490,6 +572,12 @@ function render(){
   if(CFG.unitName) document.getElementById('unit').textContent = CFG.unitName;
   if(CFG.schoolName) document.getElementById('school').textContent = CFG.schoolName;
   document.getElementById('term').textContent = CFG.term || '';
+
+  var look = document.getElementById('look'); look.textContent = '';
+  (Array.isArray(CFG.lookups) ? CFG.lookups : []).slice(0, 2).forEach(function(q){
+    var u = safeUrl(q && q.url); if(!q || !q.title || !u) return;
+    var a = el('a'); a.href = u; a.innerHTML = CAR_SVG; a.appendChild(el('span', '', String(q.title))); look.appendChild(a);
+  });
 
   var items = (Array.isArray(CFG.items) ? CFG.items : []).map(function(it, i){
     var dl = parseYMD(it && it.deadline), url = safeUrl(it && it.url);
@@ -539,6 +627,7 @@ function render(){
 function overflows(){
   if(app.scrollHeight > app.clientHeight + 1) return true;
   if(root.scrollWidth > window.innerWidth + 1) return true;
+  var pr = document.querySelector('.panel').getBoundingClientRect(); if(pr.top < 0 || pr.bottom > window.innerHeight) return true;
   var rows = listEl.querySelectorAll('.row');
   for(var i = 0; i < rows.length; i++) if(rows[i].scrollWidth > rows[i].clientWidth + 1) return true;
   return false;
@@ -617,6 +706,11 @@ var sayN = 0, sayOff = 0, sayNext = 0;
 function lines(){
   var h = +root.getAttribute('data-h') || 0, out = [], nx = shown.filter(function(it){ return it.left !== null && it.left >= 0; })[0];
   out.push(h >= 18 || h < 5 ? '今天也辛苦您了。' : '先喝口水，慢慢來。');
+  var w = Sky.now();
+  if(w){
+    var o = { rain:'外面下雨，記得帶傘。', storm:'打雷了，先待在屋裡。', fog:'有霧，路上慢慢開。' }[w.kind] || (w.temp !== null && w.temp <= 16 ? '天氣涼，加件外套。' : w.temp !== null && w.temp >= 31 ? '天氣熱，多喝水。' : '');
+    if(o) out.push(o);
+  }
   if(nx) out.push(nx.left === 0 ? nx.title + '今天截止。' : nx.title + '還有 ' + nx.left + ' 天。');
   out.push('交一項，少一項。', '伸個懶腰再開始。', '有問題找教務組。');
   return out;
@@ -672,6 +766,22 @@ function setStill(on){
 calmBtn.removeAttribute('aria-pressed');
 calmBtn.addEventListener('click', function(){ setStill(!still); });
 
+/* ---------- 輕音樂（music.js 現場合成的音樂盒；瀏覽器規定要先點一下畫面才能出聲） ---------- */
+(function(){
+  var b = document.getElementById('tune'), t = b.lastElementChild, held = null, at = 0;
+  if(!window.BGM || !(window.AudioContext || window.webkitAudioContext)){ b.hidden = true; return; }
+  function playing(){ var s = BGM._state(); return BGM.on() && s.ac === 'running'; }
+  function paint(){
+    if(Date.now() - at < 700) return;                      // 按下去的那一刻先不換字，才知道他按的是「播放」還是「關掉」
+    var on = playing(); b.classList.toggle('on', on); root.classList.toggle('music', on);
+    if(t.textContent !== (on ? '關掉音樂' : '播放音樂')) t.textContent = on ? '關掉音樂' : '播放音樂';
+  }
+  function press(){ held = t.textContent === '播放音樂'; at = Date.now(); }
+  b.addEventListener('pointerdown', press); b.addEventListener('keydown', press);
+  b.addEventListener('click', function(){ var want = held === null ? !playing() : held; held = null; BGM.set(want); at = 0; setTimeout(paint, 60); });
+  setInterval(paint, 300); paint();
+})();
+
 /* ---------- 星星（晚上才看得到） ---------- */
 (function(){
   var box = document.getElementById('stars'), pts = [[4,4],[17,5],[24,4],[33,22],[43,5],[52,13],[61,4],[68,19],[77,8],[86,15],[93,5],[8,52],[25,49],[47,29],[72,34],[90,31]];
@@ -680,12 +790,12 @@ calmBtn.addEventListener('click', function(){ setStill(!still); });
 
 /* ---------- 開始 ---------- */
 function refresh(force){
-  var n = now(); applyTime(n.h);
+  var n = now(); applyTime(n);
   if(force) lastKey = '';
   if(render()){ buildPlanes(); }
   fit(); play();
 }
-refresh(true);
+refresh(true); Sky.load(); setTimeout(function(){ root.classList.add('ready'); }, 1200);
 try{ if(localStorage.getItem('submitHome.still') === '1') setStill(true); }catch(e){}
 var rz = 0;
 window.addEventListener('resize', function(){ clearTimeout(rz); rz = setTimeout(function(){ fit(); play(); }, 80); });

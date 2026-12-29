@@ -21,7 +21,7 @@ window.HOME_CONFIG = {
   //    deadline 截止日，寫成「西元年-月-日」，例如 "2027-01-05"；還沒定就寫 ""，主頁會顯示「日期待公告」
   //    url      繳交網頁的網址（https:// 開頭）
   //    action   按鈕上的字（不寫就是「前往繳交」）
-  //    color    紙飛機與日期的顏色："gold"（金）、"blue"（藍）、"green"（綠）、"rose"（粉）
+  //    color    紙飛機與日期的顏色："gold"（金）、"blue"（藍）、"green"（綠）、"rose"（粉）、"violet"（紫）
   items: [
     {
       title: "校刊",
@@ -42,10 +42,19 @@ window.HOME_CONFIG = {
     {
       title: "作業繳交",
       sub: "第2次作業抽查",
-      detail: "放教務組桌上，再到網頁打勾",
+      detail: "放在檔案室桌上，再到網頁打勾",
       deadline: "2027-01-14",
       url: "https://imacipadtw-lang.github.io/teachers/homework-submit/",
       color: "green"
+    },
+    {
+      title: "AI 自駕車",
+      sub: "意願表繳交情形",
+      detail: "查報名名單，可列印、存 Excel",
+      deadline: "2027-01-05",
+      url: "https://imacipadtw-lang.github.io/teachers/camp-list/",
+      action: "前往查詢",
+      color: "violet"
     },
     {
       title: "簿本訂購",
@@ -56,5 +65,9 @@ window.HOME_CONFIG = {
       action: "前往訂購",
       color: "rose"
     }
-  ]
+  ],
+
+  // ④ 查詢（不是要繳交的東西，所以沒有截止日；放在卡片最下面，最多 2 個，不需要時改成 []）
+  //    例：{ title: "查報名名單", url: "https://…" }
+  lookups: []
 };
