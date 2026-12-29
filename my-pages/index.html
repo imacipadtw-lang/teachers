@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self';connect-src 'self';img-src 'self' data:;form-action 'none';base-uri 'none'">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#16233a">
+<title>個人首頁</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css?v=3">
+</head>
+<body class="locked">
+<form id="gate" autocomplete="on">
+  <h1>個人首頁</h1>
+  <label for="pw">密碼</label>
+  <div class="pwrow">
+    <input id="pw" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+    <button type="button" id="eye" aria-pressed="false">顯示</button>
+  </div>
+  <button id="go" type="submit">打開</button>
+  <p id="msg" role="status" aria-live="polite"></p>
+</form>
+<div id="app" hidden></div>
+<noscript>這個頁面需要開啟 JavaScript。</noscript>
+<script src="app.js?v=3"></script>
+</body>
+</html>
