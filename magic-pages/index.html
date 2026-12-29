@@ -66,6 +66,7 @@ dialog .row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 1
       <a class="btn pink" href="#map">🗺️ 開始上課</a>
       <a class="btn sun" href="play.html">🎮 遊戲樂園</a>
       <a class="btn" href="plan.html">📘 完整教案</a>
+      <a class="btn" href="download/magic-pages-full.pdf" target="_blank" rel="noopener" id="fullpdf">🖨️ 整份資料 PDF</a>
     </div>
   </div>
   <div class="hint"><span>點一點小精靈 Lumi，轉一轉小星球</span><button id="tilt">📱 傾斜魔法</button><button id="snd">🔔 聲音魔法</button></div>
@@ -83,6 +84,7 @@ dialog .row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 1
     <a class="lk card" href="sheets.html"><span class="emoji">📝</span><span><b>學習單</b><span>魔法句單、8 頁分鏡單、四顆星互評卡等九張，可直接列印</span></span></a>
     <a class="lk card" href="samples.html"><span class="emoji">🎨</span><span><b>五本範例電子書</b><span>五種畫法、笑點示範、每一本要準備的材料與道具</span></span></a>
     <a class="lk card" href="flyer.html"><span class="emoji">📣</span><span><b>招生宣傳單</b><span>A4 一張：給孩子和家長看，附 QR Code 與報名回條，可直接列印</span></span></a>
+    <a class="lk card" href="download/magic-pages-full.pdf" target="_blank" rel="noopener"><span class="emoji">🖨️</span><span><b>整份資料 PDF（列印用）</b><span>課程架構圖、完整教案與經費、五本範例書、學習單、招生宣傳單合成一份，開啟後可直接列印或下載給其他人參閱</span></span></a>
     <a class="lk card" href="arch.html"><span class="emoji">🗺️</span><span><b>課程架構圖</b><span>A4 一頁看完：四條線、主教與副教、小作家旅程</span></span></a>
   </div></section>
 </main>
@@ -90,7 +92,7 @@ dialog .row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 1
 <dialog id="dlg"><h4>老師設定</h4><p>姓名只存在這台裝置的瀏覽器裡，不會上傳，也不會出現在別人的畫面上。留空就只顯示角色。</p><form method="dialog" id="frm"></form></dialog>
 
 <script src="assets/voices.js?v=1229b"></script>
-<script src="assets/data.js?v=1229g"></script>
+<script src="assets/data.js?v=1229h"></script>
 <script src="assets/common.js?v=1229b"></script>
 <script type="module">
 import { createStage } from './assets/stage3d.js?v=1229b';
@@ -109,6 +111,6 @@ paint();
 $('#setBtn').onclick = () => { const n = U.names(); $('#frm').innerHTML = Object.keys(MP.T).map((k) => `<label>${MP.T[k].icon} ${MP.T[k].role}<input name="${k}" value="${U.esc(n[k] || '')}" autocomplete="off"></label>`).join('') + '<div class="row"><button class="btn" value="cancel">取消</button><button class="btn blue" value="ok">儲存</button></div>'; $('#dlg').showModal(); };
 $('#dlg').addEventListener('close', () => { if ($('#dlg').returnValue !== 'ok') return; const o = {}; new FormData($('#frm')).forEach((v, k) => { if (String(v).trim()) o[k] = String(v).trim(); }); try { localStorage.setItem('mp.names', JSON.stringify(o)); } catch (e) {} paint(); });
 </script>
-<script src="assets/crest.js?v=1229g"></script>
+<script src="assets/crest.js?v=1229h"></script>
 </body>
 </html>

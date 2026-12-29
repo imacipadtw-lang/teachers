@@ -41,7 +41,7 @@ def data_checks():
     ok(q['slotOk'], '每一節一位主教、兩位副教，三位都不同，而且有英語教師在場'); ok(q['size'] == 28 and q['groups'] == 7 and q['cls'] == 1, '一班 28 人、7 個編輯部')
     ok(q['modeBad'] == 0 and q['games'], '遊戲模式都對得到節次與步驟；猜猜我是誰、單字抓寶都在遊戲清單')
     ok(q['pass'] == 5 and q['proc'] == 7 and q['fun'] == 8, '作家護照 5 級、小作家旅程 7 站、笑點 8 種')
-    ok(q['matN'] == 14, '教學材料只列 14 項（iPad 周邊與畫材）：%s' % q['matN'])
+    ok(q['matN'] == 10, '教學材料只列 10 項（資訊設備 4 項與畫材）：%s' % q['matN'])
     ok(q['odn'] >= 7 and q['maxRun'] <= 2, '戶外或走廊 %s 節；同一位老師最多連上 %s 節' % (q['odn'], q['maxRun']))
 
 
@@ -142,12 +142,14 @@ def main():
         # 其他頁面
         pg = page(); pg.goto(BASE + '/index.html'); pg.wait_for_timeout(800)
         ok(pg.locator('.dc').count() == 15 and pg.locator('.tc').count() == 4, '首頁：15 天＋4 位老師')
+        ok(pg.locator('a[href="download/magic-pages-full.pdf"]').count() >= 2 and __import__('os').path.getsize(__import__('os').path.join(__import__('os').path.dirname(__file__), '..', 'download', 'magic-pages-full.pdf')) > 100000, '首頁：整份資料 PDF 按鈕與檔案')
+        ok(pg.evaluate("document.querySelector('.hero') ? document.querySelector('.hero').scrollWidth <= innerWidth : true"), '首頁：按鈕列沒有撐寬畫面')
         txt = pg.inner_text('body')
         pg.goto(BASE + '/plan.html'); pg.wait_for_timeout(500)
         ok(pg.locator('section.day').count() == 15 and pg.locator('.pd').count() == 60, '教案：15 天、60 節')
         plan = pg.inner_text('body'); ok('60' in pg.inner_text('#cnt'), '教案：節數合計 60')
         ok(pg.locator('#bkRows tr').count() == 8 and pg.locator('#matT table').count() == 5, '教案：示範書 8 頁、經費四類＋總表')
-        ok(pg.locator('#wrT tr').count() == 5 and pg.locator('#lvT tr').count() == 3 and pg.locator('#aiT tr').count() == 4 and pg.locator('#toolT tr').count() == 4, '教案：帶寫故事五步、三個年段、AI 素養、工具表')
+        ok(pg.locator('#wrT tr').count() == 5 and pg.locator('#lvT tr').count() == 3 and pg.locator('#aiT tr').count() == 4 and pg.locator('#toolT tr').count() == 5, '教案：帶寫故事五步、三個年段、AI 素養、工具表')
         ok(pg.locator('#selT tr').count() == 5 and pg.locator('#selFig .sel1').count() == 5 and pg.locator('#selH tr').count() == 3, '教案：SEL 五大能力表、圖與三個小習慣')
         ok(plan.count('SEL：') >= 15 and 'Durlak' in plan and 'CASEL' in plan and '教育部（2025b）' in plan, '教案：每天的評量欄有 SEL 標記，參考資料有 SEL 文獻')
         pg.goto(BASE + '/sheets.html'); ok(pg.locator('.pg').count() == 9, '學習單 9 張'); ok(pg.evaluate("[...document.querySelectorAll('.pg')].every(e => e.offsetHeight <= 1125)"), '學習單每張都在一頁 A4 內')
