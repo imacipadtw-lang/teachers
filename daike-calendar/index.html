@@ -732,6 +732,8 @@ body:not(.has-view) .ev-other button{display:none}   /* 管理者看某位老師
 .line-card{width:min(460px,100%);max-height:calc(100vh - 32px);overflow:auto}
 /* 115.12.29 一鍵列印月報 */
 .pall-card{width:min(820px,100%);max-height:calc(100vh - 24px);overflow:auto}
+.heli-panel .hmon{font-weight:700;font-size:17px;display:inline-flex;align-items:center;min-height:44px;margin:0;padding:0}
+#hSel{font-size:17px;min-height:44px;padding:4px 10px;border-radius:10px;font-weight:700}
 .pall-card .sub{font-size:17px;line-height:1.5}
 .pall-card h2{margin:0 0 4px}
 .pall-m{display:flex;gap:10px;align-items:center;font-size:19px;font-weight:700;margin:8px 0 10px;white-space:nowrap}
@@ -3097,7 +3099,7 @@ function tickClock(){
 }
 tickClock(); setInterval(tickClock, 20000);
 /* 版本號：看到這個日期＝最新版本（粉色、深色兩種模式都一樣） */
-const APP_VERSION = "專業版 2026.12.29";
+const APP_VERSION = "專業版 2026.12.29b";
 // 115.12.17：管理員（教務組＋管理者指定的第二位管理員）的名字後面標「（管理員）」。名單由後端給（names、data 的 admins），姓名不寫進程式（公開倉庫）
 const adminTag = n => (state.admins || []).includes(n) ? n + "（管理員）" : n;
 { const v = document.getElementById("appVer"); if(v) v.textContent = APP_VERSION; document.querySelectorAll(".appfoot .ver").forEach(x => x.textContent = "代課・調課查詢 " + APP_VERSION); }
@@ -8115,8 +8117,9 @@ function renderMonthly(){
       <div class="mrow"><button class="btn" type="button" id="mdSign" title="只列身心調適假的代課，印給代課老師核對、簽名">身心調適假簽收單（列印／PDF）</button>
         <button class="btn ghost" type="button" id="mdAcct" title="只列身心調適假的代課，送出納、會計另外核銷">身心調適假印領清冊（列印／PDF）</button></div></div>
     ${(state.heli||[]).length ? `<div class="heli-panel"><h3>合理員額代課教師鐘點費 <span>（另一個會計項目：${esc(state.heli.join("、"))}）</span></h3>
-      <p>依課表逐節計算；合班且只有一位老師上的課 ×1.5。上面選的月份同時套用。簽到表月初印給老師簽，月底印清冊送出納、會計。</p>
-      <div class="mrow"><button class="btn" type="button" id="hSignIn">合理員額簽到表（列印）</button>
+      <p>依課表逐節計算；合班且只有一位老師上的課 ×1.5。先選月份，簽到表、印領清冊、試算表都印這個月（和上面「每月報表」的月份同步）。簽到表月初印給老師簽，月底印清冊送出納、會計。</p>
+      <div class="mrow"><label class="hmon" for="hSel">月份</label><select id="hSel">${months.map(v => `<option value="${v}" ${v===pick?"selected":""}>${+v.slice(0,4)-1911} 年 ${+v.slice(5)} 月</option>`).join("")}</select>
+        <button class="btn" type="button" id="hSignIn">合理員額簽到表（列印）</button>
         <button class="btn" type="button" id="hPrint">合理員額印領清冊（列印／PDF）</button>
         <button class="btn ghost" type="button" id="hPrintN" title="給護理師的版本：格式一樣，但勞保、勞退、健保等機關補助與應扣的數字都留白，給護理師自己填">合理員額印領清冊（護理師用，勞健保留白）</button>
         <button class="btn ghost" type="button" id="hExcel">合理員額試算表（雲端）</button>
@@ -8145,6 +8148,11 @@ function renderMonthly(){
   if(state.range && months.includes(state.range) && $("#mSel").value !== state.range) $("#mSel").value = state.range;
   renderAcct($("#mSel").value); renderHeli($("#mSel").value); renderChecks($("#mSel").value);
   if($("#hAcctRange")) $("#hAcctRange").onclick = () => acctRangeExcel($("#arFrom").value, $("#arTo").value);
+  /* 115.12.29 管理者：「合理員額簽到表 我選1月份要自動跳到一月份讓我列印」——合理員額那一區自己有月份選單（#hSel），和 #mSel 同步；
+   * 會計對照表的「從、到」選成同一個月時，也一起跳到那個月。 */
+  const heliTo = v => { if(!v || !$("#mSel") || $("#mSel").value === v){ if($("#hSel")) $("#hSel").value = $("#mSel").value; return; } $("#mSel").value = v; $("#mSel").onchange(); toast(`合理員額改成 ${+v.slice(0,4)-1911} 年 ${+v.slice(5)} 月`); };
+  if($("#hSel")){ $("#hSel").value = $("#mSel").value; $("#hSel").onchange = () => heliTo($("#hSel").value); }
+  if($("#arFrom")) [$("#arFrom"), $("#arTo")].forEach(x => x.addEventListener("change", () => { if($("#arFrom").value === $("#arTo").value) heliTo($("#arTo").value); }));
   if($("#hSignIn")){ $("#hSignIn").onclick = () => printHeliSign($("#mSel").value); $("#hPrint").onclick = () => printHeli($("#mSel").value); $("#hPrintN").onclick = () => printHeli($("#mSel").value, "nurse"); $("#hExcel").onclick = () => heliExcel($("#mSel").value); $("#hLedger").onclick = () => ledgerExcel($("#mSel").value); }
   $("#mAll").onclick = () => openPall($("#mSel").value);
   $("#mSign").onclick = () => printSign($("#mSel").value);
@@ -8246,6 +8254,7 @@ async function ensureMeta(){
 const heliRule = () => `合班而且只有這位老師上的課算 1.5 節，和協同老師一起上的課算 1 節；每人每月節數加總後有 .5 一律進位到整數節（2.5 → 3、27.5 → 28，代課他人也一樣），再乘以每節 ${RATE_SUB} 元；國定假日、颱風假課表上的課照常計算、照常給薪；請假由別人代的那幾節，代課老師領原本那一節的節數（同樣加總後進位），列在合理員額、不列入公假那份。`;
 function renderHeli(r){
   const box = $("#heliBox"); if(!box) return;
+  const hs = $("#hSel"); if(hs && r && hs.value !== r && [...hs.options].some(o => o.value === r)) hs.value = r;
   applySettingsAt(r);
   if(!(state.heli || []).length){ box.innerHTML = ""; return; }
   if(!isAll()){ box.innerHTML = `<p class="hint" style="margin:0">合理員額總覽看的是全校：上方「查看哪位老師」切回「全校總覽」就會出現。</p>`; return; }
