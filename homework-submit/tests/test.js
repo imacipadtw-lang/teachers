@@ -347,7 +347,7 @@ async function group(name, fn) {
     check('網址列圖示是這一頁自己畫的（小黑板與勾），只有一個', /^image\/png data:image\/png;base64/.test(head.icon) && head.icons === 1, head);
     check('瀏覽器的主題色是黑板綠', head.theme === '#1e4235', head.theme);
     check('黑板左上角寫今天的日期（裝飾，報讀軟體不讀）', /^\d{1,2} 月 \d{1,2} 日　星期[日一二三四五六]$/.test(head.date) && head.dateHidden === 'true', head.date);
-    check('登入框的標題、副標沒有被圖示的樣式擠壞（類別名稱沒有撞名）', head.h1 === '作業繳交' && head.subW > 100 && head.subH < 60, head);
+    check('登入框的標題、副標沒有被圖示的樣式擠壞（類別名稱沒有撞名）', head.h1 === '作業 習作檢閱' && head.subW > 100 && head.subH < 60, head);
     check('登入頁是黑板，下面有粉筆槽（裝飾）', head.board && head.ledge, head);
     check('登入頁每個圖示都找得到圖', head.missing.length === 0, head.missing);
     let r = await ratios(page, [['.bdate', BOARD], ['.pitch-line', BOARD], ['.pitch-steps b', BOARD], ['.pitch-steps span', BOARD]]);

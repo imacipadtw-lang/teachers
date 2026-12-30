@@ -11,7 +11,7 @@
 // 要改回用這個檔案：先把線上改過的內容抄進來，再換一個 stamp。
 window.HOME_CONFIG = {
   // 這一份設定的編號。改了 items 就換一個（例如加上今天日期），大家才會看到這個檔案的內容
-  stamp: "2026-12-30b",
+  stamp: "2026-12-30c",
 
   // ① 左上角校徽旁邊的文字
   unitName: "教務組",
@@ -46,8 +46,8 @@ window.HOME_CONFIG = {
       color: "blue"
     },
     {
-      title: "作業繳交",
-      sub: "第2次作業抽查",
+      title: "作業 習作檢閱",
+      sub: "第2次檢閱",
       detail: "放在檔案室桌上，再到網頁打勾",
       deadline: "2027-01-14",
       url: "https://imacipadtw-lang.github.io/teachers/homework-submit/",
