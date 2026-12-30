@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>檔案下載</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15120f);--ink:light-dark(#1c1713,#f7f1ea);--mut:light-dark(#5d544c,#c4b9ad)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 18px/1.4 "Noto Sans TC",system-ui,sans-serif;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;min-height:100dvh}
+button{font:700 18px/1.1 "Noto Sans TC",system-ui,sans-serif;min-height:46px;border:0;border-radius:10px;padding:0 16px;cursor:pointer}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:2px}
+button:disabled{opacity:.55;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="locked">
+<style>
+header{display:flex;align-items:center;justify-content:space-between;gap:10px 20px;padding:14px 22px}
+h1{margin:0;font:900 clamp(26px,3.4vw,42px)/1.1 "Noto Sans TC",sans-serif}
+#all{background:var(--ink);color:var(--bg);font-size:20px;min-height:54px;padding:0 24px;flex:none}
+</style>
+<style>
+body.locked>:not(#gate){display:none}body:not(.locked)>#gate{display:none}
+#gate{grid-row:1/-1;display:grid;place-items:center;padding:20px;background:#1b55a8;color:#fff}
+#gate form{width:min(100%,440px);display:grid;gap:16px}
+#gate h1{font-size:clamp(34px,6vw,46px)}
+#gate label{font-size:20px;font-weight:700}
+#pw{font:700 24px/1.2 system-ui,sans-serif;height:60px;width:100%;border:0;border-radius:10px;padding:0 16px;background:#fff;color:#1c1713}
+#pw:focus-visible{outline:4px solid #ffd34d;outline-offset:2px}
+#go{min-height:60px;font-size:22px;background:#ffd34d;color:#1c1713}
+#msg{margin:0;min-height:1.5em;font-size:18px;font-weight:700}
+#show{justify-self:start;background:transparent;color:#fff;border:2px solid #fff}
+</style>
+<div id="gate"><form id="gf"><h1>檔案下載</h1><label for="pw">請輸入密碼</label>
+<input id="pw" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false">
+<button type="button" id="show">顯示密碼</button><button type="submit" id="go">打開</button><p id="msg" role="alert"></p></form></div>
+<header><h1>檔案下載</h1><button type="button" id="all">全部下載</button></header>
+
+<style>
+nav{display:none}header{grid-row:1}nav{grid-row:2}main{grid-row:3}#s{grid-row:4}
+nav button{border-radius:12px 12px 0 0;padding:0 4px;min-height:52px;color:var(--ink);background:transparent;border:3px solid var(--c);border-bottom:0}
+nav button[aria-selected=true]{color:#fff;background:var(--c)}
+.a{--c:#b93a12;--t:#8f2a0a}.b{--c:#1b55a8;--t:#123f80}.c{--c:#6b3a8c;--t:#50276b}
+main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+section{background:var(--c);color:#fff;padding:14px 20px 12px;display:grid;grid-template-rows:auto repeat(5,minmax(60px,1fr))}
+h2{margin:0 0 6px;font:900 clamp(24px,2.3vw,34px)/1.15 "Noto Sans TC",sans-serif}
+.r{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:2px solid rgba(255,255,255,.32);padding:6px 0}
+.r b{font-size:clamp(18px,1.6vw,23px);line-height:1.25}
+.r span{display:flex;gap:8px;flex:none}
+.r button{background:#fff;color:var(--t);min-width:72px}
+.r.no b{font-weight:500}.r.no i{font-style:normal;font-size:16px;font-weight:700;flex:none;border:2px dashed rgba(255,255,255,.75);border-radius:10px;padding:7px 10px}
+@media(max-width:899px){
+ header{padding:10px 14px}#all{font-size:18px;min-height:48px;padding:0 16px}h1{font-size:21px}
+ nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:0 6px}
+ main{grid-template-columns:minmax(0,1fr)}section{padding:10px 16px}section[hidden]{display:none}h2{display:none}
+ section{grid-template-rows:repeat(5,minmax(56px,1fr))}
+ .r b{font-size:20px}
+}
+</style>
+<nav role="tablist" aria-label="科目" id="n"></nav>
+<main id="m"></main>
+
+<style>
+#s{margin:0;padding:10px 22px;min-height:46px;font-size:17px;color:var(--mut)}
+@media(max-width:899px){#s{padding:8px 14px;font-size:16px}}
+</style>
+<p id="s" role="status">按 Word 可以修改，按 PDF 可以直接列印。</p>
+
+<script>
+{
+  const $ = i => document.getElementById(i), esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  const un = t => Uint8Array.from(atob(t), c => c.charCodeAt(0)), sub = window.crypto && crypto.subtle;
+  const dec = (k, u) => sub.decrypt({ name: 'AES-GCM', iv: u.subarray(0, 12) }, k, u.subarray(12));
+  const imp = r => sub.importKey('raw', r, 'AES-GCM', false, ['decrypt']);
+  const say = t => { $('s').textContent = t; };
+  let key = null;
+
+  $('show').addEventListener('click', () => { const p = $('pw'), on = p.type === 'password'; p.type = on ? 'text' : 'password'; $('show').textContent = on ? '隱藏密碼' : '顯示密碼'; p.focus(); });
+  $('gf').addEventListener('submit', async e => {
+    e.preventDefault(); const pw = $('pw').value.trim(); if (!pw) { $('msg').textContent = '請先輸入密碼。'; return; }
+    $('go').disabled = true; $('msg').textContent = '打開中，請等幾秒…';
+    let h;
+    try { const r = await fetch('data.json', { cache: 'no-cache' }); if (!r.ok) throw 0; h = await r.json(); }
+    catch (x) { $('msg').textContent = '連不上網路，請再按一次。'; $('go').disabled = false; return; }
+    try {
+      const base = await sub.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+      const kek = await sub.deriveKey({ name: 'PBKDF2', hash: 'SHA-512', salt: un(h.salt), iterations: h.iter }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      key = await imp(await dec(kek, un(h.key)));
+      const d = JSON.parse(new TextDecoder().decode(await dec(key, un(h.list))));
+      $('pw').value = ''; $('msg').textContent = ''; document.body.classList.remove('locked'); draw(d.list);
+    } catch (x) { $('msg').textContent = '密碼不對，請再試一次（大小寫要一樣）。'; $('pw').select(); }
+    $('go').disabled = false;
+  });
+
+  const save = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); };
+  const TYPE = { pdf: 'application/pdf', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', mp3: 'audio/mpeg' };
+  const get = async x => { const r = await fetch('f/' + x[1] + '.bin'); if (!r.ok) throw 0; return new Blob([await dec(key, new Uint8Array(await r.arrayBuffer()))], { type: TYPE[x[2].split('.').pop()] || 'application/octet-stream' }); };
+  const run = async (btn, name, make) => {
+    btn.disabled = true; say('準備中：' + name);
+    try { save(await make(), name); say('已下載：' + name); } catch (e) { say('沒有下載成功，請再按一次。'); }
+    btn.disabled = false;
+  };
+  const draw = DATA => {
+    const K = ['a', 'b', 'c'], m = $('m'), all = $('all');
+    $('n').innerHTML = DATA.map((d, i) => `<button type="button" role="tab" class="${K[i]}" id="tab${i}">${esc(d.t)}</button>`).join('');
+    m.innerHTML = DATA.map((d, i) => `<section class="${K[i]}" id="p${i}" aria-label="${esc(d.t)}"><h2>${esc(d.t)}</h2>${d.rows.map((r, j) =>
+      r.dl ? `<div class="r"><b>${esc(r.t)}</b><span>${r.dl.map((x, k) => `<button type="button" data-p="${i},${j},${k}" aria-label="${esc(x[0] + ' 下載' + d.t + r.t)}">${esc(x[0])}</button>`).join('')}</span></div>`
+           : `<div class="r no"><b>${esc(r.t)}</b><i>還沒放上來</i></div>`).join('')}</section>`).join('');
+    const mq = matchMedia('(max-width:899px)'); let cur = 0;
+    const show = () => DATA.forEach((d, i) => { $('p' + i).hidden = mq.matches && i !== cur; $('tab' + i).setAttribute('aria-selected', i === cur); });
+    DATA.forEach((d, i) => $('tab' + i).addEventListener('click', () => { cur = i; show(); }));
+    mq.addEventListener('change', show); show();
+    m.addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (!b) return; const [i, j, k] = b.dataset.p.split(',').map(Number), x = DATA[i].rows[j].dl[k]; run(b, x[2], () => get(x)); });
+    const list = DATA.flatMap(d => d.rows.flatMap(r => (r.dl || []).map(x => [d.t, x])));
+    all.textContent = '全部下載（' + list.length + '）';
+    const lib = () => window.JSZip ? Promise.resolve() : new Promise((ok, no) => { const t = document.createElement('script'); t.src = 'vendor/jszip.min.js'; t.onload = ok; t.onerror = no; document.head.append(t); });
+    all.addEventListener('click', () => run(all, '全部檔案.zip', async () => {
+      await lib(); const z = new JSZip(); let n = 0;
+      for (const [dir, x] of list) { z.file(dir + '/' + x[2], await get(x)); say('準備中：' + (++n) + '／' + list.length); }
+      return z.generateAsync({ type: 'blob', compression: 'STORE' });
+    }));
+  };
+  if (!sub) $('msg').textContent = '這個瀏覽器太舊，請用新版 Chrome 或 Safari 打開。'; else $('pw').focus();
+}
+</script>
+</body>
+</html>
