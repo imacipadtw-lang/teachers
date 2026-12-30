@@ -8,7 +8,7 @@ const CFG = d => `window.HOME_CONFIG={unitName:"教務組",schoolName:"測試國
  {title:"試卷繳交",sub:"期末評量",detail:"試卷、解答（Word 或 PDF）",deadline:"2027-01-05",url:"https://example.com/b/",color:"blue"},
  {title:"AI 自駕車",sub:"意願表繳交情形",detail:"查報名名單，可列印、存 Excel",deadline:"2027-01-05",url:"https://example.com/q/",action:"前往查詢",color:"violet"},
  {title:"作業繳交",sub:"第2次作業抽查",detail:"放在檔案室桌上，再到網頁打勾",deadline:"2027-01-14",url:"https://example.com/c/",color:"green"},
- {title:"簿本訂購",sub:"115 下學期用",detail:"選班級、點品名就能送出",deadline:"${d}",url:"https://example.com/d/",action:"前往訂購",color:"rose"}]};`;
+ {title:"簿本訂購",sub:"115(下)學期的簿本",detail:"訂的是下學期要用的，選班級就能送出",deadline:"${d}",url:"https://example.com/d/",action:"前往訂購",color:"rose"}]};`;
 (async () => {
   const b = await chromium.launch(); const errs = [], hits = [];
   const open = async (q, o) => {
@@ -70,6 +70,8 @@ const CFG = d => `window.HOME_CONFIG={unitName:"教務組",schoolName:"測試國
   await p.reload(); await p.waitForTimeout(900); await p.click('.brand'); await p.waitForTimeout(700); check('關掉以後記得住，重新打開不會自己播', await tune() === '播放音樂' && !(await p.evaluate(() => BGM.on()))); await p.context().close();
   p = await open('?today=2026-12-29&time=day'); await p.click('.brand'); await p.waitForTimeout(1500); check('第一次打開：點一下畫面任何地方就有音樂', await tune() === '關掉音樂', await tune());
   const lv = await p.evaluate(async () => { const b = await BGM._render('home', 12), d = b.getChannelData(0); let m = 0, q = 0; for (const v of d) { m = Math.max(m, Math.abs(v)); q += v * v; } return { max: m, rms: Math.sqrt(q / d.length) }; }); check('音量：很輕、沒有破音', lv.max < .5 && lv.max > .02 && lv.rms < .1, lv); await p.context().close();
+  // 下學期要用的東西：畫螢光筆提醒（右上角寫的是第 1 學期）
+  p = await open('?today=2026-12-29'); const nx = await p.$$eval('.sub.nx', e => e.map(x => x.textContent)); check('只有下學期的簿本畫螢光筆', nx.join() === '115(下)學期的簿本', nx); await p.context().close();
   // 正式設定檔
   p = await open('', { real: true }); const real = await p.evaluate(() => window.HOME_CONFIG.items.map(i => i.url)); check('正式設定：五項（含 AI 自駕車查詢）、都指到這個倉庫裡真的有的網頁', real.length === 5 && real.some(u => /camp-list/.test(u)) && real.every(u => { const m = /^https:\/\/imacipadtw-lang\.github\.io\/teachers\/([\w-]+)\/$/.exec(u); return m && fs.existsSync(path.join(ROOT, '..', m[1], 'index.html')); }), real); await p.context().close();
   let axe = ''; for (const f of [path.join(ROOT, '../exam-papers/tests/node_modules/axe-core/axe.min.js')]) if (fs.existsSync(f)) axe = f;

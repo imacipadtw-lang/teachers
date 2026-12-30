@@ -132,6 +132,8 @@ html.music .song path:nth-child(3){animation-delay:-3.6s}
 .what{grid-area:what;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
 .title{display:block;font-family:var(--kai);font-weight:700;font-size:2.05rem;line-height:1.22;color:var(--ink)}
 .sub{display:block;font-size:max(var(--min),1.15rem);line-height:1.4;font-weight:700;color:var(--ink-2)}
+/* 下學期要用的東西（例如簿本）：右上角寫的是這學期，所以畫上螢光筆提醒 */
+.sub.nx{width:fit-content;padding:0 .2em;margin-left:-.2em;background:linear-gradient(transparent 12%,#ffe27a 12% 92%,transparent 92%);color:#3d2c00}
 .detail{display:block;font-size:max(var(--min),1.05rem);line-height:1.4;color:var(--muted);text-wrap:balance}
 .left{grid-area:left;align-self:start;justify-self:start;font-weight:700;font-size:max(var(--min),1.1rem);line-height:1.25;padding:.22rem .95rem;border-radius:99rem;white-space:nowrap}
 .left.soon{background:#fbe9e3;color:#a23a24}
@@ -659,7 +661,7 @@ function render(){
     else { when.appendChild(el('span', 'date', it.dl.m + '/' + it.dl.d)); when.appendChild(el('span', 'wd', '週' + weekday(it.dl))); }
     a.appendChild(when);
     var what = el('span', 'what'); what.appendChild(el('span', 'title', it.title));
-    if(it.sub) what.appendChild(el('span', 'sub', it.sub));
+    if(it.sub) what.appendChild(el('span', 'sub' + (/第 ?1 ?學期/.test(CFG.term || '') && /下\)?學期/.test(it.sub) ? ' nx' : ''), it.sub));
     if(it.detail) what.appendChild(el('span', 'detail', it.detail));
     a.appendChild(what);
     a.appendChild(el('span', 'left ' + info.c, info.t));

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>土城國小 簿本訂購 115(下)</title>
+<title>土城國小 簿本訂購單 115(下)學期</title>
 <link rel="icon" href="../lunch-box-lab/crest.webp">
 <style>
 /* 簿本訂購：一個畫面看完。#app 用固定的設計尺寸排版，再整個等比例放大縮小塞進視窗（fit()）。
@@ -30,7 +30,8 @@ button:focus-visible,input:focus-visible{outline:3px solid #f59e0b;outline-offse
 .top{display:flex;align-items:center;gap:10px;flex:none}
 .crest{width:44px;height:44px;object-fit:contain;flex:none}
 h1{margin:0;font-size:26px;line-height:1.15;font-weight:800;letter-spacing:.5px;white-space:nowrap}
-h1 small{font-size:16px;font-weight:600;color:var(--sub);margin-left:8px}
+/* 訂的是哪一個學期：每個畫面都看得到（管理者 115.12.30 要求標清楚是下學期的簿本） */
+h1 .term{display:inline-block;font-style:normal;font-size:22px;line-height:1.2;font-weight:800;letter-spacing:0;color:#3d2c00;background:#ffd84d;border-radius:9px;padding:4px 12px;margin-left:6px;vertical-align:2px}
 .modes{margin-left:auto;display:flex;gap:6px;flex:none}
 .modes button{border:2px solid var(--main);background:#fff;color:var(--main);font-weight:800;font-size:19px;
   border-radius:12px;padding:0 16px;height:46px;white-space:nowrap}
@@ -91,6 +92,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;pos
 .lock{position:absolute;inset:0;border-radius:14px;background:rgba(238,243,250,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;z-index:2}
 .lock b{font-size:34px;font-weight:800}
 .lock span{font-size:20px;color:var(--sub)}
+.lock .for{font-style:normal;font-size:23px;font-weight:700;color:#3d2c00;background:#ffe88a;border-radius:12px;padding:8px 18px;line-height:1.4}
 
 /* 全校結果 */
 table.res{width:100%;height:100%;border-collapse:collapse;table-layout:fixed}
@@ -139,8 +141,11 @@ footer{flex:none;display:flex;align-items:center;gap:10px}
 body[data-lay=tall] #app{gap:7px;padding:8px 8px 10px}
 body[data-lay=tall] .crest{width:36px;height:36px}
 body[data-lay=tall] h1{font-size:22px}
-body[data-lay=tall] h1 small{display:block;margin:0;font-size:13px}
+body[data-lay=tall] h1 .term{display:table;margin:2px 0 0;font-size:16px;padding:1px 8px;border-radius:7px}
+body[data-lay=tall][data-slim] h1 .sch{display:none}
 body[data-lay=tall] .modes button{font-size:17px;padding:0 9px;height:44px}
+body[data-slim] .modes{gap:5px}
+body[data-slim] .modes button{padding:0 6px}
 body[data-lay=tall] .classes button{height:50px}
 body[data-lay=tall] .classes b{font-size:20px}
 body[data-lay=tall] .classes span{font-size:13px}
@@ -183,6 +188,7 @@ body[data-lay=tall] .act{flex:1;height:48px;font-size:17px;padding:0 4px}
 body[data-lay=tall] .toast{font-size:18px;padding:12px 14px}
 body[data-lay=tall] .lock b{font-size:28px}
 body[data-lay=tall] .lock span{font-size:17px}
+body[data-lay=tall] .lock .for{font-size:19px;padding:8px 14px}
 
 /* 列印：印成原本那張訂購單的樣子 */
 #print{display:none}
@@ -213,7 +219,7 @@ body[data-lay=tall] .lock span{font-size:17px}
   <header class="top">
     <a class="homelink" href="../submit/" aria-label="回主頁"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M3.5 11.5 12 4l8.5 7.5M6 10v9.5h4.5V14h3v5.5H18V10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>回主頁</span></a>
     <img class="crest" src="../lunch-box-lab/crest.webp" alt="土城國小校徽" width="44" height="44">
-    <h1>簿本訂購<small>土城國小 115(下)學期</small></h1>
+    <h1><span class="sch">土城國小 </span>簿本訂購單 <em class="term">115(下)學期</em></h1>
     <nav class="modes" role="tablist" aria-label="畫面">
       <button type="button" id="mForm" role="tab" aria-selected="true">✏️ 我要訂</button>
       <button type="button" id="mRes" role="tab" aria-selected="false">📊 全校結果</button>
@@ -249,7 +255,7 @@ body[data-lay=tall] .lock span{font-size:17px}
 // 目前借用 drinks/ 那一個後端：一個班級一列，「姓名」欄是下面的 PREFIX＋班級，「飲料」欄是這一班訂單的 JSON。
 var API = 'https://script.google.com/macros/s/AKfycbwwusPoywi1BiCi0rkx1bqJCE4Bxy8dM7kc5qZfQptOgqlcdnu01IerJPoZcJRkur-2yQ/exec';
 var PREFIX = '簿本115下-';
-var TITLE = '土城國小　簿本訂購單　115(下)學期';
+var TITLE = '土城國小　簿本訂購單　115(下)學期';     // 換學期時，抬頭 <title>、<h1>、.lock 裡的學期也要一起改
 var SHOP = '文學書局　電話 049-2319299　傳真 049-2357077';
 
 // 班級與人數（點品名一次＝加全班的量；人數不同可以用 ＋ － 改）
@@ -543,7 +549,7 @@ function paintMain(){
     m.append(paneForm('A'), paneForm('B'));
     if(!S.cls){
       Array.prototype.forEach.call(m.children, function(p){ p.inert = true; });
-      m.append(el('div', {class:'lock'}, [el('b', {text:'☝️ 先點上面你的班級'}), el('span', {text:'點了班級，就可以開始訂'})]));
+      m.append(el('div', {class:'lock'}, [el('b', {text:'☝️ 先點上面你的班級'}), el('span', {text:'點了班級，就可以開始訂'}), el('em', {class:'for', text:'這裡訂的是下學期 115(下) 要用的簿本'})]));
     }
     return;
   }
@@ -645,6 +651,7 @@ function fit(){
   var s = Math.min(vw / minW, vh / minH);
   var W = Math.round(vw / s), H = Math.round(vh / s);
   document.body.dataset.lay = wide ? 'wide' : 'tall';
+  document.body.toggleAttribute('data-slim', !wide && minW < 600);
   $('note').placeholder = wide ? '備註（表上沒有、另外要訂的寫這裡）' : '備註（另外要訂的）';
   app.style.width = W + 'px'; app.style.height = H + 'px';
   app.style.transform = 'scale(' + s + ')';

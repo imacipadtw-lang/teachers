@@ -7,7 +7,7 @@ const CFG = d => `window.HOME_CONFIG={unitName:"教務組",schoolName:"測試國
  {title:"試卷繳交",sub:"期末評量",detail:"試卷、解答（Word 或 PDF）",deadline:"2027-01-05",url:"https://example.com/b/",color:"blue"},
  {title:"AI 自駕車",sub:"意願表繳交情形",detail:"查報名名單，可列印、存 Excel",deadline:"2027-01-05",url:"https://example.com/q/",action:"前往查詢",color:"violet"},
  {title:"作業繳交",sub:"第2次作業抽查",detail:"放在檔案室桌上，再到網頁打勾",deadline:"2027-01-14",url:"https://example.com/c/",color:"green"},
- {title:"簿本訂購",sub:"115 下學期用",detail:"選班級、點品名就能送出",deadline:"${d}",url:"https://example.com/d/",action:"前往訂購",color:"rose"}]};`;
+ {title:"簿本訂購",sub:"115(下)學期的簿本",detail:"訂的是下學期要用的，選班級就能送出",deadline:"${d}",url:"https://example.com/d/",action:"前往訂購",color:"rose"}]};`;
 (async () => {
   const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png' };
   const srv = http.createServer((q, r) => { let f = path.join(REPO, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; if (q.url.startsWith('/submit/config.js')) { r.setHeader('Content-Type', TYPE['.js']); return r.end(CFG('')); } if (!fs.existsSync(f)) { r.statusCode = 404; return r.end(); } r.setHeader('Content-Type', TYPE[path.extname(f)] || 'application/octet-stream'); r.end(fs.readFileSync(f)); });

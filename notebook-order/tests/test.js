@@ -131,6 +131,8 @@ async function measure(page) {
   console.log('• 點品名、＋－、歸零、版本');
   {
     const { ctx, page, be, errs } = await open(browser, 1366, 650);
+    check('抬頭標明 115(下)學期', /土城國小 簿本訂購單\s*115\(下\)學期/.test(await page.textContent('h1')) && await page.title() === '土城國小 簿本訂購單 115(下)學期' && await page.locator('h1 .term').isVisible(), [await page.textContent('h1'), await page.title()]);
+    check('還沒選班級：說明訂的是下學期的簿本', /下學期 115\(下\) 要用的簿本/.test(await page.textContent('.lock')));
     check('還沒選班級：送出鈕不能按', await page.locator('#go').isDisabled());
     check('還沒選班級：有提示蓋住品項', await page.locator('.lock').isVisible());
     await cls(page, '三甲');
