@@ -13,8 +13,8 @@ function backend(old) {
     if (p.op === 'list') return p.item !== '閱讀心得' ? { ok: true, files: [], locked: !full, count: 0 } : full ? { ok: true, files: B.files } : { ok: true, files: [], locked: true, count: B.files.length };
     if (p.op === 'awards_get') return { ok: true, data: full ? B.aw : { locked: true, none: false, count: B.aw.rows.length, teacher: B.aw.teacher, time: B.aw.time } };
     if (p.op === 'awards_save') { B.aw.rows = full ? p.rows : B.aw.rows.concat(p.rows); return { ok: true, data: full ? B.aw : { locked: true, none: false, count: B.aw.rows.length, teacher: p.teacher, time: '12/29' } }; }
-    if (p.op === 'start') { B.files.push({ id: 'f2', name: p.name, size: p.size, at: 2, time: '12/29', teacher: p.teacher }); return { ok: true, session: 's' }; }
-    if (p.op === 'chunk') return { ok: true, done: true }; if (p.op === 'preview') return { ok: true, text: '文章內容' }; return { ok: true };
+    if (p.op === 'start') { if (B.down) return { ok: false, error: '測試斷線' }; if (p.unit === '校長' || p.unit === '家長會長') { (B.art = B.art || []).push({ unit: p.unit, item: p.item, section: p.section, name: p.name, teacher: p.teacher }); return { ok: true, session: 'a' }; } B.files.push({ id: 'f2', name: p.name, size: p.size, at: 2, time: '12/29', teacher: p.teacher }); return { ok: true, session: 's' }; }
+    if (p.op === 'chunk' && p.session === 'a') { B.art[B.art.length - 1].data = p.data; return { ok: true, done: true }; } if (p.op === 'chunk') return { ok: true, done: true }; if (p.op === 'preview') return { ok: true, text: '文章內容' }; return { ok: true };
   }; return B;
 }
 (async () => {
@@ -43,5 +43,20 @@ function backend(old) {
   await p.fill('#gpass', PW); await p.click('#gbtn'); await p.waitForURL('https://drive.google.com/drive/folders/x', { timeout: 4000 }).catch(() => { }); check('廠商密碼對：直接打開雲端資料夾', p.url() === 'https://drive.google.com/drive/folders/x', p.url()); await p.context().close();
   B = backend(); p = await open(B); await p.click('#cloud-link'); await p.click('#g-later'); await p.click('#mgr'); await p.fill('#gpass', PW); await p.click('#gbtn'); await p.waitForTimeout(500); check('按了雲端又取消，之後輸入密碼看檔案：不會跳走', /localhost/.test(p.url()) && await p.isHidden('#gate')); await p.context().close();
   B = backend(true); p = await open(B); check('後端還是舊版時：照舊先輸入密碼', await p.isVisible('#gate') && await p.isHidden('#g-later')); await p.fill('#gpass', PW); await p.click('#gbtn'); await p.waitForTimeout(500); check('舊版後端：密碼對就進得去', await p.isHidden('#gate')); await p.context().close();
+  // 校長的話、家長會長的話：直接貼文字
+  B = backend(); p = await open(B); const say = []; p.on('dialog', d => { say.push(d.message()); d.accept(); }); const unit = async u => { await p.locator('#c-head .chip', { hasText: u }).click(); await p.waitForTimeout(150); await p.locator('.item').first().click(); await p.waitForTimeout(250); };
+  const xml = a => { const z = Buffer.from(a.data, 'base64'), i = z.indexOf('word/document.xml'); return z.slice(i).toString('utf8'); };
+  await p.locator('#c-class .chip', { hasText: '三甲' }).click(); await p.locator('.item', { hasText: '閱讀心得' }).first().click(); check('別的項目沒有貼文字的欄位', await p.isHidden('#pbx'));
+  await unit('校長'); check('校長的話：有貼文字的欄位', await p.isVisible('#pbx-tx') && await p.isDisabled('#go')); await p.selectOption('#teacher', { index: 1 });
+  await p.fill('#pbx-tx', '校長的文章'); check('貼好就可以按確認上傳', await p.isEnabled('#go') && /約 5 字/.test(await p.textContent('#pbx-c')));
+  await unit('家長會長'); check('換到家長會長：校長的文章不會跟過來', await p.inputValue('#pbx-tx') === '' && await p.isDisabled('#go')); await unit('校長'); check('換回校長：文章還在', await p.inputValue('#pbx-tx') === '校長的文章'); await p.fill('#pbx-tx', ''); await unit('家長會長');
+  const paste = (sel, t, file) => p.evaluate(([sel, t, file]) => { const d = new DataTransfer(); if (t) d.setData('text/plain', t); if (file) d.items.add(new File(['x'], file, { type: 'image/png' })); (sel ? document.querySelector(sel) : document.body).dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })); }, [sel, t, file]);
+  await paste('', '家長會長的話\r\n\r\n　　各位家長 & 老師大家好：\r\n第二段 <謝謝>', 'word.png'); check('沒先點欄位就貼上也收得到，以文字為主', /各位家長/.test(await p.inputValue('#pbx-tx')) && await p.locator('#files li').count() === 0, await p.inputValue('#pbx-tx'));
+  B.down = true; await p.click('#go'); await p.waitForTimeout(500); check('沒有傳成功：說明原因，文章還在', say.length === 1 && /測試斷線/.test(say[0]) && /文章還在/.test(say[0]) && /各位家長/.test(await p.inputValue('#pbx-tx')) && await p.locator('#files li').count() === 0 && await p.isEnabled('#go'), say); B.down = false;
+  await p.click('#go'); await p.waitForTimeout(600); const a = (B.art || [])[0] || {}, x = a.data ? xml(a) : '';
+  check('存成 Word 檔，放在家長會長那一項', B.art && B.art.length === 1 && a.unit === '家長會長' && a.item === '家長會長的話' && a.section === '版面一 行政處室' && a.name === '家長會長的話_家長會長_' + a.teacher + '.docx', B.art && B.art.map(o => o.name));
+  check('Word 裡標題只有一次、段落和符號都對', x.split('家長會長的話').length === 2 && /各位家長 &amp; 老師大家好：<\/w:t>/.test(x) && /第二段 &lt;謝謝&gt;/.test(x), x.slice(0, 900));
+  check('上傳完成：欄位清空，畫面說已收到', await p.isVisible('#modal.show') && await p.inputValue('#pbx-tx') === '' && await p.isDisabled('#go')); await p.click('#m-ok');
+  await paste('', '', 'photo.png'); check('貼上圖片：放進上傳清單', await p.locator('#files li').count() === 1); fs.writeFileSync('/tmp/ac_paste.docx', Buffer.from(a.data || '', 'base64')); await p.context().close();
   check('沒有程式錯誤', !errs.length, errs); await b.close(); srv.close(); console.log(`校刊免密碼測試：${pass} 項通過` + (bad.length ? `，${bad.length} 項沒過` : '，全部通過')); process.exit(bad.length ? 1 : 0);
 })();

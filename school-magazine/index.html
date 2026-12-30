@@ -151,6 +151,14 @@ main{margin-top:-86px;position:relative;z-index:2;padding-bottom:40px}
 .item .ok.part{color:#b45f00}
 .empty{color:var(--ink2);font-size:14px;padding:14px;border:1.5px dashed var(--line);border-radius:14px;text-align:center}
 label.f{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.pbx{margin-top:14px}
+.pbx[hidden]{display:none}
+.pbx label.f{font-size:16px}
+.pbx .ocr-tx{min-height:200px}
+.pbx .ocr-tx:focus{border-color:var(--g6);box-shadow:0 0 0 3px var(--g2);outline:none}
+.pbx .ocr-tx[readonly]{background:var(--g1)}
+.pbx-c{min-height:22px;font-size:14px;color:var(--ink2);margin-top:4px}
+.pbx-or{margin-top:10px;font-weight:700;font-size:16px}
 .tx{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;font:inherit;outline:none}
 select.tx{appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' stroke='%235f8a46' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 14px center;padding-right:40px;cursor:pointer}
 .tx:focus,input.tx:focus{border-color:var(--g6);box-shadow:0 0 0 3px var(--g2)}
@@ -477,6 +485,12 @@ footer{text-align:center;color:var(--ink2);font-size:13px;padding:10px 0 34px}
           <div class="aw-st" id="aw-st" role="status"></div>
           <div class="aw-sep">得獎作品（圖畫、作文等）若有照片，可以在下面上傳（選填）。</div>
         </div>
+        <div class="pbx" id="pbx" hidden>
+          <label class="f" for="pbx-tx">把文章貼在這裡</label>
+          <textarea class="ocr-tx" id="pbx-tx" placeholder="在這裡按右鍵「貼上」（手機長按），也可以直接打字。貼好以後按下面的「確認上傳」。"></textarea>
+          <div class="pbx-c" id="pbx-c" role="status"></div>
+          <div class="pbx-or">如果已經有 Word 檔，也可以上傳檔案：</div>
+        </div>
         <div class="nrule" id="nrule" hidden role="note"></div>
         <div class="drop" id="drop">
           <div class="ic">📂</div>
@@ -571,8 +585,8 @@ var ZONES = {
      {k:'五甲剪影',r:[[0,.79,.5,.21]]},{k:'六甲剪影',r:[[.5,.79,.5,.21]]}]
 };
 var HINT = {
-  '校長的話':'校長的話文章一篇（只要文字，不需附照片）',
-  '家長會長的話':'家長會長的話文章一篇（只要文字，不需附照片）',
+  '校長的話':'校長的話文章一篇，可以直接貼上文字（不需附照片）',
+  '家長會長的話':'家長會長的話文章一篇，可以直接貼上文字（不需附照片）',
   '榮譽榜':'依各班導師提交的「得獎紀錄表」撰寫學生對外比賽優異成績',
   '各單位捐款芳名錄':'各單位捐款芳名錄（捐款人、金額、用途），第一版留一小版面',
   '活動花絮':'本學期戶外教育活動照片，檔名＝活動名稱，例如「工藝館一日遊.jpg」',
@@ -786,7 +800,7 @@ function renderItems(){
   });
 }
 function renderSel(){
-  renderRule(); if (S.files.length) renderFiles();
+  pbxSync(); renderRule(); if (S.files.length) renderFiles();
   $('sel').innerHTML = S.unit && S.item
     ? '上傳到：<b>'+esc(uLabel(S.unit))+'</b>｜<b>'+S.item.k+'</b>（'+PNAME[S.item.p]+'）'
     : (S.unit ? '已選 <b>'+esc(uLabel(S.unit))+'</b>，請選擇繳交項目' : '尚未選擇填寫單位與繳交項目');
@@ -1080,12 +1094,39 @@ function renderFiles(){
   };
   checkGo();
 }
+/* 校長的話、家長會長的話：直接貼文字，按「確認上傳」時自動做成 Word 檔 */
+var TEXT_ITEMS = ['校長的話','家長會長的話'], pbxKey = '', pbxD = {}, sending = false;
+function pbxText(){ return pbxKey ? $('pbx-tx').value.replace(/\r\n?/g, '\n').replace(/\u00A0/g, ' ').trim() : ''; }
+function pbxCount(){ var n = pbxText().replace(/\s/g, '').length; $('pbx-c').textContent = n ? '約 ' + n + ' 字，按下面的「確認上傳」就會存成 Word 檔' : ''; }
+/* 換到別的項目：沒送出的文章留在原本那一項，不會跟著跑到別人的項目 */
+function pbxSync(){
+  var k = S.unit && S.item && TEXT_ITEMS.indexOf(S.item.k) >= 0 ? S.item.k : '';
+  if (k === pbxKey) return;
+  if (pbxKey) pbxD[pbxKey] = $('pbx-tx').value;
+  pbxKey = k; $('pbx').hidden = !k; $('pbx-tx').value = pbxD[k] || ''; pbxCount();
+}
+function pbxFile(){
+  var lines = pbxText().split('\n');
+  if (lines[0].replace(/[\s《》「」【】：:]/g, '') === pbxKey){ lines.shift(); }   // 文章自己已經有標題，就不重複寫
+  var body = lines.join('\n').replace(/^\s*\n/, '');
+  var blob = makeDocx(pbxKey, '', body);
+  return new File([blob], pbxKey + '.docx', {type: blob.type});
+}
+$('pbx-tx').oninput = function(){ pbxCount(); checkGo(); };
+/* 沒有先點欄位就按貼上，也收得到；從 Word 複製時剪貼簿會同時有文字和圖片，以文字為主 */
+document.addEventListener('paste', function(e){
+  if (!pbxKey || sending || !e.clipboardData || !$('ocr').hidden || !$('lb').hidden || !$('gate').classList.contains('hide')) return;
+  var t = e.clipboardData.getData('text/plain'), fs = e.clipboardData.files, tx = $('pbx-tx');
+  if (e.target !== tx && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName || '')) return;
+  if (t.trim()){ if (e.target !== tx){ e.preventDefault(); tx.value += (tx.value.trim() ? '\n' : '') + t; tx.focus(); pbxCount(); checkGo(); } return; }
+  if (fs && fs.length){ e.preventDefault(); addFiles(fs); }
+});
 function checkGo(){
   var pend = S.files.filter(function(x){ return x.st !== 'ok'; });
   var miss = pend.filter(function(x){ return !cleanC(x.c); }).length;
   var md = S.item ? namingOf(S.item.k).mode : 'free';
   $('fhint').textContent = !miss ? '' : '還有 ' + miss + ' 個檔案還沒寫' + (md === 'student' ? '學生姓名' : md === 'award' ? '學生姓名或作品名稱' : md === 'art' ? '作品名稱' : md === 'activity' ? '活動名稱' : '內容') + '，寫好才能上傳。';
-  $('go').disabled = !(S.unit && S.item && getTeacher() && pend.length && !miss);
+  $('go').disabled = sending || !(S.unit && S.item && getTeacher() && (pend.length || pbxText()) && !miss);
 }
 function driveName(content, unit, teacher, ext){ return cleanC(content) + '_' + unit + '_' + teacher + (ext || ''); }
 function b64(f){
@@ -1098,7 +1139,10 @@ function b64(f){
 $('go').onclick = function(){
   var teacher = getTeacher();
   try { localStorage.setItem('tc-teacher', teacher); } catch(e){}
+  if (sending) return;
   rememberStu();
+  if (pbxText()){ S.files.push({f: pbxFile(), st:'', c:pbxKey, pt:pbxKey}); renderFiles(); }
+  sending = true; $('pbx-tx').readOnly = true;
   var btn = $('go'); btn.disabled = true; btn.textContent = '上傳中，請勿關閉網頁…';
   var todo = S.files.filter(function(x){ return x.st !== 'ok'; });
   var okN = 0, errN = 0, unit = S.unit, item = S.item;
@@ -1114,11 +1158,15 @@ $('go').onclick = function(){
                          name:x.dn, mime:x.f.type || 'application/octet-stream'}, x.f,
                         function(p){ x.p = p; renderFiles(); }).then(function(){
         x.st = 'ok'; okN++;
+        if (x.pt){ pbxD[x.pt] = ''; if (pbxKey === x.pt){ $('pbx-tx').value = ''; pbxCount(); } }
       }).catch(function(err){ x.st = 'err'; x.err = err && err.message; errN++; }).then(renderFiles);
     });
   });
   chain.then(function(){
-    btn.textContent = '確認上傳';
+    btn.textContent = '確認上傳'; sending = false; $('pbx-tx').readOnly = false;
+    var lost = S.files.filter(function(x){ return x.pt && x.st === 'err'; });
+    if (lost.length){ S.files = S.files.filter(function(x){ return lost.indexOf(x) < 0; }); renderFiles(); errN -= lost.length;
+      alert('「' + lost[0].pt + '」沒有上傳成功：' + (lost[0].err || '連線失敗') + '。\n文章還在，請再按一次「確認上傳」。'); }
     if (errN) alert(errN + ' 個檔案上傳失敗（標示 ⚠️），請再按一次「確認上傳」重試。');
     if (okN){
       S.files = S.files.filter(function(x){ return x.st !== 'ok'; }); renderFiles();
@@ -1503,7 +1551,7 @@ $('aw-save').onclick = function(){
   }).catch(function(err){ st.className = 'aw-st err'; st.textContent = '沒有儲存成功：' + ((err && err.message) || '連線失敗') + '，請再按一次。'; })
     .then(function(){ btn.disabled = false; btn.textContent = '儲存得獎紀錄'; });
 };
-window.addEventListener('beforeunload', function(e){ if (awDirty){ e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('beforeunload', function(e){ if (awDirty || pbxText() || TEXT_ITEMS.some(function(k){ return k !== pbxKey && (pbxD[k] || '').trim(); })){ e.preventDefault(); e.returnValue = ''; } });
 
 /* 已上傳的檔案：改名、換檔、刪除 */
 var listTok = 0;
