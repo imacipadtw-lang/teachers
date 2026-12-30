@@ -9,16 +9,27 @@ try { fav = new Set(JSON.parse(localStorage.getItem(FAV) || '[]')); } catch {}
 
 /* ---------- 解密：密碼錯就解不開，網頁裡沒有任何可比對的密碼 ---------- */
 const un64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-async function open(pw) {
+const KEY = 'mp.key';                    // 這台裝置記住的鑰匙：有它就不用輸入密碼，按「上鎖」會清掉
+const kept = () => { try { return localStorage.getItem(KEY) || ''; } catch { return ''; } };
+let link = (location.hash.match(/^#k=([\w-]{43})$/) || [])[1] || '';
+if (link) history.replaceState(null, '', location.pathname + location.search);   // 專用連結的鑰匙不留在網址列
+async function open(pw, saved) {
   const r = await fetch('data.enc.json', { cache: 'no-cache' });
   if (!r.ok) throw new Error('net');
   const e = await r.json();
+  let ck = saved;
+  if (!saved) {
   const raw = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw.normalize('NFKC').trim()), 'PBKDF2', false, ['deriveKey']);
   const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-512', salt: un64(e.salt), iterations: e.iter },
     raw, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
-  let buf;
-  try { buf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: un64(e.iv) }, key, un64(e.data)); }
+  try { ck = MP.to64(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: un64(e.wiv) }, key, un64(e.wrap))); }
   catch { throw new Error('pw'); }
+  }
+  let buf;
+  try { buf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: un64(e.iv) },
+    await crypto.subtle.importKey('raw', MP.u64(ck), 'AES-GCM', false, ['decrypt']), un64(e.data)); }
+  catch { throw new Error('pw'); }
+  try { localStorage.setItem(KEY, ck); } catch {}
   const d = JSON.parse(new TextDecoder().decode(buf));
   try {                                   // 自動加入的新作品；讀不到就先不加，不影響原本的清單
     const n = await fetch('new.enc.json', { cache: 'no-cache' });
@@ -49,6 +60,7 @@ $('#gate').onsubmit = async ev => {
   b.disabled = false;
 };
 function lock() {
+  try { localStorage.removeItem(KEY); } catch {}
   D = base = view = ask = null; ops = []; clearInterval(timer);
   $('#app').replaceChildren(); $('#app').hidden = true;
   $('#gate').hidden = false; $('#pw').value = '';
@@ -61,20 +73,21 @@ function build() {
   D.all = D.cats.flatMap(c => c.g.flatMap(g => g.i));
   if (view && view.cat && !view.cat.special) { const c = D.cats.find(c => c.x === view.cat.x); view = c ? { ...view, cat: c, tab: Math.min(view.tab, c.g.length) } : null; }
 }
+const idle = () => !kept() && Date.now() - seen > IDLE;      // 記住的裝置不會自動上鎖
 async function start(d) {
   base = d; ops = await load(); build();
   $('#app').replaceChildren(foot());
   document.body.className = ''; $('#gate').hidden = true; $('#app').hidden = false;
   seen = Date.now();
-  timer = setInterval(() => { if (Date.now() - seen > IDLE) lock(); }, 5000);
+  timer = setInterval(() => { if (idle()) lock(); }, 5000);
   history.replaceState({ v: null }, '');
   go(null, true);
 }
 for (const t of ['pointerdown', 'keydown']) addEventListener(t, () => {
-  if (D && Date.now() - seen > IDLE) lock(); else seen = Date.now();
+  if (D && idle()) lock(); else seen = Date.now();
 }, true);
-document.addEventListener('visibilitychange', () => { if (D && !document.hidden && Date.now() - seen > IDLE) lock(); });
-addEventListener('pageshow', e => { if (e.persisted) lock(); });
+document.addEventListener('visibilitychange', () => { if (D && !document.hidden && idle()) lock(); });
+addEventListener('pageshow', e => { if (e.persisted && !kept()) lock(); });
 
 /* ---------- 畫面 ---------- */
 function el(tag, props = {}, ...kids) {
@@ -493,5 +506,14 @@ addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => {
   if (D && (view || ask) && (innerWidth !== lastW || innerHeight !== lastH)) body();
   lastW = innerWidth; lastH = innerHeight;
 }, 120); });
-$('#pw').focus();
+// 專用連結或記住的裝置：直接打開；鑰匙不合才顯示密碼
+(async () => {
+  for (const k of [link, kept()]) if (k) {
+    $('#msg').textContent = '正在打開…'; $('#gate').classList.add('auto');
+    try { await start(await open('', k)); $('#msg').textContent = ''; $('#gate').classList.remove('auto'); link = ''; return; }
+    catch (e) { $('#msg').textContent = e.message === 'pw' ? '' : '讀不到資料，檢查網路後重新整理。'; }
+    $('#gate').classList.remove('auto');
+  }
+  $('#pw').focus();
+})();
 }
