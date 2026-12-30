@@ -11,7 +11,7 @@
  *   其他試卷只知道必交項目交了沒有。個人密碼不留存，試算表「老師登入」分頁只有無法還原的驗證碼。
  * ・老師上傳的檔案存進「部署者自己的雲端硬碟」的收件資料夾。
  *   繳交網頁沒有下載功能，回給網頁的資料也不含任何檔案連結。
- * ・命題自我檢核表、審題表是紙本：老師放到教務組桌上後在網頁打勾，不上傳檔案。
+ * ・命題自我檢核表、審題進度表是紙本，不上傳檔案：檢核表放到教務組桌上，審題進度表放在教務組桌上綠色籃子內，請簽名並勾選；完成後在網頁打勾。
  * ・管理者（115.12.28）：「設定」分頁的「管理者」填教務組的姓名（可以不只一位）。管理者用自己的個人密碼登入，
  *   多一個「統計管理」分頁：每份試卷的檔名與時間、每位老師的進度、重設老師的個人密碼、LINE 通知設定。
  * ・同一個專案裡可以再放兩個檔案（都可以不放，這支程式照常運作）：
@@ -21,7 +21,7 @@
  *   改了這支程式要「部署 → 管理部署作業 → 編輯 → 新版本 → 部署」，存檔不等於部署。
  */
 
-var BACKEND_VER = '2026.12.29';
+var BACKEND_VER = '2026.12.30';
 var TZ = 'Asia/Taipei';
 
 /* 試算表分頁（名稱請勿更改） */
@@ -34,12 +34,11 @@ var ACCT_ON = '已設定';
 var ACCT_OFF = '尚未設定';
 var ACCT_TIP = '老師第一次登入時自己設定個人密碼；這裡看不到密碼，只看得到設定了沒有。老師忘記密碼時：選單「試卷繳交 → 重設老師的個人密碼」，他下次登入再設定一組。';
 
-/* 每份試卷的繳交項目。hard: true＝紙本（放教務組桌上後打勾，不上傳）；only＝只有領域名稱含這幾個字才有 */
+/* 每份試卷的繳交項目（115.12.30 起不收解答）。hard: true＝紙本（放教務組桌上後打勾，不上傳）；only＝只有領域名稱含這幾個字才有 */
 var SLOTS = [
   { id: 'paper',  label: '試卷',           required: true },
-  { id: 'answer', label: '解答',           required: true },
   { id: 'check',  label: '命題自我檢核表', required: true, hard: true },
-  { id: 'review', label: '審題表',         required: true, hard: true },
+  { id: 'review', label: '審題進度表',     required: true, hard: true },
   { id: 'audio',  label: '聽力音檔',       required: false, only: '英語' },
   { id: 'extra',  label: '其他附件',       required: false }
 ];
@@ -62,6 +61,7 @@ var MIME = {
 var GRADE_NAME = ['', '一', '二', '三', '四', '五', '六'];
 var HARD_SIZE = '紙本';
 var MARK_ON = '（紙本）已放教務組桌上';
+var MARK_SIGN = '（紙本）已簽名並勾選';      // 審題進度表
 var MARK_OFF = '（紙本）取消勾選';
 var MAX_FAILS = 30;          // 全校合計：10 分鐘內共同密碼錯這麼多次，登入先暫停 10 分鐘
 var MAX_NAME_FAILS = 5;      // 同一個姓名：10 分鐘內個人密碼錯這麼多次，這個姓名先暫停 10 分鐘（其他老師不受影響）
@@ -394,7 +394,7 @@ function apiStatus_(token) {
   return bundle_(c, latest_(c.ss, false));
 }
 
-/** 上傳電子檔（試卷、解答、聽力音檔、其他附件）：只有這份試卷的命題老師可以。重新上傳會保留舊版，版次自動加一。 */
+/** 上傳電子檔（試卷、聽力音檔、其他附件）：只有這份試卷的命題老師可以。重新上傳會保留舊版，版次自動加一。 */
 function apiUpload_(token, req) {
   var c = auth_(token);
   if (!c) return EXPIRED;
@@ -403,7 +403,7 @@ function apiUpload_(token, req) {
   if (!paper) return { ok: false, error: '找不到這份試卷的設定，請重新整理頁面。' };
   var slot = findSlot_(req.slot);
   if (!slot || !slotApplies_(slot, paper)) return { ok: false, error: '繳交項目不正確。' };
-  if (slot.hard) return { ok: false, error: slot.label + '是紙本：放到教務組桌上後打勾即可，不用上傳。' };
+  if (slot.hard) return { ok: false, error: slot.label + '是紙本，不用上傳：完成後打勾即可。' };
   var teacher = c.me;                                        // 憑證上的姓名；網頁送來的姓名一律不採用
   if (!canUpload_(paper, teacher)) return { ok: false, error: '這份試卷的電子檔由命題老師上傳。' };
 
@@ -450,7 +450,7 @@ function apiUpload_(token, req) {
   }
 }
 
-/** 紙本項目：老師放到教務組桌上後打勾；可以取消。命題自我檢核表由命題老師勾，審題表由命題或審題老師其中一位勾。 */
+/** 紙本項目：完成後打勾；可以取消。命題自我檢核表由命題老師勾，審題進度表由命題或審題老師其中一位勾。 */
 function apiMark_(token, req) {
   var c = auth_(token);
   if (!c) return EXPIRED;
@@ -461,7 +461,7 @@ function apiMark_(token, req) {
   if (!slot || !slot.hard || !slotApplies_(slot, paper)) return { ok: false, error: '這個項目不是用打勾的方式繳交。' };
   var teacher = c.me;
   if (!canMark_(paper, slot, teacher)) {
-    return { ok: false, error: slot.id === 'review' ? '審題表由這份試卷的命題或審題老師打勾。' : slot.label + '由這份試卷的命題老師打勾。' };
+    return { ok: false, error: slot.id === 'review' ? '審題進度表由這份試卷的命題或審題老師打勾。' : slot.label + '由這份試卷的命題老師打勾。' };
   }
   if (typeof req.done !== 'boolean') return { ok: false, error: '請求格式不正確。' };
 
@@ -473,11 +473,11 @@ function apiMark_(token, req) {
     if (isOn === req.done) return bundle_(c, before);          // 狀態沒變：不重複記錄
     logSheet_(c.ss).appendRow([
       nowStr_(new Date()), paper.id, GRADE_NAME[paper.grade] + '年級', paper.subject, slot.id, slot.label, teacher,
-      req.done ? MARK_ON : MARK_OFF, '', HARD_SIZE, '', ''
+      req.done ? (slot.id === 'review' ? MARK_SIGN : MARK_ON) : MARK_OFF, '', HARD_SIZE, '', ''
     ].map(text_));
     var st = latest_(c.ss, true);
     safeSummary_(c, st);
-    if (req.done) notify_('exam', teacher, GRADE_NAME[paper.grade] + '年級' + paper.subject + '：' + slot.label + '（紙本，已放桌上）');
+    if (req.done) notify_('exam', teacher, GRADE_NAME[paper.grade] + '年級' + paper.subject + '：' + slot.label + (slot.id === 'review' ? '（紙本，已簽名並勾選）' : '（紙本，已放桌上）'));
     return bundle_(c, st);
   } finally {
     lock.releaseLock();
@@ -996,7 +996,7 @@ function findSlot_(id) {
   return null;
 }
 function slotApplies_(slot, paper) { return !slot.only || paper.subject.indexOf(slot.only) >= 0; }
-/** 電子檔與印製備註：只有命題老師。紙本打勾：命題老師；審題表另外開放給審題老師 */
+/** 電子檔與印製備註：只有命題老師。紙本打勾：命題老師；審題進度表另外開放給審題老師 */
 function canUpload_(paper, me) { return !!me && me === paper.author; }
 function canMark_(paper, slot, me) { return !!me && (me === paper.author || (slot.id === 'review' && me === paper.reviewer)); }
 
@@ -1020,7 +1020,7 @@ function latest_(ss, withLinks) {
       if (!!slot.hard !== isMark) return;
       var f = out.files[pid] || (out.files[pid] = {});
       if (isMark) {
-        if (cell_(r[7]) === MARK_ON) f[sid] = { hard: true, at: timeStr_(r[0]), by: cell_(r[6]) };
+        if (cell_(r[7]) === MARK_ON || cell_(r[7]) === MARK_SIGN) f[sid] = { hard: true, at: timeStr_(r[0]), by: cell_(r[6]) };
         else delete f[sid];
         return;
       }
@@ -1046,7 +1046,7 @@ function latest_(ss, withLinks) {
 /**
  * 回給網頁的狀態：只列白名單欄位，沒有檔案連結、沒有雲端硬碟裡的檔名。依登入的老師（c.me）決定給多少：
  *   自己命題的試卷：每個項目的檔名、大小、版次、時間，以及印製備註；
- *   自己審題的試卷：只有「審題表」那一項的時間與勾選人；
+ *   自己審題的試卷：只有「審題進度表」那一項的時間與勾選人；
  *   其他：只有必交項目「交了沒有」（給「繳交進度」用），沒有檔名、時間、備註。
  */
 function publicStatus_(st, c) {
@@ -1103,7 +1103,7 @@ function rebuildSummary_(c, st) {
       var hit = f[s.id];
       if (s.required) { need++; if (hit) done++; }
       if (!hit) { row.push(s.required ? text_('尚未收到') : ''); return; }
-      if (s.hard) { row.push(text_('✓ 已放桌上（' + hit.by + '　' + hit.at.slice(5, 16) + '）')); return; }
+      if (s.hard) { row.push(text_((s.id === 'review' ? '✓ 已簽名勾選（' : '✓ 已放桌上（') + hit.by + '　' + hit.at.slice(5, 16) + '）')); return; }
       var label = '✓ ' + hit.saved;
       row.push(/^https:\/\/[^\s"]+$/.test(hit.url)
         ? '=HYPERLINK("' + hit.url + '","' + label.replace(/"/g, '""') + '")'

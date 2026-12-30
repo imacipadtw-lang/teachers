@@ -311,7 +311,8 @@ th,td{font-size:.95rem}thead th{font-size:.9rem}td .rv{font-size:.85rem}footer{f
   #mineForm>.field + .field{margin-top:0}
   #mineForm>.field:has(+ #mine2Box[hidden]){grid-column:1 / -1}
   /* 我的繳交：標題和進度條排同一行 */
-  #p-mine:not([hidden]){display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:18px;align-items:center}
+  #p-mine:not([hidden]){display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:18px;align-items:center}
+  #p-mine>.basket{grid-column:3;grid-row:1;margin:0 0 6px}
   #p-mine>*{grid-column:1 / -1}
   #p-mine>h2{grid-column:1;grid-row:1;margin:0}
   #p-mine>.overall{grid-column:2;grid-row:1;margin:0 0 6px}
@@ -371,7 +372,10 @@ h2{font-size:1.4rem}
 .pf .note{flex:1;min-width:0}
 .note input{padding:6px 10px}
 .slot.hard:not(.filled) .t .d{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-/* 我審題的試卷：只有審題表一項，一份一小格 */
+/* 審題進度表放哪裡：每一種畫面都看得到（115.12.30） */
+.basket{margin:0 0 8px;padding:5px 14px;border-radius:10px;background:var(--leaf-soft);border:1px solid var(--leaf-line);color:var(--ink);font-size:1rem;line-height:1.4}
+.basket b{color:var(--leaf)}
+/* 我審題的試卷：只有審題進度表一項，一份一小格 */
 #reviewGrid{grid-template-columns:repeat(auto-fill,minmax(24rem,1fr))}
 #reviewGrid .paper{grid-template-columns:minmax(0,1fr) auto;align-items:center}
 #reviewGrid .ph{grid-row:auto;border-right:0;flex-wrap:nowrap}
@@ -422,7 +426,8 @@ th,td{padding:4px 10px}
   #app main{padding:8px 12px 4px}footer{padding:0 12px 6px}
   .tabs button{padding:7px 6px}
   #p-mine .lead,.pf .drop{display:none}              /* 手機：說明都在「繳交說明」那一頁 */
-  .slots{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:6px}
+  .slots{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:6px}
+  .tick input{flex:none}
   .slot{grid-template-columns:minmax(0,1fr);padding:6px 5px;gap:3px}
   .slot .dot{display:none}
   .slot .t b{font-size:.92rem}.slot .t .opt{display:block;margin-left:0}.tag{margin-left:2px}
@@ -457,6 +462,8 @@ th,td{padding:4px 10px}
 @media (min-width:521px) and (max-width:900px){
   .slots{grid-template-columns:repeat(auto-fit,minmax(6.6rem,1fr))}
   #p-mine .lead,.pf .drop,#authorGrid .ph .cnt{display:none}
+  #p-mine:not([hidden]){display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:center}
+  #p-mine>*{grid-column:1 / -1}#p-mine>h2{grid-column:1;margin:0 0 6px}#p-mine>.basket{grid-column:2;margin:0 0 6px;justify-self:end}
   .grid{gap:8px}.sect{margin-top:8px}.overall{margin-bottom:8px}
   .slot .dot{display:none}
   .slot.filled .t b::before{content:"✓ ";color:var(--leaf)}
@@ -659,8 +666,8 @@ th,td{padding:4px 10px}
     <p class="pitch-line">試卷拖進來，<br>就交好了。</p>
     <ol class="pitch-steps" aria-label="交卷三步驟">
       <li><b>點選自己的姓名</b><span>第一次使用不用密碼：自己設定一組，以後都用這一組登入。</span></li>
-      <li><b>上傳試卷與解答</b><span>Word 或 PDF 檔都可以，把檔案拖到卡片上就好。</span></li>
-      <li><b>紙本打勾</b><span>命題自我檢核表、審題表放到教務組桌上後，在網頁打勾。</span></li>
+      <li><b>上傳試卷</b><span>Word 或 PDF 檔都可以，把檔案拖到卡片上就好。</span></li>
+      <li><b>紙本打勾</b><span>命題自我檢核表放到教務組桌上；審題進度表放在教務組桌上綠色籃子內，請簽名並勾選。完成後在網頁打勾。</span></li>
     </ol>
   </div>
  </div>
@@ -694,11 +701,12 @@ th,td{padding:4px 10px}
     <section id="p-mine" role="tabpanel" aria-labelledby="tab-mine" tabindex="0">
       <div class="overall"><b id="myCount"></b><div class="bar" aria-hidden="true"><i id="myBar"></i></div></div>
       <h2>我命題的試卷</h2>
-      <p class="lead">試卷、解答交 Word 或 PDF 檔都可以：把檔案拖到那一列，或按「選擇檔案」。命題自我檢核表、審題表是紙本，放到教務組桌上後在這裡打勾。</p>
+      <p class="lead">試卷交 Word 或 PDF 檔都可以：把檔案拖到那一列，或按「選擇檔案」。命題自我檢核表放到教務組桌上、審題進度表放在教務組桌上綠色籃子內，請簽名並勾選，完成後在這裡打勾。</p>
+      <p class="basket" id="basket">審題進度表放在教務組桌上<b>綠色籃子</b>內，請簽名並勾選</p>
       <div class="grid" id="authorGrid"></div>
       <div class="sect">
         <h2>我審題的試卷</h2>
-        <p class="lead">審題表是紙本：放到教務組桌上後，命題或審題老師其中一位打勾就可以。</p>
+        <p class="lead">審題進度表放在教務組桌上綠色籃子內，請簽名並勾選；完成後，命題或審題老師其中一位在這裡打勾就可以。</p>
         <div class="grid" id="reviewGrid"></div>
       </div>
     </section>
@@ -723,12 +731,12 @@ th,td{padding:4px 10px}
       <p class="lead">整理自本校「學生定期評量紙筆測驗命審題機制與迴避原則實施計畫」。</p>
       <ol class="rules">
         <li><b>登入：</b><span id="rLoginOpen">點選自己的姓名。第一次使用不用密碼：點了姓名以後，自己設定一組個人密碼（至少 6 個字），以後都用這一組登入，其他人就不能用您的名字登入；忘記的話可以請教務組重設。</span><span id="rLoginShared" hidden>先輸入全校共用的密碼，再點選姓名、輸入個人密碼。個人密碼在第一次使用時自己設定（至少 6 個字），之後其他人就不能用您的名字登入；忘記的話可以請教務組重設。</span>用完可以按右上角的「登出」<span id="rIdleBox">；超過 <span id="rIdle"></span> 分鐘沒有操作，系統也會自動登出</span>。在多人共用的電腦上，用完先按「登出」再關掉分頁，瀏覽器詢問要不要儲存密碼時選「不儲存」，會比較安心。</li>
-        <li><b>每份試卷有四個項目：</b>試卷、解答上傳電子檔；命題自我檢核紀錄表、審題表是紙本，放到教務組桌上後在這裡打勾。英語文的聽力音檔也可以在這裡上傳。</li>
-        <li><b>誰來繳交：</b>電子檔、命題自我檢核表與印製備註由命題老師處理；審題表由命題或審題老師其中一位打勾即可。</li>
+        <li><b>每份試卷有三個項目：</b>試卷上傳電子檔；命題自我檢核紀錄表是紙本，放到教務組桌上；審題進度表放在教務組桌上綠色籃子內，請簽名並勾選。兩樣完成後都在這裡打勾。英語文的聽力音檔也可以在這裡上傳。</li>
+        <li><b>誰來繳交：</b>電子檔、命題自我檢核表與印製備註由命題老師處理；審題進度表由命題或審題老師其中一位打勾即可。</li>
         <li id="ruleDeadline"><b>繳交期限：</b><span id="rDeadline"></span><span id="rDeadlineWhy"></span></li>
         <li id="ruleTitle"><b>試卷抬頭：</b><code id="rTitle"></code></li>
         <li><b>版面：</b>以 A3 雙面一張為原則，標示頁碼，圖表在黑白印刷下仍然清楚。需要彩色、特殊紙張或指定份數時，可以寫在卡片下方的「印製備註」。</li>
-        <li><b>檔案格式：</b>試卷、解答交 Word（.doc、.docx）或 PDF 檔都可以，交其中一種就好。單一檔案上限 <span id="rMax"></span> MB。</li>
+        <li><b>檔案格式：</b>試卷交 Word（.doc、.docx）或 PDF 檔都可以，交其中一種就好。單一檔案上限 <span id="rMax"></span> MB。</li>
         <li><b>要換檔案：</b>再上傳一次就好，系統會記成新的一版，教務組以最新版為準。紙本若要抽回，取消打勾即可。</li>
         <li><b>保密：</b>檔案由這個頁面直接送進教務組的雲端資料夾，不需要再用 LINE 或 Email 傳送。其他老師只看得到各個項目交了沒有，看不到檔名與內容。這個網址<span id="rSharedWord" hidden>與共用密碼</span>只提供本校同仁使用。</li>
       </ol>
@@ -768,7 +776,7 @@ th,td{padding:4px 10px}
 <script>
 window.__examBoot = function(){
 'use strict';
-var APP_VERSION = '2026.12.29a';
+var APP_VERSION = '2026.12.30a';
 var CFG = window.EXAM_CONFIG || {};
 var $ = function(id){ return document.getElementById(id); };
 var GRADE = ['', '一','二','三','四','五','六'];
@@ -811,6 +819,8 @@ function fmtDate(s){ var d = parseDate(s); return d ? (d.getMonth()+1) + '/' + d
 function fmtTime(at){ var m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(at || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] + ':' + m[4] : ''; }
 function gname(p){ return GRADE[p.grade] + '年級'; }
 function pname(p){ return gname(p) + p.subject; }
+/* 解答不用交（115.12.30 管理者）：後端還沒換成新版時，這裡也先拿掉那一項；審題表改叫審題進度表 */
+function useCfg(c){ c.slots = c.slots.filter(function(s){ if (s.id === 'review') s.label = '審題進度表'; return s.id !== 'answer'; }); return c; }
 function slotsFor(p){ return state.cfg.slots.filter(function(s){ return !s.only || p.subject.indexOf(s.only) >= 0; }); }
 function filesOf(p){ return state.status.files[p.id] || {}; }
 function progress(p){ var need = 0, done = 0, f = filesOf(p); slotsFor(p).forEach(function(s){ if (s.required){ need++; if (f[s.id]) done++; } }); return { need:need, done:done }; }
@@ -1071,7 +1081,7 @@ $('rIdleBox').hidden = !IDLE_MS; $('rIdle').textContent = Math.round(IDLE_MS / 6
 
 function enter(res, focus){
   state.gen++; state.lobby = null; state.names = []; state.pick = null; seenAt = 0; touch(); beat();
-  state.cfg = res.config; state.status = res.status || {files:{},notes:{}}; state.me = res.me;
+  state.cfg = useCfg(res.config); state.status = res.status || {files:{},notes:{}}; state.me = res.me;
   $('pw').value = ''; $('mine1').value = ''; $('mine2').value = ''; $('names').textContent = ''; mask();
   $('login').hidden = true; $('app').hidden = false; $('demoBar').hidden = !CFG.preview;
   state.ad = null; setAdmin(!!res.admin);
@@ -1237,25 +1247,29 @@ function fileRow(p, s, hit){
   li.appendChild(btn);
   return li;
 }
-/* 紙本：放到教務組桌上後打勾，不上傳 */
+/* 紙本：完成後打勾，不上傳。審題進度表（115.12.30 管理者）：放在教務組桌上綠色籃子內，請簽名並勾選 */
+function hardText(s){
+  return s.id === 'review' ? { done:'已簽名勾選完畢', how:'放在教務組桌上綠色籃子內，請簽名並勾選', ok:'已簽名並勾選' }
+                           : { done:'已放桌上', how:'放到教務組桌上後打勾（不用上傳）', ok:'已放教務組桌上' };
+}
 function hardRow(p, s, hit){
-  var key = p.id + '|' + s.id, busy = state.busy[key];
-  var li = el('li', 'slot hard' + (hit ? ' filled' : '') + (busy ? ' busy' : ''));
+  var key = p.id + '|' + s.id, busy = state.busy[key], w = hardText(s);
+  var li = el('li', 'slot hard' + (s.id === 'review' ? ' sign' : '') + (hit ? ' filled' : '') + (busy ? ' busy' : ''));
   li.appendChild(el('span', 'dot', hit ? '✓' : ''));
   var t = el('div', 't'); var b = el('b', '', s.label);
   b.appendChild(el('span', 'tag', '紙本'));
   t.appendChild(b);
   if (busy) t.appendChild(el('span', 'd', '儲存中…'));
   else if (hit){
-    t.appendChild(el('span', 'd', '已放教務組桌上'));
+    t.appendChild(el('span', 'd', w.ok));
     if (hit.at) t.appendChild(el('span', 'd', fmtTime(hit.at) + (hit.by && hit.by !== state.me ? '　' + hit.by + ' 老師勾選' : '')));
-  } else t.appendChild(el('span', 'd', '放到教務組桌上後打勾（不用上傳）'));
+  } else t.appendChild(el('span', 'd', w.how));
   li.appendChild(t);
   var lab = el('label', 'tick' + (hit ? ' on' : '') + (busy ? ' wait' : ''));
   var cb = el('input'); cb.type = 'checkbox'; cb.checked = !!hit; cb.disabled = !!busy;
-  cb.setAttribute('aria-label', pname(p) + ' ' + s.label + '：已放桌上'); cb.setAttribute('data-key', key);
+  cb.setAttribute('aria-label', pname(p) + ' ' + s.label + '：' + w.done); cb.setAttribute('data-key', key);
   cb.addEventListener('change', function(){ mark(p, s, cb.checked); });
-  lab.appendChild(cb); lab.appendChild(el('span', '', '已放桌上'));
+  lab.appendChild(cb); lab.appendChild(el('span', '', w.done));
   li.appendChild(lab);
   return li;
 }
@@ -1353,7 +1367,7 @@ function adDone(res, gen, quiet){
   adBusy = false; $('adRefresh').disabled = false;
   if (res && res.expired){ logout(res.error); return false; }
   if (!res || !res.ok){ if (!quiet) toast((res && res.error) || '沒有成功，請再試一次。', true); return false; }
-  state.cfg = res.config; state.status = res.status; if (res.adminData) state.ad = res.adminData;
+  state.cfg = useCfg(res.config); state.status = res.status; if (res.adminData) state.ad = res.adminData;
   setAdmin(!!res.admin);
   var d = new Date(); $('adUpd').textContent = '更新於 ' + d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2);
   head(); render();
@@ -1462,7 +1476,7 @@ function openPaper(p){
       var hit = a.slots[x.id];
       if (!hit){ ddRow(dl, x.label, x.required ? '尚未繳交' : '（選交，沒有）', '', 'no'); return; }
       var who = fmtTime(hit.at) + (hit.by ? '　' + hit.by + ' 老師' : '');
-      if (hit.hard) ddRow(dl, x.label, '紙本已放教務組桌上', who);
+      if (hit.hard) ddRow(dl, x.label, '紙本' + hardText(x).ok, who);
       else ddRow(dl, x.label, hit.name || '已繳交', '第 ' + hit.v + ' 版' + (hit.size ? '・' + hit.size : '') + '　' + who);
     });
     ddRow(dl, '印製備註', a.note || '（沒有）', '', a.note ? '' : 'no');
@@ -1576,7 +1590,7 @@ function mark(p, s, done){
     state.status = res.status;
     var now = progress(p); if (now.done === now.need && was.done !== was.need) state.fresh[p.id] = 1;
     render(key);
-    toast(done ? '已記下：' + label + '放在教務組桌上。' : '已取消 ' + label + ' 的打勾。');
+    toast(done ? '已記下：' + label + hardText(s).ok + '。' : '已取消 ' + label + ' 的打勾。');
   }).catch(function(e){ if (gen !== state.gen) return; delete state.busy[key]; render(key); toast(label + ' 沒有存好：' + e.message + '。', true); });
 }
 
@@ -1589,12 +1603,12 @@ $('filePick').addEventListener('change', function(){
   if (f && want) upload(want.p, want.s, f);
 });
 
-/* 依檔名猜是哪一項。回傳項目代碼；'hard'＝紙本項目的電子檔（不用上傳）；null＝猜不出來，請老師選 */
+/* 依檔名猜是哪一項。回傳項目代碼；'hard'＝紙本項目的電子檔（不用上傳）；'none'＝解答（不用交）；null＝猜不出來，請老師選 */
 function classify(p, name){
   var n = name.toLowerCase();
   var has = function(id){ return slotsFor(p).some(function(s){ return s.id === id; }); };
-  if (/審題表|檢核表|檢核紀錄|自我檢核/.test(n)) return 'hard';
-  if (/解答|答案|詳解|answer/.test(n)) return /含|附/.test(n) ? null : 'answer';      // 「試卷（含解答）」分不出來：請老師選
+  if (/審題表|審題進度表|檢核表|檢核紀錄|自我檢核/.test(n)) return 'hard';
+  if (/解答|答案|詳解|answer/.test(n) && !/含|附/.test(n)) return 'none';      // 「試卷（含解答）」照試卷收
   if (/\.(mp3|m4a|wav)$/.test(n)) return has('audio') ? 'audio' : 'extra';
   if (/細目|聽力稿|附件|腳本/.test(n)) return 'extra';
   if (/試卷|試題|考卷|評量|期末|期中|exam|test/.test(n)) return 'paper';
@@ -1615,11 +1629,14 @@ function ask(p, file){
   });
 }
 function dropFiles(p, files){
-  var i = 0, paperOnly = 0, gen = state.gen;
+  var i = 0, paperOnly = 0, unneeded = 0, gen = state.gen;
   (function next(){
     if (gen !== state.gen) return;      // 中途登出了：後面的檔案不再處理
     if (i >= files.length){
-      if (paperOnly) toast('命題自我檢核表、審題表是紙本：放到教務組桌上後打勾即可，這 ' + paperOnly + ' 個檔案沒有上傳。');
+      var say = [];
+      if (paperOnly) say.push('命題自我檢核表、審題進度表是紙本，不用上傳，完成後打勾即可；這 ' + paperOnly + ' 個檔案沒有上傳。');
+      if (unneeded) say.push('解答不用交，這 ' + unneeded + ' 個檔案沒有上傳。');
+      if (say.length) toast(say.join(''));
       return;
     }
     var f = files[i++], id = classify(p, f.name);
@@ -1629,6 +1646,7 @@ function dropFiles(p, files){
       upload(p, s, f).then(next);
     };
     if (id === 'hard'){ paperOnly++; next(); }
+    else if (id === 'none'){ unneeded++; next(); }
     else if (id) go(id);
     else ask(p, f).then(go);
   })();
@@ -1683,7 +1701,7 @@ function refresh(quiet){
     if (res && res.expired) return logout(res.error || '登入已逾時，請重新登入。');   // 逾時、名單上已經沒有這位老師、或教務組重設了個人密碼
     if (res && res.ok && !Object.keys(state.busy).length && !$('pickDlg').open){
       var a = document.activeElement, key = a && a.getAttribute && a.getAttribute('data-key');
-      state.cfg = res.config; state.status = res.status; if (res.me) state.me = res.me; setAdmin(!!res.admin); head();
+      state.cfg = useCfg(res.config); state.status = res.status; if (res.me) state.me = res.me; setAdmin(!!res.admin); head();
       render(key);
     }
   }).catch(function(e){ if (gen !== state.gen) return; refreshing = false; $('refreshBtn').disabled = false; if (!quiet) toast('進度沒有更新成功：' + e.message + '。', true); });
