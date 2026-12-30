@@ -219,6 +219,7 @@ Array.prototype.forEach.call(document.querySelectorAll('.car'), function(c){ c.i
 function el(t, c, x){ var e = document.createElement(t); if(c) e.className = c; if(x != null) e.textContent = x; return e; }
 function b64(s){ return Uint8Array.from(atob(s), function(c){ return c.charCodeAt(0); }); }
 function short(c){ return c.charAt(0) + '甲'; }
+function num(s){ return /^\d+$/.test(s); }                  // 沒有座號的人（例如老師的小孩）：seat 就是稱呼，排在那一班最後
 
 /* ---------- 解密（和意願表結果頁同一種格式） ---------- */
 async function decrypt(pw, d){
@@ -233,6 +234,13 @@ async function getEnc(name){
   return r.json();
 }
 
+/* 老師補登的（公開那一份裡有 add 的幾筆，不在家長的線上回覆裡）：同一個座號線上沒有回覆才加進來，依補登時間排 */
+function withAdded(rows){
+  var has = {}; rows.forEach(function(r){ has[r.cls + '|' + r.seat] = 1; });
+  return rows.concat((pub ? pub.rows : []).filter(function(r){ return r.add && !has[r.cls + '|' + r.seat]; }).map(function(r){ return { time:r.add + ':00', cls:r.cls, seat:r.seat, go:r.go }; }))
+    .sort(function(a, b){ return a.time < b.time ? -1 : a.time > b.time ? 1 : 0; });
+}
+
 /* ---------- 整理：一位學生一筆；同一個座號回覆多次以最後一次為準。
    報名順序：從哪一次開始答「參加」就算那一次（重複送出「參加」不會往後排；改成不參加再改回來，從改回來那一次算） ---------- */
 function build(data, roster, open){
@@ -242,9 +250,9 @@ function build(data, roster, open){
   CLASSES.concat(Object.keys(roster || {}).filter(function(c){ return CLASSES.indexOf(c) < 0; })).forEach(function(c){
     var m = (roster && roster[c]) || {}, seats = Object.keys(m); if(open) for(var n = 1; n <= SEATS[c]; n++) seats.push(String(n));
     Object.keys(seen).forEach(function(k){ var p = k.split('|'); if(p[0] === c && seats.indexOf(p[1]) < 0) seats.push(p[1]); });      // 回覆了名單上沒有的座號
-    seats.sort(function(a, b){ return a - b; }).forEach(function(s){
+    seats.sort(function(a, b){ return num(a) && num(b) ? a - b : num(b) - num(a); }).forEach(function(s){
       var a = seen[c + '|' + s];
-      out.push({ cls:c, seat:s, name: open ? s + ' 號' : m[s] || '（名單上沒有）', st: !a ? '尚未填寫' : a.go, time: a ? a.time : '', no: (a && a.no) || '' });
+      out.push({ cls:c, seat:s, name: !num(s) ? s : open ? s + ' 號' : m[s] || '（名單上沒有）', st: !a ? '尚未填寫' : a.go, time: a ? a.time : '', no: (a && a.no) || '' });
     });
   });
   return out;
@@ -280,7 +288,7 @@ function render(){
     var box = el('section', 'cls'), h = el('h2', '', c); h.appendChild(el('span', '', '已填 ' + all.filter(function(x){ return x.st !== '尚未填寫'; }).length + '／' + all.length)); box.appendChild(h);
     var ul = el('ul');
     mine.forEach(function(x){
-      var li = el('li'); if(!S.open) li.appendChild(el('span', 'seat', x.seat)); li.appendChild(el('span', 'nm', x.name)); li.appendChild(el('span', 'st ' + (KIND[x.st] || 'n'), x.st));
+      var li = el('li'); if(!S.open) li.appendChild(el('span', 'seat', num(x.seat) ? x.seat : '＋')); li.appendChild(el('span', 'nm', x.name)); li.appendChild(el('span', 'st ' + (KIND[x.st] || 'n'), x.st));
       if(x.time) li.title = '回覆時間 ' + x.time;
       ul.appendChild(li);
     });
@@ -299,6 +307,7 @@ function drive(p){ var r = $('car').parentNode, room = r.clientWidth - $('car').
 var HEAD = ['序號', '班級', '座號', '姓名', '意願', '報名順序', '回覆時間', '同意書收回', '備註'], HIDE = { '姓名':1, '報名順序':1, '回覆時間':1 };
 function head(){ return S.open ? HEAD.filter(function(h){ return !HIDE[h]; }) : HEAD; }
 function cut(a){ return S.open ? a.filter(function(v, i){ return !HIDE[HEAD[i]]; }) : a; }     // 不看姓名時，列印和 Excel 也沒有姓名
+function seatCell(x){ return num(x.seat) || S.open ? x.seat : ''; }        // 有姓名欄時，沒有座號的人稱呼寫在姓名欄
 function title(st){ return st === '參加' ? '參加名單' : st ? st + '名單' : '意願表繳交情形'; }
 function today(){ var d = new Date(); return (d.getFullYear() - 1911) + ' 年 ' + (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日'; }
 $('bPrint').addEventListener('click', function(){
@@ -307,7 +316,7 @@ $('bPrint').addEventListener('click', function(){
   box.appendChild(el('p', '', '土城國小　活動日期 116 年 1 月 21 日（四）09:00–16:00　共 ' + rows.length + ' 人'));
   var t = el('table'), hd = el('thead'), tr = el('tr'), tb = el('tbody');
   head().forEach(function(h){ tr.appendChild(el('th', '', h)); }); hd.appendChild(tr); t.appendChild(hd);
-  rows.forEach(function(x, i){ var r = el('tr'); cut([i + 1, x.cls, x.seat, x.name, x.st, x.no, x.time.slice(5, 16), '□', '']).forEach(function(v, k){ r.appendChild(el('td', k === 3 && !S.open ? 'nm' : '', v)); }); tb.appendChild(r); });
+  rows.forEach(function(x, i){ var r = el('tr'); cut([i + 1, x.cls, seatCell(x), x.name, x.st, x.no, x.time.slice(5, 16), '□', '']).forEach(function(v, k){ r.appendChild(el('td', k === 3 && !S.open ? 'nm' : '', v)); }); tb.appendChild(r); });
   t.appendChild(tb); box.appendChild(t);
   box.appendChild(el('p', 'end', '資料更新 ' + S.updated + '　列印日期 ' + today() + (S.open ? '' : '　名單含學生姓名，請妥善保管。')));
   window.print();
@@ -332,8 +341,8 @@ function sheet(wb, name, head, widths, rows, sub){
 async function makeXlsx(){
   await lib();
   var wb = new ExcelJS.Workbook(); wb.created = new Date(); wb.creator = '土城國小';
-  var info = '活動日期 116 年 1 月 21 日（四）　資料更新 ' + S.updated, W = cut([7, 12, 7, 13, 11, 10, 19, 12, 16]);
-  var line = function(x, i){ return cut([i + 1, x.cls, Number(x.seat), x.name, x.st, x.no, x.time ? x.time.slice(0, 16) : '', '', '']); };
+  var info = '活動日期 116 年 1 月 21 日（四）　資料更新 ' + S.updated, W = cut([7, 12, S.open && S.all.some(function(x){ return !num(x.seat); }) ? 14 : 7, 13, 11, 10, 19, 12, 16]);
+  var line = function(x, i){ return cut([i + 1, x.cls, num(x.seat) ? Number(x.seat) : seatCell(x), x.name, x.st, x.no, x.time ? x.time.slice(0, 16) : '', '', '']); };
   var yes = S.all.filter(function(x){ return x.st === '參加'; });
   sheet(wb, '參加名單', head(), W, yes.map(line), '共 ' + yes.length + ' 人　' + info);
   sheet(wb, '全部繳交情形', head(), W, S.all.map(line), '應填 ' + S.all.length + ' 人，已填 ' + (S.all.length - count('尚未填寫')) + ' 人　' + info).autoFilter = { from:{ row:3, column:1 }, to:{ row:3 + S.all.length, column:head().length } };
@@ -360,6 +369,7 @@ $('form').addEventListener('submit', async function(ev){
   try{
     var enc = await getEnc('results.enc.json'), data;
     try{ data = await decrypt(pw, enc); }catch(e){ throw new Error('密碼不正確，請再試一次。'); }
+    data.rows = withAdded(data.rows);
     var roster = null; try{ roster = (await decrypt(pw, await getEnc('roster.enc.json'))).roster; }catch(e){ }
     show({ all:build(data, roster), updated:data.updated }); $('h').focus();
   }catch(e){ $('err').textContent = e.message; $('pw').select(); }
@@ -379,7 +389,7 @@ function open(){ show({ all:build(pub, null, true), updated:pub.updated, open:tr
 function lock(){ wipe(); if(pub) open(); else gate(); }
 $('lock').addEventListener('click', function(){ if(S && S.open) gate(); else lock(); });
 $('back').addEventListener('click', open);
-getEnc('results.public.json').then(function(d){ if(!d || !Array.isArray(d.rows)) throw 0; pub = { updated:String(d.updated || ''), rows:d.rows.map(function(r){ return { cls:String(r.cls), seat:String(r.seat), go:r.go === '參加' ? '參加' : '不參加', time:'' }; }) }; open(); }).catch(function(){ gate(); });
+getEnc('results.public.json').then(function(d){ if(!d || !Array.isArray(d.rows)) throw 0; pub = { updated:String(d.updated || ''), rows:d.rows.map(function(r){ return { cls:String(r.cls), seat:String(r.seat), go:r.go === '參加' ? '參加' : '不參加', time:'', add:r.add ? String(r.add) : '' }; }) }; open(); }).catch(function(){ gate(); });
 var act = 0; function touch(){ act = Date.now(); }
 ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function(t){ window.addEventListener(t, touch, { passive:true, capture:true }); });
 setInterval(function(){ if(S && !S.open && Date.now() - act > LOCK_MS) lock(); }, 15000);
