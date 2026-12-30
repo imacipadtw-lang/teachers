@@ -698,7 +698,7 @@ th,td{padding:4px 10px}
       <button class="btn back" id="mineBack" type="button">← 重新選擇姓名</button>
     </form>
 
-    <p class="privacy"><span aria-hidden="true">🔒</span><span>試題屬密件。每位老師用自己的個人密碼登入，其他老師看不到您的檔名與試卷內容；檔案直接送進教務組的雲端資料夾，只有命題老師本人和教務組可以列印。</span></p>
+    <p class="privacy"><span aria-hidden="true">🔒</span><span>試題屬密件。每位老師用自己的個人密碼登入，其他老師看不到您的檔名與試卷內容；檔案直接送進教務組的雲端資料夾，只有命題老師本人和教務組可以下載、列印。</span></p>
     <p class="ver" id="loginVer"></p>
   </div>
   <!-- 登入框旁邊：一句話＋交卷三步驟（手機排在登入框下面） -->
@@ -741,7 +741,7 @@ th,td{padding:4px 10px}
     <section id="p-mine" role="tabpanel" aria-labelledby="tab-mine" tabindex="0">
       <div class="overall"><b id="myCount"></b><div class="bar" aria-hidden="true"><i id="myBar"></i></div></div>
       <h2>我命題的試卷</h2>
-      <p class="lead">試卷交 Word 或 PDF 檔都可以：把檔案拖到那一列，或按「選擇檔案」。交 PDF 的可以直接按「列印 A3」。</p>
+      <p class="lead">試卷交 Word 或 PDF 檔都可以：把檔案拖到那一列，或按「選擇檔案」。交了以後可以自己下載；交 PDF 的還可以直接按「列印 A3」。</p>
       <div class="grid" id="authorGrid"></div>
       <div class="sect">
         <h2>我審題的試卷</h2>
@@ -752,7 +752,7 @@ th,td{padding:4px 10px}
 
     <section id="p-all" role="tabpanel" aria-labelledby="tab-all" tabindex="0" hidden>
       <div class="h2row"><h2>繳交進度</h2><span class="upd" id="updAt"></span><button class="btn small" id="refreshBtn" type="button">更新</button></div>
-      <p class="lead">登入的老師都看得到這一頁。這裡只列出各個項目交了沒有；檔名與印製備註只有命題老師本人和教務組看得到，檔案只有教務組能開啟。</p>
+      <p class="lead">登入的老師都看得到這一頁。這裡只列出各個項目交了沒有；檔名與印製備註只有命題老師本人和教務組看得到，檔案只有命題老師本人和教務組能下載、列印。</p>
       <div class="people" id="people"></div>
       <div class="sect">
         <h2>各年級試卷一覽</h2>
@@ -775,7 +775,7 @@ th,td{padding:4px 10px}
         <li id="ruleDeadline"><b>繳交期限：</b><span id="rDeadline"></span><span id="rDeadlineWhy"></span></li>
         <li id="ruleTitle"><b>試卷抬頭：</b><code id="rTitle"></code></li>
         <li><b>版面：</b>以 A3 雙面一張為原則，標示頁碼，圖表在黑白印刷下仍然清楚。需要彩色、特殊紙張或指定份數時，可以寫在卡片下方的「印製備註」。</li>
-        <li><b>檔案格式：</b>試卷交 Word（.doc、.docx）或 PDF 檔都可以，交其中一種就好；交 PDF 的，上傳後可以直接按「列印 A3」。單一檔案上限 <span id="rMax"></span> MB。</li>
+        <li><b>檔案格式：</b>試卷交 Word（.doc、.docx）或 PDF 檔都可以，交其中一種就好；交 PDF 的，上傳後可以直接按「列印 A3」。自己交的試卷隨時可以按「下載」拿回原檔。單一檔案上限 <span id="rMax"></span> MB。</li>
         <li><b>要換檔案：</b>再上傳一次就好，系統會記成新的一版，教務組以最新版為準。紙本若要抽回，取消打勾即可。</li>
         <li><b>保密：</b>檔案由這個頁面直接送進教務組的雲端資料夾，不需要再用 LINE 或 Email 傳送。其他老師只看得到各個項目交了沒有，看不到檔名與內容。這個網址<span id="rSharedWord" hidden>與共用密碼</span>只提供本校同仁使用。</li>
       </ol>
@@ -815,7 +815,7 @@ th,td{padding:4px 10px}
 <script>
 window.__examBoot = function(){
 'use strict';
-var APP_VERSION = '2026.12.30b';
+var APP_VERSION = '2026.12.30c';
 var CFG = window.EXAM_CONFIG || {};
 var $ = function(id){ return document.getElementById(id); };
 var GRADE = ['', '一','二','三','四','五','六'];
@@ -1284,7 +1284,7 @@ function fileRow(p, s, hit){
   btn.setAttribute('aria-label', pname(p) + ' ' + s.label + '：' + word); btn.setAttribute('data-key', key);
   btn.addEventListener('click', function(){ pickFile(p, s); });
   if (hit && s.id === 'paper'){
-    var two = el('div', 'btns2'); two.appendChild(printBtn(p, hit, 'btn small primary')); two.appendChild(btn); li.appendChild(two);
+    var two = el('div', 'btns2'); two.appendChild(printBtn(p, hit, 'btn small primary')); two.appendChild(saveBtn(p, 'btn small')); two.appendChild(btn); li.appendChild(two);
   } else li.appendChild(btn);
   return li;
 }
@@ -1316,6 +1316,31 @@ function printPaper(p, name){
       printDlg(p, src);
     }, function(){ fail('這個檔案打不開（可能有設密碼）。請另存成沒有密碼的 PDF 再重新上傳。'); });
   }).catch(function(e){ fail('沒有準備好：' + e.message + '。'); });
+}
+/* 下載自己交的試卷（115.12.30 管理者：開放老師下載自己的考卷）：最新一版的原檔，檔名和上傳時一樣。
+   和列印用同一個後端動作，只有命題老師本人和管理者拿得到。 */
+function saveBtn(p, cls){
+  var k = p.id + '|save', b = el('button', cls, state.busy[k] ? '下載中…' : '下載'); b.type = 'button'; b.disabled = !!state.busy[k];
+  b.setAttribute('aria-label', pname(p) + ' 試卷：' + b.textContent); b.setAttribute('data-key', k);
+  b.addEventListener('click', function(){ savePaper(p); });
+  return b;
+}
+function savePaper(p){
+  var k = p.id + '|save', gen = state.gen;
+  if (!state.token || state.busy[k]) return;
+  state.busy[k] = true; render(k); toast('正在下載 ' + pname(p) + ' 試卷…');
+  var fail = function(m){ if (gen !== state.gen) return; delete state.busy[k]; render(k); toast(pname(p) + ' 試卷：' + m, true); };
+  call('print', state.token, { paperId:p.id }).then(function(res){
+    if (gen !== state.gen) return;
+    if (res && res.expired){ logout(res.error); return; }
+    if (!res || !res.ok){ fail(res && res.error && !/不支援/.test(res.error) ? res.error : '目前還不能下載，請稍後再試。'); return; }
+    var u = URL.createObjectURL(new Blob([unb64(res.b64)], { type:'application/octet-stream' })), a = el('a');
+    a.href = u; a.setAttribute('download', res.name || pname(p) + '_試卷'); a.hidden = true;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(u); }, 60000);
+    delete state.busy[k]; render(k);
+    toast(pname(p) + ' 試卷已下載，在這台裝置的「下載」資料夾。共用電腦用完，記得把檔案刪掉。');
+  }).catch(function(e){ fail('沒有下載好：' + e.message + '。'); });
 }
 var pdfLoading = null;
 function loadPdf(){
@@ -1433,11 +1458,15 @@ function sendPrint(url){
 /* Word 檔：在網頁上轉檔版面會跑掉（注音、表格、圖片的位置），所以不硬轉 */
 function printWord(p, word){
   dlgOpen(pname(p) + ' 試卷：列印 A3', function(body, btns){
-    body.appendChild(el('p', 'prinfo', word ? '這一份是 Word 檔，請用 PDF 列印，版面才不會跑掉。' : '這種檔案不能直接列印，請換成 PDF。'));
+    body.appendChild(el('p', 'prinfo', word ? '這一份是 Word 檔，請換成 PDF 再列印，版面才不會跑掉。' : '這種檔案不能直接列印，請換成 PDF。'));
     var ol = el('ol', 'prsteps');
-    (word ? ['用 Word 打開這份試卷，按「檔案」→「另存新檔」，類型選 PDF。', '回到這裡按「重新上傳」，選剛才的 PDF。', '再按一次「列印 A3」。'] : ['在原本的程式另存成 PDF。', '回到這裡按「重新上傳」，選剛才的 PDF。', '再按一次「列印 A3」。'])
+    (word ? ['按「下載」，用 Word 打開，按「檔案」→「另存新檔」，類型選 PDF。', '回到這裡按「重新上傳」，選剛才的 PDF。', '再按一次「列印 A3」。'] : ['在原本的程式另存成 PDF。', '回到這裡按「重新上傳」，選剛才的 PDF。', '再按一次「列印 A3」。'])
       .forEach(function(x){ ol.appendChild(el('li', '', x)); });
-    body.appendChild(ol); btns.appendChild(closeBtn('知道了'));
+    body.appendChild(ol);
+    if (word) body.appendChild(el('p', 'prtip', '也可以下載以後，直接從 Word 列印。'));
+    var sb = el('button', 'btn primary', word ? '下載 Word 檔' : '下載'); sb.type = 'button';
+    sb.addEventListener('click', function(){ dlgClose(); savePaper(p); });
+    btns.appendChild(closeBtn()); btns.appendChild(sb);
   });
 }
 
@@ -1678,6 +1707,8 @@ function openPaper(p){
     body.appendChild(el('p', 'hint', '檔案在教務組的雲端硬碟「收件資料夾」裡，依年級分資料夾。'));
     btns.appendChild(closeBtn());
     if (a.slots.paper){
+      var db = el('button', 'btn', '下載'); db.type = 'button';
+      db.addEventListener('click', function(){ dlgClose(); savePaper(p); }); btns.appendChild(db);
       var pb = el('button', 'btn primary', '列印 A3'); pb.type = 'button';
       pb.addEventListener('click', function(){ var n = a.slots.paper.name || ''; dlgClose(); printPaper(p, n); }); btns.appendChild(pb);
     }

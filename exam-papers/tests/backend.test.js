@@ -859,7 +859,7 @@ group('每位老師只拿得到自己的資料', () => {
   check('沒有引發程式錯誤', be.errors.length === 0, be.errors);
 });
 
-group('列印試卷：只有命題老師本人和管理者拿得到檔案內容', () => {
+group('下載、列印試卷：只有命題老師本人和管理者拿得到檔案內容', () => {
   const be = ready();
   const wang = be.as('王曉明'), li = be.as('李大華'), chen = be.as('陳小美');
   const pr = (tk, id, more) => be.post('print', [tk, Object.assign({ paperId: id }, more || {})]);
@@ -870,7 +870,7 @@ group('列印試卷：只有命題老師本人和管理者拿得到檔案內容'
   check('命題老師：拿到最新一版，內容和上傳的一樣', mine.ok === true && mine.v === 2 && mine.name === '第二版-機密檔名.pdf' && Buffer.from(mine.b64, 'base64').toString() === '%PDF-two-é', mine);
   check('回覆裡沒有檔案連結與檔案編號', !/https?:|drive\.google|FILE\d/.test(JSON.stringify(mine)) && Object.keys(mine).sort().join() === 'b64,name,ok,v', mine);
   const no = [pr(li, 'g1-國語文'), pr(chen, 'g1-國語文'), pr(li, 'g1-國語文', { teacher: '王曉明', me: '王曉明', admin: true })];
-  check('審題老師、其他老師都拿不到（多帶別人的姓名也沒用）', no.every(r => r.ok === false && !r.b64 && r.error === '這份試卷由命題老師本人或教務組列印。') && !/機密/.test(JSON.stringify(no)), no);
+  check('審題老師、其他老師都拿不到（多帶別人的姓名也沒用）', no.every(r => r.ok === false && !r.b64 && r.error === '這份試卷由命題老師本人或教務組下載、列印。') && !/機密/.test(JSON.stringify(no)), no);
   check('沒有憑證、亂編的憑證、第一步的憑證都拿不到', [pr('', 'g1-國語文'), pr('T:9999999999:x:y', 'g1-國語文'), pr(be.login().lobby, 'g1-國語文')].every(r => r.expired === true && !r.b64));
   check('試卷代碼不對、沒帶參數', pr(wang, '__proto__').ok === false && be.post('print', [wang]).ok === false && be.post('print', [wang, 'x']).ok === false);
   check('以上都沒有引發程式錯誤', be.errors.length === 0, be.errors);
@@ -881,7 +881,7 @@ group('列印試卷：只有命題老師本人和管理者拿得到檔案內容'
   const w2 = ad.as('王曉明'), boss = ad.as('陳小美'), l2 = ad.as('李大華');
   up(ad, w2, 'g1-國語文', 'paper', 'a.pdf', Buffer.from('%PDF-x').toString('base64'));
   const b = ad.post('print', [boss, { paperId: 'g1-國語文' }]);
-  check('管理者可以列印每一份試卷；一般老師仍然不行', b.ok === true && b.b64.length > 0 && ad.post('print', [l2, { paperId: 'g1-國語文' }]).ok === false, b);
+  check('管理者可以下載、列印每一份試卷；一般老師仍然不行', b.ok === true && b.b64.length > 0 && ad.post('print', [l2, { paperId: 'g1-國語文' }]).ok === false, b);
 });
 
 group('只認登入憑證上的姓名', () => {

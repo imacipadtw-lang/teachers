@@ -98,7 +98,7 @@ const group = async (name, fn) => { if (ONLY && name.indexOf(ONLY) < 0) return; 
 
 (async () => {
   await S.ready;
-  browser = await chromium.launch();
+  browser = await chromium.launch({ env: Object.assign({}, process.env, { LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8' }) });      // 沒有設語系的機器，中文檔名會變成 download
 
   const axeFile = [path.join(__dirname, 'node_modules/axe-core/axe.min.js'), path.join(process.env.NODE_PATH || '', 'axe-core/axe.min.js')].find(p => fs.existsSync(p));
   await group('還沒設定後端網址', async () => {
@@ -613,7 +613,7 @@ const group = async (name, fn) => { if (ONLY && name.indexOf(ONLY) < 0) return; 
     check('還沒上傳試卷時沒有列印鈕', !(await page.$(btn0)));
     await choose(page, '三年級英語文 試卷：選擇檔案', '三英期末.pdf', await pdf(4, A4)); await waitToast(page, /已收到/);
     const l = await page.$eval(btn0, b => ({ t: b.textContent, a: b.getAttribute('aria-label'), same: b.parentNode.querySelectorAll('button').length }));
-    check('上傳以後，「重新上傳」旁邊多了「列印 A3」', l.t === '列印 A3' && l.a === '三年級英語文 試卷：列印 A3' && l.same === 2, l);
+    check('上傳以後，「重新上傳」旁邊多了「列印 A3」「下載」', l.t === '列印 A3' && l.a === '三年級英語文 試卷：列印 A3' && l.same === 3 && await page.textContent('button[data-key="g3-英語文|save"]') === '下載', l);
     S.log.length = 0;
     await page.click(btn0); await ready();
     check('只向後端要自己這一份', S.log.filter(x => x.fn).map(x => x.fn + ':' + x.keys).join() === 'print:paperId', S.log);
@@ -640,15 +640,34 @@ const group = async (name, fn) => { if (ONLY && name.indexOf(ONLY) < 0) return; 
     await page.click('#adDlgBtns .btn:text-is("關閉")');
     await again('三英.docx', undefined, /第 4 版/); S.log.length = 0; await page.click(btn0); await page.waitForSelector('#adDlg[open]');
     const w = await page.$eval('#adDlgBody', e => e.textContent);
-    check('Word 檔：說明換成 PDF 的三個步驟，不去拿檔案', /Word 檔，請用 PDF 列印，版面才不會跑掉/.test(w) && /另存新檔/.test(w) && /重新上傳/.test(w) && !S.log.some(x => x.fn === 'print'), w);
-    await page.click('#adDlgBtns .btn');
+    check('Word 檔：說明換成 PDF 的三個步驟，不去拿檔案', /Word 檔，請換成 PDF 再列印，版面才不會跑掉/.test(w) && /另存新檔/.test(w) && /重新上傳/.test(w) && /直接從 Word 列印/.test(w) && !S.log.some(x => x.fn === 'print'), w);
+    const [wd] = await Promise.all([page.waitForEvent('download'), page.click('#adDlgBtns .btn:text-is("下載 Word 檔")')]);
+    check('Word 檔的說明裡可以直接下載原檔', wd.suggestedFilename() === '三英.docx' && !(await page.isVisible('#adDlg')), wd.suggestedFilename());
     await again('broken.pdf', '這不是 PDF', /第 5 版/); await page.click(btn0);
     check('打不開的檔案有說明，按鈕恢復', /打不開/.test(await waitToast(page, /打不開/)) && await page.isEnabled(btn0));
     await page.done();
     // 審題老師沒有列印鈕
     const rv = await enterAs('林志豪');
-    check('審題的試卷沒有列印鈕', !(await rv.$('#reviewGrid button')) && !(await rv.$(btn0)));
+    check('審題的試卷沒有列印鈕、下載鈕', !(await rv.$('#reviewGrid button')) && !(await rv.$(btn0)) && !(await rv.$('button[data-key="g3-英語文|save"]')));
     await rv.done();
+  });
+
+  await group('下載自己的試卷', async () => {
+    S.reset();
+    const page = await enterAs('陳小美'), sv = 'button[data-key="g3-英語文|save"]';
+    check('還沒上傳試卷時沒有下載鈕', !(await page.$(sv)));
+    const raw = Buffer.from([0x50, 0x4b, 3, 4, 0, 255, 128, 10, 13, 200]);
+    await choose(page, '三年級英語文 試卷：選擇檔案', '115-1三英期末(定稿).docx', raw); await waitToast(page, /已收到/);
+    check('下載鈕的名稱', await page.getAttribute(sv, 'aria-label') === '三年級英語文 試卷：下載' && await page.textContent(sv) === '下載');
+    S.log.length = 0;
+    const [d] = await Promise.all([page.waitForEvent('download'), page.click(sv)]);
+    check('檔名和上傳時一樣，內容一個位元都沒變', d.suggestedFilename() === '115-1三英期末(定稿).docx' && fs.readFileSync(await d.path()).equals(raw), d.suggestedFilename());
+    check('只向後端要自己這一份', S.log.filter(x => x.fn).map(x => x.fn + ':' + x.keys).join() === 'print:paperId', S.log);
+    check('提示在哪裡、共用電腦要記得刪', /已下載，在這台裝置的「下載」資料夾。共用電腦用完，記得把檔案刪掉/.test(await waitToast(page, /已下載/)));
+    check('下載完按鈕恢復，網頁裡不留連結', await page.isEnabled(sv) && !(await page.$('body > a[download]')));
+    S.be.env.drive.files[0].trashed = true; await page.click(sv);
+    check('檔案不在了：說明，按鈕恢復', /請重新上傳/.test(await waitToast(page, /找不到這個檔案/)) && await page.isEnabled(sv) && S.be.errors.length === 1); S.be.errors.length = 0;
+    await page.done();
   });
 
   await group('印製備註、重新整理、登出', async () => {
@@ -1081,7 +1100,7 @@ const group = async (name, fn) => { if (ONLY && name.indexOf(ONLY) < 0) return; 
           }
           await page.waitForFunction(() => document.getElementById('toast').hidden, null, { timeout: 9000 });
           m = await fitOf(page);
-          check(`${tag}：三份都交齊以後，整頁仍然一個畫面，「列印 A3」都看得到`, one(m) && await inView(page, '#authorGrid button[data-key$="|print"]'), m);
+          check(`${tag}：三份都交齊以後，整頁仍然一個畫面，「列印 A3」「下載」「重新上傳」都看得到、字沒有被切`, one(m) && await inView(page, '#authorGrid .btns2 button') && await page.$$eval('#authorGrid .btns2 button', bs => bs.length === 9 && bs.every(b => b.scrollWidth <= b.clientWidth + 1)), m);
         }
         if (tag.startsWith('大螢幕')) check('大螢幕：字跟著放大（20px 以上），不用縮小', m.rem >= 20 && m.z === 1, m);
         if (tag.startsWith('筆電')) {
