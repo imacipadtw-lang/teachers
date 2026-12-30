@@ -23,7 +23,7 @@ function backend(old) {
   const open = async B => { const c = await b.newContext({ viewport: { width: 1280, height: 800 } }), p = await c.newPage(); p.on('pageerror', e => errs.push(e.message)); await p.route(u => !/localhost/.test(u.host), r => /script\.google/.test(r.request().url()) ? r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(B.go(r.request().method(), r.request().url(), r.request().postData())) }) : r.abort()); await p.route('**/submit/edit.js', r => r.fulfill({ contentType: 'text/javascript', body: '' })); await p.goto('http://localhost:8861/school-magazine/'); await p.waitForTimeout(600); return p; };
   const text = p => p.evaluate(() => document.body.innerText);
   let B = backend(), p = await open(B);
-  check('打開就能用，不用密碼', await p.isHidden('#gate') && await p.isVisible('#mgr')); check('雲端資料夾的連結不顯示', await p.isHidden('#cloud-link'));
+  check('打開就能用，不用密碼', await p.isHidden('#gate') && await p.isVisible('#mgr')); const cl = p.locator('#cloud-link'); check('廠商用的雲端按鈕看得到，但還沒有網址', await cl.isVisible() && /一次下載/.test(await cl.textContent()) && !/drive\.google/.test(await cl.getAttribute('href')) && !/folders\/x/.test(await p.content()));
   await p.locator('.u', { hasText: '三甲' }).first().click(); await p.waitForTimeout(300); await p.locator('.item', { hasText: '閱讀心得' }).first().click(); await p.waitForTimeout(400);
   check('已交的檔案只寫幾個，看不到檔名', /已經收到 1 個檔案/.test(await p.textContent('#upl-l')) && !/小魚/.test(await text(p)), await p.textContent('#upl-l'));
   check('沒有改名、刪除的按鈕', await p.locator('#upl-l [data-a]').count() === 0);
@@ -34,8 +34,14 @@ function backend(old) {
   check('整個過程沒有用到要密碼的動作', B.ops.every(o => ['status'].concat(OPEN_OPS).includes(o)), B.ops);
   await p.click('#mgr'); check('按「看已交的檔案」：輸入密碼，也可以直接回去交件', await p.isVisible('#gate') && await p.isVisible('#g-later')); await p.click('#g-later'); check('回去交件', await p.isHidden('#gate')); await p.click('#mgr');
   await p.fill('#gpass', 'nope'); await p.click('#gbtn'); await p.waitForTimeout(300); check('密碼不對', /不正確/.test(await p.textContent('#gerr'))); await p.click('#g-later'); await p.locator('.item', { hasText: '閱讀心得' }).first().click(); await p.waitForTimeout(300); check('密碼打錯以後還是可以交件', /已經收到 1 個/.test(await p.textContent('#upl-l')), await p.textContent('#upl-l'));
-  await p.click('#mgr'); await p.fill('#gpass', PW); await p.click('#gbtn'); await p.waitForTimeout(600); check('輸入密碼後：看得到檔名、可以改名刪除、雲端資料夾', await p.isHidden('#gate') && /小魚的心得/.test(await p.textContent('#upl-l')) && await p.locator('#upl-l [data-a=del]').count() === 1 && await p.isVisible('#cloud-link') && await p.isHidden('#mgr'), await p.textContent('#upl-l'));
-  await p.reload(); await p.waitForTimeout(700); check('重新整理：這個分頁不用再輸入', await p.isHidden('#gate') && await p.isVisible('#cloud-link')); await p.context().close();
+  await p.click('#mgr'); await p.fill('#gpass', PW); await p.click('#gbtn'); await p.waitForTimeout(600); check('輸入密碼後：看得到檔名、可以改名刪除、雲端資料夾', await p.isHidden('#gate') && /小魚的心得/.test(await p.textContent('#upl-l')) && await p.locator('#upl-l [data-a=del]').count() === 1 && /folders\/x$/.test(await p.getAttribute('#cloud-link', 'href')) && await p.isHidden('#mgr'), await p.textContent('#upl-l'));
+  await p.reload(); await p.waitForTimeout(700); check('重新整理：這個分頁不用再輸入', await p.isHidden('#gate') && /folders\/x$/.test(await p.getAttribute('#cloud-link', 'href'))); await p.context().close();
+  // 廠商：按雲端按鈕 → 輸入密碼 → 直接打開雲端資料夾
+  B = backend(); p = await open(B); await p.route('https://drive.google.com/**', r => r.fulfill({ contentType: 'text/html', body: '<title>drive</title>' }));
+  await p.click('#cloud-link'); check('廠商按雲端按鈕：請他輸入密碼', await p.isVisible('#gate') && /廠商下載/.test(await p.textContent('#g-t')) && await p.evaluate(() => document.activeElement.id === 'gpass'));
+  await p.fill('#gpass', 'nope'); await p.click('#gbtn'); await p.waitForTimeout(300); check('廠商密碼不對：說明清楚，沒有打開雲端', /不正確/.test(await p.textContent('#gerr')) && /localhost/.test(p.url()));
+  await p.fill('#gpass', PW); await p.click('#gbtn'); await p.waitForURL('https://drive.google.com/drive/folders/x', { timeout: 4000 }).catch(() => { }); check('廠商密碼對：直接打開雲端資料夾', p.url() === 'https://drive.google.com/drive/folders/x', p.url()); await p.context().close();
+  B = backend(); p = await open(B); await p.click('#cloud-link'); await p.click('#g-later'); await p.click('#mgr'); await p.fill('#gpass', PW); await p.click('#gbtn'); await p.waitForTimeout(500); check('按了雲端又取消，之後輸入密碼看檔案：不會跳走', /localhost/.test(p.url()) && await p.isHidden('#gate')); await p.context().close();
   B = backend(true); p = await open(B); check('後端還是舊版時：照舊先輸入密碼', await p.isVisible('#gate') && await p.isHidden('#g-later')); await p.fill('#gpass', PW); await p.click('#gbtn'); await p.waitForTimeout(500); check('舊版後端：密碼對就進得去', await p.isHidden('#gate')); await p.context().close();
   check('沒有程式錯誤', !errs.length, errs); await b.close(); srv.close(); console.log(`校刊免密碼測試：${pass} 項通過` + (bad.length ? `，${bad.length} 項沒過` : '，全部通過')); process.exit(bad.length ? 1 : 0);
 })();

@@ -99,6 +99,8 @@ button{font:inherit;cursor:pointer}
 .rules.cloud:hover .fold{transform:translateY(-3px) rotate(4deg)}
 .rules.cloud .t b{color:#2a5d99}
 .rules.cloud .go{background:#e3eefb;color:#2a5d99}
+.rules.cloud .go::before{content:"→"}
+.rules.cloud.locked .go::before{content:"🔒";font-size:15px}
 @media (prefers-reduced-motion:reduce){.rules,.rules .doc,.rules .go,.rules .doc::before,.rules .fold{transition:none}.rules .stamp{animation:none}}
 
 /* ---------- layout ---------- */
@@ -423,11 +425,11 @@ footer{text-align:center;color:var(--ink2);font-size:13px;padding:10px 0 34px}
       <span class="t"><b>徵稿辦法</b><small>各版內容・字數・張數・檔名規則<br>一份看懂，可下載列印</small></span>
       <span class="go" aria-hidden="true">→</span>
     </a>
-    <a class="rules cloud" id="cloud-link" href="#" target="_blank" rel="noopener" hidden>
+    <a class="rules cloud locked" id="cloud-link" href="#cloud" rel="noopener">
       <span class="stamp">廠商用</span>
       <span class="fold" aria-hidden="true"></span>
       <span class="t"><b>雲端檔案・一次下載</b><small>依版面分好資料夾、檔名標好班級<br>資料夾按右鍵「下載」打包成 zip</small></span>
-      <span class="go" aria-hidden="true">→</span>
+      <span class="go" aria-hidden="true"></span>
     </a>
     </div>
   </div>
@@ -1635,12 +1637,15 @@ function celebrate(t, u, it, n){
 $('m-ok').onclick = function(){ $('modal').classList.remove('show'); };
 
 
-/* ===== 雲端檔案（登入後才拿到網址，網址不寫在網頁原始碼裡） ===== */
+/* ===== 雲端檔案（廠商用）：按鈕一直看得到；輸入密碼以後後端才給網址，網址不寫在網頁原始碼裡 =====
+   還沒輸入密碼時按下去 → 輸入密碼 → 直接打開雲端資料夾 */
+var CLOUD = '', wantCloud = false;
 function showCloud(url){
   if (!/^https:\/\/drive\.google\.com\//.test(url || '')) return;
   var a = $('cloud-link'); if (!a) return;
-  a.href = url; a.hidden = false;
+  CLOUD = url; a.href = url; a.target = '_blank'; a.classList.remove('locked');
 }
+$('cloud-link').addEventListener('click', function(e){ if (CLOUD) return; e.preventDefault(); askPw(); wantCloud = true; $('g-t').textContent = '廠商下載：輸入密碼，就會打開雲端檔案'; });
 
 /* ===== 密碼 ===== */
 function unlock(p, silent){
@@ -1652,6 +1657,7 @@ function unlock(p, silent){
     $('gate').classList.add('hide');
     S.status = s || {}; listCache = {}; renderUnits(); showZone(); if (S.unit && S.item){ loadList(); if (!awDirty) loadAwards(); }
     $('g-later').hidden = !OPEN; $('mgr').hidden = !OPEN;
+    if (wantCloud){ wantCloud = false; if (CLOUD) location.href = CLOUD; }
   }).catch(function(err){
     PASS = '';
     if (!silent) $('gerr').textContent = (err && err.message === '密碼錯誤') ? '密碼不正確，請再試一次' : (err && /次數/.test(err.message) ? err.message : '連線失敗，請稍後再試');
@@ -1661,8 +1667,8 @@ function unlock(p, silent){
 $('gform').onsubmit = function(e){ e.preventDefault(); $('gerr').textContent = ''; unlock($('gpass').value.trim()); };
 /* 不用密碼就能交件：打開網頁直接進來。後端還是舊版（一定要密碼）時，照舊先輸入密碼 */
 function enterOpen(){ PASS = ''; return api.status().then(function(s){ if (!OPEN) return; S.status = s || {}; listCache = {}; $('gate').classList.add('hide'); $('g-later').hidden = false; $('mgr').hidden = false; renderUnits(); if (S.unit) renderItems(); showZone(); }).catch(function(err){ PASS = ''; $('gate').classList.remove('hide'); if (!err || err.message !== '密碼錯誤') $('gerr').textContent = '暫時連不上，請重新整理網頁再試。'; }); }
-function askPw(){ $('gate').classList.remove('hide'); $('g-t').textContent = '輸入密碼後，可以看、下載、改名、刪除已交的檔案'; $('gerr').textContent = ''; $('gpass').value = ''; $('gpass').focus(); }
-$('g-later').onclick = function(){ $('gate').classList.add('hide'); };
+function askPw(){ wantCloud = false; $('gate').classList.remove('hide'); $('g-t').textContent = '輸入密碼後，可以看、下載、改名、刪除已交的檔案'; $('gerr').textContent = ''; $('gpass').value = ''; $('gpass').focus(); }
+$('g-later').onclick = function(){ wantCloud = false; $('gate').classList.add('hide'); };
 $('mgr').onclick = askPw;
 (function(){ var sp = null; try { sp = sessionStorage.getItem('tc-pass'); } catch(e){} if (sp) unlock(sp, true).then(function(){ if (!PASS) enterOpen(); }); else enterOpen(); })();
 </script>
