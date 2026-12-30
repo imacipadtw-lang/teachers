@@ -365,8 +365,9 @@ html[data-time="night"] .school .bird-bob{animation-duration:4.4s}
 .pwbox h2{margin:0 0 .8rem;font-family:var(--kai);font-size:max(26px,2rem);line-height:1.2}
 .pwbox label{display:block;margin:0 0 .8rem;font-weight:700}
 .pwbox select,.pwbox input{display:block;width:100%;margin-top:.3rem;min-height:max(48px,3rem);padding:.4rem .9rem;font:inherit;font-weight:500;font-size:max(18px,1.25rem);color:var(--ink);background:#fff;border:2px solid #7f9bac;border-radius:.9rem}
-.pwbox input{letter-spacing:.12em}
+.pwout .to{font-weight:700;overflow-wrap:anywhere}
 .pwtip{display:table;margin-top:.45rem;padding:.1rem .6rem;border-radius:.6rem;background:#ffe9a8;color:#3d2c00;font-weight:700}
+.pwbox.first .pwtip{display:none}
 .pwbox :focus-visible{outline:3px solid #f6b93f;outline-offset:2px}
 .pwbox [hidden]{display:none !important}
 .pwout{border-radius:1.1rem;padding:.9rem 1.1rem;margin:0 0 .9rem;background:var(--blue-tint);line-height:1.5}
@@ -374,8 +375,6 @@ html[data-time="night"] .school .bird-bob{animation-duration:4.4s}
 .pwout.bad{background:#fbe9e3;color:#8f3220;font-weight:700}
 .pwout p{margin:0}.pwout p+p{margin-top:.25rem}
 .pwout .who{font-weight:700}
-.pwout .code{font-size:max(38px,3.2rem);font-weight:700;line-height:1.2;letter-spacing:.16em;font-variant-numeric:tabular-nums;color:var(--blue);-webkit-user-select:all;user-select:all}
-.pwpick{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.7rem}
 .pwacts{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:flex-end}
 .pwbox button,.pwbox a.b{font:inherit;font-weight:700;line-height:1.3;min-height:max(46px,2.8rem);padding:.4rem 1.3rem;border-radius:99rem;border:2px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 .pwbox button.main,.pwbox a.main{background:var(--ink);color:#fff}
@@ -531,14 +530,15 @@ html.still .scene *,html.still .school *{animation-play-state:paused !important}
   </div>
 </main>
 
-<!-- 查密碼：選項目 → 輸入分機號碼 → 確認姓名 → 看到密碼 -->
+<!-- 查密碼：選項目 → 輸入電子信箱 → 密碼寄到信箱（第一次用先選姓名，等教務組確認） -->
 <dialog class="pwbox" id="pwBox" aria-labelledby="pwTitle">
-  <form id="pwForm" novalidate autocomplete="off">
+  <form id="pwForm" novalidate>
     <h2 id="pwTitle">查密碼</h2>
     <label>要查哪一項<select id="pwItem"></select></label>
-    <label id="pwExtRow" hidden>請輸入查詢密碼的分機<input id="pwExt" type="text" inputmode="numeric" maxlength="8" autocomplete="off"><span class="pwtip">各導師請輸入教室分機</span></label>
+    <label id="pwRow" hidden>請輸入您的電子信箱<input id="pwMail" type="email" inputmode="email" maxlength="100" autocomplete="email" autocapitalize="off" spellcheck="false"><span class="pwtip">密碼會寄到您的信箱</span></label>
+    <label id="pwWhoRow" hidden>您的姓名<select id="pwWho"></select></label>
     <div class="pwout" id="pwOut" role="status"></div>
-    <div class="pwacts"><button type="button" id="pwClose">關閉</button><a class="b main" id="pwGo" href="#" hidden>前往</a><button type="submit" class="main" id="pwAsk" hidden>查詢</button></div>
+    <div class="pwacts"><button type="button" id="pwClose">關閉</button><a class="b main" id="pwGo" href="#" hidden>前往</a><button type="submit" class="main" id="pwAsk" hidden>寄密碼給我</button></div>
   </form>
 </dialog>
 
@@ -839,9 +839,10 @@ calmBtn.addEventListener('click', function(){ setStill(!still); });
   pts.forEach(function(p, i){ var s = document.createElement('i'); s.style.left = p[0] + '%'; s.style.top = p[1] + '%'; s.style.animationDelay = (-(i * 0.47) % 3.6) + 's'; if(i % 3 === 0){ s.style.width = s.style.height = '.32rem'; } box.appendChild(s); });
 })();
 
-/* ---------- 查密碼（管理者 115.12.29：每位老師用自己的分機號碼查，用下拉選單選哪一項） ----------
-   需要個人密碼的只有試卷繳交（作業繳交看試算表的設定，由後端回答）。密碼只出現在畫面上，關掉就清掉，不存在裝置裡。 */
-var PW = { box:document.getElementById('pwBox'), item:document.getElementById('pwItem'), row:document.getElementById('pwExtRow'), ext:document.getElementById('pwExt'), out:document.getElementById('pwOut'), go:document.getElementById('pwGo'), ask:document.getElementById('pwAsk'), list:[] }, pwSeq = 0, pwOff = 0;
+/* ---------- 查密碼（管理者 115.12.30：輸入電子信箱，密碼寄到信箱；不要讓別人查得到其他老師的密碼） ----------
+   需要個人密碼的只有試卷繳交（作業繳交看試算表的設定，由後端回答）。密碼不會送到這個網頁，只寄到登記過的信箱。
+   第一次用：選姓名、送給教務組確認，確認的時候密碼就會寄出。 */
+var PW = { box:document.getElementById('pwBox'), item:document.getElementById('pwItem'), row:document.getElementById('pwRow'), mail:document.getElementById('pwMail'), whoRow:document.getElementById('pwWhoRow'), who:document.getElementById('pwWho'), out:document.getElementById('pwOut'), go:document.getElementById('pwGo'), ask:document.getElementById('pwAsk'), list:[] }, pwSeq = 0;
 var PW_KIND = [
   [/\/exam-papers\//, 'exam'], [/\/homework-submit\//, 'homework'],
   [/\/school-magazine\//, '', '交件不用密碼，打開就能上傳。', '要看已交的檔案才需要密碼，請洽教務組。'],
@@ -851,45 +852,48 @@ var PW_KIND = [
 function pwIt(){ return PW.item.value === '' ? null : PW.list[+PW.item.value] || null; }
 function pwKind(it){ for(var i = 0; i < PW_KIND.length; i++) if(PW_KIND[i][0].test(it.url)) return PW_KIND[i]; return [null, '', '這一項的密碼請洽教務組。', '']; }
 function pwText(lines, cls){ PW.out.className = 'pwout' + (cls ? ' ' + cls : ''); PW.out.textContent = ''; lines.forEach(function(x){ if(x) PW.out.appendChild(typeof x === 'string' ? el('p', '', x) : x); }); }
-function pwBtn(t, cls, fn){ var b = el('button', cls, t); b.type = 'button'; b.addEventListener('click', fn); return b; }
-function pwSend(a){
+function pwSend(fn, a){
   a.page = 'home'; var seq = ++pwSeq; PW.ask.disabled = true;
-  return fetch(PW_API, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body:JSON.stringify({ fn:'home.pw', args:[a] }), redirect:'follow' })
+  return fetch(PW_API, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body:JSON.stringify({ fn:'home.' + fn, args:[a] }), redirect:'follow' })
     .then(function(r){ return r.json(); }).catch(function(){ return { ok:false, error:'連不上網路，請再試一次。' }; })
     .then(function(r){ if(seq !== pwSeq) return null; PW.ask.disabled = false; if(!r.ok && r.error === '不支援的操作。') r.error = '查密碼還沒開放，忘記密碼請洽教務組。'; return r; });
 }
-function pwShow(ask, go){ PW.row.hidden = !ask; PW.ask.hidden = !ask; PW.go.hidden = !go; }
+function pwShow(ask, go){ PW.row.hidden = !ask; PW.ask.hidden = !ask; PW.go.hidden = !go; if(!ask) pwWho(null); }
+/* 信箱還沒登記：多一個「您的姓名」，按鈕變成送出申請 */
+function pwWho(names){
+  PW.whoRow.hidden = !names; PW.box.classList.toggle('first', !!names); PW.ask.textContent = names ? '送給教務組確認' : '寄密碼給我'; PW.who.textContent = ''; if(!names) return;
+  [''].concat(names).forEach(function(n){ var o = el('option', '', n || '請選擇'); o.value = n; PW.who.appendChild(o); });
+}
 function pwPick(){
-  pwSeq++; PW.ask.disabled = false; PW.ext.value = ''; clearTimeout(pwOff); pwText([]);
+  pwSeq++; PW.ask.disabled = false; PW.mail.value = ''; pwText([]); pwWho(null);
   var it = pwIt(); if(!it){ pwShow(false, false); return; }
   var k = pwKind(it); PW.go.href = it.url;
-  if(k[1] === 'exam'){ pwShow(true, false); PW.ext.focus(); return; }
+  if(k[1] === 'exam'){ pwShow(true, false); PW.mail.focus(); return; }
   if(k[1] === 'homework'){
     pwShow(false, false); pwText(['查詢中…']);
-    pwSend({ item:'homework' }).then(function(r){
-      if(!r) return; if(r.ok && r.need){ pwText([]); pwShow(true, false); PW.ext.focus(); return; }
+    pwSend('pw', { item:'homework' }).then(function(r){
+      if(!r) return; if(r.ok && r.need){ pwText([]); pwShow(true, false); PW.mail.focus(); return; }
       if(r.ok) pwText(['不用密碼，點自己的姓名就能交。']); else pwText([r.error], 'bad'); pwShow(false, true);
     }); return;
   }
   pwText([k[2], k[3]]); pwShow(false, true);
 }
-function pwAsk(name){
-  var it = pwIt(), ext = PW.ext.value.replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xfee0); }).replace(/\D/g, ''); if(!it) return;
-  if(!ext){ pwText(['請輸入分機號碼（數字），各導師請輸入教室分機。'], 'bad'); PW.ext.focus(); return; }
-  pwText(['查詢中…']); PW.go.hidden = true;
-  pwSend({ item:pwKind(it)[1], ext:ext, name:name || '' }).then(function(r){
+function pwAsk(){
+  var it = pwIt(), mail = PW.mail.value.replace(/[\uff01-\uff5e]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xfee0); }).replace(/\s/g, ''); if(!it) return;
+  if(!/^[^@]+@[^@]+\.[^@.]+$/.test(mail)){ pwText([mail ? '信箱看起來不完整，請再看一次。' : '請輸入您的電子信箱。'], 'bad'); PW.mail.focus(); return; }
+  PW.go.hidden = true;
+  if(!PW.whoRow.hidden){
+    if(!PW.who.value){ pwText(['請選您的姓名。'], 'bad'); PW.who.focus(); return; }
+    pwText(['送出中…']); pwSend('pwask', { email:mail, name:PW.who.value }).then(function(r){
+      if(!r) return; if(!r.ok){ pwText([r.error], 'bad'); return; }
+      pwText([el('p', 'who', '已經送給教務組。'), '確認是您本人的信箱以後，密碼會直接寄到', el('p', 'to', mail)]); pwShow(false, false);
+    }); return;
+  }
+  pwText(['寄送中…']); pwSend('pw', { item:pwKind(it)[1], email:mail }).then(function(r){
     if(!r) return;
-    if(!r.ok){ pwText([r.error], 'bad'); return; }
-    if(r.password){
-      var c = el('p', 'code', r.password), w = el('div', 'pwpick'), cp = pwBtn('複製密碼', '', function(){ var no = function(){ cp.textContent = '請長按密碼複製'; }; if(!navigator.clipboard) return no(); navigator.clipboard.writeText(r.password).then(function(){ cp.textContent = '已複製'; }, no); }); w.appendChild(cp);
-      pwText([el('p', 'who', r.name + '老師的「' + it.title + '」密碼'), c, r.changed ? '這是新的密碼，您原本自己設的那一組不能用了。' : '以後再查也是這一組。', w]);
-      pwShow(false, true); PW.go.focus(); clearTimeout(pwOff); pwOff = setTimeout(pwPick, 180000); return;       // 三分鐘後自己收起來
-    }
-    var one = r.names.length === 1, box = el('div', 'pwpick');
-    r.names.forEach(function(n){ box.appendChild(pwBtn(one ? '是我，看密碼' : n.name, 'main', function(){ pwAsk(n.name); })); });
-    if(one) box.appendChild(pwBtn('不是我', '', function(){ pwPick(); }));
-    pwText([el('p', 'who', one ? r.names[0].name + '老師，是您嗎？' : '這個分機有 ' + r.names.length + ' 位老師，請點自己的姓名。'), r.names.some(function(n){ return n.state === 'own'; }) ? '自己設過的密碼系統看不到，看密碼時會換成一組新的。' : '', box]);
-    box.firstChild.focus();
+    if(r.ok && r.sent){ pwText([el('p', 'who', r.again ? '剛剛已經寄過了，請看信箱' : '密碼已經寄到'), el('p', 'to', mail), '沒看到的話，請找一下垃圾郵件。']); pwShow(false, true); PW.go.focus(); return; }
+    if(r.unknown && r.names && r.names.length){ pwWho(r.names); pwText(['這個信箱還沒有登記。第一次使用，請選您的姓名，送給教務組確認。']); PW.who.focus(); return; }
+    pwText([r.error || '沒有寄成功，請再試一次。', r.unknown ? '要換信箱，請洽教務組。' : ''], 'bad');
   });
 }
 /* 直的螢幕：按鈕放在標題右上角（卡片最下面那一列放不下）；橫的螢幕放在卡片最下面 */
@@ -901,7 +905,7 @@ function openPw(){
   pwPick(); PW.box.showModal(); PW.item.focus();
 }
 PW.item.addEventListener('change', pwPick);
-PW.ext.addEventListener('input', function(){ if(PW.out.firstChild){ pwSeq++; PW.ask.disabled = false; pwText([]); } });
+PW.mail.addEventListener('input', function(){ if(PW.out.firstChild || !PW.whoRow.hidden){ pwSeq++; PW.ask.disabled = false; pwText([]); pwWho(null); } });
 document.getElementById('pwForm').addEventListener('submit', function(e){ e.preventDefault(); if(!PW.ask.hidden && !PW.ask.disabled) pwAsk(); });
 document.getElementById('pwClose').addEventListener('click', function(){ PW.box.close(); });
 PW.box.addEventListener('close', function(){ PW.item.value = ''; pwPick(); });
@@ -942,7 +946,18 @@ window.HOME_EDIT = function(D){
       run:function(v){ Object.keys(v).forEach(function(k){ v[k] = v[k].trim(); }); var next = list.slice(); if(i < 0) next.push(v); else next[i] = v; return put(next, '已更新，大家看到的就是新的'); } });
   }
   D.hook = function(t){ var a = t.closest && t.closest('a.row'); if(!a) return false; item(shown[+a.getAttribute('data-k')].i); return true; };
-  D.bar = function(bar, btn){ if(CFG.items.length < 5) bar.appendChild(btn('新增一項', 'ghost', function(){ item(-1); })); };
+  /* 老師信箱：查密碼時，密碼只寄到這裡登記過的信箱。老師自己申請的排在最前面，儲存＝確認，密碼就會寄出 */
+  function mails(){
+    D.say('讀取中…');
+    D.send('mails').then(function(r){
+      var list = r.list.filter(function(x){ return x.ask; }).concat(r.list.filter(function(x){ return !x.ask; })), n = r.list.filter(function(x){ return x.ask; }).length; D.say('');
+      D.form('老師信箱', list.map(function(x, i){ return { k:'m' + i, label:x.name + (x.ask ? '（新申請）' : ''), type:'email', value:x.ask || x.mail, max:100, col:true }; }), { wide:true, ok:'儲存',
+        intro: (n ? '有 ' + n + ' 位新申請：確認是本人的信箱再按儲存，密碼會直接寄過去；不是的話把那一格清掉。' : '老師查密碼時，密碼只寄到這裡登記的信箱。') + '管理者的信箱用來收申請通知。',
+        run:function(v){ return D.send('mailset', { list:list.map(function(x, i){ return { name:x.name, mail:v['m' + i].trim() }; }) }).then(function(q){ D.say(q.failed.length ? '已儲存，但 ' + q.failed.join('、') + ' 的信沒有寄出，請老師再查一次' : q.mailed.length ? '已儲存，密碼已經寄給 ' + q.mailed.join('、') : '已儲存'); }); } });
+    }, function(e){ D.say(e.message); });
+  }
+  D.bar = function(bar, btn){ if(CFG.items.length < 5) bar.appendChild(btn('新增一項', 'ghost', function(){ item(-1); })); bar.appendChild(btn('老師信箱', 'ghost', mails)); };
+  if(location.hash === '#mail'){ history.replaceState(null, '', location.pathname + location.search); setTimeout(function(){ D.login(mails); }, 300); }
 };
 })();
 </script>

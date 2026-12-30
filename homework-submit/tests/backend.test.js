@@ -229,14 +229,14 @@ group('LINE 通知：有人繳交時', () => {
   check('還沒設定 LINE：繳交照常，不會連出去', be.env.fetches.length === 0 && !be.env.props.LINE_PENDING);
   lineSet(be, adminTk); be.hw('admin', [hwAdmin, { op: 'data', site: 'https://example.github.io/teachers/homework-submit/' }]);
   be.env.fetches.length = 0;
-  const r1 = up(li, 'g2-國語文', 'answer', '機密檔名.docx');
+  const r1 = up(li, 'g2-國語文', 'paper', '機密檔名.docx');
   check('剛設定完 10 分鐘內：先記著，不馬上傳', r1.ok === true && be.env.fetches.length === 0 && JSON.parse(be.env.props.LINE_PENDING).length === 1);
   be.env.props.LINE_LAST = String(Date.now() - 11 * 60000);
   const r2 = be.post('mark', [li, { paperId: 'g2-國語文', slot: 'check', done: true }]);
   const m1 = lastPush(be);
   check('距離上一則超過 10 分鐘：有人繳交就馬上傳，連同先前記著的合併成一則', r2.ok === true && be.env.fetches.length === 1 && m1.to === UID && m1.messages.length === 1 && !be.env.props.LINE_PENDING, be.env.fetches.length);
   const text1 = m1.messages[0].text;
-  check('訊息寫出哪位老師、哪一項；沒有檔名', /^繳交通知　\d+\/\d+ \d\d:\d\d\n/.test(text1) && /【試卷繳交】\n李大華 老師：\n・二年級國語文：解答（第 1 版）\n・二年級國語文：命題自我檢核表（紙本，已放桌上）/.test(text1) && text1.indexOf('機密檔名') < 0 && /統計管理：https:\/\/example\.github\.io\/teachers\/exam-papers\/$/.test(text1), text1);
+  check('訊息寫出哪位老師、哪一項；沒有檔名', /^繳交通知　\d+\/\d+ \d\d:\d\d\n/.test(text1) && /【試卷繳交】\n李大華 老師：\n・二年級國語文：試卷（第 2 版）\n・二年級國語文：命題自我檢核表（紙本，已放桌上）/.test(text1) && text1.indexOf('機密檔名') < 0 && /統計管理：https:\/\/example\.github\.io\/teachers\/exam-papers\/$/.test(text1), text1);
   be.post('mark', [li, { paperId: 'g2-國語文', slot: 'check', done: false }]);
   check('取消打勾不通知', !be.env.props.LINE_PENDING && be.env.fetches.length === 1);
   be.post('note', [li, { paperId: 'g2-國語文', text: '需要彩色' }]);
@@ -255,7 +255,7 @@ group('LINE 通知：有人繳交時', () => {
   // 這個月的則數用完
   be.env.props.LINE_LAST = '0'; be.env.fetchCode = 429;
   const r3 = up(li, 'g2-國語文', 'paper', 'v2.docx');
-  check('LINE 沒有收下（例如這個月的則數用完）：老師的繳交不受影響，通知先留著', r3.ok === true && r3.version === 2 && JSON.parse(be.env.props.LINE_PENDING).length === 1 && /免費則數已經用完/.test(be.env.props.LINE_ERR) && be.errors.length === 0, [r3.ok, be.env.props.LINE_ERR]);
+  check('LINE 沒有收下（例如這個月的則數用完）：老師的繳交不受影響，通知先留著', r3.ok === true && r3.version === 3 && JSON.parse(be.env.props.LINE_PENDING).length === 1 && /免費則數已經用完/.test(be.env.props.LINE_ERR) && be.errors.length === 0, [r3.ok, be.env.props.LINE_ERR]);
   const n = be.env.fetches.length;
   up(li, 'g2-國語文', 'paper', 'v3.docx'); be.ctx.lineTick();
   check('沒有傳成功以後先隔 30 分鐘再試，不會每一筆都去敲 LINE', be.env.fetches.length === n && JSON.parse(be.env.props.LINE_PENDING).length === 2);

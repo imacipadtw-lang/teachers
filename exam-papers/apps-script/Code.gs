@@ -21,7 +21,7 @@
  *   改了這支程式要「部署 → 管理部署作業 → 編輯 → 新版本 → 部署」，存檔不等於部署。
  */
 
-var BACKEND_VER = '2026.12.30';
+var BACKEND_VER = '2026.12.30b';
 var TZ = 'Asia/Taipei';
 
 /* 試算表分頁（名稱請勿更改） */
@@ -378,6 +378,9 @@ function apiEnter_(lobby, req) {
     var fails = Number(cache.get(key) || 0);
     if (fails >= MAX_NAME_FAILS) return paused;
     right = !!pw && checkPw_(name, pw, acct.hash);
+    // 主頁「查密碼」寄到信箱的那一組：第一次使用時，換成這一組
+    var fresh = !right && pw && typeof homeIssued_ === 'function' ? homeIssued_(name, pw) : '';
+    if (fresh) { right = true; saveAccount_(c.ss, name, acct.row, fresh); acct = { row: acct.row, hash: fresh }; }
     if (right) cache.remove(key); else cache.put(key, String(fails + 1), FAIL_SECONDS);
   } finally {
     gate.releaseLock();

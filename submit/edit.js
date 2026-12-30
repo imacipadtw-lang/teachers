@@ -64,7 +64,7 @@ R.innerHTML = '<style>' +
 ':focus-visible{outline:3px solid #f6b93f;outline-offset:2px}' +
 '.pick{position:fixed;z-index:2147482999;pointer-events:none;border:3px dashed #f6b93f;border-radius:8px;box-shadow:0 0 0 2px #123a52}' +
 'dialog{border:0;border-radius:22px;padding:20px 22px;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 20px);color:#123a52;background:#fff;box-shadow:0 20px 60px rgba(10,30,45,.4)}dialog::backdrop{background:rgba(18,58,82,.45)}' +
-'h2{margin:0 0 10px;font-size:22px;line-height:1.3}label{display:block;margin:0 0 10px;font-size:17px;font-weight:700}label.half{display:inline-block;width:calc(50% - 5px)}label.half+label.half{margin-left:10px}' +
+'h2{margin:0 0 10px;font-size:22px;line-height:1.3}label{display:block;margin:0 0 10px;font-size:17px;font-weight:700}label.half{display:inline-block;width:calc(50% - 5px)}label.half+label.half{margin-left:10px}dialog.wide{width:min(1060px,calc(100vw - 24px))}label.col{display:inline-block;width:calc(33.33% - 10px);margin:0 10px 8px 0}@media (max-width:900px){label.col{width:calc(50% - 10px)}}@media (max-width:640px){label.col{width:100%;margin-right:0}}' +
 'input,textarea,select{display:block;width:100%;margin-top:4px;font-size:18px;color:#123a52;background:#fff;border:2px solid #c3d6e2;border-radius:12px;padding:8px 12px;min-height:46px;font-weight:500}textarea{resize:vertical;min-height:84px;line-height:1.5}' +
 'p{margin:0 0 10px;font-size:16px;line-height:1.5;color:#3f5b6c;overflow-wrap:anywhere}.err{color:#a23a24;font-weight:700;min-height:1.5em;margin:4px 0}.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}.acts .left{margin-right:auto}' +
 '@media print{.bar,.pick,dialog{display:none !important}}@media (max-width:480px){.bar{font-size:16px;padding-left:12px}button{font-size:16px;padding:6px 13px}dialog{padding:16px}}' +
@@ -86,10 +86,10 @@ function on(v){ editing = !!v && !!token(); note = ''; if(editing && !source) le
 
 /* 表單：fields＝[{ k, label, type, value, max, options, half }]；opt＝{ intro, ok, extra:[{ t, cls, fn }], run(values) 回傳 Promise } */
 function form(title, fields, opt){
-  dlg.textContent = ''; var f = el('form'), box = {}; f.setAttribute('novalidate', ''); f.appendChild(el('h2', title));
+  dlg.textContent = ''; dlg.className = opt.wide ? 'wide' : ''; var f = el('form'), box = {}; f.setAttribute('novalidate', ''); f.appendChild(el('h2', title));
   if(opt.intro) f.appendChild(el('p', opt.intro));
   fields.forEach(function(x){
-    var l = el('label', x.label, x.half ? 'half' : ''), i = el(x.type === 'area' ? 'textarea' : x.type === 'select' ? 'select' : 'input');
+    var l = el('label', x.label, x.half ? 'half' : x.col ? 'col' : ''), i = el(x.type === 'area' ? 'textarea' : x.type === 'select' ? 'select' : 'input');
     if(x.type === 'select') x.options.forEach(function(o){ var q = el('option', o[1]); q.value = o[0]; i.appendChild(q); }); else if(x.type !== 'area') i.type = x.type || 'text';
     if(x.max) i.maxLength = x.max; if(x.type === 'password') i.autocomplete = 'current-password'; i.value = x.value || ''; box[x.k] = i; l.appendChild(i); f.appendChild(l);
   });
@@ -101,10 +101,12 @@ function form(title, fields, opt){
   f.addEventListener('submit', function(e){ e.preventDefault(); var v = {}; Object.keys(box).forEach(function(k){ v[k] = box[k].value; }); run(opt.run(v), ok); });
   dlg.appendChild(f); if(!dlg.open) dlg.showModal(); var first = box[(opt.focus && box[opt.focus]) ? opt.focus : fields[0].k]; first.focus(); if(first.select && fields[0].type !== 'date') first.select();
 }
-function login(){
-  if(token()){ on(true); return; }
+/* then＝登入後接著做的事（可以不給） */
+function login(then){
+  function next(){ on(true); if(typeof then === 'function') setTimeout(then, 30); }
+  if(token()){ next(); return; }
   form('管理員登入', [{ k:'password', label:'密碼', type:'password', max:64 }], { intro:'用試卷繳交、作業繳交的管理者密碼。登入後，主頁和按進去的每個網站都可以直接改字。', ok:'登入',
-    run:function(v){ return send('login', { password:v.password }).then(function(r){ save(TKEY, { t:r.token, until:Date.now() + 115 * 60000 }, sessionStorage); on(true); }); } });
+    run:function(v){ return send('login', { password:v.password }).then(function(r){ save(TKEY, { t:r.token, until:Date.now() + 115 * 60000 }, sessionStorage); next(); }); } });
 }
 
 /* ---------- 點要改的字 ---------- */

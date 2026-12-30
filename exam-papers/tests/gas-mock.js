@@ -108,7 +108,7 @@
     opt = opt || {};
     var env = {
       opt: opt, props: {}, cache: {}, skew: 0, parseLog: [], toasts: [], menus: [], alerts: [], dialogs: [], logs: [], prompts: [],
-      lockBusy: false, alertAnswer: 'YES', promptAnswer: null, fetches: [], fetchCode: 200, fetchDown: false, triggers: [], drive: { folders: {}, files: [], seq: 0, limit: 16106127360, used: 5368709120, full: false }, books: {}, active: null, created: []
+      lockBusy: false, alertAnswer: 'YES', promptAnswer: null, fetches: [], fetchCode: 200, fetchDown: false, mails: [], mailQuota: 100, mailDown: false, triggers: [], drive: { folders: {}, files: [], seq: 0, limit: 16106127360, used: 5368709120, full: false }, books: {}, active: null, created: []
     };
     var now = function () { return Date.now() + env.skew; };
     env.advance = function (ms) { env.skew += ms; };
@@ -390,6 +390,11 @@
           return { getResponseCode: function () { return code; }, getContentText: function () { return code === 200 ? '{}' : '{"message":"error"}'; } };
         },
         getRequest: function (url) { return { url: String(url) }; }
+      },
+      /* 寄信（查密碼用）：不會真的寄，只記下寄給誰、寫什麼。env.mailQuota＝今天還能寄幾封；env.mailDown＝模擬寄不出去 */
+      MailApp: {
+        getRemainingDailyQuota: function () { return env.mailQuota; },
+        sendEmail: function (o) { if (env.mailDown) throw new Error('寄不出去（模擬）'); if (env.mailQuota < 1) throw new Error('Service invoked too many times for one day: email.'); env.mailQuota--; env.mails.push({ to: String(o.to), subject: String(o.subject), body: String(o.body), name: o.name }); }
       },
       /* 時間觸發條件 */
       ScriptApp: {

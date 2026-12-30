@@ -16,7 +16,7 @@
  * ・第一次使用：在編輯器執行 hwSetup（會建立試算表與分頁），填好「設定」「繳交名單」後再執行一次檢查。
  */
 
-var HW_VER = '2026.12.29';
+var HW_VER = '2026.12.30';
 
 var HW = (function () {
   var T = { CONFIG: '設定', ROSTER: '繳交名單', SUMMARY: '進度總表', LOG: '繳交紀錄' };
@@ -392,6 +392,9 @@ var HW = (function () {
       var fails = Number(cache.get(key) || 0);
       if (fails >= MAX_NAME_FAILS) return paused;
       right = !!pw && checkPw_(name, pw, acct.hash);
+      // 主頁「查密碼」寄到信箱的那一組：第一次使用時，換成這一組
+      var fresh = !right && pw && typeof homeIssued_ === 'function' ? homeIssued_(name, pw) : '';
+      if (fresh) { right = true; saveAccount_(c.ss, name, acct.row, fresh); acct = { row: acct.row, hash: fresh }; }
       if (right) cache.remove(key); else cache.put(key, String(fails + 1), FAIL_SECONDS);
     } finally {
       gate.releaseLock();
