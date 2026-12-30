@@ -366,6 +366,7 @@ html[data-time="night"] .school .bird-bob{animation-duration:4.4s}
 .pwbox label{display:block;margin:0 0 .8rem;font-weight:700}
 .pwbox select,.pwbox input{display:block;width:100%;margin-top:.3rem;min-height:max(48px,3rem);padding:.4rem .9rem;font:inherit;font-weight:500;font-size:max(18px,1.25rem);color:var(--ink);background:#fff;border:2px solid #7f9bac;border-radius:.9rem}
 .pwbox input{letter-spacing:.12em}
+.pwtip{display:table;margin-top:.45rem;padding:.1rem .6rem;border-radius:.6rem;background:#ffe9a8;color:#3d2c00;font-weight:700}
 .pwbox :focus-visible{outline:3px solid #f6b93f;outline-offset:2px}
 .pwbox [hidden]{display:none !important}
 .pwout{border-radius:1.1rem;padding:.9rem 1.1rem;margin:0 0 .9rem;background:var(--blue-tint);line-height:1.5}
@@ -535,7 +536,7 @@ html.still .scene *,html.still .school *{animation-play-state:paused !important}
   <form id="pwForm" novalidate autocomplete="off">
     <h2 id="pwTitle">查密碼</h2>
     <label>要查哪一項<select id="pwItem"></select></label>
-    <label id="pwExtRow" hidden>自己的學校分機號碼<input id="pwExt" type="text" inputmode="numeric" maxlength="8" autocomplete="off"></label>
+    <label id="pwExtRow" hidden>請輸入查詢密碼的分機<input id="pwExt" type="text" inputmode="numeric" maxlength="8" autocomplete="off"><span class="pwtip">各導師請輸入教室分機</span></label>
     <div class="pwout" id="pwOut" role="status"></div>
     <div class="pwacts"><button type="button" id="pwClose">關閉</button><a class="b main" id="pwGo" href="#" hidden>前往</a><button type="submit" class="main" id="pwAsk" hidden>查詢</button></div>
   </form>
@@ -874,7 +875,7 @@ function pwPick(){
 }
 function pwAsk(name){
   var it = pwIt(), ext = PW.ext.value.replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xfee0); }).replace(/\D/g, ''); if(!it) return;
-  if(!ext){ pwText(['請輸入分機號碼（數字）。'], 'bad'); PW.ext.focus(); return; }
+  if(!ext){ pwText(['請輸入分機號碼（數字），各導師請輸入教室分機。'], 'bad'); PW.ext.focus(); return; }
   pwText(['查詢中…']); PW.go.hidden = true;
   pwSend({ item:pwKind(it)[1], ext:ext, name:name || '' }).then(function(r){
     if(!r) return;
