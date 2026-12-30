@@ -236,7 +236,7 @@ group('LINE 通知：有人繳交時', () => {
   const m1 = lastPush(be);
   check('距離上一則超過 10 分鐘：有人繳交就馬上傳，連同先前記著的合併成一則', r2.ok === true && be.env.fetches.length === 1 && m1.to === UID && m1.messages.length === 1 && !be.env.props.LINE_PENDING, be.env.fetches.length);
   const text1 = m1.messages[0].text;
-  check('訊息寫出哪位老師、哪一項；沒有檔名', /^繳交通知　\d+\/\d+ \d\d:\d\d\n/.test(text1) && /【試卷繳交】\n李大華 老師：\n・二年級國語文：試卷（第 2 版）\n・二年級國語文：命題自我檢核表（紙本，已放桌上）/.test(text1) && text1.indexOf('機密檔名') < 0 && /統計管理：https:\/\/example\.github\.io\/teachers\/exam-papers\/$/.test(text1), text1);
+  check('訊息寫出哪位老師、哪一項；沒有檔名', /^繳交通知　\d+\/\d+ \d\d:\d\d\n/.test(text1) && /【試卷繳交】\n李大華 老師：\n・二年級國語文：試卷（第 2 版）\n・二年級國語文：命題自我檢核表（紙本，已放在綠色籃子內）/.test(text1) && text1.indexOf('機密檔名') < 0 && /統計管理：https:\/\/example\.github\.io\/teachers\/exam-papers\/$/.test(text1), text1);
   be.post('mark', [li, { paperId: 'g2-國語文', slot: 'check', done: false }]);
   check('取消打勾不通知', !be.env.props.LINE_PENDING && be.env.fetches.length === 1);
   be.post('note', [li, { paperId: 'g2-國語文', text: '需要彩色' }]);

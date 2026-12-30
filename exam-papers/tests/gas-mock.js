@@ -310,6 +310,12 @@
       return { getId: function () { return id; }, getName: function () { return rec.name; }, getUrl: function () { return 'https://drive.google.com/file/d/' + id + '/view?usp=drivesdk'; } };
     };
 
+    env.fileById = function (id) {
+      var rec = env.drive.files.filter(function (x) { return x.id === id; })[0];
+      if (!rec) throw new Error('找不到檔案（模擬）：' + id);
+      return { getId: function () { return rec.id; }, isTrashed: function () { return !!rec.trashed; }, getBlob: function () { return { getBytes: function () { return rec.bytes; } }; } };
+    };
+
     /* ---------- 介面（選單、對話框） ---------- */
     var ui = {
       Button: { YES: 'YES', NO: 'NO', OK: 'OK', CANCEL: 'CANCEL', CLOSE: 'CLOSE' }, ButtonSet: { YES_NO: 'YES_NO', OK: 'OK', OK_CANCEL: 'OK_CANCEL' },
@@ -340,6 +346,7 @@
         getStorageLimit: function () { if (env.drive.limit === 'throw') throw new Error('查不到容量'); return env.drive.limit; },
         getStorageUsed: function () { return env.drive.used; },
         createFolder: function (n) { return new Folder(n, null); },
+        getFileById: function (id) { return env.fileById(id); },
         getFolderById: function (id) { if (!env.drive.folders[id]) throw new Error('找不到資料夾'); return env.drive.folders[id]; }
       },
       PropertiesService: { getScriptProperties: function () {
@@ -364,6 +371,7 @@
         getUuid: function () { return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (ch) { var r = Math.random() * 16 | 0; return (ch === 'x' ? r : (r & 3 | 8)).toString(16); }); },
         formatDate: formatDate,
         base64Decode: b64decode,
+        base64Encode: function (bytes) { return Buffer.from(bytes.map(function (b) { return b & 255; })).toString('base64'); },
         base64EncodeWebSafe: b64encodeWebSafe,
         computeHmacSha256Signature: function (value, key, charset) {
           if (typeof value !== 'string' || typeof key !== 'string') throw new Error('模擬環境只支援字串');

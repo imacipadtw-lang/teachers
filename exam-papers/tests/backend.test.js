@@ -66,7 +66,7 @@ group('第一次設定（程式綁在試算表上）', () => {
   check('設定完成時跳出提示', be.env.toasts.length === 2);
   const sum = be.sheet('進度總表');
   check('進度總表：標題列＋8 份試卷', sum[0][0] === '年級' && sum[0].indexOf('解答') < 0 && sum[0][6] === '命題自我檢核表（紙本）' && sum[0][7] === '審題進度表（紙本）' && sum.slice(1, 9).every(r => /年級$/.test(r[0])), sum[0]);
-  check('進度總表：還沒收到的必交項目寫「尚未收到」', sum[1][5] === '尚未收到' && sum[1][7] === '尚未收到' && sum[1][10] === '0 / 3', sum[1]);
+  check('進度總表：還沒收到的必交項目寫「尚未收到」', sum[1][5] === '尚未收到' && sum[1][7] === '尚未收到' && sum[1][9] === '0 / 3', sum[1]);
   check('進度總表：非英語文沒有聽力音檔（—）', sum[1][8] === '—' && sum[4][8] === '', [sum[1], sum[4]]);
   check('沒有任何一格被試算表自動轉換', be.env.parseLog.length === 0, be.env.parseLog);
 });
@@ -421,7 +421,7 @@ group('教務組重設老師的個人密碼', () => {
   const done = reset(be, ' 王曉明 老師 ');
   check('重設（姓名後面多打「老師」也認得）', be.env.alerts.length === 3 && done.title === '已重設' && /「王曉明」老師下次登入時/.test(done.msg), done);
   check('試算表：改回「尚未設定」，時間與驗證碼清掉', (r => r[1] === '尚未設定' && r[2] === '' && r[3] === '')(acctRow(be, '王曉明')), acctRow(be, '王曉明'));
-  check('用舊密碼登入中的裝置被登出', statusOf(be, tk).expired === true && up(be, tk, 'g1-國語文', 'extra', 'b.docx').expired === true);
+  check('用舊密碼登入中的裝置被登出', statusOf(be, tk).expired === true && up(be, tk, 'g1-國語文', 'paper', 'b.docx').expired === true);
   check('其他老師不受影響', statusOf(be, other).ok === true && setNames(be) === '李大華');
   const old = be.enter('王曉明');
   check('舊密碼不能再用：請他重新設定', old.ok === false && old.unset === true && !old.locked, old);
@@ -512,7 +512,7 @@ group('只開放六個動作', () => {
     const r = be.post(fn, []);
     check('拒絕：' + JSON.stringify(fn), r.ok === false && r.error === '不支援的操作。', r);
   });
-  check('後端開放的動作就是這八個，沒有別的', Object.keys(be.ctx.API).sort().join() === 'admin,adminEnter,enter,login,mark,note,status,upload', Object.keys(be.ctx.API));
+  check('後端開放的動作就是這九個，沒有別的', Object.keys(be.ctx.API).sort().join() === 'admin,adminEnter,enter,login,mark,note,print,status,upload', Object.keys(be.ctx.API));
   check('不是 JSON', be.raw('not json').error === '請求格式不正確。');
   check('JSON 但不是物件', be.raw('"x"').ok === false && be.raw('null').ok === false && be.raw('[]').ok === false);
   check('fn 不是字串', be.raw('{"fn":123}').ok === false && be.raw('{"fn":{"a":1}}').ok === false);
@@ -690,26 +690,27 @@ group('上傳電子檔', () => {
   check('檔案內容完整', Buffer.from(f1.bytes.map(x => x & 255)).toString('utf8') === '這是一份假的試卷內容' && f1.mime.includes('wordprocessingml'));
   const b = up(be, wang, 'g1-國語文', 'paper', '修正版.pdf', PDF);
   check('重新上傳：第 2 版，舊檔保留', b.ok && b.version === 2 && be.env.drive.files.length === 2 && b.status.files['g1-國語文'].paper.name === '修正版.pdf', b.version);
-  const byRev = up(be, li, 'g1-國語文', 'extra', '附件.pdf', PDF);
+  const byRev = up(be, li, 'g1-國語文', 'paper', '附件.pdf', PDF);
   check('審題老師不能上傳電子檔', byRev.ok === false && byRev.error === '這份試卷的電子檔由命題老師上傳。', byRev);
-  check('不是這份試卷的老師不能上傳', up(be, chen, 'g1-國語文', 'extra', '附件.pdf', PDF).ok === false && up(be, lin, 'g1-國語文', 'extra', '附件.pdf', PDF).ok === false);
+  check('不是這份試卷的老師不能上傳', up(be, chen, 'g1-國語文', 'paper', '附件.pdf', PDF).ok === false && up(be, lin, 'g1-國語文', 'paper', '附件.pdf', PDF).ok === false);
   check('被擋下的上傳沒有留下檔案與紀錄', be.env.drive.files.length === 2 && be.sheet('繳交紀錄').length === 3);
-  check('.exe 不收', up(be, wang, 'g1-國語文', 'extra', 'virus.exe').ok === false);
-  check('沒有副檔名不收', up(be, wang, 'g1-國語文', 'extra', '試卷').ok === false && up(be, wang, 'g1-國語文', 'extra', '.docx').ok === false);
-  check('雙重副檔名看最後一個', up(be, wang, 'g1-國語文', 'extra', 'a.docx.exe').ok === false);
-  check('空檔案不收', up(be, wang, 'g1-國語文', 'extra', 'a.docx', '').ok === false);
-  check('內容不是 base64 不收', up(be, wang, 'g1-國語文', 'extra', 'a.docx', '***').ok === false);
+  check('.exe 不收', up(be, wang, 'g1-國語文', 'paper', 'virus.exe').ok === false);
+  check('沒有副檔名不收', up(be, wang, 'g1-國語文', 'paper', '試卷').ok === false && up(be, wang, 'g1-國語文', 'paper', '.docx').ok === false);
+  check('雙重副檔名看最後一個', up(be, wang, 'g1-國語文', 'paper', 'a.docx.exe').ok === false);
+  check('空檔案不收', up(be, wang, 'g1-國語文', 'paper', 'a.docx', '').ok === false);
+  check('內容不是 base64 不收', up(be, wang, 'g1-國語文', 'paper', 'a.docx', '***').ok === false);
   check('紙本項目不能上傳', /紙本/.test(up(be, wang, 'g1-國語文', 'check', '檢核表.docx').error) && /紙本/.test(up(be, li, 'g1-國語文', 'review', '審題表.pdf', PDF).error));
+  check('沒有「其他附件」這一項（115.12.30 拿掉）', up(be, wang, 'g1-國語文', 'extra', '附件.pdf', PDF).ok === false && !statusOf(be, wang).config.slots.some(x => x.id === 'extra'));
   check('非英語文沒有聽力音檔', up(be, lin, 'g3-社會', 'audio', 'a.mp3', MP3).ok === false);
   check('英語文可以上傳聽力音檔', up(be, chen, 'g3-英語文', 'audio', '聽力.mp3', MP3).ok === true);
   check('試卷代碼或項目不對', up(be, wang, 'g9-國語文', 'paper', 'a.docx').ok === false && up(be, wang, 'g1-國語文', 'nope', 'a.docx').ok === false && up(be, wang, '__proto__', 'paper', 'a.docx').ok === false);
   check('沒帶參數', be.post('upload', [wang]).ok === false && be.post('upload', [wang, null]).ok === false && be.post('upload', [wang, 'x']).ok === false);
   check('沒有憑證不能上傳', up(be, 'bad', 'g1-國語文', 'paper', 'a.docx').expired === true && up(be, undefined, 'g1-國語文', 'paper', 'a.docx').expired === true);
   const n = be.env.drive.files.length;
-  const weird = up(be, wang, 'g1-國語文', 'extra', '..\\..//evil:*?"<>|name.docx');
-  check('檔名裡的路徑符號會被換掉', weird.ok && weird.status.files['g1-國語文'].extra.name === '.._..__evil_______name.docx', weird.status && weird.status.files['g1-國語文'].extra);
-  const long = up(be, wang, 'g1-國語文', 'extra', '長'.repeat(300) + '.docx');
-  check('檔名太長會截短但保留副檔名', long.ok && long.status.files['g1-國語文'].extra.name.length === 120 && /\.docx$/.test(long.status.files['g1-國語文'].extra.name));
+  const weird = up(be, wang, 'g1-國語文', 'paper', '..\\..//evil:*?"<>|name.docx');
+  check('檔名裡的路徑符號會被換掉', weird.ok && weird.status.files['g1-國語文'].paper.name === '.._..__evil_______name.docx', weird.status && weird.status.files['g1-國語文'].paper);
+  const long = up(be, wang, 'g1-國語文', 'paper', '長'.repeat(300) + '.docx');
+  check('檔名太長會截短但保留副檔名', long.ok && long.status.files['g1-國語文'].paper.name.length === 120 && /\.docx$/.test(long.status.files['g1-國語文'].paper.name));
   check('上面兩個檔都存進去了', be.env.drive.files.length === n + 2);
   be.env.lockBusy = true;
   check('同時有人在繳交：請稍候', /稍候/.test(up(be, wang, 'g1-國語文', 'paper', 'a.docx').error));
@@ -769,18 +770,21 @@ group('紙本項目打勾', () => {
   check('沒有憑證不能勾', mark(be, 'bad', 'g1-國語文', 'check', true).expired === true);
   check('打勾不會產生任何檔案', be.env.drive.files.length === 0);
   const log = be.sheet('繳交紀錄');
-  check('紀錄寫明紙本', log[1][7] === '（紙本）已放教務組桌上' && log[1][9] === '紙本' && log[2][7] === '（紙本）取消勾選', log.slice(1, 3));
+  check('紀錄寫明紙本', log[1][7] === '（紙本）已放綠色籃子內' && log[1][9] === '紙本' && log[2][7] === '（紙本）取消勾選', log.slice(1, 3));
+  // 115.12.30 下午以前打的勾，紀錄寫的是「已放教務組桌上」：照樣算數
+  be.env.type(be.book(), '繳交紀錄', [['2026-12-30 11:07:15', 'g1-數學', '一年級', '數學', 'check', '命題自我檢核表', '王曉明', '（紙本）已放教務組桌上', '', '紙本'], ['2026-12-30 11:07:16', 'g1-數學', '一年級', '數學', 'review', '審題表', '王曉明', '（紙本）已放教務組桌上', '', '紙本']], be.sheet('繳交紀錄').length + 1);
+  check('改寫法以前打的勾照樣算數', (f => f && f.check.hard === true && f.check.by === '王曉明' && f.review.hard === true)(statusOf(be, wang).status.files['g1-數學']), statusOf(be, wang).status.files['g1-數學']);
   // 有人手動在紀錄裡補了一筆「上傳」到紙本項目：不算數
-  be.env.type(be.book(), '繳交紀錄', [['2027-01-01 08:00:00', 'g2-國語文', '二年級', '國語文', 'check', '命題自我檢核表', '李大華', 'x.docx', 'y.docx', '12 KB', '1', 'https://example.com']], log.length + 1);
+  be.env.type(be.book(), '繳交紀錄', [['2027-01-01 08:00:00', 'g2-國語文', '二年級', '國語文', 'check', '命題自我檢核表', '李大華', 'x.docx', 'y.docx', '12 KB', '1', 'https://example.com']], be.sheet('繳交紀錄').length + 1);
   check('紙本項目只認打勾的紀錄', !(statusOf(be, li).status.files['g2-國語文'] || {}).check);
   // 三個必交項目都完成
   up(be, li, 'g2-國語文', 'paper', '試卷.docx');
   mark(be, li, 'g2-國語文', 'check', true); mark(be, wang, 'g2-國語文', 'review', true);
   const sum = be.sheet('進度總表');
   const row = sum.find(r => r[0] === '二年級' && r[1] === '國語文');
-  check('進度總表：三項都到齊', row[10] === '3 / 3　已交齊', row);
+  check('進度總表：三項都到齊', row[9] === '3 / 3　已交齊', row);
   check('進度總表：電子檔是可以點的連結', typeof row[5] === 'object' && /^=HYPERLINK\("https:\/\/drive\.google\.com\/file\/d\/FILE\d+\/view\?usp=drivesdk","✓ 二年級_國語文_試卷_李大華_v1_\d{4}-\d{4}\.docx"\)$/.test(row[5].f) && row[5].v.startsWith('✓ 二年級_國語文_試卷'), row[5]);
-  check('進度總表：紙本寫誰在什麼時候放的', /^✓ 已放桌上（李大華　\d\d-\d\d \d\d:\d\d）$/.test(row[6]) && /^✓ 已簽名勾選（王曉明/.test(row[7]), [row[6], row[7]]);
+  check('進度總表：紙本寫誰在什麼時候放的', /^✓ 已放籃子內（李大華　\d\d-\d\d \d\d:\d\d）$/.test(row[6]) && /^✓ 已簽名勾選（王曉明/.test(row[7]), [row[6], row[7]]);
   check('進度總表下方有更新時間與說明', sum[sum.length - 1][0].startsWith('更新時間：') && sum.length === 11, sum[sum.length - 1]);
   check('沒有引發程式錯誤', be.errors.length === 0, be.errors);
 });
@@ -807,29 +811,31 @@ group('印製備註', () => {
   check('找不到試卷、沒帶參數', note(be, wang, 'g9-國語文', 'x').ok === false && be.post('note', [wang]).ok === false);
   note(be, wang, 'g1-數學', '=1+1');
   const row = be.sheet('進度總表').find(r => r[0] === '一年級' && r[1] === '數學');
-  check('進度總表裡的備註也是文字', row[11] === '=1+1', row[11]);
+  check('進度總表裡的備註也是文字', row[10] === '=1+1', row[10]);
 });
 
 group('每位老師只拿得到自己的資料', () => {
   const be = ready();
   const wang = be.as('王曉明'), li = be.as('李大華'), chen = be.as('陳小美'), huang = be.as('黃建國'), zhang = be.as('張雅婷');
   up(be, wang, 'g1-國語文', 'paper', '一年級國語-機密檔名.docx');
-  up(be, wang, 'g1-國語文', 'extra', '附件-機密檔名.pdf', PDF);
+  const lin = be.as('林志豪');
+  up(be, chen, 'g3-英語文', 'paper', '三年級英語-密件.docx');
+  up(be, chen, 'g3-英語文', 'audio', '聽力-密件.mp3', MP3);
   mark(be, wang, 'g1-國語文', 'check', true);
   mark(be, li, 'g1-國語文', 'review', true);
   note(be, wang, 'g1-國語文', '彩色列印-機密備註');
-  up(be, huang, 'g6-數學', 'extra', '只有選交附件-機密檔名.pdf', PDF);
-  const mine = statusOf(be, wang).status, rev = statusOf(be, li).status, other = statusOf(be, chen).status;
+  up(be, chen, 'g5-英語文', 'audio', '只有選交-密件.mp3', MP3);
+  const mine = statusOf(be, wang).status, rev = statusOf(be, li).status, other = statusOf(be, huang).status, rl = statusOf(be, lin).status;
   const f = mine.files['g1-國語文'];
-  check('命題老師：每個項目的檔名、大小、版次、時間，以及備註', f.paper.name === '一年級國語-機密檔名.docx' && f.paper.v === 1 && /KB$/.test(f.paper.size) && f.extra.name === '附件-機密檔名.pdf' && f.check.hard === true && f.check.by === '王曉明' && f.review.by === '李大華' && mine.notes['g1-國語文'] === '彩色列印-機密備註', mine);
+  check('命題老師：每個項目的檔名、大小、版次、時間，以及備註', f.paper.name === '一年級國語-機密檔名.docx' && f.paper.v === 1 && /KB$/.test(f.paper.size) && f.check.hard === true && f.check.by === '王曉明' && f.review.by === '李大華' && mine.notes['g1-國語文'] === '彩色列印-機密備註', mine);
   const g = rev.files['g1-國語文'];
   check('審題老師：審題進度表看得到時間與勾選人', g.review.hard === true && g.review.by === '李大華' && /^\d{4}-\d\d-\d\d /.test(g.review.at), g);
   check('審題老師：其他必交項目只知道交了', JSON.stringify([g.paper, g.check]) === '[{"on":true},{"on":true}]' && Object.keys(g).join() === 'paper,check,review', g);
-  check('審題老師拿不到檔名、選交附件與印製備註', !('extra' in g) && !('g1-國語文' in rev.notes) && !/機密/.test(JSON.stringify(rev)), rev);
+  check('審題老師拿不到檔名、選交音檔與印製備註', JSON.stringify(rl.files['g3-英語文']) === '{"paper":{"on":true}}' && !('g1-國語文' in rev.notes) && !/機密|密件/.test(JSON.stringify([rev, rl])), [rev, rl]);
   check('其他老師：這份試卷只有三個必交項目「交了」', JSON.stringify(other.files['g1-國語文']) === ON3, other.files['g1-國語文']);
   check('其他老師的狀態裡沒有檔名、大小、時間、姓名與備註', Object.keys(other.notes).length === 0 && !/機密|docx|pdf|KB|王曉明|李大華|黃建國|\d{4}-\d\d-\d\d/.test(JSON.stringify(other)), other);
-  check('只交了選交項目的試卷：別人那邊不列', !('g6-數學' in other.files) && !('g6-數學' in statusOf(be, zhang).status.files) && statusOf(be, huang).status.files['g6-數學'].extra.name === '只有選交附件-機密檔名.pdf');
-  check('還沒交的項目不會出現', Object.keys(statusOf(be, huang).status.files).join() === 'g1-國語文,g6-數學' && !('paper' in statusOf(be, huang).status.files['g6-數學']));
+  check('只交了選交項目的試卷：別人那邊不列', !('g5-英語文' in other.files) && !('g5-英語文' in statusOf(be, zhang).status.files) && statusOf(be, chen).status.files['g5-英語文'].audio.name === '只有選交-密件.mp3');
+  check('還沒交的項目不會出現', Object.keys(statusOf(be, huang).status.files).join() === 'g1-國語文,g3-英語文' && !('paper' in statusOf(be, chen).status.files['g5-英語文']));
   const replies = {
     '第二步登入': be.enter('陳小美'), '讀取狀態': statusOf(be, chen),
     '上傳': up(be, chen, 'g3-英語文', 'paper', '三年級英語.docx'), '打勾': mark(be, chen, 'g3-英語文', 'check', true), '備註': note(be, chen, 'g3-英語文', '我的備註')
@@ -853,12 +859,37 @@ group('每位老師只拿得到自己的資料', () => {
   check('沒有引發程式錯誤', be.errors.length === 0, be.errors);
 });
 
+group('列印試卷：只有命題老師本人和管理者拿得到檔案內容', () => {
+  const be = ready();
+  const wang = be.as('王曉明'), li = be.as('李大華'), chen = be.as('陳小美');
+  const pr = (tk, id, more) => be.post('print', [tk, Object.assign({ paperId: id }, more || {})]);
+  check('還沒上傳：說明還沒有檔案', /還沒有上傳/.test(pr(wang, 'g1-國語文').error));
+  up(be, wang, 'g1-國語文', 'paper', '第一版.pdf', Buffer.from('%PDF-one').toString('base64'));
+  up(be, wang, 'g1-國語文', 'paper', '第二版-機密檔名.pdf', Buffer.from('%PDF-two-é').toString('base64'));
+  const mine = pr(wang, 'g1-國語文');
+  check('命題老師：拿到最新一版，內容和上傳的一樣', mine.ok === true && mine.v === 2 && mine.name === '第二版-機密檔名.pdf' && Buffer.from(mine.b64, 'base64').toString() === '%PDF-two-é', mine);
+  check('回覆裡沒有檔案連結與檔案編號', !/https?:|drive\.google|FILE\d/.test(JSON.stringify(mine)) && Object.keys(mine).sort().join() === 'b64,name,ok,v', mine);
+  const no = [pr(li, 'g1-國語文'), pr(chen, 'g1-國語文'), pr(li, 'g1-國語文', { teacher: '王曉明', me: '王曉明', admin: true })];
+  check('審題老師、其他老師都拿不到（多帶別人的姓名也沒用）', no.every(r => r.ok === false && !r.b64 && r.error === '這份試卷由命題老師本人或教務組列印。') && !/機密/.test(JSON.stringify(no)), no);
+  check('沒有憑證、亂編的憑證、第一步的憑證都拿不到', [pr('', 'g1-國語文'), pr('T:9999999999:x:y', 'g1-國語文'), pr(be.login().lobby, 'g1-國語文')].every(r => r.expired === true && !r.b64));
+  check('試卷代碼不對、沒帶參數', pr(wang, '__proto__').ok === false && be.post('print', [wang]).ok === false && be.post('print', [wang, 'x']).ok === false);
+  check('以上都沒有引發程式錯誤', be.errors.length === 0, be.errors);
+  be.env.drive.files[1].trashed = true;
+  const gone = pr(wang, 'g1-國語文');
+  check('檔案被丟到垃圾桶：請老師重新上傳，細節留在執行紀錄', gone.ok === false && !gone.b64 && /重新上傳/.test(gone.error) && be.errors.length === 1, gone);
+  const ad = ready({}, CONFIG.concat([['管理者', '陳小美', '']]));
+  const w2 = ad.as('王曉明'), boss = ad.as('陳小美'), l2 = ad.as('李大華');
+  up(ad, w2, 'g1-國語文', 'paper', 'a.pdf', Buffer.from('%PDF-x').toString('base64'));
+  const b = ad.post('print', [boss, { paperId: 'g1-國語文' }]);
+  check('管理者可以列印每一份試卷；一般老師仍然不行', b.ok === true && b.b64.length > 0 && ad.post('print', [l2, { paperId: 'g1-國語文' }]).ok === false, b);
+});
+
 group('只認登入憑證上的姓名', () => {
   const be = ready();
   const li = be.as('李大華'), chen = be.as('陳小美');
   be.as('王曉明');
   // 舊版網頁會多送一個 teacher 欄位；後端一律不採用
-  const r1 = up(be, chen, 'g1-國語文', 'extra', '附件.pdf', PDF, { teacher: '王曉明' });
+  const r1 = up(be, chen, 'g1-國語文', 'paper', '附件.pdf', PDF, { teacher: '王曉明' });
   check('上傳時自稱是命題老師：不採用', r1.ok === false && /命題老師上傳/.test(r1.error) && be.env.drive.files.length === 0, r1);
   const r2 = mark(be, chen, 'g1-國語文', 'check', true, { teacher: '王曉明' });
   check('打勾時自稱是命題老師：不採用', r2.ok === false && /命題老師打勾/.test(r2.error) && be.sheet('繳交紀錄').length === 1, r2);
@@ -883,8 +914,8 @@ group('試算表不會被自動轉換', () => {
   const be = ready();
   const tk = be.as('王曉明');
   up(be, tk, 'g1-國語文', 'paper', '2027-01-05.docx');
-  up(be, tk, 'g1-國語文', 'extra', '123.pdf', PDF);
-  up(be, tk, 'g1-國語文', 'extra', '=cmd.docx');
+  up(be, tk, 'g1-國語文', 'paper', '123.pdf', PDF);
+  up(be, tk, 'g1-國語文', 'paper', '=cmd.docx');
   mark(be, tk, 'g1-國語文', 'check', true);
   note(be, tk, 'g1-國語文', '12/25');
   const kinds = be.env.parseLog.map(p => p.kind + '@' + p.sheet);
@@ -894,9 +925,9 @@ group('試算表不會被自動轉換', () => {
   check('繳交紀錄每一格都是文字', log.every(r => r.every(c => typeof c === 'string')), log);
   check('時間是 yyyy-MM-dd HH:mm:ss 的文字', log.slice(1).every(r => /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(r[0])));
   const st = statusOf(be, tk).status.files['g1-國語文'];
-  check('像日期、公式、數字的檔名都原樣保存', st.paper.name === '2027-01-05.docx' && st.extra.name === '=cmd.docx' && log.some(r => r[7] === '123.pdf'), st);
+  check('像日期、公式、數字的檔名都原樣保存', st.paper.name === '=cmd.docx' && log.some(r => r[7] === '2027-01-05.docx') && log.some(r => r[7] === '123.pdf'), st);
   const sum = be.sheet('進度總表').find(r => r[0] === '一年級' && r[1] === '國語文');
-  check('進度總表「2 / 3」是文字', sum[10] === '2 / 3', sum[10]);
+  check('進度總表「2 / 3」是文字', sum[9] === '2 / 3', sum[9]);
 
   // 假設試算表「不會」把開頭的 ' 吃掉：整個流程仍然要正常（包含個人密碼的驗證碼）
   const keep = ready({ keepApostrophe: true });
@@ -965,7 +996,7 @@ group('教務組的選單功能', () => {
 
   const cur = be.env.props.FOLDER_ID;
   be.env.drive.folders[cur].trashed = true;
-  up(be, tk, 'g1-國語文', 'extra', 'c.docx');
+  up(be, tk, 'g1-國語文', 'paper', 'c.docx');
   check('收件資料夾被丟進垃圾桶：自動建立新的', be.env.props.FOLDER_ID !== cur && be.env.drive.files[2].folderId !== be.env.drive.files[1].folderId);
   be.env.props.FOLDER_ID = 'NOPE';
   check('收件資料夾的編號失效：自動建立新的', up(be, tk, 'g1-數學', 'paper', 'd.docx').ok === true && be.env.props.FOLDER_ID !== 'NOPE');
@@ -1001,10 +1032,10 @@ group('其他', () => {
   // 程式內部出錯時：只回一句話，細節留在執行紀錄
   const realLog = be.ctx.logSheet_;
   be.ctx.logSheet_ = function () { throw new Error('SECRET-DETAIL https://docs.google.com/spreadsheets/d/XYZ'); };
-  const r = up(be, tk, 'g4-國語文', 'extra', 'b.docx');
+  const r = up(be, tk, 'g4-國語文', 'paper', 'b.docx');
   check('程式出錯時不把細節回給網頁', r.ok === false && /系統暫時無法處理/.test(r.error) && !/SECRET|docs\.google/.test(JSON.stringify(r)) && be.errors.length === 1 && /SECRET-DETAIL/.test(be.errors[0]), r);
   be.ctx.logSheet_ = realLog; be.errors.length = 0;
-  check('出錯的那一次沒有留下半筆紀錄', !be.sheet('繳交紀錄').some(row => row[7] === 'b.docx') && statusOf(be, tk).status.files['g4-國語文'].extra === undefined);
+  check('出錯的那一次沒有留下半筆紀錄', !be.sheet('繳交紀錄').some(row => row[7] === 'b.docx') && statusOf(be, tk).status.files['g4-國語文'].paper.name === 'a.docx');
   // 登入時內部出錯（例如試算表暫時讀不到）：同樣只回一句話，不發憑證
   const lobby = be.login().lobby;
   const realRead = be.ctx.readAccounts_;
@@ -1018,11 +1049,11 @@ group('其他', () => {
   // 教務組的雲端硬碟滿了：老師看到可以處理的說明，沒有留下紀錄
   be.env.drive.full = true;
   const before = be.env.drive.files.length;
-  const rf = up(be, tk, 'g4-國語文', 'extra', 'full.docx');
+  const rf = up(be, tk, 'g4-國語文', 'paper', 'full.docx');
   check('雲端硬碟存不進去時有清楚的說明', rf.ok === false && /沒有存進教務組的雲端硬碟（可能是空間不足）/.test(rf.error) && !/配額|模擬|drive\.google/.test(JSON.stringify(rf)) && be.errors.length === 1 && /配額/.test(be.errors[0]), rf);
   check('存不進去的那一次沒有檔案也沒有紀錄', be.env.drive.files.length === before && !be.sheet('繳交紀錄').some(row => row[7] === 'full.docx'));
   be.env.drive.full = false; be.errors.length = 0;
-  check('空間清出來以後可以再上傳，版次照舊從 1 開始', (r0 => r0.ok === true && r0.version === 1)(up(be, tk, 'g4-國語文', 'extra', 'ok.docx')));
+  check('空間清出來以後可以再上傳，版次接著上一次成功的', (r0 => r0.ok === true && r0.version === 2)(up(be, tk, 'g4-國語文', 'paper', 'ok.docx')));
   // 教務組把分頁的欄刪到剩很少：讀取不會出錯，總表會自己把欄補回來
   be.book().getSheetByName('命審題名單').maxCols = 3;
   be.book().getSheetByName('設定').maxCols = 2;
@@ -1031,8 +1062,8 @@ group('其他', () => {
   const narrow = statusOf(be, tk);
   check('名單只剩三欄也讀得到（審題教師當成沒填）', narrow.ok === true && narrow.config.papers.length === 2 && narrow.config.papers.every(p => p.reviewer === ''), narrow.config && narrow.config.papers);
   check('審題教師那一欄不見了：只當審題的老師不在姓名清單上', be.login().names.map(n => n.name).join() === '同一人,英語甲');
-  const r3 = up(be, tk, 'g4-國語文', 'extra', 'c.pdf', PDF);
-  check('總表的欄、列不夠時自己補上', r3.ok === true && be.errors.length === 0 && be.sheet('進度總表')[0].length === 12 && be.sheet('進度總表').length >= 4, [r3.ok, be.errors, be.sheet('進度總表')[0]]);
+  const r3 = up(be, tk, 'g4-國語文', 'paper', 'c.pdf', PDF);
+  check('總表的欄、列不夠時自己補上', r3.ok === true && be.errors.length === 0 && be.sheet('進度總表')[0].length === 11 && be.sheet('進度總表').length >= 4, [r3.ok, be.errors, be.sheet('進度總表')[0]]);
 });
 
 group('管理者：登入、統計管理、重設老師的個人密碼', () => {
@@ -1064,12 +1095,12 @@ group('管理者：登入、統計管理、重設老師的個人密碼', () => {
   check('別的老師的個人密碼不能當管理者密碼', notAdminPw.ok === false && !notAdminPw.token && /不正確/.test(notAdminPw.error), notAdminPw);
   // 統計管理的資料
   up(be, tk, 'g1-國語文', 'paper', '一年級國語試卷.docx');
-  up(be, other, 'g2-國語文', 'extra', '二年級附件.pdf', PDF);
+  up(be, other, 'g2-國語文', 'paper', '二年級試卷.pdf', PDF);
   mark(be, other, 'g2-國語文', 'check', true);
   note(be, other, 'g2-國語文', '需要彩色印 2 份');
   const d = be.post('admin', [tk, { op: 'data' }]);
   const p2 = d.adminData && d.adminData.papers.find(p => p.id === 'g2-國語文');
-  check('統計管理：看得到每份試卷的檔名、版次、時間、勾選人與印製備註', d.ok === true && d.adminData.papers.length === 8 && p2.slots.extra.name === '二年級附件.pdf' && p2.slots.extra.v === 1 && /^\d{4}-\d\d-\d\d /.test(p2.slots.extra.at) && p2.slots.extra.by === '李大華' && p2.slots.check.hard === true && p2.note === '需要彩色印 2 份', p2);
+  check('統計管理：看得到每份試卷的檔名、版次、時間、勾選人與印製備註', d.ok === true && d.adminData.papers.length === 8 && p2.slots.paper.name === '二年級試卷.pdf' && p2.slots.paper.v === 1 && /^\d{4}-\d\d-\d\d /.test(p2.slots.paper.at) && p2.slots.paper.by === '李大華' && p2.slots.check.hard === true && p2.note === '需要彩色印 2 份', p2);
   check('統計管理：每位老師的個人密碼設定了沒有（沒有密碼本身、沒有驗證碼）', d.adminData.accounts.length === 6 && d.adminData.accounts.filter(a => a.set).map(a => a.name).join() === '王曉明,李大華' && /^\d{4}-/.test(d.adminData.accounts[0].at) && !/v1\$/.test(JSON.stringify(d)) && JSON.stringify(d).indexOf(pwFor('王曉明')) < 0, d.adminData.accounts);
   check('統計管理：有試算表與收件資料夾的網址；沒有個別檔案的連結', /^https:\/\/docs\.google\.com\/spreadsheets\//.test(d.adminData.links.sheet) && /^https:\/\/drive\.google\.com\/drive\/folders\//.test(d.adminData.links.folder) && !/drive\.google\.com\/file/.test(JSON.stringify(d)), d.adminData.links);
   check('統計管理：沒有放 LINE 通知的程式時，寫明還沒安裝', d.adminData.line.installed === false && d.adminData.line.ready === false, d.adminData.line);

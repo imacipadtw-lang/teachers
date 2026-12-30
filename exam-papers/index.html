@@ -197,6 +197,16 @@ h2{font-family:var(--kai);font-weight:700;font-size:1.45rem;line-height:1.35;mar
 .slot.hard .t .d{white-space:normal}
 .slot.filled .t .d{color:var(--leaf)}
 .slot.filled .t .d + .d{color:var(--muted)}
+.btns2{display:flex;gap:6px;grid-column:1 / -1}.btns2 .btn{flex:1 1 auto;padding-left:6px;padding-right:6px;text-align:center;white-space:nowrap}
+#prFrame{position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0}
+.prinfo{font-size:1.1rem;font-weight:700;margin:12px 0 4px}.prtip{margin:0;color:var(--ink-2)}
+.prhow{border:0;margin:10px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.prhow label{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;background:#fff}
+.prhow label:has(input:checked){border-color:var(--leaf);background:var(--leaf-soft)}
+.prhow input{width:20px;height:20px;margin:0;accent-color:var(--leaf);flex:none}.prhow b,.prhow small{display:block}.prhow small{color:var(--ink-2);font-size:.92rem}
+.prsteps{margin:8px 0 0;padding-left:1.5em}.prsteps li{margin:4px 0}
+.dlgbtns a.btn{text-decoration:none;color:var(--ink)}.dlgbtns a[aria-disabled=true]{pointer-events:none;color:var(--muted)}
+@media (max-width:420px){.prhow{grid-template-columns:1fr}}
 .tick{display:flex;align-items:center;gap:7px;font-weight:700;font-size:.88rem;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:6px 11px;cursor:pointer;white-space:nowrap;flex:none}
 .tick:hover{border-color:var(--ink-2)}
 .tick input{width:20px;height:20px;margin:0;accent-color:var(--leaf);cursor:pointer}
@@ -312,7 +322,6 @@ th,td{font-size:.95rem}thead th{font-size:.9rem}td .rv{font-size:.85rem}footer{f
   #mineForm>.field:has(+ #mine2Box[hidden]){grid-column:1 / -1}
   /* 我的繳交：標題和進度條排同一行 */
   #p-mine:not([hidden]){display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:18px;align-items:center}
-  #p-mine>.basket{grid-column:3;grid-row:1;margin:0 0 6px}
   #p-mine>*{grid-column:1 / -1}
   #p-mine>h2{grid-column:1;grid-row:1;margin:0}
   #p-mine>.overall{grid-column:2;grid-row:1;margin:0 0 6px}
@@ -321,7 +330,13 @@ th,td{font-size:.95rem}thead th{font-size:.9rem}td .rv{font-size:.85rem}footer{f
   #authorGrid .paper{grid-template-columns:15.5rem minmax(0,1fr)}
   #authorGrid .ph{grid-row:1;align-content:end;padding-bottom:4px}
   #authorGrid .ph .cnt{display:none}                 /* 交了幾項看右邊的格子就知道 */
-  #authorGrid .slots{grid-row:1 / span 2;grid-column:2;align-self:stretch}
+  #authorGrid .slots{grid-row:1 / span 2;grid-column:2;align-self:stretch;grid-template-columns:1.15fr 1fr 1.5fr}
+  #authorGrid .slots:has(>:nth-child(4)){grid-template-columns:1.2fr 1fr 1.45fr .8fr}
+  @media (min-width:1180px){      /* 夠寬：放在哪裡那一句排成一行，每一份試卷都一樣高 */
+    #authorGrid .putat{white-space:nowrap}
+    #authorGrid .slots{grid-template-columns:minmax(8rem,1fr) max-content max-content}
+    #authorGrid .slots:has(>:nth-child(4)){grid-template-columns:minmax(8rem,1fr) max-content max-content minmax(6.6rem,.62fr)}
+  }
   #authorGrid .pf{grid-column:1;grid-row:2;align-self:start;padding:0 8px 8px 12px;border-right:1px dashed var(--line);height:100%}
   #authorGrid .pf .drop{display:none}
   #authorGrid .note{gap:5px}
@@ -372,9 +387,9 @@ h2{font-size:1.4rem}
 .pf .note{flex:1;min-width:0}
 .note input{padding:6px 10px}
 .slot.hard:not(.filled) .t .d{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-/* 審題進度表放哪裡：每一種畫面都看得到（115.12.30） */
-.basket{margin:0 0 8px;padding:5px 14px;border-radius:10px;background:var(--leaf-soft);border:1px solid var(--leaf-line);color:var(--ink);font-size:1rem;line-height:1.4}
-.basket b{color:var(--leaf)}
+/* 紙本放哪裡：寫在勾選方框上方，每一種畫面都看得到（115.12.30 管理者） */
+.putat{grid-column:1 / -1;align-self:end;margin:0;padding:2px 8px;border-radius:9px;background:var(--sun-soft);color:var(--ink);font-size:.95rem;font-weight:700;line-height:1.3}
+#p-mine .sect .lead b{background:var(--sun-soft);color:var(--ink);border-radius:9px;padding:2px 8px}
 /* 我審題的試卷：只有審題進度表一項，一份一小格 */
 #reviewGrid{grid-template-columns:repeat(auto-fill,minmax(24rem,1fr))}
 #reviewGrid .paper{grid-template-columns:minmax(0,1fr) auto;align-items:center}
@@ -382,7 +397,7 @@ h2{font-size:1.4rem}
 #reviewGrid .ph .cnt{display:none}
 #reviewGrid .slots{display:block;padding:6px 10px}
 #reviewGrid .slot{grid-template-columns:auto auto;grid-template-rows:auto;align-items:center;border:0;background:none;padding:0}
-#reviewGrid .slot .t,#reviewGrid .slot .dot{display:none}
+#reviewGrid .slot .t,#reviewGrid .slot .dot,#reviewGrid .putat{display:none}      /* 我審題的試卷：同一句話寫在這一區最上面，不用每一格重複 */
 #reviewGrid .slot>.tick{grid-column:auto;width:auto}
 /* --- 繳交進度：左邊每位老師，右邊各年級一覽 --- */
 .people{grid-template-columns:repeat(auto-fill,minmax(11.5rem,1fr));gap:8px}
@@ -429,6 +444,8 @@ th,td{padding:4px 10px}
   .slots{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:6px}
   .tick input{flex:none}
   .slot{grid-template-columns:minmax(0,1fr);padding:6px 5px;gap:3px}
+  #authorGrid .slots:not(:has(>:nth-child(4))) .sign{grid-column:1 / -1}
+  #p-mine .sect .lead{display:block;margin:0 0 6px}#p-mine .sect .lead b{display:block}
   .slot .dot{display:none}
   .slot .t b{font-size:.92rem}.slot .t .opt{display:block;margin-left:0}.tag{margin-left:2px}
   .slot>.btn,.slot>.tick{padding:7px 2px;font-size:.9rem;gap:4px}
@@ -438,13 +455,34 @@ th,td{padding:4px 10px}
   .person{padding:6px 8px}.person .st{margin-left:0}
   #p-all>.lead{display:none}
 }
+/* 交了以後，時間和第幾版排在項目名稱後面，檔名在下一行（平板與筆電：少一行，整頁才放得下） */
+@media (min-width:521px) and (max-width:900px),(min-width:901px) and (max-height:780px){
+  .slot .dot{display:none}
+  .slot.filled .t b::before{content:"✓ ";color:var(--leaf)}
+  #authorGrid .slot.filled .t{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px}
+  #authorGrid .slot.filled .t .d:not(:last-child){order:2;flex:0 0 100%}
+  #authorGrid .slot.filled .t .d:last-child{order:1;color:var(--muted);white-space:nowrap}
+}
+@media (min-width:901px) and (max-height:780px){
+  /* 位置不夠放「已交齊」的圖章：年級圓牌變成綠色（報讀軟體仍然讀得到「已交齊」） */
+  #authorGrid .ph .stamp{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);border:0;padding:0;margin:0;animation:none}
+  #authorGrid .paper.done .gbadge{background:var(--leaf);border-color:var(--leaf-d);color:#fff;box-shadow:none;text-shadow:none}
+  .slot.hard .tag{display:none}                      /* 「紙本」兩個字會把時間擠到下一行；下面寫了放在哪裡，已經看得出是紙本 */
+}
 /* 視窗不高的電腦（筆電）：說明收起來（「繳交說明」那一頁都有），審題的試卷排在標題右邊 */
 @media (min-width:901px) and (max-height:780px){
   #p-mine .lead{display:none}
-  #p-mine .sect{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:16px;align-items:center;margin-top:10px}
+  #p-mine .sect{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:16px;align-items:center;margin-top:6px}
   #p-mine .sect>h2{margin:0}
+  /* 這種畫面沒有放上面那一行說明：放哪裡寫在每一格的勾選方框上方 */
+  #reviewGrid .putat{display:block}#reviewGrid .slot{grid-template-columns:minmax(0,1fr);gap:3px;justify-items:end}#reviewGrid .slots{padding:4px 10px}
+  #reviewGrid .ph{white-space:nowrap}#reviewGrid .paper{grid-template-columns:max-content minmax(0,1fr)}
   .slot{padding:5px 8px}.slots{padding:6px 10px 6px}
-  .strip .in{padding-top:4px}.tabs{margin-bottom:8px}
+  .tabs{margin-bottom:8px}
+  /* 期限那一列疊到分頁那一列的右邊 */
+  .strip{height:0;position:relative;z-index:2}
+  .strip .in{justify-content:flex-end;padding-top:0;transform:translateY(8px);flex-wrap:nowrap;pointer-events:none}      /* 這一塊疊在分頁那一列上面，不可以擋到分頁按鈕 */
+  .strip .in>span{white-space:nowrap;flex-wrap:nowrap;pointer-events:auto}
   .top .in{padding-top:6px}.top{padding-bottom:14px}
   .grid{gap:8px}.person{padding:5px 10px}th,td{padding:3px 10px}
   #app main{padding-bottom:2px}footer{padding-bottom:4px}
@@ -461,9 +499,14 @@ th,td{padding:4px 10px}
 /* 平板：試卷一份一張卡，項目排成一列 */
 @media (min-width:521px) and (max-width:900px){
   .slots{grid-template-columns:repeat(auto-fit,minmax(6.6rem,1fr))}
-  #p-mine .lead,.pf .drop,#authorGrid .ph .cnt{display:none}
+  #p-mine>.lead,.pf .drop,#authorGrid .ph .cnt{display:none}
+  /* 印製備註排到試卷名稱的右邊，少一排 */
+  #authorGrid .paper{display:grid;grid-template-columns:auto minmax(0,1fr)}
+  #authorGrid .ph{grid-column:1;grid-row:1}#authorGrid .slots{grid-column:1 / -1;grid-row:2}
+  #authorGrid .pf{grid-column:2;grid-row:1;padding:0 10px 0 4px;align-self:stretch;border-bottom:1px dashed var(--line)}
+  #authorGrid .slots{grid-template-columns:1fr 1fr 1.3fr}#authorGrid .slots:has(>:nth-child(4)){grid-template-columns:1.1fr 1fr 1.25fr .8fr}
   #p-mine:not([hidden]){display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:center}
-  #p-mine>*{grid-column:1 / -1}#p-mine>h2{grid-column:1;margin:0 0 6px}#p-mine>.basket{grid-column:2;margin:0 0 6px;justify-self:end}
+  #p-mine>*{grid-column:1 / -1}#p-mine>h2{grid-column:1;margin:0 0 6px}
   .grid{gap:8px}.sect{margin-top:8px}.overall{margin-bottom:8px}
   .slot .dot{display:none}
   .slot.filled .t b::before{content:"✓ ";color:var(--leaf)}
@@ -499,21 +542,18 @@ th,td{padding:4px 10px}
   .names{grid-template-columns:repeat(6,minmax(0,1fr))}
   .steps{margin-bottom:6px}.gate .sub{margin-bottom:4px}
   .pitch-line{font-size:2.2rem;margin-bottom:12px}
-  /* 登入後：期限那一列疊到分頁那一列的右邊，抬頭只留評量名稱，頁尾收起來（版本在登入頁看得到） */
-  .strip{height:0;position:relative;z-index:2}
-  .strip .in{justify-content:flex-end;padding-top:0;transform:translateY(8px);flex-wrap:nowrap;pointer-events:none}      /* 這一塊疊在分頁那一列上面，不可以擋到分頁按鈕 */
-  .strip .in>span{white-space:nowrap;flex-wrap:nowrap;pointer-events:auto}
+  /* 登入後：抬頭只留評量名稱，頁尾收起來（版本在登入頁看得到） */
   .brand small,#app footer{display:none}
   .top{padding-bottom:12px}.top .in{padding-top:5px;padding-bottom:2px}
   .slot:not(.filled):not(.busy) .t .d{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .note input{padding:4px 10px}
   #authorGrid .ph{padding-top:6px}
   #p-all .sect .lead{display:none}
-  .slot.hard .tag{display:none}                      /* 「紙本」兩個字會把項目名稱擠成兩行；下面的「已放桌上」已經說明是紙本 */
+  .slot{padding:4px 8px;gap:2px 7px}.slots{padding:4px 10px}.putat{line-height:1.2;padding:1px 7px}#authorGrid .pf{padding-bottom:5px}
   .grid{gap:6px}#p-mine .sect{margin-top:6px}
   .privacy{margin-top:6px;padding-top:6px}.ver{margin-top:4px}.gate .hint{margin-top:4px}
 }
-@media (min-width:901px) and (max-width:1140px) and (max-height:620px){#sExamBox{display:none}}
+@media (min-width:901px) and (max-width:1140px) and (max-height:780px){#sExamBox{display:none}}
 @media (max-width:520px) and (max-height:720px){.privacy,.ver{display:none}}      /* 畫面很矮的手機：保密說明在「繳交說明」那一頁 */
 /* ===================== 115.12.28 管理者：登入按鈕、統計管理分頁 ===================== */
 .btn.adminlink{width:100%;margin-top:2px;border-color:transparent;background:none;color:var(--ink-2);font-weight:500;padding:6px 16px}
@@ -658,7 +698,7 @@ th,td{padding:4px 10px}
       <button class="btn back" id="mineBack" type="button">← 重新選擇姓名</button>
     </form>
 
-    <p class="privacy"><span aria-hidden="true">🔒</span><span>試題屬密件。每位老師用自己的個人密碼登入，其他老師看不到您的檔名與試卷內容；檔案直接送進教務組的雲端資料夾，這個頁面沒有下載功能。</span></p>
+    <p class="privacy"><span aria-hidden="true">🔒</span><span>試題屬密件。每位老師用自己的個人密碼登入，其他老師看不到您的檔名與試卷內容；檔案直接送進教務組的雲端資料夾，只有命題老師本人和教務組可以列印。</span></p>
     <p class="ver" id="loginVer"></p>
   </div>
   <!-- 登入框旁邊：一句話＋交卷三步驟（手機排在登入框下面） -->
@@ -667,7 +707,7 @@ th,td{padding:4px 10px}
     <ol class="pitch-steps" aria-label="交卷三步驟">
       <li><b>點選自己的姓名</b><span>第一次使用不用密碼：自己設定一組，以後都用這一組登入。</span></li>
       <li><b>上傳試卷</b><span>Word 或 PDF 檔都可以，把檔案拖到卡片上就好。</span></li>
-      <li><b>紙本打勾</b><span>命題自我檢核表放到教務組桌上；審題進度表放在教務組桌上綠色籃子內，請簽名並勾選。完成後在網頁打勾。</span></li>
+      <li><b>紙本打勾</b><span>命題自我檢核表放在教務組桌上綠色籃子內；審題進度表也在籃子內，請簽名並勾選。完成後在網頁打勾。</span></li>
     </ol>
   </div>
  </div>
@@ -701,12 +741,11 @@ th,td{padding:4px 10px}
     <section id="p-mine" role="tabpanel" aria-labelledby="tab-mine" tabindex="0">
       <div class="overall"><b id="myCount"></b><div class="bar" aria-hidden="true"><i id="myBar"></i></div></div>
       <h2>我命題的試卷</h2>
-      <p class="lead">試卷交 Word 或 PDF 檔都可以：把檔案拖到那一列，或按「選擇檔案」。命題自我檢核表放到教務組桌上、審題進度表放在教務組桌上綠色籃子內，請簽名並勾選，完成後在這裡打勾。</p>
-      <p class="basket" id="basket">審題進度表放在教務組桌上<b>綠色籃子</b>內，請簽名並勾選</p>
+      <p class="lead">試卷交 Word 或 PDF 檔都可以：把檔案拖到那一列，或按「選擇檔案」。交 PDF 的可以直接按「列印 A3」。</p>
       <div class="grid" id="authorGrid"></div>
       <div class="sect">
         <h2>我審題的試卷</h2>
-        <p class="lead">審題進度表放在教務組桌上綠色籃子內，請簽名並勾選；完成後，命題或審題老師其中一位在這裡打勾就可以。</p>
+        <p class="lead"><b>審題進度表放在教務組桌上綠色籃子內，請簽名並勾選</b>　命題或審題老師其中一位打勾就可以。</p>
         <div class="grid" id="reviewGrid"></div>
       </div>
     </section>
@@ -731,12 +770,12 @@ th,td{padding:4px 10px}
       <p class="lead">整理自本校「學生定期評量紙筆測驗命審題機制與迴避原則實施計畫」。</p>
       <ol class="rules">
         <li><b>登入：</b><span id="rLoginOpen">點選自己的姓名。第一次使用不用密碼：點了姓名以後，自己設定一組個人密碼（至少 6 個字），以後都用這一組登入，其他人就不能用您的名字登入；忘記的話可以請教務組重設。</span><span id="rLoginShared" hidden>先輸入全校共用的密碼，再點選姓名、輸入個人密碼。個人密碼在第一次使用時自己設定（至少 6 個字），之後其他人就不能用您的名字登入；忘記的話可以請教務組重設。</span>用完可以按右上角的「登出」<span id="rIdleBox">；超過 <span id="rIdle"></span> 分鐘沒有操作，系統也會自動登出</span>。在多人共用的電腦上，用完先按「登出」再關掉分頁，瀏覽器詢問要不要儲存密碼時選「不儲存」，會比較安心。</li>
-        <li><b>每份試卷有三個項目：</b>試卷上傳電子檔；命題自我檢核紀錄表是紙本，放到教務組桌上；審題進度表放在教務組桌上綠色籃子內，請簽名並勾選。兩樣完成後都在這裡打勾。英語文的聽力音檔也可以在這裡上傳。</li>
+        <li><b>每份試卷有三個項目：</b>試卷上傳電子檔；命題自我檢核紀錄表是紙本，放在教務組桌上綠色籃子內；審題進度表放在教務組桌上綠色籃子內，請簽名並勾選。兩樣完成後都在這裡打勾。英語文的聽力音檔也可以在這裡上傳。</li>
         <li><b>誰來繳交：</b>電子檔、命題自我檢核表與印製備註由命題老師處理；審題進度表由命題或審題老師其中一位打勾即可。</li>
         <li id="ruleDeadline"><b>繳交期限：</b><span id="rDeadline"></span><span id="rDeadlineWhy"></span></li>
         <li id="ruleTitle"><b>試卷抬頭：</b><code id="rTitle"></code></li>
         <li><b>版面：</b>以 A3 雙面一張為原則，標示頁碼，圖表在黑白印刷下仍然清楚。需要彩色、特殊紙張或指定份數時，可以寫在卡片下方的「印製備註」。</li>
-        <li><b>檔案格式：</b>試卷交 Word（.doc、.docx）或 PDF 檔都可以，交其中一種就好。單一檔案上限 <span id="rMax"></span> MB。</li>
+        <li><b>檔案格式：</b>試卷交 Word（.doc、.docx）或 PDF 檔都可以，交其中一種就好；交 PDF 的，上傳後可以直接按「列印 A3」。單一檔案上限 <span id="rMax"></span> MB。</li>
         <li><b>要換檔案：</b>再上傳一次就好，系統會記成新的一版，教務組以最新版為準。紙本若要抽回，取消打勾即可。</li>
         <li><b>保密：</b>檔案由這個頁面直接送進教務組的雲端資料夾，不需要再用 LINE 或 Email 傳送。其他老師只看得到各個項目交了沒有，看不到檔名與內容。這個網址<span id="rSharedWord" hidden>與共用密碼</span>只提供本校同仁使用。</li>
       </ol>
@@ -776,7 +815,7 @@ th,td{padding:4px 10px}
 <script>
 window.__examBoot = function(){
 'use strict';
-var APP_VERSION = '2026.12.30a';
+var APP_VERSION = '2026.12.30b';
 var CFG = window.EXAM_CONFIG || {};
 var $ = function(id){ return document.getElementById(id); };
 var GRADE = ['', '一','二','三','四','五','六'];
@@ -795,7 +834,7 @@ function call(fn){
   var args = Array.prototype.slice.call(arguments, 1);
   if (!API) return Promise.reject(new Error('系統還在準備中'));
   var ac = typeof AbortController === 'function' ? new AbortController() : null;
-  var limit = fn === 'upload' ? 300000 : (CFG.timeoutMs || 45000);
+  var limit = fn === 'upload' || fn === 'print' ? 300000 : (CFG.timeoutMs || 45000);
   var timer = setTimeout(function(){ if (ac) ac.abort(); }, limit);
   // text/plain 的 POST 不需要預檢請求；Apps Script 會轉址一次再回傳 JSON
   return fetch(API, { method:'POST', body: JSON.stringify({ fn:fn, args:args }), headers:{ 'Content-Type':'text/plain;charset=utf-8' }, redirect:'follow', signal: ac ? ac.signal : undefined })
@@ -820,7 +859,7 @@ function fmtTime(at){ var m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(at |
 function gname(p){ return GRADE[p.grade] + '年級'; }
 function pname(p){ return gname(p) + p.subject; }
 /* 解答不用交（115.12.30 管理者）：後端還沒換成新版時，這裡也先拿掉那一項；審題表改叫審題進度表 */
-function useCfg(c){ c.slots = c.slots.filter(function(s){ if (s.id === 'review') s.label = '審題進度表'; return s.id !== 'answer'; }); return c; }
+function useCfg(c){ c.slots = c.slots.filter(function(s){ if (s.id === 'review') s.label = '審題進度表'; return s.id !== 'answer' && s.id !== 'extra'; }); return c; }
 function slotsFor(p){ return state.cfg.slots.filter(function(s){ return !s.only || p.subject.indexOf(s.only) >= 0; }); }
 function filesOf(p){ return state.status.files[p.id] || {}; }
 function progress(p){ var need = 0, done = 0, f = filesOf(p); slotsFor(p).forEach(function(s){ if (s.required){ need++; if (f[s.id]) done++; } }); return { need:need, done:done }; }
@@ -1244,13 +1283,168 @@ function fileRow(p, s, hit){
   var btn = el('button', 'btn small' + (hit ? '' : ' primary'), word); btn.type = 'button'; btn.disabled = !!busy;
   btn.setAttribute('aria-label', pname(p) + ' ' + s.label + '：' + word); btn.setAttribute('data-key', key);
   btn.addEventListener('click', function(){ pickFile(p, s); });
-  li.appendChild(btn);
+  if (hit && s.id === 'paper'){
+    var two = el('div', 'btns2'); two.appendChild(printBtn(p, hit, 'btn small primary')); two.appendChild(btn); li.appendChild(two);
+  } else li.appendChild(btn);
   return li;
 }
-/* 紙本：完成後打勾，不上傳。審題進度表（115.12.30 管理者）：放在教務組桌上綠色籃子內，請簽名並勾選 */
+/* ---------- 列印試卷，排成 A3（115.12.30 管理者：試卷要有列印鈕，印 A3，符合紙張尺寸） ----------
+   後端只把檔案內容交給命題老師本人和管理者；在這個網頁裡用 pdf-lib 排成 A3，不傳到別的地方。
+   兩種排法：two＝兩頁直式併成一面 A3 橫式（學校的試卷以 A3 雙面一張為原則，A4 四頁剛好一張，字的大小不變）；
+             one＝一頁放大（或縮小）成一面 A3。原檔本來就是 A3 的照原樣印。 */
+var A3S = 841.89, A3L = 1190.551;
+function printBtn(p, hit, cls){
+  var k = p.id + '|print', b = el('button', cls, state.busy[k] ? '準備中…' : '列印 A3'); b.type = 'button'; b.disabled = !!state.busy[k];
+  b.setAttribute('aria-label', pname(p) + ' 試卷：' + b.textContent); b.setAttribute('data-key', k);
+  b.addEventListener('click', function(){ printPaper(p, hit.name || ''); });
+  return b;
+}
+function printPaper(p, name){
+  var k = p.id + '|print', gen = state.gen, ext = (/\.([a-z0-9]+)$/i.exec(name) || ['', ''])[1].toLowerCase();
+  if (!state.token || state.busy[k]) return;
+  if (['pdf', 'jpg', 'jpeg', 'png'].indexOf(ext) < 0){ printWord(p, /^(docx?|odt)$/.test(ext)); return; }
+  state.busy[k] = true; render(k); toast('正在準備 ' + pname(p) + ' 試卷…');
+  var fail = function(m){ if (gen !== state.gen) return; delete state.busy[k]; render(k); toast(pname(p) + ' 試卷：' + m, true); };
+  Promise.all([call('print', state.token, { paperId:p.id }), loadPdf()]).then(function(r){
+    if (gen !== state.gen) return;
+    var res = r[0];
+    if (res && res.expired){ logout(res.error); return; }
+    if (!res || !res.ok){ fail(res && res.error && !/不支援/.test(res.error) ? res.error : '目前還不能列印，請稍後再試。'); return; }
+    return openPdf(unb64(res.b64), ext).then(function(src){
+      if (gen !== state.gen) return;
+      delete state.busy[k]; render(k); $('toast').hidden = true;
+      printDlg(p, src);
+    }, function(){ fail('這個檔案打不開（可能有設密碼）。請另存成沒有密碼的 PDF 再重新上傳。'); });
+  }).catch(function(e){ fail('沒有準備好：' + e.message + '。'); });
+}
+var pdfLoading = null;
+function loadPdf(){
+  if (window.PDFLib) return Promise.resolve();
+  return pdfLoading || (pdfLoading = new Promise(function(ok, no){
+    var s = document.createElement('script'); s.src = 'vendor/pdf-lib.min.js'; s.onload = function(){ ok(); };
+    s.onerror = function(){ pdfLoading = null; s.remove(); no(new Error('列印的程式沒有載到，請確認網路後再試一次')); }; document.head.appendChild(s);
+  }));
+}
+function unb64(t){ var b = atob(t), n = b.length, a = new Uint8Array(n); while (n--) a[n] = b.charCodeAt(n); return a; }
+/* 讀進來：每一頁看得到的範圍、有沒有轉向 */
+function openPdf(bytes, ext){
+  var L = window.PDFLib;
+  if (ext !== 'pdf') return L.PDFDocument.create().then(function(d){
+    return (ext === 'png' ? d.embedPng(bytes) : d.embedJpg(bytes)).then(function(im){ d.addPage([im.width, im.height]).drawImage(im, { x:0, y:0, width:im.width, height:im.height }); return d.save(); });
+  }).then(function(b){ return openPdf(b, 'pdf'); });
+  return L.PDFDocument.load(bytes).then(function(doc){
+    var notes = false, pages = doc.getPages().map(function(pg){
+      var b = pg.getCropBox(), r = ((pg.getRotation().angle % 360) + 360) % 360, an = pg.node.Annots();
+      for (var i = 0; an && i < an.size(); i++){
+        var x = an.lookup(i), t = x && x.get && String(x.get(L.PDFName.of('Subtype')));
+        if (t && t !== '/Link' && t !== '/Popup') notes = true;
+      }
+      return { x:b.x, y:b.y, w:b.width, h:b.height, r:r, vw: r % 180 ? b.height : b.width, vh: r % 180 ? b.width : b.height };
+    });
+    if (!pages.length) throw new Error('沒有頁');
+    var isA3 = pages.every(function(g){ return Math.abs(Math.min(g.vw, g.vh) - A3S) < 6 && Math.abs(Math.max(g.vw, g.vh) - A3L) < 6; });
+    var can2 = !isA3 && pages.length > 1 && pages.every(function(g){ return g.vh > g.vw && g.vw < 740; });      // 直式、比 A3 小（A4、B4、B5）
+    return { bytes:bytes, pages:pages, isA3:isA3, can2:can2, notes:notes };
+  });
+}
+/* 一頁放在 (X, Y) 起、寬 W 高 H 的格子正中央，等比例；轉向的頁先轉正 */
+function place(sheet, emb, g, X, Y, W, H){
+  var k = Math.min(W / g.vw, H / g.vh); if (Math.abs(k - 1) < .004) k = 1;      // A4 併成 A3：差不到半點，照原尺寸
+  var w = g.vw * k, h = g.vh * k, x = X + (W - w) / 2, y = Y + (H - h) / 2;
+  var at = { 0:[x, y], 90:[x, y + h], 180:[x + w, y + h], 270:[x + w, y] }[g.r] || [x, y];
+  sheet.drawPage(emb, { x:at[0], y:at[1], xScale:k, yScale:k, rotate: window.PDFLib.degrees(-g.r) });
+}
+function makeA3(src, how){
+  var L = window.PDFLib;
+  if (src.isA3) return Promise.resolve({ bytes:src.bytes, sides:src.pages.length });
+  return L.PDFDocument.load(src.bytes).then(function(doc){
+    if (how === 'one'){                                   // 在原本的頁上放大：註解、表單欄位也一起留著
+      doc.getPages().forEach(function(pg, i){
+        var g = src.pages[i], W = g.w > g.h ? A3L : A3S, H = g.w > g.h ? A3S : A3L, k = Math.min(W / g.w, H / g.h), ox = (W - g.w * k) / 2, oy = (H - g.h * k) / 2;
+        pg.translateContent(-g.x, -g.y); pg.scaleContent(k, k); pg.translateContent(ox, oy);
+        var an = pg.node.Annots();
+        for (var j = 0; an && j < an.size(); j++){
+          var a = an.lookup(j), rc = a && a.lookup && a.lookup(L.PDFName.of('Rect'));
+          if (rc && rc.asRectangle){ var q = rc.asRectangle(); a.set(L.PDFName.of('Rect'), doc.context.obj([(q.x - g.x) * k + ox, (q.y - g.y) * k + oy, (q.x + q.width - g.x) * k + ox, (q.y + q.height - g.y) * k + oy])); }
+        }
+        ['setMediaBox', 'setCropBox', 'setBleedBox', 'setTrimBox', 'setArtBox'].forEach(function(f){ pg[f](0, 0, W, H); });
+        pg.node.delete(L.PDFName.of('UserUnit'));
+      });
+      return doc.save().then(function(b){ return { bytes:b, sides:src.pages.length }; });
+    }
+    return L.PDFDocument.create().then(function(out){
+      var pgs = doc.getPages();
+      pgs.forEach(function(pg){ if (!pg.node.Contents()) pg.pushOperators(L.pushGraphicsState(), L.popGraphicsState()); });      // 空白頁也要佔位置
+      return out.embedPages(pgs, src.pages.map(function(g){ return { left:g.x, bottom:g.y, right:g.x + g.w, top:g.y + g.h }; })).then(function(em){
+        for (var i = 0; i < em.length; i += 2){
+          var sh = out.addPage([A3L, A3S]);
+          place(sh, em[i], src.pages[i], 0, 0, A3L / 2, A3S);
+          if (em[i + 1]) place(sh, em[i + 1], src.pages[i + 1], A3L / 2, 0, A3L / 2, A3S);
+        }
+        return out.save().then(function(b){ return { bytes:b, sides:Math.ceil(em.length / 2) }; });
+      });
+    });
+  });
+}
+var prUrl = null, prJob = 0;
+function prClear(){ prJob++; var f = $('prFrame'); if (f) f.remove(); if (prUrl){ URL.revokeObjectURL(prUrl); prUrl = null; } }
+function printDlg(p, src){
+  prClear();
+  dlgOpen(pname(p) + ' 試卷：列印 A3', function(body, btns){
+    var how = src.can2 ? 'two' : 'one', info = el('p', 'prinfo'), tip = el('p', 'prtip');
+    var go = el('button', 'btn primary', '列印'), save = el('a', 'btn', '存成 PDF'); go.type = 'button';
+    save.setAttribute('download', pname(p) + '_試卷_A3.pdf');
+    if (src.can2){
+      var fs = el('fieldset', 'prhow'); fs.appendChild(el('legend', 'sr', 'A3 的排法'));
+      [['two', '兩頁併成一面', '字的大小和原檔一樣'], ['one', '一頁放大成一面', '字變大，紙用得多']].forEach(function(x){
+        var lab = el('label'), r = el('input'); r.type = 'radio'; r.name = 'prhow'; r.value = x[0]; r.checked = x[0] === how;
+        r.addEventListener('change', function(){ how = x[0]; build(); });
+        var tx = el('span'); tx.appendChild(el('b', '', x[1])); tx.appendChild(el('small', '', x[2])); lab.appendChild(r); lab.appendChild(tx); fs.appendChild(lab);
+      });
+      body.appendChild(fs);
+    }
+    body.appendChild(info); body.appendChild(tip);
+    btns.appendChild(closeBtn()); btns.appendChild(save); btns.appendChild(go);
+    function build(){
+      prClear(); var job = prJob; go.disabled = true; save.removeAttribute('href'); save.setAttribute('aria-disabled', 'true'); info.textContent = '正在排成 A3…'; tip.textContent = '';
+      makeA3(src, how).then(function(r){
+        if (job !== prJob) return;
+        prUrl = URL.createObjectURL(new Blob([r.bytes], { type:'application/pdf' }));
+        var sheets = Math.ceil(r.sides / 2), wide = src.isA3 ? src.pages[0].vw > src.pages[0].vh : how === 'two' || src.pages[0].vw > src.pages[0].vh;
+        info.textContent = '原檔 ' + src.pages.length + ' 頁' + (src.isA3 ? '（A3，照原樣印）' : '') + '，印出來是 A3 ' + r.sides + ' 面，雙面印 ' + sheets + ' 張。';
+        tip.textContent = '列印視窗請選：紙張 A3' + (r.sides > 1 ? '、雙面、沿' + (wide ? '短' : '長') + '邊翻頁' : '') + '。' +
+          (src.notes && how === 'two' ? '這份 PDF 有註解或表單欄位，併頁後可能印不出來，請先看一下存成的 PDF。' : '');
+        save.href = prUrl; save.removeAttribute('aria-disabled'); go.disabled = false;
+      }).catch(function(){ if (job === prJob) info.textContent = '這個檔案排不出 A3。請在原本的程式另存成 PDF 再重新上傳。'; });
+    }
+    go.addEventListener('click', function(){ if (prUrl) sendPrint(prUrl); });
+    build();
+  });
+}
+/* 電腦上的 Chrome、Edge、Firefox 直接跳出列印視窗；其他的（iPad、Safari）開新分頁，再用瀏覽器的列印 */
+function sendPrint(url){
+  var ua = navigator.userAgent, open = function(){ window.open(url, '_blank'); };
+  if (!/Chrome\/|Firefox\//.test(ua) || /Android|iPhone|iPad|CriOS|FxiOS/.test(ua)){ open(); return; }
+  var f = $('prFrame'); if (f) f.remove();
+  f = document.createElement('iframe'); f.id = 'prFrame'; f.title = '列印'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
+  f.addEventListener('load', function(){ setTimeout(function(){ try { f.contentWindow.focus(); f.contentWindow.print(); } catch(e){ open(); } }, 250); });
+  f.src = url; $('adDlg').appendChild(f);      // 放在對話框裡面：對話框開著時，外面的東西瀏覽器會當成停用
+}
+/* Word 檔：在網頁上轉檔版面會跑掉（注音、表格、圖片的位置），所以不硬轉 */
+function printWord(p, word){
+  dlgOpen(pname(p) + ' 試卷：列印 A3', function(body, btns){
+    body.appendChild(el('p', 'prinfo', word ? '這一份是 Word 檔，請用 PDF 列印，版面才不會跑掉。' : '這種檔案不能直接列印，請換成 PDF。'));
+    var ol = el('ol', 'prsteps');
+    (word ? ['用 Word 打開這份試卷，按「檔案」→「另存新檔」，類型選 PDF。', '回到這裡按「重新上傳」，選剛才的 PDF。', '再按一次「列印 A3」。'] : ['在原本的程式另存成 PDF。', '回到這裡按「重新上傳」，選剛才的 PDF。', '再按一次「列印 A3」。'])
+      .forEach(function(x){ ol.appendChild(el('li', '', x)); });
+    body.appendChild(ol); btns.appendChild(closeBtn('知道了'));
+  });
+}
+
+/* 紙本：完成後打勾，不上傳。at＝放在哪裡，寫在勾選方框上方（115.12.30 管理者：兩樣都放在教務組桌上綠色籃子內） */
 function hardText(s){
-  return s.id === 'review' ? { done:'已簽名勾選完畢', how:'放在教務組桌上綠色籃子內，請簽名並勾選', ok:'已簽名並勾選' }
-                           : { done:'已放桌上', how:'放到教務組桌上後打勾（不用上傳）', ok:'已放教務組桌上' };
+  return s.id === 'review' ? { done:'已簽名勾選完畢', at:'審題進度表放在教務組桌上綠色籃子內，請簽名並勾選', ok:'已簽名並勾選' }
+                           : { done:'已放籃子內', at:'放在教務組桌上綠色籃子內', ok:'已放在教務組桌上綠色籃子內' };
 }
 function hardRow(p, s, hit){
   var key = p.id + '|' + s.id, busy = state.busy[key], w = hardText(s);
@@ -1261,10 +1455,10 @@ function hardRow(p, s, hit){
   t.appendChild(b);
   if (busy) t.appendChild(el('span', 'd', '儲存中…'));
   else if (hit){
-    t.appendChild(el('span', 'd', w.ok));
     if (hit.at) t.appendChild(el('span', 'd', fmtTime(hit.at) + (hit.by && hit.by !== state.me ? '　' + hit.by + ' 老師勾選' : '')));
-  } else t.appendChild(el('span', 'd', w.how));
+  }
   li.appendChild(t);
+  li.appendChild(el('p', 'putat', w.at));
   var lab = el('label', 'tick' + (hit ? ' on' : '') + (busy ? ' wait' : ''));
   var cb = el('input'); cb.type = 'checkbox'; cb.checked = !!hit; cb.disabled = !!busy;
   cb.setAttribute('aria-label', pname(p) + ' ' + s.label + '：' + w.done); cb.setAttribute('data-key', key);
@@ -1460,7 +1654,7 @@ function dlgOpen(title, build){
   if (!d.open) d.showModal();
   $('adDlgTitle').focus();
 }
-function dlgClose(){ var d = $('adDlg'); if (d.open) d.close(); $('adDlgTitle').textContent = ''; $('adDlgBody').textContent = ''; $('adDlgBtns').textContent = ''; }
+function dlgClose(){ prClear(); var d = $('adDlg'); if (d.open) d.close(); $('adDlgTitle').textContent = ''; $('adDlgBody').textContent = ''; $('adDlgBtns').textContent = ''; }
 function closeBtn(text){ var b = el('button', 'btn', text || '關閉'); b.type = 'button'; b.addEventListener('click', dlgClose); return b; }
 $('adDlg').addEventListener('cancel', function(ev){ ev.preventDefault(); dlgClose(); });
 function ddRow(dl, k, v, small, cls){ dl.appendChild(el('dt', '', k)); var dd = el('dd', cls || '', v); if (small) dd.appendChild(el('small', '', small)); dl.appendChild(dd); }
@@ -1483,6 +1677,10 @@ function openPaper(p){
     body.appendChild(dl);
     body.appendChild(el('p', 'hint', '檔案在教務組的雲端硬碟「收件資料夾」裡，依年級分資料夾。'));
     btns.appendChild(closeBtn());
+    if (a.slots.paper){
+      var pb = el('button', 'btn primary', '列印 A3'); pb.type = 'button';
+      pb.addEventListener('click', function(){ var n = a.slots.paper.name || ''; dlgClose(); printPaper(p, n); }); btns.appendChild(pb);
+    }
   });
 }
 
@@ -1603,16 +1801,16 @@ $('filePick').addEventListener('change', function(){
   if (f && want) upload(want.p, want.s, f);
 });
 
-/* 依檔名猜是哪一項。回傳項目代碼；'hard'＝紙本項目的電子檔（不用上傳）；'none'＝解答（不用交）；null＝猜不出來，請老師選 */
+/* 依檔名猜是哪一項。回傳項目代碼；'hard'＝紙本項目的電子檔（不用上傳）；'none'＝解答、'skip'＝細目表、聽力稿這類附件（都不用交）；null＝猜不出來，請老師選 */
 function classify(p, name){
   var n = name.toLowerCase();
   var has = function(id){ return slotsFor(p).some(function(s){ return s.id === id; }); };
   if (/審題表|審題進度表|檢核表|檢核紀錄|自我檢核/.test(n)) return 'hard';
   if (/解答|答案|詳解|answer/.test(n) && !/含|附/.test(n)) return 'none';      // 「試卷（含解答）」照試卷收
-  if (/\.(mp3|m4a|wav)$/.test(n)) return has('audio') ? 'audio' : 'extra';
-  if (/細目|聽力稿|附件|腳本/.test(n)) return 'extra';
+  if (/\.(mp3|m4a|wav)$/.test(n)) return has('audio') ? 'audio' : 'skip';
+  if (/細目|聽力稿|附件|腳本/.test(n)) return 'skip';
   if (/試卷|試題|考卷|評量|期末|期中|exam|test/.test(n)) return 'paper';
-  return null;
+  return slotsFor(p).filter(function(s){ return !s.hard; }).length === 1 ? 'paper' : null;      // 只收試卷的科目不用再問是哪一項
 }
 var askDone = null;      // 「這個檔案是哪一項？」還開著的時候，用來結束它
 function ask(p, file){
@@ -1629,13 +1827,14 @@ function ask(p, file){
   });
 }
 function dropFiles(p, files){
-  var i = 0, paperOnly = 0, unneeded = 0, gen = state.gen;
+  var i = 0, paperOnly = 0, unneeded = 0, skipped = 0, gen = state.gen;
   (function next(){
     if (gen !== state.gen) return;      // 中途登出了：後面的檔案不再處理
     if (i >= files.length){
       var say = [];
       if (paperOnly) say.push('命題自我檢核表、審題進度表是紙本，不用上傳，完成後打勾即可；這 ' + paperOnly + ' 個檔案沒有上傳。');
       if (unneeded) say.push('解答不用交，這 ' + unneeded + ' 個檔案沒有上傳。');
+      if (skipped) say.push('細目表、聽力稿這類附件不用交，這 ' + skipped + ' 個檔案沒有上傳。');
       if (say.length) toast(say.join(''));
       return;
     }
@@ -1647,6 +1846,7 @@ function dropFiles(p, files){
     };
     if (id === 'hard'){ paperOnly++; next(); }
     else if (id === 'none'){ unneeded++; next(); }
+    else if (id === 'skip'){ skipped++; next(); }
     else if (id) go(id);
     else ask(p, f).then(go);
   })();

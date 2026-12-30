@@ -11,7 +11,7 @@
  *   其他試卷只知道必交項目交了沒有。個人密碼不留存，試算表「老師登入」分頁只有無法還原的驗證碼。
  * ・老師上傳的檔案存進「部署者自己的雲端硬碟」的收件資料夾。
  *   繳交網頁沒有下載功能，回給網頁的資料也不含任何檔案連結。
- * ・命題自我檢核表、審題進度表是紙本，不上傳檔案：檢核表放到教務組桌上，審題進度表放在教務組桌上綠色籃子內，請簽名並勾選；完成後在網頁打勾。
+ * ・命題自我檢核表、審題進度表是紙本，不上傳檔案：兩樣都放在教務組桌上綠色籃子內，審題進度表要簽名並勾選；完成後在網頁打勾。
  * ・管理者（115.12.28）：「設定」分頁的「管理者」填教務組的姓名（可以不只一位）。管理者用自己的個人密碼登入，
  *   多一個「統計管理」分頁：每份試卷的檔名與時間、每位老師的進度、重設老師的個人密碼、LINE 通知設定。
  * ・同一個專案裡可以再放兩個檔案（都可以不放，這支程式照常運作）：
@@ -21,7 +21,7 @@
  *   改了這支程式要「部署 → 管理部署作業 → 編輯 → 新版本 → 部署」，存檔不等於部署。
  */
 
-var BACKEND_VER = '2026.12.30b';
+var BACKEND_VER = '2026.12.30c';
 var TZ = 'Asia/Taipei';
 
 /* 試算表分頁（名稱請勿更改） */
@@ -34,13 +34,12 @@ var ACCT_ON = '已設定';
 var ACCT_OFF = '尚未設定';
 var ACCT_TIP = '老師第一次登入時自己設定個人密碼；這裡看不到密碼，只看得到設定了沒有。老師忘記密碼時：選單「試卷繳交 → 重設老師的個人密碼」，他下次登入再設定一組。';
 
-/* 每份試卷的繳交項目（115.12.30 起不收解答）。hard: true＝紙本（放教務組桌上後打勾，不上傳）；only＝只有領域名稱含這幾個字才有 */
+/* 每份試卷的繳交項目（115.12.30 起不收解答與其他附件）。hard: true＝紙本（放在教務組桌上綠色籃子內，再打勾，不上傳）；only＝只有領域名稱含這幾個字才有 */
 var SLOTS = [
   { id: 'paper',  label: '試卷',           required: true },
   { id: 'check',  label: '命題自我檢核表', required: true, hard: true },
   { id: 'review', label: '審題進度表',     required: true, hard: true },
-  { id: 'audio',  label: '聽力音檔',       required: false, only: '英語' },
-  { id: 'extra',  label: '其他附件',       required: false }
+  { id: 'audio',  label: '聽力音檔',       required: false, only: '英語' }
 ];
 
 var ALLOWED_EXT = ['doc', 'docx', 'odt', 'pdf', 'ppt', 'pptx', 'xls', 'xlsx', 'jpg', 'jpeg', 'png', 'mp3', 'm4a', 'wav', 'zip'];
@@ -60,7 +59,8 @@ var MIME = {
 
 var GRADE_NAME = ['', '一', '二', '三', '四', '五', '六'];
 var HARD_SIZE = '紙本';
-var MARK_ON = '（紙本）已放教務組桌上';
+var MARK_ON = '（紙本）已放綠色籃子內';
+var MARK_WAS = '（紙本）已放教務組桌上';       // 115.12.30 下午以前的寫法：那時候打的勾照樣算數，不可以拿掉
 var MARK_SIGN = '（紙本）已簽名並勾選';      // 審題進度表
 var MARK_OFF = '（紙本）取消勾選';
 var MAX_FAILS = 30;          // 全校合計：10 分鐘內共同密碼錯這麼多次，登入先暫停 10 分鐘
@@ -95,6 +95,7 @@ var API = {
   upload: function (a) { return apiUpload_(a[0], a[1]); },
   mark:   function (a) { return apiMark_(a[0], a[1]); },
   note:   function (a) { return apiNote_(a[0], a[1]); },
+  print:  function (a) { return apiPrint_(a[0], a[1]); },
   adminEnter: function (a) { return apiAdminEnter_(a[0], a[1]); },
   admin:  function (a) { return apiAdmin_(a[0], a[1]); }
 };
@@ -397,7 +398,7 @@ function apiStatus_(token) {
   return bundle_(c, latest_(c.ss, false));
 }
 
-/** 上傳電子檔（試卷、聽力音檔、其他附件）：只有這份試卷的命題老師可以。重新上傳會保留舊版，版次自動加一。 */
+/** 上傳電子檔（試卷、聽力音檔）：只有這份試卷的命題老師可以。重新上傳會保留舊版，版次自動加一。 */
 function apiUpload_(token, req) {
   var c = auth_(token);
   if (!c) return EXPIRED;
@@ -453,6 +454,31 @@ function apiUpload_(token, req) {
   }
 }
 
+/**
+ * 列印試卷（115.12.30 管理者：試卷要有列印鈕，印成 A3）：把最新一版試卷的內容交給網頁，網頁排成 A3 後列印。
+ * 只有這份試卷的命題老師本人和管理者拿得到；其他老師（包括審題老師）一律擋下。只給「試卷」這一項，不給檔案連結。
+ */
+function apiPrint_(token, req) {
+  var c = auth_(token);
+  if (!c) return EXPIRED;
+  req = req && typeof req === 'object' ? req : {};
+  var paper = findPaper_(c.papers, req.paperId);
+  if (!paper) return { ok: false, error: '找不到這份試卷的設定，請重新整理頁面。' };
+  if (!canUpload_(paper, c.me) && !isAdmin_(c)) return { ok: false, error: '這份試卷由命題老師本人或教務組列印。' };
+  var f = latest_(c.ss, true).files[paper.id], e = f && f.paper;
+  if (!e) return { ok: false, error: '這份試卷還沒有上傳，上傳後就可以列印。' };
+  var m = /\/d\/([\w-]+)/.exec(e.url || '');
+  try {
+    if (!m) throw new Error('紀錄裡沒有檔案編號');
+    var file = DriveApp.getFileById(m[1]);
+    if (file.isTrashed()) throw new Error('檔案已經在垃圾桶');
+    return { ok: true, name: e.name, v: e.v, b64: Utilities.base64Encode(file.getBlob().getBytes()) };
+  } catch (err) {
+    try { console.error('[print] ' + (err && err.stack || err)); } catch (e2) { }
+    return { ok: false, error: '在教務組的雲端硬碟找不到這個檔案，請重新上傳，或通知教務組。' };
+  }
+}
+
 /** 紙本項目：完成後打勾；可以取消。命題自我檢核表由命題老師勾，審題進度表由命題或審題老師其中一位勾。 */
 function apiMark_(token, req) {
   var c = auth_(token);
@@ -480,7 +506,7 @@ function apiMark_(token, req) {
     ].map(text_));
     var st = latest_(c.ss, true);
     safeSummary_(c, st);
-    if (req.done) notify_('exam', teacher, GRADE_NAME[paper.grade] + '年級' + paper.subject + '：' + slot.label + (slot.id === 'review' ? '（紙本，已簽名並勾選）' : '（紙本，已放桌上）'));
+    if (req.done) notify_('exam', teacher, GRADE_NAME[paper.grade] + '年級' + paper.subject + '：' + slot.label + (slot.id === 'review' ? '（紙本，已簽名並勾選）' : '（紙本，已放在綠色籃子內）'));
     return bundle_(c, st);
   } finally {
     lock.releaseLock();
@@ -1023,7 +1049,7 @@ function latest_(ss, withLinks) {
       if (!!slot.hard !== isMark) return;
       var f = out.files[pid] || (out.files[pid] = {});
       if (isMark) {
-        if (cell_(r[7]) === MARK_ON || cell_(r[7]) === MARK_SIGN) f[sid] = { hard: true, at: timeStr_(r[0]), by: cell_(r[6]) };
+        if ([MARK_ON, MARK_SIGN, MARK_WAS].indexOf(cell_(r[7])) >= 0) f[sid] = { hard: true, at: timeStr_(r[0]), by: cell_(r[6]) };
         else delete f[sid];
         return;
       }
@@ -1106,7 +1132,7 @@ function rebuildSummary_(c, st) {
       var hit = f[s.id];
       if (s.required) { need++; if (hit) done++; }
       if (!hit) { row.push(s.required ? text_('尚未收到') : ''); return; }
-      if (s.hard) { row.push(text_((s.id === 'review' ? '✓ 已簽名勾選（' : '✓ 已放桌上（') + hit.by + '　' + hit.at.slice(5, 16) + '）')); return; }
+      if (s.hard) { row.push(text_((s.id === 'review' ? '✓ 已簽名勾選（' : '✓ 已放籃子內（') + hit.by + '　' + hit.at.slice(5, 16) + '）')); return; }
       var label = '✓ ' + hit.saved;
       row.push(/^https:\/\/[^\s"]+$/.test(hit.url)
         ? '=HYPERLINK("' + hit.url + '","' + label.replace(/"/g, '""') + '")'

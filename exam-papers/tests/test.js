@@ -404,7 +404,7 @@ const group = async (name, fn) => { if (ONLY && name.indexOf(ONLY) < 0) return; 
     check('列出我命題的兩份試卷', await cards(page, 'authorGrid') === '三年級英語文,五年級英語文', await cards(page, 'authorGrid'));
     check('列出我審題的一份試卷', await cards(page, 'reviewGrid') === '三年級社會');
     const rows = await page.$$eval('#authorGrid .paper:first-child .slot', ls => ls.map(l => ({ name: l.querySelector('b').firstChild.textContent, hard: l.classList.contains('hard'), btn: !!l.querySelector('button'), cb: !!l.querySelector('input[type=checkbox]') })));
-    check('英語文有五個項目，沒有解答', rows.map(r => r.name).join() === '試卷,命題自我檢核表,審題進度表,聽力音檔,其他附件', rows);
+    check('英語文有四個項目，沒有解答與其他附件', rows.map(r => r.name).join() === '試卷,命題自我檢核表,審題進度表,聽力音檔', rows);
     check('命題自我檢核表、審題進度表只有打勾，沒有上傳按鈕', rows.filter(r => r.hard).map(r => r.name).join() === '命題自我檢核表,審題進度表' && rows.filter(r => r.hard).every(r => r.cb && !r.btn) && rows.filter(r => !r.hard).every(r => r.btn && !r.cb), rows);
     const rv = await page.evaluate(() => { const c = document.querySelector('#reviewGrid .paper'); return { slots: [...c.querySelectorAll('.slot b')].map(b => b.firstChild.textContent).join(), btns: c.querySelectorAll('button').length, note: !!c.querySelector('form.note') }; });
     check('審題的卡片只有審題進度表可以打勾，沒有上傳按鈕與印製備註', rv.slots === '審題進度表' && rv.btns === 0 && !rv.note, rv);
@@ -423,10 +423,10 @@ const group = async (name, fn) => { if (ONLY && name.indexOf(ONLY) < 0) return; 
     check('重新上傳變成第 2 版', /_修正\.docx/.test(t) && /第 2 版/.test(t), t);
     check('兩個版本都存進教務組的資料夾', S.be.env.drive.files.length === 2 && S.be.env.drive.files.every(f => f.path.startsWith('測試收件資料夾/三年級/三年級_英語文_試卷_陳小美_v')), S.be.env.drive.files.map(f => f.path));
     check('送到後端的內容和原檔一樣', Buffer.from(S.be.env.drive.files[0].bytes.map(b => b & 255)).toString('utf8') === '假的內容 三年級英語期末試卷.docx');
-    await choose(page, '三年級英語文 其他附件：選擇檔案', 'virus.exe');
+    await choose(page, '三年級英語文 聽力音檔：選擇檔案', 'virus.exe');
     check('收不了的檔案類型有說明', /這種檔案目前收不了/.test(await waitToast(page, /收不了/)) && S.be.env.drive.files.length === 2);
     check('收不了的檔案也不留在選檔欄位裡', await pickLeft(page) === '0|', await pickLeft(page));
-    await choose(page, '三年級英語文 其他附件：選擇檔案', 'empty.docx', '');
+    await choose(page, '三年級英語文 聽力音檔：選擇檔案', 'empty.docx', '');
     check('空檔案有說明', /空的檔案/.test(await waitToast(page, /空的/)) && S.be.env.drive.files.length === 2);
     await choose(page, '三年級英語文 聽力音檔：選擇檔案', '聽力.mp3');
     await waitToast(page, /聽力音檔/);
@@ -453,19 +453,23 @@ const group = async (name, fn) => { if (ONLY && name.indexOf(ONLY) < 0) return; 
   await group('我的繳交：紙本打勾', async () => {
     S.reset();
     const page = await enterAs('陳小美');
-    const cb = 'input[aria-label="三年級英語文 命題自我檢核表：已放桌上"]';
-    check('還沒打勾時的說明', /放到教務組桌上後打勾（不用上傳）/.test(await rowText(page, 'g3-英語文|check')));
+    const cb = 'input[aria-label="三年級英語文 命題自我檢核表：已放籃子內"]';
+    // 放哪裡寫在勾選方框上方（115.12.30 管理者）：打勾前後都看得到
+    const above = k => page.evaluate(key => { const cb = document.querySelector('input[data-key="' + key + '"]'), li = cb.closest('.slot'), n = li.querySelector('.putat'), a = n.getBoundingClientRect(), b = cb.closest('.tick').getBoundingClientRect(); return { t: n.textContent, up: a.bottom <= b.top + 1 && a.height > 10, px: parseFloat(getComputedStyle(n).fontSize) }; }, k);
+    const w1 = await above('g3-英語文|check'), w2 = await above('g3-英語文|review');
+    check('命題自我檢核表：方框上方寫「放在教務組桌上綠色籃子內」', w1.t === '放在教務組桌上綠色籃子內' && w1.up && w1.px >= 14, w1);
+    check('審題進度表：方框上方寫「審題進度表放在教務組桌上綠色籃子內，請簽名並勾選」', w2.t === '審題進度表放在教務組桌上綠色籃子內，請簽名並勾選' && w2.up && w2.px >= 14, w2);
     S.log.length = 0;
     await page.check(cb);
-    check('打勾後的提示', /已記下：三年級英語文「命題自我檢核表」已放教務組桌上/.test(await waitToast(page, /已記下/)));
+    check('打勾後的提示', /已記下：三年級英語文「命題自我檢核表」已放在教務組桌上綠色籃子內/.test(await waitToast(page, /已記下/)));
     let t = await rowText(page, 'g3-英語文|check');
-    check('顯示已放教務組桌上與時間', /已放教務組桌上/.test(t) && /\d{1,2}\/\d{1,2} \d{2}:\d{2}/.test(t) && !/老師勾選/.test(t), t);
+    check('打勾後仍寫放在哪裡，並顯示時間', /放在教務組桌上綠色籃子內/.test(t) && /\d{1,2}\/\d{1,2} \d{2}:\d{2}/.test(t) && !/老師勾選/.test(t), t);
     check('勾選狀態保留、焦點還在同一格', await page.isChecked(cb) && await page.evaluate(() => document.activeElement.getAttribute('data-key')) === 'g3-英語文|check');
     check('打勾不會上傳任何檔案', S.be.env.drive.files.length === 0);
-    check('後端記下紙本，記的是登入的那位老師', S.be.sheet('繳交紀錄')[1][7] === '（紙本）已放教務組桌上' && S.be.sheet('繳交紀錄')[1][6] === '陳小美' && S.log.filter(l => l.fn === 'mark').map(l => l.keys).join() === 'done,paperId,slot', [S.be.sheet('繳交紀錄')[1], S.log.filter(l => l.fn === 'mark')]);
+    check('後端記下紙本，記的是登入的那位老師', S.be.sheet('繳交紀錄')[1][7] === '（紙本）已放綠色籃子內' && S.be.sheet('繳交紀錄')[1][6] === '陳小美' && S.log.filter(l => l.fn === 'mark').map(l => l.keys).join() === 'done,paperId,slot', [S.be.sheet('繳交紀錄')[1], S.log.filter(l => l.fn === 'mark')]);
     await page.uncheck(cb);
     await waitToast(page, /已取消/);
-    check('可以取消打勾', !(await page.isChecked(cb)) && /放到教務組桌上後/.test(await rowText(page, 'g3-英語文|check')));
+    check('可以取消打勾', !(await page.isChecked(cb)) && !/\d{2}:\d{2}/.test(await rowText(page, 'g3-英語文|check')));
     // 三項到齊
     await page.check(cb); await waitToast(page, /已記下/);
     await choose(page, '三年級英語文 試卷：選擇檔案', 'a.docx'); await waitToast(page, /「試卷」/);
@@ -482,7 +486,7 @@ const group = async (name, fn) => { if (ONLY && name.indexOf(ONLY) < 0) return; 
     // 審題老師看到命題老師已經勾好
     const rv = await enterAs('林志豪');
     t = await rowText(rv, 'g3-英語文|review');
-    check('審題老師看到「陳小美 老師勾選」', /已簽名並勾選/.test(t) && /陳小美 老師勾選/.test(t) && await rv.textContent('#reviewGrid .paper .stamp') === '已完成', t);
+    check('審題老師看到「陳小美 老師勾選」', /已簽名勾選完畢/.test(t) && /陳小美 老師勾選/.test(t) && await rv.textContent('#reviewGrid .paper .stamp') === '已完成', t);
     await rv.uncheck('input[aria-label="三年級英語文 審題進度表：已簽名勾選完畢"]'); await waitToast(rv, /已取消/);
     await rv.check('input[aria-label="三年級英語文 審題進度表：已簽名勾選完畢"]'); await waitToast(rv, /已記下/);
     check('審題老師自己勾：不寫別人勾選', !/老師勾選/.test(await rowText(rv, 'g3-英語文|review')));
@@ -509,7 +513,7 @@ const group = async (name, fn) => { if (ONLY && name.indexOf(ONLY) < 0) return; 
     await page.click('#tab-mine');
     for (const paper of ['一年級國語文', '一年級數學']) {
       await choose(page, `${paper} 試卷：選擇檔案`, paper + '機密試卷.docx'); await waitToast(page, new RegExp(paper + '「試卷」'));
-      await page.check(`input[aria-label="${paper} 命題自我檢核表：已放桌上"]`); await waitToast(page, new RegExp(paper + '「命題自我檢核表」'));
+      await page.check(`input[aria-label="${paper} 命題自我檢核表：已放籃子內"]`); await waitToast(page, new RegExp(paper + '「命題自我檢核表」'));
       await page.check(`input[aria-label="${paper} 審題進度表：已簽名勾選完畢"]`); await waitToast(page, new RegExp(paper + '「審題進度表」'));
     }
     await page.fill('input[aria-label="一年級國語文 印製備註"]', '彩色列印三十份');
@@ -565,14 +569,17 @@ const group = async (name, fn) => { if (ONLY && name.indexOf(ONLY) < 0) return; 
     check('紙本項目和解答的檔案不上傳，並說明原因', (m => /命題自我檢核表、審題進度表是紙本.*這 2 個檔案沒有上傳.*解答不用交，這 1 個檔案沒有上傳/.test(m))(await waitToast(page, /紙本/)));
     const files = S.be.env.drive.files.map(f => f.name.replace(/_\d{4}-\d{4}/, ''));
     check('依檔名自動歸類', files.join() === '五年級_英語文_試卷_陳小美_v1.docx,五年級_英語文_聽力音檔_陳小美_v1.mp3,五年級_英語文_試卷_陳小美_v2.docx', files);
-    check('紙本項目沒有被勾起來', !(await page.isChecked('input[aria-label="五年級英語文 審題進度表：已簽名勾選完畢"]')) && !(await page.isChecked('input[aria-label="五年級英語文 命題自我檢核表：已放桌上"]')));
+    check('紙本項目沒有被勾起來', !(await page.isChecked('input[aria-label="五年級英語文 審題進度表：已簽名勾選完畢"]')) && !(await page.isChecked('input[aria-label="五年級英語文 命題自我檢核表：已放籃子內"]')));
     await drop(page, '五年級英語文', [{ name: 'mystery.docx' }]);
     await page.waitForSelector('#pickDlg[open]');
     const choices = await page.$$eval('#pickChoices button', bs => bs.map(b => b.textContent));
-    check('猜不出來時請老師選，選項沒有紙本項目', choices.join() === '試卷,聽力音檔（選交）,其他附件（選交）' && await page.textContent('#pickName') === 'mystery.docx', choices);
-    await page.click('#pickChoices button:has-text("其他附件")');
-    await waitToast(page, /其他附件/);
-    check('選了以後上傳到那一項', /mystery\.docx/.test(await rowText(page, 'g5-英語文|extra')));
+    check('猜不出來時請老師選，選項沒有紙本項目', choices.join() === '試卷,聽力音檔（選交）' && await page.textContent('#pickName') === 'mystery.docx', choices);
+    await page.click('#pickChoices button:has-text("聽力音檔")');
+    await waitToast(page, /聽力音檔/);
+    check('選了以後上傳到那一項', /mystery\.docx/.test(await rowText(page, 'g5-英語文|audio')));
+    const n0 = S.be.env.drive.files.length;
+    await drop(page, '五年級英語文', [{ name: '五英雙向細目表.docx' }, { name: '聽力稿.docx' }]);
+    check('細目表、聽力稿不用交：不上傳，並說明', /細目表、聽力稿這類附件不用交，這 2 個檔案沒有上傳/.test(await waitToast(page, /附件不用交/)) && S.be.env.drive.files.length === n0);
     await drop(page, '五年級英語文', [{ name: '五英期末試卷（含解答）.pdf' }]);
     check('「試卷（含解答）」照試卷收', /「試卷」（第 3 版）/.test(await waitToast(page, /第 3 版/)));
     await drop(page, '五年級英語文', [{ name: 'what.pdf' }]);
@@ -592,6 +599,58 @@ const group = async (name, fn) => { if (ONLY && name.indexOf(ONLY) < 0) return; 
     await page.done();
   });
 
+  await group('列印試卷：排成 A3', async () => {
+    const L = require('../vendor/pdf-lib.min.js');
+    const pdf = async (n, size, more) => { const d = await L.PDFDocument.create(), f = await d.embedFont('Helvetica'); for (let i = 0; i < n; i++) { const p = d.addPage(size); p.drawText('Page ' + (i + 1), { x: 50, y: size[1] - 80, size: 30, font: f }); if (more) more(p, d); } return Buffer.from(await d.save()); };
+    const A4 = [595.28, 841.89], sizes = async b => (await L.PDFDocument.load(b)).getPages().map(p => Math.round(p.getWidth()) + 'x' + Math.round(p.getHeight())).join();
+    S.reset();
+    const page = await enterAs('陳小美');
+    // 測試用的瀏覽器沒有列印視窗：記下網頁做出來的 PDF、按「列印」時打開的框
+    await page.evaluate(() => { window.__pdf = []; const f = URL.createObjectURL; URL.createObjectURL = b => { window.__pdf.push(b); return f.call(URL, b); }; });
+    const last = async () => Buffer.from(await page.evaluate(async () => { const b = window.__pdf[window.__pdf.length - 1], u = new Uint8Array(await b.arrayBuffer()); let t = ''; for (let i = 0; i < u.length; i += 32768) t += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(t); }), 'base64');
+    const ready = () => page.waitForFunction(() => { const d = document.getElementById('adDlg'), b = d.querySelector('.dlgbtns .primary'); return d.open && b && !b.disabled; }, null, { timeout: 15000 });
+    const btn0 = 'button[data-key="g3-英語文|print"]';
+    check('還沒上傳試卷時沒有列印鈕', !(await page.$(btn0)));
+    await choose(page, '三年級英語文 試卷：選擇檔案', '三英期末.pdf', await pdf(4, A4)); await waitToast(page, /已收到/);
+    const l = await page.$eval(btn0, b => ({ t: b.textContent, a: b.getAttribute('aria-label'), same: b.parentNode.querySelectorAll('button').length }));
+    check('上傳以後，「重新上傳」旁邊多了「列印 A3」', l.t === '列印 A3' && l.a === '三年級英語文 試卷：列印 A3' && l.same === 2, l);
+    S.log.length = 0;
+    await page.click(btn0); await ready();
+    check('只向後端要自己這一份', S.log.filter(x => x.fn).map(x => x.fn + ':' + x.keys).join() === 'print:paperId', S.log);
+    let info = await page.$eval('#adDlgBody', e => e.textContent), b = await last();
+    check('A4 四頁：兩頁併成一面 A3 橫式，雙面印一張', await sizes(b) === '1191x842,1191x842' && /原檔 4 頁，印出來是 A3 2 面，雙面印 1 張/.test(info), [await sizes(b), info]);
+    check('寫出列印視窗要選什麼', /紙張 A3、雙面、沿短邊翻頁/.test(info), info);
+    await page.check('input[name="prhow"][value="one"]'); await ready();
+    info = await page.$eval('#adDlgBody', e => e.textContent); b = await last();
+    check('可以改成一頁放大成一面 A3', await sizes(b) === '842x1191,842x1191,842x1191,842x1191' && /A3 4 面，雙面印 2 張/.test(info) && /沿長邊翻頁/.test(info), [await sizes(b), info]);
+    const sv = await page.$eval('#adDlgBtns a', a => [a.getAttribute('download'), a.getAttribute('href').slice(0, 5), a.textContent].join('|'));
+    check('可以存成 PDF', sv === '三年級英語文_試卷_A3.pdf|blob:|存成 PDF', sv);
+    await page.click('#adDlgBtns .primary');
+    check('按「列印」：在同一頁打開列印（用剛排好的 A3）', await page.$eval('#prFrame', f => f.src) === await page.$eval('#adDlgBtns a', a => a.href));
+    await page.click('#adDlgBtns .btn:text-is("關閉")');
+    check('關閉以後不留檔案', !(await page.$('#prFrame')) && !(await page.isVisible('#adDlg')) && await page.$eval('#adDlgBtns', e => e.children.length) === 0);
+    // 本來就是 A3：照原樣；單頁、橫式：放大；Word：說明改用 PDF；有密碼的 PDF：說明
+    const again = async (name, content, re) => { await choose(page, '三年級英語文 試卷：重新上傳', name, content); await waitToast(page, re); };
+    const a3 = await pdf(2, [1190.55, 841.89]);
+    await again('a3.pdf', a3, /第 2 版/); await page.click(btn0); await ready();
+    check('原檔就是 A3：一個位元都不改，也不用選排法', (await last()).equals(a3) && !(await page.$('input[name="prhow"]')) && /A3，照原樣印/.test(await page.$eval('#adDlgBody', e => e.textContent)));
+    await page.keyboard.press('Escape'); await page.waitForFunction(() => !document.getElementById('adDlg').open);
+    await again('b4.pdf', await pdf(2, [1031.8, 728.5]), /第 3 版/); await page.click(btn0); await ready();
+    check('B4 橫式：放大成 A3 橫式', await sizes(await last()) === '1191x842,1191x842');
+    await page.click('#adDlgBtns .btn:text-is("關閉")');
+    await again('三英.docx', undefined, /第 4 版/); S.log.length = 0; await page.click(btn0); await page.waitForSelector('#adDlg[open]');
+    const w = await page.$eval('#adDlgBody', e => e.textContent);
+    check('Word 檔：說明換成 PDF 的三個步驟，不去拿檔案', /Word 檔，請用 PDF 列印，版面才不會跑掉/.test(w) && /另存新檔/.test(w) && /重新上傳/.test(w) && !S.log.some(x => x.fn === 'print'), w);
+    await page.click('#adDlgBtns .btn');
+    await again('broken.pdf', '這不是 PDF', /第 5 版/); await page.click(btn0);
+    check('打不開的檔案有說明，按鈕恢復', /打不開/.test(await waitToast(page, /打不開/)) && await page.isEnabled(btn0));
+    await page.done();
+    // 審題老師沒有列印鈕
+    const rv = await enterAs('林志豪');
+    check('審題的試卷沒有列印鈕', !(await rv.$('#reviewGrid button')) && !(await rv.$(btn0)));
+    await rv.done();
+  });
+
   await group('印製備註、重新整理、登出', async () => {
     S.reset();
     const page = await enterAs('陳小美');
@@ -600,10 +659,10 @@ const group = async (name, fn) => { if (ONLY && name.indexOf(ONLY) < 0) return; 
     await page.click('button[aria-label="儲存 三年級英語文 的印製備註"]');
     check('備註存好的提示', /備註已經送給教務組/.test(await waitToast(page, /備註/)));
     check('試算表裡是文字，記的是登入的那位老師', S.be.sheet('印製備註')[1][4] === '=1+1 需彩色' && S.be.sheet('印製備註')[1][3] === '陳小美' && S.be.env.parseLog.every(p => p.sheet === '進度總表') && S.log.filter(l => l.fn === 'note').map(l => l.keys).join() === 'paperId,text', S.be.sheet('印製備註')[1]);
-    await page.check('input[aria-label="三年級英語文 命題自我檢核表：已放桌上"]'); await waitToast(page, /已記下/);
+    await page.check('input[aria-label="三年級英語文 命題自我檢核表：已放籃子內"]'); await waitToast(page, /已記下/);
     await page.reload();
     await page.waitForSelector('#authorGrid .paper');
-    check('重新整理不用再打密碼，老師與資料都在', await page.textContent('#whoName') === '陳小美 老師' && await page.inputValue('input[aria-label="三年級英語文 印製備註"]') === '=1+1 需彩色' && await page.isChecked('input[aria-label="三年級英語文 命題自我檢核表：已放桌上"]') && !(await page.isVisible('#login')));
+    check('重新整理不用再打密碼，老師與資料都在', await page.textContent('#whoName') === '陳小美 老師' && await page.inputValue('input[aria-label="三年級英語文 印製備註"]') === '=1+1 需彩色' && await page.isChecked('input[aria-label="三年級英語文 命題自我檢核表：已放籃子內"]') && !(await page.isVisible('#login')));
     // 正在打備註時，背景更新不會把字洗掉
     await page.fill('input[aria-label="五年級英語文 印製備註"]', '打到一半');
     await page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); });
@@ -655,7 +714,7 @@ const group = async (name, fn) => { if (ONLY && name.indexOf(ONLY) < 0) return; 
     check('上一位老師打到一半沒存的備註不會跑到這一位', await page.inputValue('input[aria-label="五年級自然科學 印製備註"]') === '');
     // 登入逾時
     S.be.env.props.TOKEN_SECRET = 'rotated';
-    await page.click('input[aria-label="五年級自然科學 命題自我檢核表：已放桌上"]');
+    await page.click('input[aria-label="五年級自然科學 命題自我檢核表：已放籃子內"]');
     await page.waitForSelector('#login:not([hidden])');
     check('登入逾時回到登入頁並說明', /登入已逾時/.test(await page.textContent('#loginErr')) && !(await page.isVisible('#app')) && await page.evaluate(() => sessionStorage.getItem('tk')) === null);
     await signIn(page, '張雅婷');
@@ -1013,6 +1072,17 @@ const group = async (name, fn) => { if (ONLY && name.indexOf(ONLY) < 0) return; 
           m = await fitOf(page);
           check(`${tag}：${NAME[t]}整頁一個畫面`, one(m), m);
         }
+        if (/筆電|橫放/.test(tag)) {      // 三份都交了（檔名、時間、列印 A3 都出來）以後，仍然一個畫面
+          await page.click('#tab-mine');
+          for (const sj of ['三年級社會', '五年級英語文', '六年級英語文']) {
+            await choose(page, sj + ' 試卷：選擇檔案', '115-1第2次定期評量_' + sj + '_試卷_列印版.pdf'); await waitToast(page, new RegExp(sj + '「試卷」'));
+            await page.check(`input[aria-label="${sj} 命題自我檢核表：已放籃子內"]`); await waitToast(page, new RegExp(sj + '「命題自我檢核表」'));
+            await page.check(`input[aria-label="${sj} 審題進度表：已簽名勾選完畢"]`); await waitToast(page, new RegExp(sj + '「審題進度表」'));
+          }
+          await page.waitForFunction(() => document.getElementById('toast').hidden, null, { timeout: 9000 });
+          m = await fitOf(page);
+          check(`${tag}：三份都交齊以後，整頁仍然一個畫面，「列印 A3」都看得到`, one(m) && await inView(page, '#authorGrid button[data-key$="|print"]'), m);
+        }
         if (tag.startsWith('大螢幕')) check('大螢幕：字跟著放大（20px 以上），不用縮小', m.rem >= 20 && m.z === 1, m);
         if (tag.startsWith('筆電')) {
           await page.click('#tab-mine');
@@ -1117,7 +1187,7 @@ const group = async (name, fn) => { if (ONLY && name.indexOf(ONLY) < 0) return; 
       await page.click('#adBody .cellbtn[data-key="ad|g2-國語文"]'); await page.waitForSelector('dialog[open]');
       const dlg = (await page.$eval('dialog[open]', e => e.textContent)).replace(/\s+/g, ' ');
       check('點一格看明細：寫得出檔名、第幾版、誰交的', /二年級國語\.docx/.test(dlg) && /第 1 版/.test(dlg) && /李大華/.test(dlg), dlg);
-      check('明細裡沒有檔案連結（網站不提供下載）', (await page.$$('dialog[open] a[href]')).length === 0);
+      check('明細裡沒有檔案連結；有「列印 A3」', (await page.$$('dialog[open] a[href]')).length === 0 && await page.isVisible('dialog[open] .dlgbtns .btn:text-is("列印 A3")'));
       await page.click('dialog[open] .dlgbtns .btn:text-is("關閉")');
       check('自己那一列不能在網頁重設', await page.$eval('#adPeople li:has-text("王曉明") button', b => b.disabled));
       await page.click('#adPeople li:has-text("李大華") button'); await page.waitForSelector('dialog[open]');
@@ -1190,7 +1260,7 @@ const group = async (name, fn) => { if (ONLY && name.indexOf(ONLY) < 0) return; 
     await typeMine(lp, 'ab12'); await run(lp, '第三步：設定個人密碼（有錯誤訊息）');
     await typeMine(lp, pwFor('陳小美')); await lp.waitForSelector('#app:not([hidden])');
     await choose(lp, '三年級英語文 試卷：選擇檔案', 'a.docx'); await waitToast(lp, /已收到/);
-    await lp.check('input[aria-label="三年級英語文 命題自我檢核表：已放桌上"]'); await waitToast(lp, /已記下/);
+    await lp.check('input[aria-label="三年級英語文 命題自我檢核表：已放籃子內"]'); await waitToast(lp, /已記下/);
     await run(lp, '我的繳交');
     await lp.click('#tab-all'); await run(lp, '繳交進度');
     await lp.click('#tab-rules'); await run(lp, '繳交說明');
