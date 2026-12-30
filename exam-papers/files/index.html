@@ -63,17 +63,21 @@ h2{margin:0 0 6px;font:900 clamp(24px,2.3vw,34px)/1.15 "Noto Sans TC",sans-serif
  section{grid-template-rows:repeat(5,minmax(56px,1fr))}
  .r b{font-size:20px}
 }
-@media(max-width:480px){.r span{gap:6px}.r button{min-width:54px;padding:0 9px;font-size:17px}
-}
-</style>
+@media(max-width:480px){.r span{gap:6px}</style>
 <nav role="tablist" aria-label="科目" id="n"></nav>
 <main id="m"></main>
 
 <style>
+.r span{gap:6px}.r button{min-width:54px;padding:0 9px;font-size:17px;white-space:nowrap}section{padding-left:16px;padding-right:16px}
+@media(min-width:1180px){.r b{font-size:clamp(19px,1.5vw,24px)}}
+@media(min-width:1500px){.r button{padding:0 14px;font-size:19px}}
+@media(max-width:480px){.r:not(.no){flex-direction:column;align-items:stretch;justify-content:center;gap:4px}.r:not(.no) span{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}section{padding-top:4px;padding-bottom:4px}.r b{line-height:1.15}.r button{min-height:44px}}
+</style>
+<style>
 #s{margin:0;padding:10px 22px;min-height:46px;font-size:17px;color:var(--mut)}
 @media(max-width:1179px){#s{padding:8px 14px;font-size:16px}}
 </style>
-<p id="s" role="status">按「列印」直接列印；按 Word 或 PDF 下載檔案。</p>
+<p id="s" role="status">印A4：一頁一張。印A3：兩頁併一面。Word、PDF：下載。</p>
 
 <script>
 {
@@ -112,12 +116,27 @@ h2{margin:0 0 6px;font:900 clamp(24px,2.3vw,34px)/1.15 "Noto Sans TC",sans-serif
   // 列印：電腦直接跳出列印視窗；手機、平板的瀏覽器做不到，改成打開 PDF 讓人按分享 → 列印
   const touch = /iPhone|iPad|iPod|Android/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
   let frame = null, furl = '';
-  const print = async (btn, x) => {
+  const js = (src, has) => has() ? Promise.resolve() : new Promise((ok, no) => { const t = document.createElement('script'); t.src = src; t.onload = ok; t.onerror = no; document.head.append(t); });
+  // 印 A3：每兩頁 A4 直式照原尺寸併成一面 A3 橫式（1|2、3|4），並標明雙面、短邊翻面、不縮放
+  const toA3 = async blob => {
+    await js('../vendor/pdf-lib.min.js', () => window.PDFLib);
+    const P = window.PDFLib, src = await P.PDFDocument.load(await blob.arrayBuffer()), out = await P.PDFDocument.create();
+    const pages = await out.embedPages(src.getPages()), W = 1190.55, H = 841.89;
+    for (let i = 0; i < pages.length; i += 2) {
+      const pg = out.addPage([W, H]);
+      [pages[i], pages[i + 1]].forEach((q, n) => { if (!q) return; const k = Math.min(1, W / 2 / q.width, H / q.height); pg.drawPage(q, { x: n * W / 2 + (W / 2 - q.width * k) / 2, y: (H - q.height * k) / 2, xScale: k, yScale: k }); });
+    }
+    const v = out.catalog.getOrCreateViewerPreferences();
+    v.setPrintScaling(P.PrintScaling.None); v.setPickTrayByPDFSize(true); if (pages.length > 2) v.setDuplex(P.Duplex.DuplexFlipShortEdge);
+    return new Blob([await out.save()], { type: 'application/pdf' });
+  };
+  const print = async (btn, x, size) => {
     const w = touch ? window.open('', '_blank') : null;
-    btn.disabled = true; say('準備列印：' + x[2]);
+    btn.disabled = true; say('準備列印 ' + size + '：' + x[2]);
     try {
-      const url = URL.createObjectURL(await get(x));
-      if (touch) { if (w) w.location.href = url; else location.href = url; say('PDF 打開後，按「分享」再按「列印」。'); }
+      let pdf = await get(x); if (size === 'A3') pdf = await toA3(pdf);
+      const url = URL.createObjectURL(pdf);
+      if (touch) { if (w) w.location.href = url; else location.href = url; say(size + ' 的 PDF 打開後，按「分享」再按「列印」，紙張選 ' + size + '。'); }
       else {
         if (frame) { frame.remove(); URL.revokeObjectURL(furl); }
         frame = document.createElement('iframe'); furl = url; frame.title = '列印'; frame.tabIndex = -1;
@@ -125,7 +144,7 @@ h2{margin:0 0 6px;font:900 clamp(24px,2.3vw,34px)/1.15 "Noto Sans TC",sans-serif
         await new Promise((ok, no) => { frame.onload = ok; frame.onerror = no; frame.src = url; document.body.append(frame); });
         await new Promise(ok => setTimeout(ok, 400));
         frame.contentWindow.focus(); frame.contentWindow.print();
-        say('請在列印視窗按「列印」：' + x[2]);
+        say('列印視窗的紙張請確認是 ' + size + '，再按「列印」。');
       }
     } catch (e) { if (w) w.close(); say('列印視窗打不開，請按 PDF 下載後再列印。'); }
     btn.disabled = false;
@@ -134,13 +153,13 @@ h2{margin:0 0 6px;font:900 clamp(24px,2.3vw,34px)/1.15 "Noto Sans TC",sans-serif
     const K = ['a', 'b', 'c'], m = $('m'), all = $('all');
     $('n').innerHTML = DATA.map((d, i) => `<button type="button" role="tab" class="${K[i]}" id="tab${i}">${esc(d.t)}</button>`).join('');
     m.innerHTML = DATA.map((d, i) => `<section class="${K[i]}" id="p${i}" aria-label="${esc(d.t)}"><h2>${esc(d.t)}</h2>${d.rows.map((r, j) =>
-      r.dl ? `<div class="r"><b>${esc(r.t)}</b><span>${r.dl.map((x, k) => `<button type="button" data-p="${i},${j},${k}" aria-label="${esc(x[0] + ' 下載' + d.t + r.t)}">${esc(x[0])}</button>${/\.pdf$/.test(x[2]) ? `<button type="button" class="pr" data-p="${i},${j},${k}" data-print aria-label="${esc('列印' + d.t + r.t)}">列印</button>` : ''}`).join('')}</span></div>`
+      r.dl ? `<div class="r"><b>${esc(r.t)}</b><span>${r.dl.map((x, k) => `<button type="button" data-p="${i},${j},${k}" aria-label="${esc(x[0] + ' 下載' + d.t + r.t)}">${esc(x[0])}</button>${/\.pdf$/.test(x[2]) ? ['A4', 'A3'].map(z => `<button type="button" class="pr" data-p="${i},${j},${k}" data-print="${z}" aria-label="${esc('印' + z + ' ' + d.t + r.t)}">印${z}</button>`).join('') : ''}`).join('')}</span></div>`
            : `<div class="r no"><b>${esc(r.t)}</b><i>還沒放上來</i></div>`).join('')}</section>`).join('');
     const mq = matchMedia('(max-width:1179px)'); let cur = 0;
     const show = () => DATA.forEach((d, i) => { $('p' + i).hidden = mq.matches && i !== cur; $('tab' + i).setAttribute('aria-selected', i === cur); });
     DATA.forEach((d, i) => $('tab' + i).addEventListener('click', () => { cur = i; show(); }));
     mq.addEventListener('change', show); show();
-    m.addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (!b) return; const [i, j, k] = b.dataset.p.split(',').map(Number), x = DATA[i].rows[j].dl[k]; 'print' in b.dataset ? print(b, x) : run(b, x[2], () => get(x)); });
+    m.addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (!b) return; const [i, j, k] = b.dataset.p.split(',').map(Number), x = DATA[i].rows[j].dl[k]; 'print' in b.dataset ? print(b, x, b.dataset.print) : run(b, x[2], () => get(x)); });
     const list = DATA.flatMap(d => d.rows.flatMap(r => (r.dl || []).map(x => [d.t, x])));
     all.textContent = '全部下載（' + list.length + '）';
     const lib = () => window.JSZip ? Promise.resolve() : new Promise((ok, no) => { const t = document.createElement('script'); t.src = 'vendor/jszip.min.js'; t.onload = ok; t.onerror = no; document.head.append(t); });
