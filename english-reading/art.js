@@ -197,14 +197,15 @@
     if (mood === "sad") s += tear(-18, hy + 8);
     return CH(s, mood);
   }
-  function elder(kind = "man", mood = "smile") {
+  function elder(kind = "man", mood = "smile", o = {}) {
     const skin = "#FFE0C7";
     let s = `<ellipse cx="0" cy="2" rx="44" ry="7" fill="#000" opacity=".12"/>`;
-    s += `<rect x="-22" y="-44" width="16" height="44" rx="7" fill="#7D6B5D" stroke="${C.ink}" stroke-width="3.5"/><rect x="6" y="-44" width="16" height="44" rx="7" fill="#7D6B5D" stroke="${C.ink}" stroke-width="3.5"/>`;
+    if (!o.sit) s += `<rect x="-22" y="-44" width="16" height="44" rx="7" fill="#7D6B5D" stroke="${C.ink}" stroke-width="3.5"/><rect x="6" y="-44" width="16" height="44" rx="7" fill="#7D6B5D" stroke="${C.ink}" stroke-width="3.5"/>`;
     const coat = kind === "man" ? "#8BA7C7" : "#C79BD8";
     s += `<path d="M-32,-112 h64 l8,74 h-80z" fill="${coat}" stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"/>`;
     if (kind === "man") s += `<path d="M44,0 v-84 q0,-12 -12,-12" stroke="#8B5A2B" stroke-width="7" fill="none" stroke-linecap="round"/>`;
     s += `<rect x="-44" y="-108" width="14" height="50" rx="7" transform="rotate(12 -37 -108)" fill="${coat}" stroke="${C.ink}" stroke-width="3.5"/><rect x="28" y="-108" width="14" height="44" rx="7" transform="rotate(-20 35 -108)" fill="${coat}" stroke="${C.ink}" stroke-width="3.5"/>`;
+    if (o.sit) s += [-1, 1].map(d => `<rect x="${d * 27 - 8}" y="-40" width="16" height="38" rx="7" fill="#7D6B5D" stroke="${C.ink}" stroke-width="3.5"/><ellipse cx="${d * 30}" cy="-3" rx="14" ry="7" fill="#5A4A3E" stroke="${C.ink}" stroke-width="3"/>`).join("") + `<rect x="-38" y="-50" width="76" height="24" rx="12" fill="#7D6B5D" stroke="${C.ink}" stroke-width="3.5"/>`;
     const hy = -146;
     if (kind === "grandma") s += `<circle cx="0" cy="${hy - 38}" r="16" fill="#E6E6E6" stroke="${C.ink}" stroke-width="3.5"/>`;
     s += `<ellipse cx="0" cy="${hy}" rx="34" ry="34" fill="${skin}" stroke="${C.ink}" stroke-width="3.5"/>`;
@@ -341,6 +342,71 @@
     "2s-27": () => SCENES["2-10"](),
     "2s-28": () => base("forest") + sun(700, 80) + g(rabbit("happy"), 190, 430, 0.92) + g(fox("happy"), 615, 432, 0.92) + g(bear("happy", { sit: true, hurt: true, arms: "up" }), 400, 445, 1.2) + heart(300, 120, 1.1) + heart(505, 110, 1.3) + heart(400, 70, 0.9),
     "2s-29": () => SCENES["2-11"](),
+    // ---------- Story 1 storyboard: one frame for each sentence (used by the contest practice site) ----------
+    "1s-01": () => base("forest") + sun(700, 80) + house(170, 330, 1) + house(690, 316, 0.6) + tree(560, 320, 0.8) + flower(260, 410) + flower(610, 410, "#B48CF2") + g(elder("grandma", "happy"), 330, 425, 0.9) + g(girl("smile", Object.assign({ arms: "out" }, LILY)), 470, 425, 1),
+    "1s-02": () => base("forest") + house(150, 330, 1) + tree(690, 320, 0.8) + g(girl("smile", LILY), 330, 430, 1.05) + thinkCloud(520, 160, `<g transform="translate(6,30)">${g(girl("smile", ANNA), 0, 0, 0.32)}${g(girl("smile", { hair: "#5A3A22", dress: "#8FD88F" }), 38, 0, 0.32)}</g>`) + xmark(545, 152, 0.9),
+    "1s-03": () => SCENES["1-1"](),
+    "1s-04": () => base("forest") + sun(110, 90) + house(680, 326, 0.85) + tree(120, 330, 0.9) + `<path d="M180,440 Q420,372 640,338" stroke="#F1DDB0" stroke-width="34" fill="none" stroke-linecap="round" opacity=".9"/>` + `<g class="walkx">` + g(girl("smile", LILY), 330, 425, 1) + `</g>`,
+    "1s-05": () => base("forest") + tree(560, 335, 1.15) + bush(700, 385, 0.8) + g(rock(0, 0, 0.62), 556, 420) + g(elder("man", "tired", { sit: true }), 560, 440, 0.95) + g(girl("smile", Object.assign({ arms: "front" }, LILY)), 200, 430, 1) + bubble(250, 200, "Oh!", 96) + lookLine(262, 292, 490, 300),
+    "1s-06": () => base("forest") + tree(640, 340, 1.1) + g(elder("man", "tired"), 360, 468, 1.6) + sweat(450, 200) + thinkCloud(560, 150, txt(20, 8, "hungry…", 30)),
+    "1s-07": () => base("forest") + tree(620, 335, 1.05) + g(rock(0, 0, 0.62), 536, 420) + g(elder("man", "tired", { sit: true }), 540, 440, 0.98) + g(girl("smile", LILY), 250, 430, 1) + bubble(480, 170, "Some food, please?", 360),
+    "1s-08": () => base("forest") + tree(640, 335, 1.05) + g(elder("man", "smile"), 560, 432, 0.98) + g(girl("happy", Object.assign({ arms: "out" }, LILY)), 220, 430, 1) + anim("float", sandwich(300, 250, 1.5, true), 0) + anim("hop", sandwich(430, 250, 1.5, true), 0) + txt(395, 160, "half &amp; half", 34, "#E07A1F"),
+    "1s-09": () => base("forest") + sun(700, 80) + tree(130, 330, 0.9) + g(elder("man", "happy"), 400, 462, 1.5) + heart(250, 190, 1.2) + heart(560, 170, 1.4) + spark(290, 110) + spark(520, 260, 0.9),
+    "1s-10": () => SCENES["1-3"](),
+    "1s-11": () => base("forest") + tree(680, 320, 0.95) + g(elder("man", "smile"), 540, 430, 0.98) + g(girl("smile", Object.assign({ arms: "front" }, LILY)), 250, 430, 1) + bird(250, 345, 0.6) + bubble(480, 170, "Take good care of it.", 380),
+    "1s-12": () => base("forest") + bird(400, 300, 2.3) + heart(180, 200, 1.5) + heart(620, 210, 1.7) + heart(560, 100, 1) + spark(250, 110, 1.1) + spark(400, 120, 1.3) + spark(660, 330),
+    "1s-13": () => room() + desk(400, 320) + bird(400, 270, 1.15) + g(girl("smile", Object.assign({ arms: "out" }, LILY)), 180, 430, 1) + spark(470, 200, 0.7),
+    "1s-14": () => room() + g(sun(0, 0), 560, 118, 0.6) + g(girl("smile", Object.assign({ arms: "up" }, LILY)), 330, 430, 1.1) + notes(470, 260) + notes(120, 200) + bubble(330, 130, "?", 64),
+    "1s-15": () => room() + desk(400, 380) + bird(400, 300, 2.1) + notes(480, 180) + notes(170, 170) + spark(300, 110) + spark(560, 270),
+    "1s-16": () => room() + desk(620, 340) + bird(620, 292, 0.95) + g(girl("happy", Object.assign({ arms: "up" }, LILY)), 340, 465, 1.55) + heart(180, 170, 1.4) + heart(500, 130, 1.2) + spark(230, 300, 0.8),
+    "1s-17": () => SCENES["1-4"](),
+    "1s-18": () => room() + g(girl("happy", Object.assign({ arms: "front" }, LILY)), 390, 465, 1.5) + bird(390, 350, 0.95) + heart(230, 170, 1.6) + heart(560, 200, 1.4) + notes(480, 120),
+    "1s-19": () => room() + `<rect x="60" y="130" width="130" height="204" rx="6" fill="#B97A45" stroke="${C.ink}" stroke-width="4"/><circle cx="170" cy="236" r="7" fill="#FFD95A" stroke="${C.ink}" stroke-width="3"/>` + `<g class="inR">` + g(girl("happy", Object.assign({ arms: "up" }, ANNA)), 560, 430, 1.05) + bubble(560, 150, "Hello!", 130) + `</g>` + g(girl("happy", Object.assign({ arms: "out" }, LILY)), 300, 430, 1.05),
+    "1s-20": () => room() + desk(330, 330) + bird(330, 280, 1.1) + notes(200, 180) + g(girl("happy", Object.assign({ arms: "out" }, ANNA)), 590, 430, 1.05) + bubble(560, 150, "Can I play?", 210),
+    "1s-21": () => room() + g(girl("happy", Object.assign({ arms: "out" }, LILY)), 250, 430, 1.05) + g(girl("happy", Object.assign({ arms: "out" }, ANNA)), 550, 430, 1.05) + bird(400, 300, 1.05) + heart(400, 170, 1.3) + bubble(230, 150, "Sure!", 120),
+    "1s-22": () => room() + g(girl("worried", LILY), 200, 430, 0.95) + g(girl("happy", Object.assign({ arms: "up" }, ANNA)), 540, 430, 1.1) + `<g transform="rotate(26 470 190)">` + bird(470, 190, 0.95) + `</g>` + bubble(225, 170, "Careful!", 170),
+    "1s-23": () => SCENES["1-5"]() + `<path d="M390,250 v90" stroke="${C.ink}" stroke-width="5" stroke-dasharray="4 14" stroke-linecap="round"/>` + spark(320, 380, 1) + spark(460, 370, 0.9),
+    "1s-24": () => room() + bird(400, 330, 2.1, { broken: true }) + `<g opacity=".5">` + notes0(140, 170) + `</g>` + xmark(192, 150, 1.1),
+    "1s-25": () => room() + g(girl("sad", Object.assign({ arms: "front" }, LILY)), 380, 470, 1.65) + bird(610, 410, 0.9, { broken: true }) + txt(170, 220, "sniff…", 34),
+    "1s-26": () => room() + desk(360, 330) + bird(300, 292, 1.05, { broken: true }) + hammer(420, 312, 0.7) + g(girl("worried", Object.assign({ arms: "out" }, LILY)), 590, 430, 1.05) + bubble(560, 170, "Oh no…", 150),
+    "1s-27": () => base("forest") + school(300, 296, 0.85) + g(girl("sad", Object.assign({ sit: true }, ANNA)), 520, 432, 1.05) + txt(640, 250, "alone…", 32),
+    "1s-28": () => base("forest") + school(600, 296, 0.7) + g(girl("smile", Object.assign({ arms: "front" }, LILY)), 330, 465, 1.5) + heart(330, 160, 1.5) + heart(500, 230, 0.9),
+    "1s-29": () => SCENES["1-7"](),
+    "1s-30": () => SCENES["1-8"](),
+    "1s-31": () => base("forest") + sun(700, 80) + flower(130, 410) + flower(680, 410, "#B48CF2") + g(girl("happy", Object.assign({ arms: "up" }, LILY)), 290, 455, 1.35) + g(girl("happy", Object.assign({ arms: "up" }, ANNA)), 520, 455, 1.35) + spark(160, 160) + spark(405, 110, 1.3) + spark(640, 200),
+    "1s-32": () => base("forest") + g(girl("smile", Object.assign({ arms: "out" }, LILY)), 360, 468, 1.5) + bulb(540, 130, 1.4) + spark(200, 170, 0.8),
+    "1s-33": () => base("forest") + sun(90, 80) + g(girl("happy", Object.assign({ arms: "out" }, LILY)), 190, 430, 1) + g(girl("happy", Object.assign({ arms: "out" }, ANNA)), 330, 430, 1) + heart(260, 170, 2) + txt(470, 330, "&gt;", 90, "#E07A1F") + gift(620, 420, 1.5) + spark(700, 280, 0.7),
+    "1s-34": () => SCENES["1-10"](),
+    // ---------- Story 3 storyboard: one frame for each sentence ----------
+    "3s-01": () => SCENES["3-1"](),
+    "3s-02": () => base("forest") + tree(90, 330) + tree(250, 306, 0.75) + tree(560, 306, 0.75) + tree(710, 330) + bush(180, 400, 0.8) + bush(630, 400, 0.8) + house(400, 312, 0.6) + g(rabbit("smile"), 470, 430, 0.95) + txt(400, 120, "shh… quiet", 32),
+    "3s-03": () => base("forest") + sun(110, 90) + tree(660, 325, 0.9) + flower(560, 410) + flower(610, 420, "#B48CF2") + flower(660, 410, "#FFD95A") + `<g class="walkx">` + g(rabbit("happy", { arms: "up" }), 330, 425, 1.1) + bubble(400, 190, "What's this?", 230) + `</g>`,
+    "3s-04": () => base("forest") + sun(700, 80) + tree(480, 335, 1.3) + flower(120, 410) + `<g class="walkx">` + g(rabbit("smile"), 240, 425, 1.1) + `</g>`,
+    "3s-05": () => SCENES["3-2"](),
+    "3s-06": () => SCENES["3-3"](),
+    "3s-07": () => base("forest") + tree(660, 330, 1) + leaves(400, 425) + g(rabbit("happy", { arms: "up" }), 400, 440, 1.5) + key(360, 170, 1, -8) + spark(270, 130) + spark(530, 150, 1.1),
+    "3s-08": () => base("forest") + tree(90, 325, 0.9) + g(rabbit("smile", { arms: "up" }), 260, 440, 1.4) + key(180, 195, 0.75, -10) + thinkCloud(530, 170, `<g transform="translate(-18,18) scale(.34)">${house(0, 0, 1)}</g><g transform="translate(54,14) scale(.38)">${box(0, 0, 1)}</g>`) + bubble(400, 90, "?", 64),
+    "3s-09": () => base("forest") + tree(110, 325, 0.95) + bush(640, 390, 1) + rock(560, 420, 0.6) + g(rabbit("worried"), 350, 430, 1.25) + lookLine(290, 300, 160, 340) + lookLine(420, 300, 560, 350) + bubble(380, 130, "Nothing…", 180),
+    "3s-10": () => base("river") + rock(610, 420, 0.95) + g(rabbit("happy", { arms: "up" }), 190, 430, 1.15) + bulb(190, 150, 1) + thinkCloud(430, 150, `<g transform="translate(20,26) scale(.55)">${box(0, 0, 1)}</g>`),
+    "3s-11": () => base("forest") + rock(400, 430, 1.6) + box(400, 360, 1.5) + g(rabbit("worried"), 130, 430, 0.9) + xmark(560, 210, 0.9) + txt(560, 130, "locked", 38, "#C8414E"),
+    "3s-12": () => base("river") + tree(90, 325, 0.85) + `<g class="walkx">` + g(rabbit("happy", { arms: "up" }), 200, 425, 1.15) + dust(90, 418) + `</g>` + key(560, 130, 0.7, -10) + txt(600, 210, "Run!", 44, "#E07A1F"),
+    "3s-13": () => base("river") + rock(560, 430, 1.35) + box(560, 420, 0.85) + g(rabbit("happy", { arms: "up" }), 200, 430, 1.1) + bubble(260, 190, "There!", 130) + lookLine(262, 300, 480, 370),
+    "3s-14": () => base("forest") + box(500, 430, 2.4) + key(200, 330, 1.6, 0) + spark(420, 250) + spark(610, 230, 0.8) + txt(250, 220, "click…", 40, "#7A869A"),
+    "3s-15": () => base("forest") + box(400, 420, 1.9, true) + spark(250, 170, 1.4) + spark(400, 120, 1.8) + spark(560, 180, 1.3) + txt(400, 210, "Wow!", 60, "#E07A1F") + g(rabbit("happy", { arms: "up" }), 120, 430, 0.95),
+    "3s-16": () => SCENES["3-6"](),
+    "3s-17": () => base("forest") + box(560, 425, 1, true) + g(rabbit("smile", { arms: "up" }), 280, 440, 1.4) + bubble(330, 130, "Whose box?", 210) + heart(140, 210, 0.9),
+    "3s-18": () => base("river") + tree(720, 320, 0.8) + g(rabbit("smile"), 120, 425, 0.8) + box(220, 425, 0.55) + `<g class="inR">` + g(turtle("worried"), 540, 425, 1.2) + `</g>`,
+    "3s-19": () => base("river") + rock(700, 420, 0.7) + g(turtle("worried"), 400, 440, 1.7) + sweat(590, 250) + bubble(560, 170, "Where is it?", 220),
+    "3s-20": () => SCENES["3-8"](),
+    "3s-21": () => SCENES["3-9"]() + spark(400, 300, 0.9),
+    "3s-22": () => base("forest") + box(190, 420, 1.1) + g(turtle("smile"), 450, 430, 1.2) + thinkCloud(600, 170, `<g transform="translate(6,30) scale(.55)">${turtle("happy")}</g>`) + heart(700, 110, 0.9),
+    "3s-23": () => SCENES["3-10"](),
+    "3s-24": () => base("river") + g(rabbit("happy", { arms: "up" }), 210, 430, 1.1) + anim("carry", box(330, 330, 0.75), 0) + g(turtle("happy"), 540, 425, 1.1) + bubble(250, 170, "Here you are!", 240),
+    "3s-25": () => base("forest") + sun(700, 80) + g(turtle("happy"), 370, 440, 1.8) + heart(200, 180, 1.5) + heart(420, 130, 1.2) + heart(640, 200, 1) + spark(290, 110),
+    "3s-26": () => SCENES["3-11"]() + bubble(570, 210, "Thank you!", 210),
+    "3s-27": () => base("forest") + sun(110, 90) + g(rabbit("happy", { arms: "up" }), 400, 455, 1.75) + bell(560, 230, 1) + spark(230, 210, 1.2) + spark(300, 100) + spark(520, 90, 1.1) + spark(640, 330),
+    "3s-28": () => base("forest") + sun(700, 80) + g(rabbit("happy", { arms: "up" }), 270, 430, 1.15) + g(turtle("happy"), 500, 430, 1.05) + key(110, 200, 0.8, -15) + bell(660, 220, 0.8) + heart(390, 150, 1.6) + spark(250, 110),
+    "3s-29": () => SCENES["3-13"](),
     // ---------- covers for the other two stories ----------
     "1-cover": () => base("forest") + sun(700, 80) + tree(120, 330) + tree(680, 320, 0.8) + flower(260, 410) + flower(540, 410, "#B48CF2") +
       g(`<ellipse cx="0" cy="0" rx="62" ry="44" fill="#D9A06A" stroke="${C.ink}" stroke-width="4"/><path d="M-10,-6 q40,-40 70,-6 q-30,20 -70,6z" fill="#B97A45" stroke="${C.ink}" stroke-width="4"/><circle cx="-38" cy="-40" r="34" fill="#D9A06A" stroke="${C.ink}" stroke-width="4"/><path d="M-70,-44 l-24,8 l24,8z" fill="#F7B733" stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"/><circle cx="-46" cy="-48" r="6" fill="${C.ink}"/><circle cx="-44" cy="-50" r="2.2" fill="#fff"/><ellipse cx="-30" cy="-30" rx="7" ry="4.5" fill="#FF9AA8"/><path d="M50,-10 l38,-20 l-6,26z" fill="#B97A45" stroke="${C.ink}" stroke-width="3.5" stroke-linejoin="round"/><path d="M-6,44 v22 M14,44 v22" stroke="${C.ink}" stroke-width="5" stroke-linecap="round"/>`, 400, 300, 1.2) +

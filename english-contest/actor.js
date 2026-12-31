@@ -17,7 +17,7 @@ function smooth(u) { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); }
    cr 蹲低、lean 身體斜、hx,hy,ht 頭、px,py 看哪裡、tn 臉轉哪邊、eye 眼睛大小、br 眉毛高低、ba 眉毛生氣(+)難過(-)
    mo 嘴巴張開、mw 嘴巴寬、ms 笑(+)不笑(-)、ro 嘟嘴、pf 鼓臉頰、tg 舌頭、ch 挺胸、sh 縮肩膀、hs 手靠近鏡頭（變大）
    k 開頭：一直重複的動作（發抖、跑、笑、打呼…），0 到 1 */
-var ZERO = { x: 0, y: 0, rot: 0, cr: 0, lean: 0, hx: 0, hy: 0, ht: 0, lx: -50, ly: 108, rx: 50, ry: 108, el: 1, er: 1, fl: -22, fly: 0, fr: 22, fry: 0, eye: 1, px: 0, py: 0, tn: 0, br: 0, ba: 0, mo: 0, mw: 1, ms: .7, ro: 0, pf: 0, tg: 0, ch: 0, sh: 0, hs: 1, bow: 0, spin: 0, swt: 0, tear: 0, zz: 0, brick: 0, big: 0, tth: 0, aim: 0, rp: 0,
+var ZERO = { x: 0, y: 0, rot: 0, cr: 0, lean: 0, hx: 0, hy: 0, ht: 0, lx: -50, ly: 108, rx: 50, ry: 108, el: 1, er: 1, fl: -22, fly: 0, fr: 22, fry: 0, eye: 1, px: 0, py: 0, tn: 0, br: 0, ba: 0, mo: 0, mw: 1, ms: .7, ro: 0, pf: 0, tg: 0, ch: 0, sh: 0, hs: 1, bow: 0, spin: 0, swt: 0, tear: 0, zz: 0, brick: 0, big: 0, tth: 0, aim: 0, rp: 0, pp: 0,
   kshake: 0, krun: 0, klaugh: 0, ksnore: 0, kbounce: 0, kwave: 0, kwag: 0, kno: 0, kclimb: 0, kjump: 0, ksniff: 0, kpat: 0, kblow: 0 };
 var REIN = { cr: 46, lx: -24, ly: 50, lh: 'f', rx: 24, ry: 50, rh: 'f', fl: -32, fr: 32, ms: .5, eye: 1.1, rp: 1 };                      /* rp：手上想像的繩子。坐在雪橇上抓繩子 */
 function R(o) { return Object.assign({}, REIN, o); }
@@ -79,8 +79,13 @@ var POSE = {
   viewA: { lx: -104, ly: -30, lh: 'o', tn: -.5, px: -.9, ms: .6, br: 3 }, viewB: { lx: -60, ly: 30, lh: 'o', tn: 0, ms: .5, br: 2 },
   sleepbed: { lx: 30, ly: 20, lh: 'h', rx: -30, ry: 26, rh: 'h', sh: .8, eye: 0, ms: 1, cr: 12, ht: 17, hx: 4, ksnore: 1 }
 };
+/* 朗讀的姿勢：'u.h.big'＝抬頭、開心、大笑。只用眼睛、表情、頭和站姿，手一直拿著稿子（比賽評的是儀容、態度、表情） */
+var RS = { d: { pp: 1, lx: -31, ly: 47, lh: 'f', rx: 31, ry: 47, rh: 'f', py: 1, hy: 8, eye: .72, fl: -24, fr: 24 }, u: { pp: 1, lx: -31, ly: 58, lh: 'f', rx: 31, ry: 58, rh: 'f', py: 0, hy: -3, eye: 1.08, fl: -24, fr: 24 } };
+var RM = { c: { ms: .6 }, h: { ms: 1, br: 3 }, s: { ms: -.7, ba: -.65, ht: -6, br: 1 }, w: { ms: -.45, ba: -.6, br: 3 }, y: { ms: .9, br: 6, eye: 1.26, mo: .12 }, t: { ms: .9, ht: -5, br: 1 } };
+var RX = { big: { ms: 1, br: 6, eye: .92, ht: 5, ch: .7, y: -3 }, smile: { ms: 1, br: 3 }, bright: { ms: 1, br: 5, eye: 1.18, y: -2 }, wide: { eye: 1.45, br: 10, mo: .25, hy: -6 }, nod: { hy: 9, eye: .9, ms: 1 }, no: { kno: .5 }, lean: { lean: 5, hy: 2, eye: 1.15 }, chest: { ch: 1.1, hy: -7, y: -3 }, tired: { hy: 7, cr: 7, eye: .55, ba: -.5, ms: -.5 }, lookL: { px: -1, tn: -.7, eye: 1.1 }, lookR: { px: 1, tn: .7, eye: 1.1 }, hear: { ht: -11, eye: 1.1, br: 4 } };
+function RD(n) { var q = String(n).split('.'); return RS[q[0]] ? Object.assign({}, RS[q[0]], q[0] === 'd' ? Object.assign({}, RM[q[1]], { eye: RS.d.eye, mo: 0 }) : RM[q[1]], RX[q[2]]) : {}; }
 var NUM = Object.keys(ZERO);
-function full(p) { var o = {}, b = typeof p === 'string' ? POSE[p] || {} : Object.assign({}, POSE[p.p] || {}, p); NUM.forEach(function (k) { o[k] = typeof b[k] === 'number' ? b[k] : ZERO[k]; }); o.lh = b.lh || 'o'; o.rh = b.rh || 'o'; o.c = b.c || ''; return o; }
+function full(p) { var o = {}, b = typeof p === 'string' ? POSE[p] || RD(p) : Object.assign({}, POSE[p.p] || {}, p); NUM.forEach(function (k) { o[k] = typeof b[k] === 'number' ? b[k] : ZERO[k]; }); o.lh = b.lh || 'o'; o.rh = b.rh || 'o'; o.c = b.c || ''; return o; }
 function mix(a, b, u) { var o = {}, e = ease(u), s = smooth(u); NUM.forEach(function (k) { o[k] = k[0] === 'k' ? lerp(a[k], b[k], clamp(u * 1.5, 0, 1)) : lerp(a[k], b[k], /^(eye|mo|tth|tg|brick|zz|swt|tear|spin)$/.test(k) ? s : e); }); var d = u > .35 ? b : a; o.lh = d.lh; o.rh = d.rh; o.c = d.c; o.hat = a.c === b.c ? 1 : u > .35 ? clamp((u - .35) / .5, 0, 1) : clamp(1 - u / .35, 0, 1); return o; }
 /* 時間表：[[秒, 姿勢, 幾秒做到], …]。動作換得比 0.22 秒快時，從當時的姿勢接著做 */
 function compile(keys) { var out = [], prev = null; keys.forEach(function (k) { var to = full(k[1]), d = k[2] || .24, from = prev ? mix(prev.from, prev.to, (k[0] - prev.t) / prev.d) : to; if (prev) from.c = prev.to.c; prev = { t: k[0], d: d, from: from, to: to }; out.push(prev); }); return out; }
@@ -148,6 +153,7 @@ function child(o, t, wd) {
   function arm(sd, x, y, h, el) { var sx = nx + sd * 33 * ch, sy = top + 15, tx = nx + x, ty = ny + y, d = Math.hypot(tx - sx, ty - sy), L = 55; if (d > L * 2 - 1) { tx = sx + (tx - sx) * (L * 2 - 1) / d; ty = sy + (ty - sy) * (L * 2 - 1) / d; }
     var k1 = joint(sx, sy, tx, ty, L, L, 1), k2 = joint(sx, sy, tx, ty, L, L, -1), k = sd * k1[0] + k1[1] * .4 > sd * k2[0] + k2[1] * .4 ? k1 : k2, hd = min(d, L * 2 - 1) / 2, mg = Math.sqrt(L * L - hd * hd) * .75, z = smooth((ny + 52 - ty) / 34);      /* 手肘往外；手舉高時手肘在下面 */
     k = [lerp(k[0], (sx + tx) / 2 + sd * mg * .62, z), lerp(k[1], (sy + ty) / 2 + mg * .78, z)];
+    if (o.pp > .5 && h === 'f') k = [sx + sd * 13, sy + 38];      /* 拿稿子：手肘放在身體旁邊 */
     if (el > 1.2) { k[0] += sd * 8; } var hs = 1; tube([[sx, sy], k, [tx, ty]], 15, col); var q = [lerp(sx, k[0], .55), lerp(sy, k[1], .55)]; tube([[sx, sy], q], 24, '#FFC94A'); var an = Math.atan2(ty - k[1], tx - k[0]); if (h === 'p' && o.kwag) an = -PI / 2 + sin(t * 14) * .35; if (h === 'p' && ty < ny - 10 && abs(x) < 20) an = -PI / 2; if (h === 'p' && o.aim > .4) an = Math.atan2(top - 50 - ty, nx - tx); if (h === '3' || h === 't') an = -PI / 2; if (h === 'b') an = -.42; if (h === 'c') an = -PI / 2 + sd * .35; if (h === 'h' && o.brick > .4) an = sd < 0 ? 0 : PI; if (h === 'o' && o.hs > 1.2) an = sd < 0 ? -PI * .35 : -PI * .65; hand(tx, ty, an, h, o.hs, col, SKIN2, sd); return [tx, ty]; }
   function brick() { if (o.brick < .3) return; at2(nx + (lx + rx) / 2, ny + (ly + ry) / 2 - 1, 0, o.brick * (o.hs > 1 ? 1.35 : 1), function () { g.globalAlpha *= .92; rr(-20, -13, 40, 26, 4, '#D9694F', INK, 3.6); g.beginPath(); g.moveTo(-20, 0); g.lineTo(20, 0); g.moveTo(-5, -13); g.lineTo(-5, 0); g.moveTo(8, 0); g.lineTo(8, 13); g.strokeStyle = '#F6C9B2'; g.lineWidth = 2.4; g.stroke(); }); }
   var behind = o.bow > .5; if (behind) { arm(-1, lx, ly, o.lh, o.el); arm(1, rx, ry, o.rh, o.er); }
@@ -172,6 +178,8 @@ function child(o, t, wd) {
     if (o.swt > .3) { var q = (t * 1.3) % 1; g.globalAlpha *= o.swt; path(function () { var x = -58, y = -30 + q * 26; g.moveTo(x, y - 10); g.bezierCurveTo(x + 9, y + 2, x + 6, y + 9, x, y + 9); g.bezierCurveTo(x - 6, y + 9, x - 9, y + 2, x, y - 10); }, '#8FD0F2', INK, 2.6); }
     if (o.tear > .3) [-1, 1].forEach(function (s) { for (i = 0; i < 2; i++) { var q = (t * 1.8 + i * .5) % 1; ell(s * (40 + q * 34), -2 - sin(q * PI) * 22 + q * 22, 4.5, 6, '#8FD0F2', INK, 2.4); } });
   });
+  /* 稿子：一張紙，拿在胸口，不擋臉（觀眾看到的是背面） */
+  if (o.pp > .3 && !behind) at2(nx + (lx + rx) / 2, ny + (ly + ry) / 2 - 7, 0, clamp(o.pp, 0, 1), function () { path(function () { g.moveTo(-33, -35); g.lineTo(33, -35); g.lineTo(36, 35); g.lineTo(-36, 35); g.closePath(); }, '#fff', INK, 3.6); g.beginPath(); for (i = 0; i < 6; i++) { g.moveTo(-23, -23 + i * 9.5); g.lineTo(i === 5 ? 4 : 23, -23 + i * 9.5); } g.strokeStyle = '#DCE6EE'; g.lineWidth = 3.4; g.stroke(); });
   if (!behind) { var L = ry < ly; if (L) { arm(1, rx, ry, o.rh, o.er); brick(); arm(-1, lx, ly, o.lh, o.el); } else { arm(-1, lx, ly, o.lh, o.el); brick(); arm(1, rx, ry, o.rh, o.er); } }
   if (o.rp > .3 && !behind) { g.save(); g.globalAlpha *= clamp(o.rp, 0, 1) * .85; g.setLineDash([7, 7]); path(function () { [[lx, ly], [rx, ry]].forEach(function (q) { g.moveTo(nx + q[0] * .8, ny + q[1] + 10); g.quadraticCurveTo(q[0] * .5, hip + 30, 0, 2); }); }, 0, '#A2512A', 4); g.restore(); }
   /* 用力的星星（敲、拍、踏） */
@@ -286,9 +294,17 @@ var LV = [.62, .8, 1, 1.28, 1.6];
 function wave(m, w, t) { /* 從嘴巴出來的聲波：越大聲越大、越高音越往上、顏色越紅 */
   var c = ['#1F5FA8', '#2E86B8', '#2F9A5B', '#E7912B', '#D94F3A']; (w || []).forEach(function (q) { var u = (t - q[0]) / .55; if (u <= 0 || u >= 1) return; for (var i = 0; i < 1 + q[2]; i++) { var r = 20 + (u * 46 + i * 12) * LV[q[2]], a = (q[3] - 2) * -.34; g.save(); g.globalAlpha *= (1 - u) * (1 - i * .14); g.beginPath(); g.arc(m.x + 12, m.y, r, a - .5, a + .5); g.strokeStyle = '#fff'; g.lineWidth = 9 * LV[q[2]]; g.lineCap = 'round'; g.stroke(); g.strokeStyle = c[q[3]]; g.lineWidth = 4.6 * LV[q[2]]; g.stroke(); g.restore(); } });
 }
+/* 朗讀的舞台：左邊小演員，右邊一大張故事圖。圖是網頁放在畫布後面的動畫（art.js），這裡把那一塊挖空、畫上木框 */
+function lay(w, h) {
+  var k = h / H, W = w / k, up = 0; if (W < 600) { k = w / 600; W = 600; up = max(0, h / k - H); } var y0 = 56 - up, y1 = GROUND - 14, top = h / k < H ? h / k - H : up, fw, gx, cx;
+  if (up > 170) { fw = min(W - 100, (up + 34) * 16 / 9); return { k: k, W: W, up: up, top: top, cx: W / 2, x: (W - fw) / 2, y: 92 - fw * 9 / 16, w: fw, h: fw * 9 / 16 }; }      /* 直的舞台：圖在小演員上面 */
+  gx = 28 + clamp((W - 600) * .13, 0, 50); fw = min(W - 50 - gx - 168, (y1 - y0) * 16 / 9); gx = max(gx, (W - fw - 186) / 2 - 10); cx = gx + 84; return { k: k, W: W, up: up, top: top, cx: cx, x: max(cx + 84, min(cx + 100, W - 50 - fw)), y: y0 + (y1 - y0 - fw * 9 / 16) * .55, w: fw, h: fw * 9 / 16 };
+}
+function frame(w, h) { var q = lay(w, h); return { x: q.x * q.k, y: (q.y + q.top) * q.k, w: q.w * q.k, h: q.h * q.k }; }
+function board(q, up) { g.clearRect(q.x, q.y, q.w, q.h); g.strokeStyle = '#A9713F'; g.lineWidth = 5; g.beginPath(); [.18, .82].forEach(function (u) { g.moveTo(q.x + q.w * u, q.y); g.lineTo(q.x + q.w * u, -up - 4); }); g.stroke(); rr(q.x - 5, q.y - 5, q.w + 10, q.h + 10, 12, 0, INK, 15); rr(q.x - 5, q.y - 5, q.w + 10, q.h + 10, 12, 0, '#C98F56', 8); }
 function badge(x, y, txt, u) { g.save(); g.translate(x, y); g.scale(ease(u * 4), ease(u * 4)); g.font = '900 25px "PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif'; var w = g.measureText(txt).width + 34; rr(-w / 2, -21, w, 42, 21, '#1F5FA8'); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 0, 2); g.restore(); }
 /* 名牌：現在演誰。箭頭＝臉要轉向哪一邊（青蛙看左邊、蟾蜍看右邊） */
-var WHO = { '我': '#1F5FA8', '說故事': '#1F5FA8', '青蛙': '#2F7A4B', '蟾蜍': '#A2512A', '烏鴉': '#3B3F4F' };
+var WHO = { '我': '#1F5FA8', '說故事': '#1F5FA8', '青蛙': '#2F7A4B', '蟾蜍': '#A2512A', '烏鴉': '#3B3F4F', '平靜': '#1F5FA8', '開心': '#B2491A', '難過': '#4A5A86', '擔心': '#6B4A8E', '驚喜': '#B9452F', '溫柔': '#2F7A4B' };
 function plate(x, y, w) { g.save(); g.font = '900 23px "PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif'; var d = w === '青蛙' || w === '烏鴉' ? -1 : w === '蟾蜍' ? 1 : 0, k = g.measureText(w).width / 2, h = k + 17 + (d ? 14 : 0); rr(x - h, y - 17, h * 2, 34, 17, WHO[w], INK, 3); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(w, x - d * 11, y + 1.5); if (d) poly([[x + d * (k + 2), y - 9], [x + d * (k + 2), y + 9], [x + d * (k + 16), y]], '#fff', 0); g.restore(); }
 var cache = new WeakMap();
 function tracks(l) { var c = cache.get(l); if (!c) { c = { a: compile(l.m && l.m.length ? l.m : [[0, 'stand']]) }; cache.set(l, c); } return c; }
@@ -296,7 +312,7 @@ function tracks(l) { var c = cache.get(l); if (!c) { c = { a: compile(l.m && l.m
 function draw(ctx, w, h, l, t, o) {
   o = o || {}; g = ctx; var k = h / H, W = w / k, solo = !!o.solo, up = 0; if (!solo && W < 600) { k = w / 600; W = 600; up = Math.max(0, h / k - H); } var cx = solo ? W / 2 : W * (W > 700 ? .33 : .3), sx = W * (W > 700 ? .735 : .75), ss = W > 700 ? 1.06 : .9; if (solo && W < 300) { k = w / 300; W = 300; }
   if (solo && W === 300) up = Math.max(0, h / k - H); g.save(); g.scale(k, k); g.translate(0, h / k < H ? h / k - H : up); g.lineCap = g.lineJoin = 'round';
-  var sc = l.g || [], bg = l.bg || 'day', nt = bg === 'night' || bg === 'cozy' ? 1 : 0;
+  var RQ = l.sc && !solo ? lay(w, h) : null; if (RQ) cx = RQ.cx; var sc = l.g || [], bg = l.sc ? 'hall' : l.bg || 'day', nt = bg === 'night' || bg === 'cozy' ? 1 : 0;
   backdrop(W, bg, t, nt, up, l); if (nt && bg === 'night') at2(W * .5, GROUND, 0, 1, function () { SPR.star({}, t); });
   var late = [], sp = function (s) { var q = spAt(s, t); g.save(); if (s[1].abs) g.translate(W * s[1].abs, q.y || 0); else g.translate(sx + (q.x || 0) * ss, GROUND + (q.y || 0) * ss); g.globalAlpha *= q.al == null ? 1 : clamp(q.al, 0, 1); var z = ss * (q.s == null ? 1 : q.s); g.scale(q.f ? -z : z, z); if (q.r) g.rotate(q.r * PI / 180); SPR[s[0]](q, t); g.restore(); };
   if (!solo) sc.forEach(function (s) { if (s[1].front) late.push(s); else sp(s); });
@@ -305,11 +321,12 @@ function draw(ctx, w, h, l, t, o) {
   if (!o.mute) for (i = 0; i < W2.length; i++) if (t >= W2[i][0] && t < W2[i][1]) { var ph = (t - W2[i][0]) / max(.12, W2[i][1] - W2[i][0]); wd = { o: (.24 + W2[i][2] * .15) * (.55 + .45 * abs(sin(ph * PI * max(1, Math.round((W2[i][1] - W2[i][0]) / .22))))) }; }
   /* 聚光燈 */
   g.save(); g.globalAlpha = .28; path(function () { g.moveTo(cx - 34, -10 - up); g.lineTo(cx + 34, -10 - up); g.lineTo(cx + 132, FLOOR + 6); g.quadraticCurveTo(cx, FLOOR + 34, cx - 132, FLOOR + 6); }, '#FFF6C9', 0); g.restore();
+  if (RQ) board(RQ, up);
   var m; g.save(); g.translate(cx + st.x, FLOOR); m = child(st, t, wd); if (st.zz > .4) zzz(m.hx + 40, m.hy, t, st.zz); g.restore();
   if (!o.mute) { g.save(); g.translate(cx + st.x, FLOOR); wave(m, W2, t); g.restore(); }
   if (l.who && WHO[l.who]) plate(cx, H - 19, l.who);
   (l.p || []).forEach(function (q) { if (t >= q[0] && t < q[1]) badge(cx + (solo ? 0 : 0), 62, q[2] || '停！', min(1, (t - q[0]))); });
   g.restore();
 }
-return { draw: draw, H: H, POSE: POSE, SPR: SPR, LV: LV, set: function (c) { g = c; }, at2: at2, backdrop: backdrop, floor: floor, GROUND: GROUND, badge: badge };
+return { draw: draw, frame: frame, H: H, POSE: POSE, SPR: SPR, LV: LV, set: function (c) { g = c; }, at2: at2, backdrop: backdrop, floor: floor, GROUND: GROUND, badge: badge };
 })();
