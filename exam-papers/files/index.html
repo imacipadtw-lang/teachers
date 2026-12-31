@@ -55,7 +55,7 @@ h2{margin:0 0 6px;font:900 clamp(24px,2.3vw,34px)/1.15 "Noto Sans TC",sans-serif
 .r span{display:flex;gap:8px;flex:none}
 .r button{background:#fff;color:var(--t);min-width:72px}
 .r .pr{background:#ffd34d;color:#1c1713}
-.r.no b{font-weight:500}.r.no i{font-style:normal;font-size:16px;font-weight:700;flex:none;border:2px dashed rgba(255,255,255,.75);border-radius:10px;padding:7px 10px}
+.r.no b{font-weight:500}.r .go{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;background:#ffd34d;color:#1c1713;font-weight:700;font-size:17px;text-decoration:none;white-space:nowrap;flex:none}.r .go:focus-visible{outline:4px solid #fff;outline-offset:2px}.r.no i{font-style:normal;font-size:16px;font-weight:700;flex:none;border:2px dashed rgba(255,255,255,.75);border-radius:10px;padding:7px 10px}
 @media(max-width:1179px){
  header{padding:10px 14px}#all{font-size:18px;min-height:48px;padding:0 16px}h1{font-size:21px}
  nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:0 6px}
@@ -157,7 +157,7 @@ h2{margin:0 0 6px;font:900 clamp(24px,2.3vw,34px)/1.15 "Noto Sans TC",sans-serif
     $('n').innerHTML = DATA.map((d, i) => `<button type="button" role="tab" class="${K[i]}" id="tab${i}">${esc(d.t)}</button>`).join('');
     m.innerHTML = DATA.map((d, i) => `<section class="${K[i]}" id="p${i}" aria-label="${esc(d.t)}"><h2>${esc(d.t)}</h2>${d.rows.map((r, j) =>
       r.dl ? `<div class="r"><b>${esc(r.t)}</b><span>${r.dl.map((x, k) => `<button type="button" data-p="${i},${j},${k}" aria-label="${esc(x[0] + (x[0] === '看' ? ' ' : ' 下載') + d.t + r.t)}">${esc(x[0])}</button>${x[0] !== '看' && /\.pdf$/.test(x[2]) ? ['A4', 'A3'].map(z => `<button type="button" class="pr" data-p="${i},${j},${k}" data-print="${z}" aria-label="${esc('印' + z + ' ' + d.t + r.t)}">印${z}</button>`).join('') : ''}`).join('')}</span></div>`
-           : `<div class="r no"><b>${esc(r.t)}</b><i>還沒放上來</i></div>`).join('')}</section>`).join('');
+           : `<div class="r no"><b>${esc(r.t)}</b><a class="go" href="https://claude.ai/artifact/M6bDJ5t4LC8GtyYnr9sRYz" target="_blank" rel="noopener noreferrer" aria-label="${esc('到另一頁下載 ' + d.t + r.t)}">到另一頁下載</a></div>`).join('')}</section>`).join('');
     const mq = matchMedia('(max-width:1179px)'); let cur = 0;
     const show = () => DATA.forEach((d, i) => { $('p' + i).hidden = mq.matches && i !== cur; $('tab' + i).setAttribute('aria-selected', i === cur); });
     DATA.forEach((d, i) => $('tab' + i).addEventListener('click', () => { cur = i; show(); }));
