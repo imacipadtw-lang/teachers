@@ -13,7 +13,7 @@ const KEY = 'mp.key';                    // 這台裝置記住的鑰匙：有它
 const kept = () => { try { return localStorage.getItem(KEY) || ''; } catch { return ''; } };
 let link = (location.hash.match(/^#k=([\w-]{43})$/) || [])[1] || '';
 if (link) history.replaceState(null, '', location.pathname + location.search);   // 專用連結的鑰匙不留在網址列
-async function open(pw, saved) {
+async function open(pw, saved, quiet) {
   const r = await fetch('data.enc.json', { cache: 'no-cache' });
   if (!r.ok) throw new Error('net');
   const e = await r.json();
@@ -29,7 +29,7 @@ async function open(pw, saved) {
   try { buf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: un64(e.iv) },
     await crypto.subtle.importKey('raw', MP.u64(ck), 'AES-GCM', false, ['decrypt']), un64(e.data)); }
   catch { throw new Error('pw'); }
-  try { localStorage.setItem(KEY, ck); } catch {}
+  if (!quiet) try { localStorage.setItem(KEY, ck); } catch {}
   const d = JSON.parse(new TextDecoder().decode(buf));
   try {                                   // 自動加入的新作品；讀不到就先不加，不影響原本的清單
     const n = await fetch('new.enc.json', { cache: 'no-cache' });
@@ -59,9 +59,34 @@ $('#gate').onsubmit = async ev => {
   }
   b.disabled = false;
 };
+/* ---------- 開著的時候自動換成最新清單：回到這一頁、看完作品回來、每 5 分鐘 ---------- */
+let asked = 0, mark = '';
+const stamp = async () => (await Promise.all(['data.enc.json', 'new.enc.json'].map(async f => {
+  const r = await fetch(f, { cache: 'no-cache' }); if (!r.ok) throw new Error('net'); return r.text(); }))).join('\n');
+const calm = d => D && base === d && kept() && !document.hidden && !work && !ask && !($('#cmd') && $('#cmd').value);   // 正在看作品、選項目、打指令時不動畫面
+async function refresh() {
+  const was = base;
+  if (!calm(was) || Date.now() - asked < 20000) return;
+  asked = Date.now();
+  try {
+    const s = await stamp(); if (s === mark) return;
+    const first = !mark, d = await open('', kept(), true);
+    if (!calm(was)) { asked = 0; return; }
+    mark = s;
+    const old = new Set(D.all.map(i => i.id));
+    base = d; build();
+    const n = D.all.filter(i => !old.has(i.id));
+    if (first && !n.length) return;
+    draw();
+    if (n.length && $('#say').hidden) say(n.length === 1 ? `新加入「${n[0].t}」` : `新加入 ${n.length} 件`);
+  } catch {}                              // 沒有網路：維持原本的清單，下次再看
+}
+setInterval(refresh, 5 * 60 * 1000);
+document.addEventListener('visibilitychange', refresh);
+addEventListener('pageshow', refresh);
 function lock() {
   try { localStorage.removeItem(KEY); } catch {}
-  D = base = view = ask = null; ops = []; clearInterval(timer);
+  D = base = view = ask = null; ops = []; mark = ''; clearInterval(timer);
   $('#app').replaceChildren(); $('#app').hidden = true;
   $('#gate').hidden = false; $('#pw').value = '';
   $('#pw').type = 'password'; $('#eye').textContent = '顯示';
@@ -247,7 +272,7 @@ function openWork(t, url) {
 }
 function closeWork(then) {
   const w = work, f = w.querySelector('iframe');
-  const end = () => { if (work !== w) return; work = null; w.remove(); $('#app').inert = false; if (!D) $('#pw').focus(); then(); };
+  const end = () => { if (work !== w) return; work = null; w.remove(); $('#app').inert = false; if (!D) $('#pw').focus(); then(); refresh(); };
   let blank = false;
   f.addEventListener('load', () => { if (blank) end(); });
   try { blank = true; f.contentWindow.location.replace('about:blank'); } catch { end(); }   // 有還沒存的內容時，作品自己的提醒會先跳出來
