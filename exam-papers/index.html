@@ -652,6 +652,22 @@ th,td{padding:4px 10px}
 .dlg p{margin:8px 0 0}
 .linehelp{margin:8px 0 0;padding-left:1.4em;color:var(--ink-2);font-size:.95rem}
 .linehelp li{margin:3px 0}
+.linehelp a{font-weight:700;color:var(--leaf-d);text-decoration:underline}
+.lnset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}
+.lnset>*{grid-column:1 / -1}
+.lnset .linehelp{font-size:1rem}
+.lnset .err:empty,.lnset .err:not(:empty) + .hint{display:none}
+dialog:has(.lnset){width:min(700px,calc(100vw - 32px))}
+@media (max-width:520px),(max-height:480px){
+  dialog:has(.lnset){width:calc(100vw - 16px);max-height:calc(100dvh - 12px)}
+  .dlg:has(.lnset){padding:12px 16px}
+  .lnset .linehelp{line-height:1.4;margin-top:4px}
+  .lnset .hint{margin-top:6px;line-height:1.4}
+  .lnset .field{margin-top:8px}.lnset .field label{margin-bottom:2px}.lnset .field input{padding:7px 12px}
+  .dlg:has(.lnset) .dlgbtns{margin-top:10px}
+}
+@media (min-width:640px) and (max-height:480px){.lnset .field{grid-column:auto}}
+@media (max-width:520px) and (max-height:620px){.lnset .lnlead{display:none}}
 .dlg .field{margin-top:12px}
 .dlg .field label{display:block;font-weight:700;margin-bottom:4px}
 .dlg .field input{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-size:1rem}
@@ -879,7 +895,7 @@ th,td{padding:4px 10px}
 <script>
 window.__examBoot = function(){
 'use strict';
-var APP_VERSION = '2026.12.31a';
+var APP_VERSION = '2026.12.31b';
 var CFG = window.EXAM_CONFIG || {};
 var $ = function(id){ return document.getElementById(id); };
 var GRADE = ['', '一','二','三','四','五','六'];
@@ -1753,13 +1769,14 @@ function renderAdmin(){
 
 /* 對話框（明細、重設確認、LINE 通知設定共用） */
 function dlgOpen(title, build){
+  linePaste = null;
   var d = $('adDlg'), body = $('adDlgBody'), btns = $('adDlgBtns');
   $('adDlgTitle').textContent = title; body.textContent = ''; btns.textContent = '';
   build(body, btns);
   if (!d.open) d.showModal();
   $('adDlgTitle').focus();
 }
-function dlgClose(){ prClear(); var d = $('adDlg'); if (d.open) d.close(); $('adDlgTitle').textContent = ''; $('adDlgBody').textContent = ''; $('adDlgBtns').textContent = ''; }
+function dlgClose(){ linePaste = null; prClear(); var d = $('adDlg'); if (d.open) d.close(); $('adDlgTitle').textContent = ''; $('adDlgBody').textContent = ''; $('adDlgBtns').textContent = ''; }
 function closeBtn(text){ var b = el('button', 'btn', text || '關閉'); b.type = 'button'; b.addEventListener('click', dlgClose); return b; }
 $('adDlg').addEventListener('cancel', function(ev){ ev.preventDefault(); dlgClose(); });
 function ddRow(dl, k, v, small, cls){ dl.appendChild(el('dt', '', k)); var dd = el('dd', cls || '', v); if (small) dd.appendChild(el('small', '', small)); dl.appendChild(dd); }
@@ -1831,6 +1848,22 @@ function copyText(text, okMsg){
 }
 function copyTodo(){ copyText(todoText(), '已複製，可以貼到 LINE。'); }
 
+/* 從貼上的文字裡認出 LINE 的兩樣東西（整頁複製也可以）。token 是很長的一串；使用者 ID 是 U 加 32 個英文或數字 */
+function lineFind(t){
+  t = String(t == null ? '' : t); var s = t.replace(/\s+/g, '');
+  var u = /(^|[^A-Za-z0-9+\/=])(U[0-9a-f]{32})(?![A-Za-z0-9+\/=])/.exec(t);
+  var k = /^[A-Za-z0-9+\/=_\-.]{100,400}$/.test(s) ? s : (/(^|[^A-Za-z0-9+\/=_\-.])([A-Za-z0-9+\/=]{100,400})(?![A-Za-z0-9+\/=_\-.])/.exec(t) || [])[2];
+  return { token:k || '', to:u ? u[2] : '' };
+}
+/* 貼錯的時候說清楚貼到的是哪一欄 */
+function lineHint(t, where){
+  var s = String(t).replace(/\s+/g, '');
+  var is = /^[0-9a-f]{32}$/.test(s) ? '是 Channel secret' : /^\d{8,12}$/.test(s) ? '是 Channel ID' : /^@/.test(s) ? '是官方帳號的 ID' : /^U[0-9a-f]{32}$/.test(s) ? '是 Your user ID' : lineFind(s).token ? '是 Channel access token' : '只有 ' + s.length + ' 個字';
+  if (s.length > 400) is = '裡面找不到這兩樣';
+  return where + is + '。' + (where === '第二格' ? '這裡要的是 Your user ID：U 開頭，在「Basic settings」分頁最下面。' : '要的是 Channel access token：一百多個字的長串，在「Messaging API」分頁最下面。');
+}
+var linePaste = null;
+document.addEventListener('paste', function(ev){ if (linePaste) linePaste(ev); });
 /* LINE 通知設定：金鑰只送給後端存進 Apps Script 的指令碼屬性，網頁不保留，後端也不會再傳回來 */
 function openLine(){
   var l = state.ad && state.ad.line || {};
@@ -1844,14 +1877,17 @@ function openLine(){
         openLine(); if (res.lineMsg) toast(res.lineMsg);
       }).catch(function(e){ if (gen !== state.gen) return; btn.disabled = false; toast('沒有成功：' + e.message + '。', true); });
     };
-    body.appendChild(el('p', '', '有老師繳交時，用學校的 LINE 官方帳號傳訊息給您本人（別人收不到）。距離上一則超過 ' + (l.gap || 10) + ' 分鐘就馬上傳，這段時間內的其他繳交合併成下一則，比較省則數。'));
     if (!l.installed){
       body.appendChild(el('p', 'statebox', '後端還沒有放進 LINE 通知的程式（LINE通知.gs），或還沒有完成 Google 授權。放好以後這裡就可以設定。'));
       btns.appendChild(closeBtn()); return;
     }
     if (!l.ready){
-      var ol = el('ol', 'linehelp');
-      ['用電腦開啟 LINE Developers（developers.line.biz/console），點學校官方帳號的 Channel。', '「Messaging API」分頁最下面的 Channel access token（long-lived）：整段複製，貼到下面第一格。', '「Basic settings」分頁最下面的 Your user ID（U 開頭）：複製，貼到第二格。', '您的 LINE 要先把這個官方帳號加為好友。']
+      body = body.appendChild(el('div', 'lnset'));
+      body.appendChild(el('p', 'lnlead', '有老師繳交時，學校的 LINE 官方帳號會傳訊息給您本人（要先加它為好友）。'));
+      var ol = el('ol', 'linehelp'), li1 = el('li', ''), con = el('a', '', '打開 LINE Developers');
+      con.href = 'https://developers.line.biz/console/'; con.target = '_blank'; con.rel = 'noopener noreferrer';
+      li1.appendChild(con); li1.appendChild(document.createTextNode('，點學校官方帳號的 Channel。')); ol.appendChild(li1);
+      ['「Messaging API」最下面：複製 Channel access token。', '「Basic settings」最下面：複製 Your user ID。']
         .forEach(function(t){ ol.appendChild(el('li', '', t)); });
       body.appendChild(ol);
       var f1 = el('div', 'field'), i1 = el('input'); i1.type = 'password'; i1.id = 'lnToken'; i1.autocomplete = 'off'; i1.spellcheck = false;
@@ -1859,14 +1895,32 @@ function openLine(){
       var f2 = el('div', 'field'), i2 = el('input'); i2.type = 'text'; i2.id = 'lnTo'; i2.autocomplete = 'off'; i2.spellcheck = false; i2.placeholder = 'U 開頭，共 33 個字';
       var l2 = el('label', '', '我的使用者 ID（Your user ID）'); l2.htmlFor = 'lnTo'; f2.appendChild(l2); f2.appendChild(i2); body.appendChild(f2);
       var er = el('p', 'err'); er.setAttribute('role', 'alert'); body.appendChild(er);
+      var st = el('p', 'hint', '每複製一樣，就回這裡按 Ctrl＋V；兩樣到齊會自動儲存。「Reissue」不用按，會換掉使用中的那一組。'); st.setAttribute('role', 'status'); body.appendChild(st);
       var go = el('button', 'btn primary', '傳測試訊息並儲存'); go.type = 'button';
-      go.addEventListener('click', function(){
+      var save = function(){
         er.textContent = '';
-        if (!i1.value.replace(/\s/g, '') || !i2.value.replace(/\s/g, '')){ er.textContent = '兩格都要貼上。'; return; }
-        send({ act:'set', token:i1.value, to:i2.value }, go).then(function(){ i1.value = ''; i2.value = ''; });
-      });
+        var t = i1.value.replace(/\s/g, ''), u = i2.value.replace(/\s/g, '');
+        if (!t || !u){ er.textContent = '兩格都要貼上。'; return; }
+        if (!lineFind(t).token){ er.textContent = lineHint(t, '第一格'); return; }
+        if (!lineFind(u).to){ er.textContent = lineHint(u, '第二格'); return; }
+        send({ act:'set', token:t, to:u }, go);      // 沒有成功時兩格都留著，不用重貼
+      };
+      go.addEventListener('click', save);
+      linePaste = function(ev){
+        var t = ev.clipboardData ? ev.clipboardData.getData('text') : '', f = lineFind(t);
+        if (go.disabled || !t.trim()) return;
+        er.textContent = '';
+        if (!f.token && !f.to){ er.textContent = lineHint(t, '剛才貼的'); ev.preventDefault(); return; }
+        ev.preventDefault();
+        if (f.token) i1.value = f.token;
+        if (f.to) i2.value = f.to;
+        var a = lineFind(i1.value).token, b = lineFind(i2.value).to;
+        st.textContent = a && b ? '兩樣都有了，正在傳測試訊息…' : a ? '✓ Channel access token 已經放好，接著貼 Your user ID。' : '✓ Your user ID 已經放好，接著貼 Channel access token。';
+        if (a && b) save();
+      };
       btns.appendChild(closeBtn('取消')); btns.appendChild(go); return;
     }
+    body.appendChild(el('p', '', '有老師繳交時，用學校的 LINE 官方帳號傳訊息給您本人（別人收不到）。距離上一則超過 ' + (l.gap || 10) + ' 分鐘就馬上傳，這段時間內的其他繳交合併成下一則，比較省則數。'));
     var box = el('div', 'statebox' + (l.error ? ' bad' : ''));
     box.appendChild(el('div', '', '目前：' + (l.on ? '開啟中' : '已暫停') + (l.last ? '　上一則：' + fmtTime(l.last) : '') + (l.pending ? '　還沒傳的：' + l.pending + ' 筆' : '')));
     if (l.error) box.appendChild(el('div', '', '最近一次沒有傳成功：' + l.error));
