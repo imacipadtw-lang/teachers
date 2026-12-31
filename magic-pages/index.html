@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Magic Pages">
 <title>Magic Pages @ Tucheng 土城魔法書城</title>
 <link rel="icon" href="assets/icon.svg">
-<link rel="stylesheet" href="assets/base.css?v=1231b">
+<link rel="stylesheet" href="assets/base.css?v=1231c">
 <style>
 .hero { position: relative; height: 100vh; min-height: 560px; overflow: hidden; }
 #stage { position: absolute; z-index: 1; touch-action: pan-y; }
@@ -96,11 +96,11 @@ dialog .row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 1
 <dialog id="fdlg" aria-label="經費表單複製"><button class="btn" id="fx">✕ 關閉</button><iframe id="ffr" title="經費表單複製" allow="clipboard-write"></iframe></dialog>
 <dialog id="dlg"><h4>老師設定</h4><p>姓名只存在這台裝置的瀏覽器裡，不會上傳，也不會出現在別人的畫面上。留空就只顯示角色。</p><form method="dialog" id="frm"></form></dialog>
 
-<script src="assets/voices.js?v=1231b"></script>
-<script src="assets/data.js?v=1231b"></script>
-<script src="assets/common.js?v=1231b"></script>
+<script src="assets/voices.js?v=1231c"></script>
+<script src="assets/data.js?v=1231c"></script>
+<script src="assets/common.js?v=1231c"></script>
 <script type="module">
-import { createStage } from './assets/stage3d.js?v=1231b';
+import { createStage } from './assets/stage3d.js?v=1231c';
 const MP = window.MP, U = window.MPU, $ = (s) => document.querySelector(s);
 let stage = null; try { stage = createStage($('#stage'), { pose: 'cover' }); stage.onLumi = () => U.sfx('magic'); } catch (e) { $('#stage').style.display = 'none'; }
 function fitPose() { if (stage) stage.setPose(innerWidth < 760 ? 'center' : 'cover'); } addEventListener('resize', fitPose); fitPose();
@@ -117,6 +117,6 @@ $('#formBtn').onclick = (e) => { e.preventDefault(); if (!$('#ffr').src) $('#ffr
 $('#setBtn').onclick = () => { const n = U.names(); $('#frm').innerHTML = Object.keys(MP.T).map((k) => `<label>${MP.T[k].icon} ${MP.T[k].role}<input name="${k}" value="${U.esc(n[k] || '')}" autocomplete="off"></label>`).join('') + '<div class="row"><button class="btn" value="cancel">取消</button><button class="btn blue" value="ok">儲存</button></div>'; $('#dlg').showModal(); };
 $('#dlg').addEventListener('close', () => { if ($('#dlg').returnValue !== 'ok') return; const o = {}; new FormData($('#frm')).forEach((v, k) => { if (String(v).trim()) o[k] = String(v).trim(); }); try { localStorage.setItem('mp.names', JSON.stringify(o)); } catch (e) {} paint(); });
 </script>
-<script src="assets/crest.js?v=1231b"></script>
+<script src="assets/crest.js?v=1231c"></script>
 </body>
 </html>

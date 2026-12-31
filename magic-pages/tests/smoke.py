@@ -169,7 +169,7 @@ def main():
         plan = pg.inner_text('body'); ok('60' in pg.inner_text('#cnt'), '教案：節數合計 60')
         ok(pg.locator('#bkRows tr').count() == 8 and pg.locator('#matT table').count() == 5, '教案：示範書 8 頁、經費四類＋總表')
         t11 = pg.locator('#s11').inner_text()
-        ok('28 人' not in t11 and '28 位' not in t11 and '每天 10 組' not in t11 and '6位弱勢' not in t11 and '6 副兒童耳機麥克風' in t11 and '獎勵文具每天 5 份' in t11 and '16 人' not in t11 and '3 位弱勢學生' in t11 and '精裝硬殼封面，每冊估價 385 元' in t11, '教案經費：數量都依 20 人計算（耳機 6 副、獎勵每天 5 份、弱勢生 3 位、沒有 28）')
+        ok('28 人' not in t11 and '28 位' not in t11 and '每天 10 組' not in t11 and '6位弱勢' not in t11 and '6 副兒童耳機麥克風' in t11 and '獎勵文具每天 5 份' in t11 and '16 人' not in t11 and '3 位弱勢學生' in t11 and '圖書室 2 冊，每冊估價 370 元' in t11 and '平裝本 9 冊' in t11, '教案經費：數量都依 20 人計算（耳機 6 副、獎勵每天 5 份、弱勢生 3 位、沒有 28）')
         tot = int(pg.locator('#formT .bsum b').first.inner_text().replace(',','').replace(' 元',''))
         ok(tot % 100 == 0 and '口紅膠由學生自備' not in t11 and '資訊設備' not in t11 and '單元 02、05、06、07' in t11, '教案經費：總經費概算至百位（%d 元）、文具不由學生自備、不寫設備、明細有單元' % tot)
         ok('20 位小作家出版 10–20 本' in pg.locator('body').inner_text() and '28 位' not in pg.locator('body').inner_text(), '教案：沒有 28 位小作家')

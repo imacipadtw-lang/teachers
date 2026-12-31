@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Magic Pages 上課簡報</title>
 <link rel="icon" href="assets/icon.svg">
-<link rel="stylesheet" href="assets/base.css?v=1231b">
+<link rel="stylesheet" href="assets/base.css?v=1231c">
 <style>
 html, body { overflow: hidden; }
 #stage { z-index: 5; pointer-events: none; }
@@ -232,15 +232,15 @@ html, body { overflow: hidden; }
 <button id="guideTab" aria-label="教學指引">👩‍🏫<span>教學指引</span></button>
 
 <script src="vendor/qrcode.js"></script>
-<script src="assets/voices.js?v=1231b"></script>
-<script src="assets/data.js?v=1231b"></script>
-<script src="assets/common.js?v=1231b"></script>
-<script src="assets/photos.js?v=1231b"></script>
-<script src="assets/clips.js?v=1231b"></script>
-<script src="assets/jelly.js?v=1231b"></script>
-<script src="assets/book.js?v=1231b"></script>
+<script src="assets/voices.js?v=1231c"></script>
+<script src="assets/data.js?v=1231c"></script>
+<script src="assets/common.js?v=1231c"></script>
+<script src="assets/photos.js?v=1231c"></script>
+<script src="assets/clips.js?v=1231c"></script>
+<script src="assets/jelly.js?v=1231c"></script>
+<script src="assets/book.js?v=1231c"></script>
 <script type="module">
-import { createStage } from './assets/stage3d.js?v=1231b';
+import { createStage } from './assets/stage3d.js?v=1231c';
 const MP = window.MP, U = window.MPU, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const qs = new URLSearchParams(location.search);
 const dn = Math.max(1, Math.min(15, +qs.get('d') || 1)), day = MP.DAYS[dn - 1], phase = MP.PHASES[day.phase];
@@ -486,6 +486,6 @@ function fit() { const k = Math.min(innerWidth / 1600, innerHeight / 900); $('#f
 addEventListener('resize', fit); fit(); show(cur);
 window.__deck = { slides, show, get cur() { return cur; } };
 </script>
-<script src="assets/crest.js?v=1231b"></script>
+<script src="assets/crest.js?v=1231c"></script>
 </body>
 </html>

@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow, noai, noimageai">
 <title>經費表單複製｜Magic Pages</title>
 <link rel="icon" href="assets/icon.svg">
-<link rel="stylesheet" href="assets/base.css?v=1231b">
+<link rel="stylesheet" href="assets/base.css?v=1231c">
 <style>
 html, body { height: 100%; }
 body { margin: 0; display: flex; flex-direction: column; height: 100dvh; background: #eef6fd; font-size: 17px; }
@@ -41,7 +41,7 @@ body.em .fbar { padding-right: 130px; }
 <p class="tip" id="tip"></p>
 <div class="wrap" id="wrap"></div>
 <p class="last" id="last" aria-live="polite">點任何一格，這裡會顯示複製到的全文。</p>
-<script src="assets/data.js?v=1231b"></script>
+<script src="assets/data.js?v=1231c"></script>
 <script>
 (function () {
   var MP = window.MP, $ = function (s) { return document.querySelector(s); };
@@ -60,7 +60,7 @@ body.em .fbar { padding-right: 130px; }
   var btn = function (v, cls) { return '<button class="cp ' + (cls || '') + '" data-t="' + esc(v) + '" title="' + esc(v) + '">' + (typeof v === 'number' ? fmt(v) : esc(v)) + '</button>'; };
   var TABS = [
     { id: 'm2', zh: '① 附件2 教學材料費', tip: '項次和系統一樣。紅色＝要改；第 11 項按「新增教學材料費項目」。點一下就複製，複製過的變綠色。', rows: list('mat'), old: OLD2 },
-    { id: 'm3', zh: '② 附件3 印刷費', tip: '第 1 項按鉛筆改紅色的格子；第 2 項按「新增印刷費項目」。', rows: list('print'), old: { '我的英語繪本': [135, 15], '影印費': null } },
+    { id: 'm3', zh: '② 附件3 印刷費', tip: '第 1 項按鉛筆修改（品名也要改）；第 2、3 項按「新增印刷費項目」。', rows: list('print'), old: { '我的英語繪本精裝本': [135, 15], '我的英語繪本平裝本': null, '影印費': null } },
     { id: 'form', zh: '③ 經費申請表', tip: '附件2、附件3 存好後，在系統按「計算鐘點費/教學材料費/印刷費/補充保費」，再照這張改。紅色＝要改；藍色＝可以不動。', rows: ROWS.filter(function (r) { return r.sum > 0; }), form: true, old: OLD }
   ];
   function show(id) {
@@ -87,6 +87,6 @@ body.em .fbar { padding-right: 130px; }
   show(location.hash === '#form' ? 'form' : 'm2');
 })();
 </script>
-<script src="assets/crest.js?v=1231b" data-push=".fbar"></script>
+<script src="assets/crest.js?v=1231c" data-push=".fbar"></script>
 </body>
 </html>
