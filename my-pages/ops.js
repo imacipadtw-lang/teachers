@@ -33,6 +33,10 @@ async function addNew(d, file) {
     if (have.has(x.id)) continue;
     const c = d.cats.find(c => c.n0 === x.cat || c.n === x.cat) || d.cats[0];
     let g = c.g.find(g => g.n0 === x.group || g.n === x.group);
+    if (!g && c.board && /^G\dL\d\d?$/.test(x.group)) {        // 還沒有的課次：自動多一格，依年級、單元排好
+      const k = c.g.findIndex(z => z.n.localeCompare(x.group, 'en', { numeric: true }) > 0);
+      c.g.splice(k < 0 ? c.g.length : k, 0, g = { n: x.group, i: [] });
+    }
     if (!g) { g = c.g.find(g => g.n === '新加入'); if (!g) c.g.push(g = { n: '新加入', i: [] }); }
     g.i.unshift({ id: x.id, t: x.t, k: x.k, d: x.d, l: x.l }); have.add(x.id); n++;
   } catch { /* 這一筆打不開就跳過，其他照常 */ }

@@ -94,7 +94,7 @@ function lock() {
 }
 function build() {
   D = MP.build(base, ops);
-  D.cats.forEach(c => c.g.forEach(g => g.i.forEach(i => { i.c = c; i.g = g.n; })));
+  D.cats.forEach(c => c.g.forEach(g => g.i.forEach(i => { i.c = c; i.g = g.n; i.col = g.c || c.c; })));
   D.all = D.cats.flatMap(c => c.g.flatMap(g => g.i));
   if (view && view.cat && !view.cat.special) { const c = D.cats.find(c => c.x === view.cat.x); view = c ? { ...view, cat: c, tab: Math.min(view.tab, c.g.length) } : null; }
 }
@@ -136,7 +136,7 @@ addEventListener('popstate', e => {
   if (!D) return;
   ask = null;
   const v = e.state && e.state.v;
-  view = v && 'c' in v ? { cat: v.c === -1 ? LATEST : D.cats.find(c => c.x === v.c), tab: v.c === -1 ? 0 : firstTab(), page: 0 } : null;
+  view = v && 'c' in v ? { cat: v.c === -1 ? LATEST : D.cats.find(c => c.x === v.c), tab: v.c === -1 ? 0 : firstTab(D.cats.find(c => c.x === v.c)), page: 0 } : null;
   if (view && !view.cat) view = null;
   draw();
 });
@@ -182,13 +182,18 @@ function body() {
   m.replaceChildren();
   if (ask) return drawAsk(m);
   if (!view) return home(m);
-  let items, tabs = null, color = '#1f4e8c', showCat = false;
+  let items, tabs = null, color = '#1f4e8c', showCat = false, les = null;
   if ('q' in view) {
     const f = x => MP.fold(MP.nk(x)), ws = f(view.q).split(/\s+/);       // 打繁體、簡體都找得到
     items = D.all.filter(i => { const s = f(`${i.t} ${i.c.n} ${i.g} ${i.k}`); return ws.every(w => s.includes(w)); });
     showCat = true;
   } else {
     const c = view.cat; color = c.c;
+    if (c.board) {
+      if (view.tab) { les = c.g[view.tab - 1]; color = les.c || c.c; }
+      $('header').style.setProperty('--c', color);
+      if (!les && c.g.length) return board(m, c);
+    }
     if (c.special) {
       const f = D.all.filter(i => fav.has(i.id));
       tabs = [['最近更新', recent()], ['常用', f]];
@@ -198,19 +203,20 @@ function body() {
   }
   m.style.setProperty('--c', color);
   if (tabs) m.append(el('div', { className: 'tabs' }, ...tabs.map(([n, l], k) =>
-    el('button', { 'aria-pressed': k === view.tab, onclick: () => { view.tab = k; view.page = 0; body(); } }, `${n} ${l.length}`))));
+    el('button', { 'aria-pressed': k === view.tab, onclick: () => { view.tab = k; view.page = 0; body(); } }, les ? n : `${n} ${l.length}`)), les && les.s ? el('span', { className: 'u' }, les.s) : null));
   if (!items.length) {
     m.append(el('p', { className: 'empty' }, 'q' in view ? '找不到符合的名稱，換個字試試。' : !view.cat.special ? '這裡還沒有東西。可以在下面打「把 ○○ 移到這裡」。' : '還沒有常用項目。在任何一張卡片上按星號，就會收到這裡。'));
     return;
   }
-  const list = el('div', { className: 'list' });
+  const big = les && !compact() && items.length <= 8;            // 一課的東西不多：卡片放大
+  const list = el('div', { className: big ? 'list big' : 'list' });
   const pager = el('div', { className: 'pager' });
   m.append(list, pager);
   // 依畫面大小算出一頁放幾張，不用捲動
   const u = parseFloat(getComputedStyle(document.body).fontSize);
   const fit = () => {
     const w = list.clientWidth - 20, h = list.clientHeight - 16;
-    const cols = Math.max(1, Math.min(4, Math.floor((w + 10) / (u * 14.5 + 10))));
+    const cols = big ? (w > u * 34 ? 2 : 1) : Math.max(1, Math.min(4, Math.floor((w + 10) / (u * 14.5 + 10))));
     const rows = Math.max(1, Math.floor((h + 10) / ((compact() ? u * 2.7 + 8 : u * 2.6 + 42) + 10)));
     return [cols, rows];
   };
@@ -219,7 +225,7 @@ function body() {
   if (items.length > cols * rows) { pager.hidden = false; pager.append(el('button', {}, '…')); [cols, rows] = fit(); pager.replaceChildren(); }
   const per = cols * rows, pages = Math.ceil(items.length / per);
   view.page = Math.min(view.page, pages - 1);
-  const used = pages > 1 ? rows : Math.min(rows, Math.max(Math.ceil(items.length / cols), Math.min(rows, 4)));
+  const used = pages > 1 ? rows : Math.min(rows, Math.max(Math.ceil(items.length / cols), Math.min(rows, big ? 3 : 4)));
   list.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
   list.style.gridTemplateRows = `repeat(${used},minmax(0,1fr))`;
   list.append(...items.slice(view.page * per, (view.page + 1) * per).map(i => card(i, showCat)));
@@ -233,12 +239,26 @@ function body() {
 
 // 手機一頁放得少，直接從第一個小分類開始
 const compact = () => matchMedia('(max-width:600px),(max-height:480px)').matches;
-const firstTab = () => compact() ? 1 : 0;
+const firstTab = c => compact() && !(c && c.board) ? 1 : 0;
+
+// 依課次分開的分類（清單裡 board:1）：一課一格，點進去只看那一課；小分類的 s 是單元名稱、c 是顏色
+function board(m, c) {
+  const w = el('div', { className: 'home board' });
+  c.g.forEach((g, k) => {
+    const b = el('button', { className: 'tile', onclick: () => go({ cat: c, tab: k + 1, page: 0 }) },
+      el('span', { className: 'top' }, el('b', {}, g.n), el('span', { className: 'n' }, String(g.i.length))),
+      g.s ? el('span', { className: 'u' }, g.s) : null,
+      el('span', { className: 's' }, ...g.i.map(i => el('i', {}, i.t))));
+    b.style.setProperty('--c', g.c || c.c);
+    w.append(b);
+  });
+  m.append(w);
+}
 
 function home(m) {
   const g = el('div', { className: 'home' });
   for (const c of [LATEST, ...D.cats]) {
-    const b = el('button', { className: 'tile', onclick: () => go({ cat: c, tab: c.special ? (fav.size ? 1 : 0) : firstTab(), page: 0 }) },
+    const b = el('button', { className: 'tile', onclick: () => go({ cat: c, tab: c.special ? (fav.size ? 1 : 0) : firstTab(c), page: 0 }) },
       el('span', { className: 'top' }, el('b', {}, c.n), el('span', { className: 'n' }, String(c.special ? (fav.size || recent().length) : count(c)))),
       el('span', { className: 's' }, ...(c.special ? recent().slice(0, 3).map(i => i.t) : c.g.map(g => g.n)).map(t => el('i', {}, t))));
     b.style.setProperty('--c', c.c);
@@ -375,7 +395,7 @@ function place(y, next) {
   const o = l.length ? l : D.cats.map(c => ({ c, g: null }));
   pick(l.length ? `「${y}」有 ${l.length} 個地方，要放哪裡？` : `沒有叫「${y}」的分類，要放哪裡？`, o.map(z => z.g ? optG(z) : optC(z.c)), v => { ask = null; next({ c: v.c, g: v.g || null }); });
 }
-const see = (x, g) => () => { const c = D.cats.find(c => c.x === x); return c ? { cat: c, tab: g ? c.g.findIndex(z => z.n === g) + 1 : firstTab(), page: 0 } : null; };
+const see = (x, g) => () => { const c = D.cats.find(c => c.x === x); return c ? { cat: c, tab: g ? c.g.findIndex(z => z.n === g) + 1 : firstTab(c), page: 0 } : null; };
 const END = /^(?:的)?\s*(?:最)?(?:前面|上面|前|上|第一個|第一个|第1個|第1个|第一)$|^(?:的)?\s*最?(?:後面|后面|下面|後|后|底)$|^最(?:後|后)(?:一個|一个|面)?$|^置頂$|^置顶$/;
 const isEnd = s => /[後后下底]/.test(s) ? 'l' : 'f';
 const NEW = '新移入';
@@ -508,14 +528,14 @@ function card(i, showCat) {
   const n = el('div', { className: 'card' },
     el('a', { className: 'm', href: ok(url), target: '_blank', rel: 'noopener noreferrer', title: i.t },
       el('b', {}, i.t),
-      el('span', {}, el('em', {}, showCat ? i.c.n : i.k), `　${i.d.slice(5).replace('-', '/')}　${src === 'Claude' ? (pub ? 'Claude 公開' : 'Claude 私人') : src}`)),
+      el('span', {}, el('em', {}, showCat ? (i.c.board ? i.g : i.c.n) : i.k), `　${i.d.slice(5).replace('-', '/')}　${src === 'Claude' ? (pub ? 'Claude 公開' : 'Claude 私人') : src}`)),
     el('div', { className: 'side' }, st,
       i.l[1] ? el('a', { className: 'alt', href: ok(i.l[1][1]), target: '_blank', rel: 'noopener noreferrer', title: `${i.t}：另一個版本（${i.l[1][0]}）`, 'aria-label': `${i.t}：另一個版本（${i.l[1][0]}）` }, '另版') : null));
   n.querySelectorAll('a').forEach(a => a.addEventListener('click', e => {
     if (e.ctrlKey || e.metaKey || e.shiftKey || !inside(a.href)) return;
     e.preventDefault(); openWork(i.t, a.href);
   }));
-  n.style.setProperty('--c', i.c.c);
+  n.style.setProperty('--c', i.col);
   if (showCat) n.classList.add('tag');
   return n;
 }
