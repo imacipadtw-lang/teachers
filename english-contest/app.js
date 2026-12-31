@@ -67,7 +67,7 @@ function home() {
     '<section class="box"><h2>' + nm(N.s) + '說故事：Down the Hill</h2><div class="wl">' + wall() + '<p class="opt">背好一句，雪橇就往前滑一格。已經背好 ' + known.length + ' 句，全部 ' + P.lines.length + ' 句。</p></div><div class="four six">' +
     '<a class="b y" href="#listen">1 聽示範<small>看動畫，聽聲音</small></a><a class="b y" href="#mirror">2 學動作<small>照鏡子，跟著做</small></a><a class="b y" href="#voice">3 聲音遊戲<small>大聲、小聲、高音</small></a><a class="b y" href="#say">4 跟著說<small>錄音，聽自己</small></a><a class="b y" href="#memo">5 背起來<small>一句一句來</small></a><a class="b p" href="#stage">6 上台練習<small>計時和鈴聲</small></a></div></section>' +
     '<section class="box"><h2>' + nm(N.r) + '朗讀：三篇文章</h2><p class="opt">比賽前 9 分鐘才抽題，三篇都要會。</p><div class="four"><a class="b y" href="../english-reading/">1 三篇練習<small>聽、選、跟讀</small></a><a class="b y" href="../english-reading/theater.html">2 看故事動畫<small>第 2 篇</small></a><a class="b y" href="#voice">3 聲音遊戲<small>大聲、小聲、高音</small></a><a class="b p" href="#read">4 抽題上台<small>準備 9 分，唸 3 分</small></a></div></section>' +
-    '<div class="foot"><a class="b g" href="#hand" id="hd">把錄音交給老師</a><a class="b" href="#teacher">老師專用</a><a class="b" href="#print">列印練習單</a></div></div>';
+    '<div class="foot"><a class="b g" href="#hand" id="hd">把錄音交給老師</a><a class="b" href="#teacher">老師專用</a><a class="b" href="#print">列印練習單</a><a class="b" href="#a3">列印講稿 A3</a></div></div>';
   $('#hd').onclick = function () { auto = true; };
   m.querySelectorAll('[data-line]').forEach(function (b) { b.onclick = function () { pos = +b.dataset.line; location.hash = '#say'; }; });
 }
@@ -333,14 +333,39 @@ function print() {
   var z = function () { var p = $('.pv'); if (p) p.style.setProperty('--z', Math.max(.42, Math.min(1, (p.clientWidth - 24) / 718, Math.max(.42, (p.clientHeight - 24) / 1028))).toFixed(3)); }; z(); $('#pr').onclick = function () { window.print(); }; $('#s1').onclick = function () { sheet = 's'; print(); }; $('#s2').onclick = function () { sheet = 'r'; print(); };
 }
 
+/* ---------- 講稿放大到 A3：英文、中文、聲音、動作，每一張都重複表頭 ---------- */
+function a3() {
+  head('列印講稿 A3');
+  m.innerHTML = '<div class="bar a3b"><button class="b p" id="pr">列印 A3</button><p id="a3n"></p></div><div class="pv a3v" tabindex="0" aria-label="講稿預覽"></div>';
+  var pv = $('.a3v'), N = P.meta.names.s, max = 4, best, fs, mm = document.createElement('div');
+  var ttl = '<div class="ah"><b>' + (N ? esc(N) + '　' : '') + '說故事：Down the Hill</b><span>第 000 張，共 0 張</span></div>', thd = '<colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"></colgroup><thead><tr><th>英文</th><th>中文</th><th>聲音</th><th>動作</th></tr></thead>';
+  var row = P.lines.map(function (l, i) { return '<tr><td class="ae"><i>' + (i + 1) + '</i>' + esc(l.en.replace(/(^|\s)"/g, '$1\u201c').replace(/"/g, '\u201d').replace(/'/g, '\u2019')) + '</td><td>' + esc(l.zh.replace('（）', ' ___ ')) + '</td><td>' + esc(l.v) + '</td><td>' + esc(l.a) + '</td></tr>'; });
+  mm.className = 'a3m'; document.body.appendChild(mm);
+  mm.innerHTML = '<div class="a3p">' + ttl + '<table>' + thd + '<tbody>' + row.join('') + '</tbody></table></div>';
+  var pg = mm.firstChild, H = pg.clientHeight, slack = H * .012, fill = [], room;      // 印表機的字型排法差一點點也放得下
+  for (fs = 30; fs >= 12; fs -= .5) {                                 // 4 張放得下的最大字
+    pg.style.setProperty('--fs', fs + 'pt'); var top = pg.querySelector('tbody').getBoundingClientRect().top - pg.getBoundingClientRect().top, y = 0, ps = [[]]; room = H - top - slack; fill = [];
+    pg.querySelectorAll('tbody tr').forEach(function (r, i) { var h = r.getBoundingClientRect().height; if (y + h > room) { ps.push([]); y = 0; } y += h; ps[ps.length - 1].push(i); fill[ps.length - 1] = y; });
+    best = ps; if (ps.length <= max) break;
+  }
+  mm.remove(); var n = best.length;                                 // 每張剩下的空白平均分到每一列
+  var pad = best.map(function (q, k) { return Math.min(14, Math.max(0, (room - fill[k]) / q.length / 2 - .5)).toFixed(1); });
+  pv.innerHTML = best.map(function (q, k) { return '<div class="a3w"><div class="a3p" style="--fs:' + fs + 'pt;--pad:' + pad[k] + 'px">' + ttl.replace(/第 .*張/, '第 ' + (k + 1) + ' 張，共 ' + n + ' 張') + '<table>' + thd + '<tbody>' + q.map(function (i) { return row[i]; }).join('') + '</tbody></table></div></div>'; }).join('');
+  $('#a3n').textContent = '共 ' + n + ' 張。列印時，紙張大小請選 A3。';
+  var W = pv.clientWidth - 24, V = pv.clientHeight - 24, p0 = pv.querySelector('.a3p'), z = 0, w = p0.offsetWidth, h = p0.offsetHeight;
+  for (var c = 1; c <= n; c++) z = Math.max(z, Math.min((W - 12 * (c - 1)) / c / w, (V - 12 * (Math.ceil(n / c) - 1)) / Math.ceil(n / c) / h));
+  pv.style.setProperty('--z', z.toFixed(4)); pv.style.setProperty('--w', Math.floor(w * z) + 'px'); pv.style.setProperty('--h', Math.floor(h * z) + 'px');
+  $('#pr').onclick = function () { if (window.top !== window && navigator.maxTouchPoints > 1 && /iPad|iPhone|Mac/.test(navigator.userAgent)) window.open(location.pathname + '#a3', '_blank'); else window.print(); };   // 平板在主頁裡面打開時，另開一頁才印得到
+}
+
 /* ---------- 換頁 ---------- */
 function quote(i) { return P.lines[i].en.replace(/^"|[.!]?".*$/g, ''); }
-var V = { home: home, listen: listen, mirror: mirror, voice: function () { head('聲音遊戲'); Voice.open(m, { bad: NOMIC, line: P.lines[29], loud: quote(30), soft: quote(40).replace(/^.*but b/, 'B'), bell: function () { ac(); }, did: function () { did('聲音'); } }); }, say: sayv, memo: memo, stage: stage, read: read, hand: hand, teacher: teacher, print: print };
+var V = { home: home, listen: listen, mirror: mirror, voice: function () { head('聲音遊戲'); Voice.open(m, { bad: NOMIC, line: P.lines[29], loud: quote(30), soft: quote(40).replace(/^.*but b/, 'B'), bell: function () { ac(); }, did: function () { did('聲音'); } }); }, say: sayv, memo: memo, stage: stage, read: read, hand: hand, teacher: teacher, print: print, a3: a3 };
 function route() {
   var h = location.hash.slice(1), k;
   if ((k = /^m=(.+)/.exec(h))) { try { var x = JSON.parse(unb64(k[1])); store.set(MS, { t: String(x.t || '').slice(0, 80), l: (Array.isArray(x.l) ? x.l : []).filter(Number.isInteger).slice(0, 3) }); } catch (e) { } history.replaceState(null, '', '#home'); h = 'home'; }
   if (!P) { var pw = store.get('pw', null); if (view !== 'gate') gate(); if (pw) tryPw(pw); else getPack().catch(function () { }); return; }
-  stop(); endRec(true); clearInterval(tick); awake(false); camOff(); Voice.close(); cmp = null; view = V[h] ? h : 'home'; V[view]();
+  stop(); endRec(true); clearInterval(tick); awake(false); camOff(); Voice.close(); cmp = null; view = V[h] ? h : 'home'; document.getElementById('pgs').textContent = view === 'a3' ? '@page{size:A3 portrait;margin:10mm}' : ''; V[view]();
 }
 window.addEventListener('hashchange', route);
 var k = /^#k=(.+)/.exec(location.hash);

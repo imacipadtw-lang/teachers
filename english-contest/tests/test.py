@@ -30,7 +30,7 @@ with sync_playwright() as p:
         pg.goto('about:blank'); pg.goto(U + '#k=' + PW); pg.wait_for_selector('.home', timeout=20000)
         ok(PW not in pg.url, '網址不留密碼')
         names = pg.evaluate("[...document.querySelectorAll('.home .nm')].map(e=>e.textContent)"); ok(len(names) == 2 and all(names) and names[0] != names[1], '首頁有兩位的名字')
-        for v in ['home', 'listen', 'mirror', 'voice', 'say', 'memo', 'stage', 'read', 'hand', 'teacher', 'print']:
+        for v in ['home', 'listen', 'mirror', 'voice', 'say', 'memo', 'stage', 'read', 'hand', 'teacher', 'print', 'a3']:
             pg.evaluate("v=>{location.hash='#'+v}", v); pg.wait_for_timeout(250); o, mn = pg.evaluate(FIT)
             ok(not o, f'{name} {v} 沒有排好 {o}'); ok(mn >= 15, f'{name} {v} 最小字 {mn}')
             if OUT: pg.screenshot(path=f'{OUT}/{name}-{v}.png')
@@ -75,6 +75,13 @@ with sync_playwright() as p:
             for k, nm in (('s1', names[0]), ('s2', names[1])):
                 pg.click('#' + k); pg.wait_for_timeout(200); ok(pg.evaluate("(()=>{const s=document.querySelector('#sheet');return s.scrollHeight<=s.clientHeight})()"), k + ' 練習單一張放得下'); ok(nm in pg.inner_text('#sheet'), '練習單有名字')
                 if OUT: pg.pdf(path=f'{OUT}/sheet-{k}.pdf', prefer_css_page_size=True, print_background=True)
+        pg.evaluate("location.hash='#a3'"); pg.wait_for_selector('.a3p'); q = pg.evaluate("(()=>{const P=[...document.querySelectorAll('.a3p')],v=document.querySelector('.a3v');return {n:P.length,rows:document.querySelectorAll('.a3p tbody tr').length,over:P.filter(e=>e.scrollHeight>e.clientHeight||e.scrollWidth>e.clientWidth).length,wide:[...document.querySelectorAll('.a3p td')].filter(e=>e.scrollWidth>e.clientWidth+1).length,scroll:v.scrollHeight>v.clientHeight+1||v.scrollWidth>v.clientWidth+1,fs:parseFloat(getComputedStyle(P[0]).fontSize)*.75,who:P[0].innerText.includes(document.title)?1:P[0].querySelector('.ah').innerText}})()")
+        ok(q['n'] == 4 and q['rows'] == 42 and not q['over'] and not q['wide'], f'{name} 講稿 A3 {q}'); ok(not q['scroll'], f'{name} A3 預覽一頁看完'); ok(q['fs'] >= 17, f"A3 字夠大 {q['fs']}")
+        if name in ('small', 'phone'):
+            f = pg.pdf(prefer_css_page_size=True, print_background=True); import re; box = re.findall(rb'/MediaBox\s*\[([^\]]+)\]', f); ok(len(box) == 4 and all(abs(float(x.split()[2]) - 842) < 2 and abs(float(x.split()[3]) - 1191) < 2 for x in box), f'{name} 印出來是 4 張 A3 {box}')
+            if OUT: open(f'{OUT}/a3-{name}.pdf', 'wb').write(f)
+            pg.evaluate("location.hash='#print'"); pg.wait_for_selector('#sheet'); f = pg.pdf(prefer_css_page_size=True); box = re.findall(rb'/MediaBox\s*\[([^\]]+)\]', f); ok(len(box) == 1 and abs(float(box[0].split()[2]) - 595) < 2, '練習單還是 A4 一張')
+            pg.evaluate("localStorage.removeItem('ec.pw')"); pg.goto('about:blank'); pg.goto(U + '#a3'); pg.fill('#pw', PW); pg.click('#gate .b'); pg.wait_for_selector('.a3p', timeout=20000); ok(True, '從連結進來，輸入密碼後就是 A3 講稿')
         ok(not errs, f'{name} 錯誤 {errs}'); cx.close()
     b.close()
 print(f'{n - len(bad)}/{n} 通過'); sys.exit(bool(bad))
