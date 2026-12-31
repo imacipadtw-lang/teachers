@@ -1,4 +1,5 @@
-/* 英語比賽練習站。講稿與示範語音在 pack.bin（用密碼加密），程式裡沒有講稿、沒有密碼。 */
+/* 英語比賽練習站。講稿、示範語音、動作時間表、學生的名字都在 pack.bin（用密碼加密），程式裡沒有講稿、沒有密碼、沒有名字。
+   actor.js＝會動的小演員；voice.js＝聲音遊戲。 */
 (function () {
 'use strict';
 var URL_FULL = 'https://imacipadtw-lang.github.io/teachers/english-contest/', URL_SHORT = 'tinyurl.com/tc-pigs';
@@ -14,7 +15,7 @@ function head(t, tag) { $('#ttl').textContent = t; var g = $('#tag'); g.hidden =
 
 /* ---------- 密碼與解密 ---------- */
 var packP = null;
-function getPack() { return packP || (packP = fetch('pack.bin?v=1').then(function (r) { if (!r.ok) throw new Error('net'); return r.arrayBuffer(); }).catch(function (e) { packP = null; throw new Error('net'); })); }
+function getPack() { return packP || (packP = fetch('pack.bin?v=2').then(function (r) { if (!r.ok) throw new Error('net'); return r.arrayBuffer(); }).catch(function (e) { packP = null; throw new Error('net'); })); }
 async function unlock(pw) {
   var buf = new Uint8Array(await getPack()), S = crypto.subtle;
   var base = await S.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
@@ -22,11 +23,11 @@ async function unlock(pw) {
   var out; try { out = new Uint8Array(await S.decrypt({ name: 'AES-GCM', iv: buf.slice(16, 28) }, key, buf.slice(28))); } catch (e) { throw new Error('pw'); }
   var n = new DataView(out.buffer).getUint32(0), j = JSON.parse(new TextDecoder().decode(out.slice(4, 4 + n))), at = 4 + n;
   clips = j.sizes.map(function (z) { var b = new Blob([out.slice(at, at + z)], { type: 'audio/mpeg' }); at += z; return URL.createObjectURL(b); });
-  P = j; store.set('pw', pw);
+  P = j; P.meta = P.meta || {}; P.meta.names = P.meta.names || {}; store.set('pw', pw);
 }
 function gate(msg) {
   head('英語比賽練習站'); view = 'gate';
-  m.innerHTML = '<form id="gate"><h2>請輸入密碼</h2><label for="pw">密碼在練習單上，QR Code 旁邊</label><input id="pw" inputmode="numeric" autocomplete="off" maxlength="12"><button class="b p">進入</button><div id="gmsg" role="status"></div></form>';
+  m.innerHTML = '<form id="gate"><canvas id="act" class="gact" aria-hidden="true"></canvas><h2>請輸入密碼</h2><label for="pw">密碼在練習單上，QR Code 旁邊</label><input id="pw" inputmode="numeric" autocomplete="off" maxlength="12"><button class="b p">進入</button><div id="gmsg" role="status"></div></form>';
   $('#gmsg').textContent = msg || '';
   $('#gate').onsubmit = function (e) { e.preventDefault(); var v = $('#pw').value.trim(); if (v) tryPw(v); };
 }
@@ -37,8 +38,8 @@ async function tryPw(v) {
 }
 
 /* ---------- 示範語音 ---------- */
-function stop() { chain = false; au.pause(); }
-function play(i, then) { au.onended = then || null; au.src = clips[i]; au.playbackRate = slow ? .78 : 1; au.preservesPitch = true; au.webkitPreservesPitch = true; return au.play().catch(function () { }); }
+function stop() { chain = false; au.pause(); restart(); }
+function play(i, then) { on = true; tailT = 0; ct = 0; cn = performance.now(); cmp = null; au.onended = then || null; au.src = clips[i]; au.playbackRate = slow ? .78 : 1; au.preservesPitch = true; au.webkitPreservesPitch = true; return au.play().catch(function () { }); }
 
 /* ---------- 首頁 ---------- */
 function plan() {
@@ -58,40 +59,85 @@ function home() {
   var left = Math.ceil((FINAL - new Date()) / 864e5), msg = store.get('msg', null), t = days[today()] || {}, c = Object.keys(t).reduce(function (a, k) { return a + t[k]; }, 0);
   head('英語比賽練習站', left > 0 ? '離比賽 ' + left + ' 天' : '3 月 6 日比賽');
   var note = msg ? '<span>老師的話：' + esc(msg.t || '請練習下面的句子。') + '</span>' + (msg.l || []).map(function (i) { return P.lines[i] ? '<button class="b y" data-line="' + i + '">練第 ' + (i + 1) + ' 句</button>' : ''; }).join('') : '<span>' + plan() + (c ? '　今天練了 ' + c + ' 次。' : '') + '</span>';
+  var N = P.meta.names, nm = function (x) { return x ? '<span class="nm">' + esc(x) + '</span>' : ''; };
   m.innerHTML = '<div class="home"><div class="note">' + note + '</div>' +
-    '<section class="box"><h2>說故事：三隻小豬</h2>' + wall() + '<p class="opt">背好一句，就多一塊磚。已經有 ' + known.length + ' 塊，全部 ' + P.lines.length + ' 塊。</p><div class="four">' +
-    '<a class="b y" href="#listen">1 聽示範<small>看動作、聽聲音</small></a><a class="b y" href="#say">2 跟著說<small>錄音，聽自己</small></a><a class="b y" href="#memo">3 背起來<small>一塊一塊來</small></a><a class="b p" href="#stage">4 上台練習<small>計時和鈴聲</small></a></div></section>' +
-    '<section class="box"><h2>朗讀：三篇文章</h2><p class="opt">比賽前 9 分鐘才抽題，三篇都要會。</p><div class="four" style="grid-template-columns:1fr"><a class="b y" href="../english-reading/">1 三篇練習<small>聽、選、跟讀</small></a><a class="b p" href="#read">2 抽題上台<small>準備 9 分鐘，唸 3 分鐘</small></a></div></section>' +
-    '<div class="foot"><a class="b g" href="#hand">把錄音交給老師</a><a class="b" href="#teacher">老師專用</a><a class="b" href="#print">列印練習單</a></div></div>';
+    '<section class="box"><h2>' + nm(N.s) + '說故事：三隻小豬</h2><div class="wl">' + wall() + '<p class="opt">背好一句，就多一塊磚。已經有 ' + known.length + ' 塊，全部 ' + P.lines.length + ' 塊。</p></div><div class="four six">' +
+    '<a class="b y" href="#listen">1 聽示範<small>看動畫，聽聲音</small></a><a class="b y" href="#mirror">2 學動作<small>照鏡子，跟著做</small></a><a class="b y" href="#voice">3 聲音遊戲<small>大聲、小聲、高音</small></a><a class="b y" href="#say">4 跟著說<small>錄音，聽自己</small></a><a class="b y" href="#memo">5 背起來<small>一塊一塊來</small></a><a class="b p" href="#stage">6 上台練習<small>計時和鈴聲</small></a></div></section>' +
+    '<section class="box"><h2>' + nm(N.r) + '朗讀：三篇文章</h2><p class="opt">比賽前 9 分鐘才抽題，三篇都要會。</p><div class="four"><a class="b y" href="../english-reading/">1 三篇練習<small>聽、選、跟讀</small></a><a class="b y" href="../english-reading/theater.html">2 看故事動畫<small>第 2 篇</small></a><a class="b y" href="#voice">3 聲音遊戲<small>大聲、小聲、高音</small></a><a class="b p" href="#read">4 抽題上台<small>準備 9 分，唸 3 分</small></a></div></section>' +
+    '<div class="foot"><a class="b g" href="#hand" id="hd">把錄音交給老師</a><a class="b" href="#teacher">老師專用</a><a class="b" href="#print">列印練習單</a></div></div>';
+  $('#hd').onclick = function () { auto = true; };
   m.querySelectorAll('[data-line]').forEach(function (b) { b.onclick = function () { pos = +b.dataset.line; location.hash = '#say'; }; });
 }
 
 /* ---------- 句子卡（聽示範、跟著說、背起來共用） ---------- */
 function first(s) { return s.replace(/[A-Za-z']+/g, function (w) { return w[0] + '_'.repeat(Math.max(0, Math.min(5, w.length - 1))); }); }
+/* 每個字的大小＝示範說得多大聲，高低＝聲音多高；示範停頓的地方寫「停」 */
+var LV = [.8, .9, 1, 1.14, 1.3];
+function sing(l) { return l.en.split(' ').map(function (x, i) { var q = (l.w || [])[i]; return q ? '<span class="w" style="font-size:max(15px,' + LV[q[2]] + 'em);top:' + ((2 - q[3]) * .075).toFixed(3) + 'em">' + esc(x) + '</span>' + (q[4] ? '<span class="ps">停</span>' : '') : esc(x); }).join(' '); }
 function card(l, en, opt) {
   opt = opt || {};
-  return '<div class="card" id="card"><div class="top"><span class="who" data-w="' + l.who + '">' + l.who + '</span><span class="sc">' + l.s + '</span></div><div class="en" lang="en">' + en + '</div>' + (opt.zh === 0 ? '' : '<div class="zh">' + esc(l.zh) + '</div>') +
-    '<div class="hint"><div><b>聲音</b>' + esc(l.v) + '</div><div><b>動作</b>' + esc(l.a) + '</div></div>' + (opt.say ? '<div class="say" id="say" role="status"></div>' : '') + '</div>';
+  return '<div class="card" id="card"><div class="txt"><div class="top"><span class="who" data-w="' + l.who + '">' + l.who + '</span><span class="sc">' + l.s + '</span>' + (opt.sing ? '<span class="lg">字大＝大聲　字高＝聲音高</span>' : '') + '</div><div class="en" lang="en">' + en + '</div>' + (opt.zh === 0 ? '' : '<div class="zh">' + esc(l.zh) + '</div>') +
+    '<div class="hint"><div><b>聲音</b>' + esc(l.v) + '</div><div><b>動作</b>' + esc(l.a) + '</div></div>' + (opt.say ? '<div class="say" id="say" role="status"></div>' : '') + '</div><div class="act"><canvas id="act" role="img" aria-label="小演員示範動作：' + esc(l.a) + '"></canvas></div></div>';
 }
+function fitCard() { var c = $('.txt'), e = $('.card .en'); if (!c || !e) return; var f = parseFloat(getComputedStyle(e).fontSize), z = 1; while (f > 17 && c.scrollHeight > c.clientHeight + 1) { f -= 1; e.style.fontSize = f + 'px'; } while (z > .93 && c.scrollHeight > c.clientHeight + 1) { z -= .04; c.style.setProperty('--h', z); } }
+
+/* ---------- 小演員：放示範時照著聲音的秒數動；沒放的時候安靜地重複做這一句的動作 ---------- */
+var on = false, t0 = 0, ct = 0, cn = 0, tailT = 0, cmp = null, GATE = { bg: 'night', d: 6, m: [[0, 'akimbo']], g: [['moon', { abs: .53, y: 108 }], ['house', { n: 3, x: -95, lit: 1, peek: 1, smoke: 1 }], ['pig', { n: 3, x: 5, brave: 1 }], ['wolf', { x: 105, an: 1 }, [[1.2, { puff: 1.5, ro: 1 }, .8], [2.6, { puff: 0 }, .5], [3.5, { ro: 0, an: -.8, eye: .4, ht: 20, ay: -40, ax: -30, tg: 1 }, .5]]], ['wind', { front: 1, a: 0 }, [[2.6, { a: 1 }, .1], [3.3, { a: 0 }, .3]]]] };
+function restart() { on = false; tailT = 0; t0 = performance.now(); }
+function clock(l) {
+  var n = performance.now();
+  if (on && !au.paused) { if (au.currentTime !== ct) { ct = au.currentTime; cn = n; } return min2(ct + (n - cn) / 1000 * au.playbackRate, ct + .3); }
+  if (on && au.ended) { if (!tailT) tailT = n; var t = (isFinite(au.duration) ? au.duration : l.w[l.w.length - 1][1]) + (n - tailT) / 1000; if (t < l.d) return t; restart(); t0 = n + 900; }
+  if (on) return ct;
+  return Math.max(0, (n - t0) / 1000 % (l.d + .5));
+}
+function min2(a, b) { return a < b ? a : b; }
+function size(c) { var r = Math.min(2, window.devicePixelRatio || 1), w = Math.round(c.clientWidth * r), h = Math.round(c.clientHeight * r); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } return w > 2 && h > 2; }
+(function loop() {
+  requestAnimationFrame(loop); var c = $('#act'); if (!c || document.hidden || !size(c)) return; var x = c.getContext('2d');
+  if (view === 'voice') return;
+  if (cmp && view === 'say') { drawCmp(x, c.width, c.height); return; }
+  var l = P && view !== 'gate' ? P.lines[pos] : GATE, t = view === 'gate' ? (performance.now() - t0) / 1000 % 6 : clock(l), talk = on && !au.ended;
+  Actor.draw(x, c.width, c.height, l, t, { mute: !talk });
+  if (view !== 'gate') { var W = m.querySelectorAll('.en .w'), k = -1; if (talk) l.w.forEach(function (q, i) { if (t >= q[0]) k = i; }); if (k !== loop.k || W[0] !== loop.e) { W.forEach(function (e, i) { e.classList.toggle('now', i === k); }); loop.k = k; loop.e = W[0]; } }
+})();
 function tagPos() { return (pos + 1) + '／' + P.lines.length; }
 function go(d, f) { stop(); endRec(true); pos = (pos + d + P.lines.length) % P.lines.length; f(); }
 function listen() {
   var l = P.lines[pos]; head('1 聽示範', tagPos());
-  m.innerHTML = card(l, esc(l.en)) + '<div class="bar"><button class="b" id="pv">上一句</button><button class="b p" id="pl">聽這一句</button><button class="b g" id="al">' + (chain ? '停止' : '一直播') + '</button><button class="b' + (slow ? ' on' : '') + '" id="sl" aria-pressed="' + slow + '">慢一點</button><button class="b" id="nx">下一句</button></div>';
+  m.innerHTML = card(l, sing(l), { sing: 1 }) + '<div class="bar"><button class="b" id="pv">上一句</button><button class="b p" id="pl">聽這一句</button><button class="b g" id="al">' + (chain ? '停止' : '一直播') + '</button><button class="b' + (slow ? ' on' : '') + '" id="sl" aria-pressed="' + slow + '">慢一點</button><button class="b" id="nx">下一句</button></div>';
   $('#pv').onclick = function () { go(-1, listen); }; $('#nx').onclick = function () { go(1, listen); };
   $('#pl').onclick = function () { chain = false; $('#al').textContent = '一直播'; play(pos); did('聽'); };
   $('#sl').onclick = function () { slow = !slow; au.playbackRate = slow ? .78 : 1; this.classList.toggle('on', slow); this.setAttribute('aria-pressed', slow); };
-  $('#al').onclick = function () { if (chain) { stop(); listen(); return; } chain = true; did('聽'); listen(); run(); };
+  $('#al').onclick = function () { if (chain) { stop(); listen(); return; } chain = true; did('聽'); listen(); run(listen); };
+  fitCard();
 }
-function run() { play(pos, function () { if (!chain || view !== 'listen') return; if (pos === P.lines.length - 1) { chain = false; pos = 0; listen(); return; } pos++; listen(); run(); }); }
+function run(show) { var v = view; play(pos, function () { if (!chain || view !== v) return; if (pos === P.lines.length - 1) { chain = false; pos = 0; restart(); show(); return; } var l = P.lines[pos], wait = (l.p || []).some(function (q) { return q[1] > l.w[l.w.length - 1][1]; }) ? 1000 : 60, at = pos; setTimeout(function () { if (!chain || view !== v || pos !== at) return; pos++; show(); run(show); }, wait); }); }
+
+/* ---------- 學動作：左邊小演員、右邊自己（鏡頭），像照鏡子 ---------- */
+var cam = null;
+function camOff() { if (cam) { cam.getTracks().forEach(function (t) { t.stop(); }); cam = null; } }
+function mirror() {
+  var l = P.lines[pos]; head('2 學動作', tagPos());
+  m.innerHTML = '<div class="mir"><div class="act"><canvas id="act" role="img" aria-label="小演員示範動作：' + esc(l.a) + '"></canvas></div><div class="cam"><video id="vd" playsinline muted autoplay hidden></video><div id="cm"><p>打開鏡頭，看著自己，跟小演員做一樣的動作。</p><button class="b g" id="co">打開鏡頭</button><p class="sm">只有你看得到，不會錄影，也不會傳出去。</p></div></div></div>' +
+    '<div class="cue"><span class="who" data-w="' + l.who + '">' + l.who + '</span><b>' + esc(l.a) + '</b><span class="en2" lang="en">' + esc(l.en) + '</span></div>' +
+    '<div class="bar"><button class="b" id="pv">上一句</button><button class="b p" id="pl">有聲音做一次</button><button class="b g" id="al">' + (chain ? '停止' : '一直做') + '</button><button class="b' + (slow ? ' on' : '') + '" id="sl" aria-pressed="' + slow + '">慢一點</button><button class="b" id="nx">下一句</button></div>';
+  $('#pv').onclick = function () { go(-1, mirror); }; $('#nx').onclick = function () { go(1, mirror); };
+  $('#pl').onclick = function () { chain = false; $('#al').textContent = '一直做'; play(pos); did('動作'); };
+  $('#sl').onclick = function () { slow = !slow; au.playbackRate = slow ? .78 : 1; this.classList.toggle('on', slow); this.setAttribute('aria-pressed', slow); };
+  $('#al').onclick = function () { if (chain) { stop(); mirror(); return; } chain = true; did('動作'); mirror(); run(mirror); };
+  var show = function () { var v = $('#vd'); if (!v || !cam) return; v.srcObject = cam; v.hidden = false; $('#cm').hidden = true; v.play().catch(function () { }); };
+  if (cam) show();
+  $('#co').onclick = async function () { this.disabled = true; try { var c = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 960 } }, audio: false }); if (view !== 'mirror') { c.getTracks().forEach(function (t) { t.stop(); }); return; } cam = c; show(); } catch (e) { $('#cm').innerHTML = '<p><b>鏡頭打不開。</b>請用 Safari 或 Chrome 打開（不要用 LINE 裡面的瀏覽器），再按「允許」。也可以站在家裡的鏡子前面做。</p>'; } };
+}
 
 /* ---------- 錄音 ---------- */
 var MR = null, stream = null, chunks = [], recDone = null;
 async function startRec(cb) {
   if (!navigator.mediaDevices || !window.MediaRecorder) throw new Error('no');
-  stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  stream = await navigator.mediaDevices.getUserMedia({ audio: { autoGainControl: false } });
   var ty = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].filter(function (t) { return MediaRecorder.isTypeSupported(t); })[0];
-  chunks = []; recDone = cb; var r = MR = new MediaRecorder(stream, ty ? { mimeType: ty } : {}), st = stream;
+  chunks = []; recDone = cb; var r = MR = new MediaRecorder(stream, ty ? { mimeType: ty, audioBitsPerSecond: 64000 } : { audioBitsPerSecond: 64000 }), st = stream;
   r.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
   r.onstop = function () { st.getTracks().forEach(function (t) { t.stop(); }); var b = new Blob(chunks, { type: r.mimeType || 'audio/mp4' }), f = recDone; MR = null; recDone = null; if (f) f(b); };
   r.start(500);
@@ -107,17 +153,17 @@ function match(target, heard) {
 }
 var mine = null;
 function sayv() {
-  var l = P.lines[pos], SR = window.SpeechRecognition || window.webkitSpeechRecognition; mine = null; head('2 跟著說', tagPos());
-  m.innerHTML = card(l, esc(l.en), { say: 1 }) + '<div class="bar"><button class="b" id="pv">上一句</button><button class="b y" id="pl">聽示範</button><button class="b p" id="rc">開始錄音</button><button class="b g" id="me" disabled>聽自己</button>' + (SR ? '<button class="b" id="sr">檢查唸對幾個字</button>' : '') + '<button class="b" id="nx">下一句</button></div>';
+  var l = P.lines[pos], SR = window.SpeechRecognition || window.webkitSpeechRecognition; mine = null; cmp = null; head('4 跟著說', tagPos());
+  m.innerHTML = card(l, sing(l), { say: 1, sing: 1 }) + '<div class="bar"><button class="b" id="pv">上一句</button><button class="b y" id="pl">聽示範</button><button class="b p" id="rc">開始錄音</button><button class="b g" id="me" disabled>聽自己</button>' + (SR ? '<button class="b" id="sr">檢查唸對幾個字</button>' : '') + '<button class="b" id="nx">下一句</button></div>';
   $('#say').textContent = '先聽示範，再錄自己的聲音，比比看哪裡不一樣。';
   $('#pv').onclick = function () { go(-1, sayv); }; $('#nx').onclick = function () { go(1, sayv); }; $('#pl').onclick = function () { play(pos); };
   $('#rc').onclick = async function () {
     var b = this; if (MR) { endRec(); return; } au.pause(); b.disabled = true;
-    try { await startRec(function (blob) { if (view !== 'say') return; mine = URL.createObjectURL(blob); b.textContent = '再錄一次'; $('#me').disabled = false; $('#say').textContent = '錄好了，按「聽自己」。'; did('說'); }); b.textContent = '錄好了，停'; $('#say').textContent = '錄音中，請大聲說。'; }
+    try { await startRec(function (blob) { if (view !== 'say') return; mine = URL.createObjectURL(blob); b.textContent = '再錄一次'; $('#me').disabled = false; $('#say').textContent = '錄好了，按「聽自己」。'; did('說'); compare(blob, pos); }); restart(); cmp = null; b.textContent = '錄好了，停'; $('#say').textContent = '錄音中，請大聲說。'; }
     catch (e) { $('#say').textContent = NOMIC; }
     b.disabled = false;
   };
-  $('#me').onclick = function () { au.onended = null; au.src = mine; au.playbackRate = 1; au.play().catch(function () { }); };
+  $('#me').onclick = function () { on = false; au.onended = null; au.src = mine; au.playbackRate = 1; au.play().catch(function () { }); };
   if (SR) $('#sr').onclick = function () {
     if (MR) return; au.pause(); var b = this, r = new SR(), got = ''; b.disabled = true; r.lang = 'en-US'; r.maxAlternatives = 3; $('#say').textContent = '請說這一句。';
     var at = pos, best = null;
@@ -132,19 +178,35 @@ function sayv() {
     try { r.start(); } catch (e) { b.disabled = false; }
     setTimeout(function () { try { r.stop(); } catch (e) { } }, 12000);
   };
+  fitCard();
+}
+/* 錄完以後，把示範和自己的大小聲畫成兩排，看得出哪裡要再大聲、再小聲 */
+async function loud(ab) {
+  ac(); var b = await AC.decodeAudioData(ab), d = b.getChannelData(0), n = Math.round(b.sampleRate * .04), e = [], i, j, s; for (i = 0; i + n <= d.length; i += n) { s = 0; for (j = 0; j < n; j++) s += d[i + j] * d[i + j]; e.push(20 * Math.log10(Math.sqrt(s / n) + 1e-6)); }
+  var top = e.slice().sort(function (a, b) { return b - a; })[Math.floor(e.length * .03)], f = e.findIndex(function (x) { return x > top - 28; }), l = e.length - e.slice().reverse().findIndex(function (x) { return x > top - 28; }); e = e.slice(Math.max(0, f), l);
+  var v = e.filter(function (x) { return x > top - 28; }).sort(function (a, b) { return a - b; }); return { e: e.map(function (x) { return Math.max(.03, Math.min(1, 1 + (x - top) / 30)); }), secs: e.length * .04, range: v[Math.floor(v.length * .92)] - v[Math.floor(v.length * .2)] };
+}
+async function compare(blob, at) {
+  try { var A = await loud(await (await fetch(clips[at])).arrayBuffer()), B = await loud(await blob.arrayBuffer()); if (view !== 'say' || pos !== at || MR || B.e.length < 5) return; cmp = { a: A, b: B };
+    $('#say').textContent = B.secs < A.secs * .65 ? '比示範快很多。慢一點，該停的地方要停。' : B.range < A.range * .6 ? '大聲和小聲差不多。小聲的地方再小一點，大聲的地方再大一點。' : B.secs > A.secs * 1.7 ? '大小聲很清楚！可以再快一點點。' : '大小聲很清楚！按「聽自己」，再聽示範比比看。'; fitCard(); } catch (e) { }
+}
+function drawCmp(x, w, h) {
+  x.fillStyle = '#FFF6E6'; x.fillRect(0, 0, w, h); var S = Math.max(cmp.a.secs, cmp.b.secs), k = h / 460, f = Math.max(26 * k, 15 * Math.min(2, window.devicePixelRatio || 1));
+  [[cmp.a, '示範的大小聲', '#1F5FA8', .27], [cmp.b, '我的大小聲', '#D94F3A', .74]].forEach(function (r) { var y = h * r[3], n = r[0].e.length, W = w * .92 * r[0].secs / S, b = W / n; x.fillStyle = r[2]; r[0].e.forEach(function (v, i) { var H = v * v * h * .15 + 1; x.beginPath(); x.roundRect(w * .04 + i * b, y - H, Math.max(1.5, b * .72), H * 2, b * .3); x.fill(); }); x.font = '900 ' + f + 'px "PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif'; x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.fillText(r[1], w * .04, y - h * .17); });
 }
 
 /* ---------- 背起來 ---------- */
 var lv = 0, open = false;
 function memo() {
-  var l = P.lines[pos], ok = known.indexOf(pos) > -1; head('3 背起來', tagPos());
-  var en = open ? esc(l.en) : lv === 0 ? esc(first(l.en)) : '？';
+  var l = P.lines[pos], ok = known.indexOf(pos) > -1; head('5 背起來', tagPos());
+  var en = open ? sing(l) : lv === 0 ? esc(first(l.en)) : '？';
   m.innerHTML = card(l, en) + '<div class="bar"><button class="b' + (lv ? '' : ' on') + '" id="l0" aria-pressed="' + !lv + '">看第一個字母</button><button class="b' + (lv ? ' on' : '') + '" id="l1" aria-pressed="' + !!lv + '">只看中文和動作</button><button class="b y" id="op">' + (open ? '蓋起來' : '看答案') + '</button></div>' +
     '<div class="bar"><button class="b" id="pv">上一句</button><button class="b" id="hr">聽示範</button><button class="b ' + (ok ? 'g' : 'p') + '" id="ok">' + (ok ? '已背好' : '我背好了') + '</button><button class="b" id="nx">下一句</button></div>';
   $('#l0').onclick = function () { lv = 0; open = false; memo(); }; $('#l1').onclick = function () { lv = 1; open = false; memo(); };
   $('#op').onclick = function () { open = !open; memo(); }; $('#hr').onclick = function () { play(pos); };
   $('#pv').onclick = function () { open = false; go(-1, memo); }; $('#nx').onclick = function () { open = false; go(1, memo); };
   $('#ok').onclick = function () { if (ok) { known.splice(known.indexOf(pos), 1); store.set('known', known); memo(); return; } known.push(pos); store.set('known', known); did('背'); open = false; if (pos < P.lines.length - 1) { stop(); pos++; } memo(); };
+  fitCard();
 }
 
 /* ---------- 計時、鈴聲 ---------- */
@@ -156,24 +218,25 @@ async function awake(on) { try { if (on) lock = await navigator.wakeLock.request
 /* 說故事：3 到 4 分鐘，不足或超過每半分鐘扣 1 分，未滿半分鐘以半分鐘計 */
 function minus(s) { return s < 180 ? Math.ceil((180 - s) / 30) : s > 240 ? Math.ceil((s - 240) / 30) : 0; }
 function stage() {
-  head('4 上台練習', '3 到 4 分鐘');
+  head('6 上台練習', '3 到 4 分鐘');
   m.innerHTML = '<div class="stage"><p><b>和比賽一樣：</b>3 分鐘響一聲鈴，4 分鐘響兩聲鈴。<br>不拿道具，不說自己的名字和學校，只說號碼。</p><div class="row"><label for="no">我是幾號？</label><input id="no" type="number" min="1" max="99" value="' + (1 + Math.floor(Math.random() * 20)) + '"></div><button class="b g" id="st" style="font-size:1.5em">上台</button><p id="sm" role="status"></p></div>';
   $('#st').onclick = async function () {
     var no = parseInt($('#no').value, 10) || 1; this.disabled = true; au.pause(); ac(); var withRec = true;
     try { await startRec(null); } catch (e) { withRec = false; }
     if (view !== 'stage') { endRec(true); return; }
-    live({ kind: '說故事', name: no + ' 號', rec: withRec, marks: [[180, 1], [240, 2]], done: function (s) { var k = minus(s); return k ? (s < 180 ? '時間太短，' : '時間太長，') + '比賽會扣 ' + k + ' 分。' + (s < 180 ? '多停頓，把動作做完整。' : '停頓短一點，動作快一點。') : '時間剛剛好，不扣分！'; } });
+    live({ kind: '說故事', who: P.meta.names.s || '', name: no + ' 號', rec: withRec, marks: [[180, 1], [240, 2]], done: function (s) { var k = minus(s); return k ? (s < 180 ? '時間太短，' : '時間太長，') + '比賽會扣 ' + k + ' 分。' + (s < 180 ? '多停頓，把動作做完整。' : '停頓短一點，動作快一點。') : '時間剛剛好，不扣分！'; } });
   };
 }
 function live(o) {
   awake(true); m.innerHTML = '<div class="stage"><p>' + o.name + (o.rec ? '，錄音中' : '，沒有錄音（' + '麥克風沒有打開）') + '</p><div class="clock go" id="ck">0:00</div><button class="b p" id="fin">說完了</button></div>';
   var t0 = Date.now(), rung = 0;
   tick = setInterval(function () { var s = (Date.now() - t0) / 1000; $('#ck').textContent = mmss(s); while (rung < o.marks.length && s >= o.marks[rung][0]) { bell(o.marks[rung][1]); rung++; if (rung === o.marks.length) $('#ck').className = 'clock end'; } if (s > 600) $('#fin').click(); }, 200);
-  $('#fin').onclick = function () { clearInterval(tick); awake(false); var s = Math.round((Date.now() - t0) / 1000); did('上台'); if (o.rec && MR) { recDone = function (b) { save({ kind: o.kind, secs: s, at: Date.now(), blob: b }).then(function () { }); result(o, s, b); }; endRec(); } else result(o, s, null); };
+  $('#fin').onclick = function () { clearInterval(tick); awake(false); var s = Math.round((Date.now() - t0) / 1000); did('上台'); if (o.rec && MR) { recDone = function (b) { save({ kind: o.kind, who: o.who, secs: s, at: Date.now(), blob: b }).then(function () { result(o, s, b); }); }; endRec(); } else result(o, s, null); };
 }
 function result(o, s, b) {
   if (view !== 'stage' && view !== 'read') return;
-  m.innerHTML = '<div class="stage"><p>這次的時間</p><div class="clock">' + mmss(s) + '</div><p><b>' + o.done(s) + '</b></p>' + (b ? '<audio controls src="' + URL.createObjectURL(b) + '"></audio>' : '') + '<div class="row"><button class="b y" id="ag">再練一次</button>' + (b ? '<a class="b g" href="#hand">交給老師</a>' : '') + '</div></div>';
+  m.innerHTML = '<div class="stage"><p>這次的時間</p><div class="clock">' + mmss(s) + '</div><p><b>' + o.done(s) + '</b></p>' + (b ? '<audio controls src="' + URL.createObjectURL(b) + '"></audio>' : '') + '<div class="row"><button class="b y" id="ag">再練一次</button>' + (b ? '<a class="b g" href="#hand" id="hd">交給老師</a>' : '') + '</div></div>';
+  if (b) $('#hd').onclick = function () { auto = true; };
   $('#ag').onclick = function () { view === 'read' ? read() : stage(); };
 }
 
@@ -193,30 +256,47 @@ function prep(s) {
   tick = setInterval(function () { var k = (end - Date.now()) / 1000; if (k <= 0) { clearInterval(tick); bell(1); $('#ck').textContent = '0:00'; return; } $('#ck').textContent = mmss(Math.ceil(k)); }, 250);
   $('#up').onclick = async function () {
     clearInterval(tick); ac(); this.disabled = true; var rec = true; try { await startRec(null); } catch (e) { rec = false; } if (view !== 'read') { endRec(true); return; }
-    var o = { kind: '朗讀第' + s.no + '篇', rec: rec, done: function (t) { return t >= 180 ? '3 分鐘到了，下台。' : '唸完了。不到 3 分鐘不扣分。'; } };
+    var o = { kind: '朗讀第' + s.no + '篇', who: P.meta.names.r || '', rec: rec, done: function (t) { return t >= 180 ? '3 分鐘到了，下台。' : '唸完了。不到 3 分鐘不扣分。'; } };
     m.innerHTML = '<div class="stage reading"><div class="row"><span>' + (rec ? '錄音中' : '沒有錄音') + '</span><span class="clock go" id="ck">0:00</span><button class="b p" id="fin">唸完了</button></div>' + article(s) + '</div>'; fitText();
-    var t0 = Date.now(), over = false, fin = function () { if (over) return; over = true; clearInterval(tick); awake(false); var t = Math.min(180, Math.round((Date.now() - t0) / 1000)); did('上台'); if (rec && MR) { recDone = function (b) { save({ kind: o.kind, secs: t, at: Date.now(), blob: b }); result(o, t, b); }; endRec(); } else result(o, t, null); };
+    var t0 = Date.now(), over = false, fin = function () { if (over) return; over = true; clearInterval(tick); awake(false); var t = Math.min(180, Math.round((Date.now() - t0) / 1000)); did('上台'); if (rec && MR) { recDone = function (b) { save({ kind: o.kind, who: o.who, secs: t, at: Date.now(), blob: b }).then(function () { result(o, t, b); }); }; endRec(); } else result(o, t, null); };
     tick = setInterval(function () { var t = (Date.now() - t0) / 1000; $('#ck').textContent = mmss(t); if (t >= 180) { bell(2); fin(); } }, 200); $('#fin').onclick = fin;
   };
 }
 
 /* ---------- 錄音存在這台裝置（最近 5 次） ---------- */
 function db() { return new Promise(function (ok, no) { var r = indexedDB.open('english-contest', 1); r.onupgradeneeded = function () { r.result.createObjectStore('r', { keyPath: 'at' }); }; r.onsuccess = function () { ok(r.result); }; r.onerror = no; }); }
-async function save(x) { try { var d = await db(), buf = await x.blob.arrayBuffer(), o = { at: x.at, kind: x.kind, secs: x.secs, type: x.blob.type, buf: buf }; await new Promise(function (ok, no) { var t = d.transaction('r', 'readwrite'), s = t.objectStore('r'); s.put(o); var q = s.getAllKeys(); q.onsuccess = function () { q.result.slice(0, -5).forEach(function (k) { s.delete(k); }); }; t.oncomplete = ok; t.onerror = no; }); } catch (e) { } }
+async function save(x) { try { var d = await db(), buf = await x.blob.arrayBuffer(), o = { at: x.at, kind: x.kind, who: x.who || '', sent: x.sent || 0, secs: x.secs, type: x.blob.type, buf: buf }; await new Promise(function (ok, no) { var t = d.transaction('r', 'readwrite'), s = t.objectStore('r'); s.put(o); var q = s.getAllKeys(); q.onsuccess = function () { q.result.slice(0, -5).forEach(function (k) { s.delete(k); }); }; t.oncomplete = ok; t.onerror = no; }); } catch (e) { } }
 async function all() { try { var d = await db(); return await new Promise(function (ok, no) { var q = d.transaction('r').objectStore('r').getAll(); q.onsuccess = function () { ok(q.result.reverse()); }; q.onerror = no; }); } catch (e) { return []; } }
+/* 交錄音：有老師的後端（apps-script/Voice.gs）就直接送到老師的雲端硬碟，老師的 LINE 會收到通知；後端還沒開、或沒有網路，就用平板的分享功能選 LINE。 */
+var API = 'https://script.google.com/macros/s/AKfycbzxutLQa4JpiNw10oh7Sat0HP5qqhoW5tpPjxgE23jiIXyzK62frHDVSLzygfRgkVd7/exec', auto = false, hiP = null;
+function call(fn, a) { var c = new AbortController(), t = setTimeout(function () { c.abort(); }, fn === 'ec.send' ? 90000 : 12000); return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: [a] }), signal: c.signal }).then(function (r) { return r.json(); }).finally(function () { clearTimeout(t); }); }
+function hello() { return hiP || (hiP = !P.meta.key ? Promise.resolve(false) : call('ec.hello', { key: P.meta.key }).then(function (r) { return !!(r && r.ok); }, function () { hiP = null; return false; })); }
+function toB64(buf) { return new Promise(function (ok, no) { var f = new FileReader(); f.onload = function () { ok(String(f.result).split(',')[1]); }; f.onerror = no; f.readAsDataURL(new Blob([buf])); }); }
+async function mark(r) { r.sent = Date.now(); try { var d = await db(); await new Promise(function (ok, no) { var t = d.transaction('r', 'readwrite'); t.objectStore('r').put(r); t.oncomplete = ok; t.onerror = no; }); } catch (e) { } }
 async function hand() {
-  head('把錄音交給老師'); m.innerHTML = '<div class="box" style="flex:1;overflow:auto"><p>按「傳給老師」，選 LINE，再選老師。錄音只存在這台裝置，你按了才會傳出去。</p><div id="ls"></div></div>';
+  var go1 = auto; auto = false; head('把錄音交給老師'); m.innerHTML = '<div class="box" style="flex:1;overflow:auto"><p id="hm" role="status">請等一下。</p><div id="ls"></div></div>';
   var L = await all(); if (view !== 'hand') return;
-  if (!L.length) { $('#ls').innerHTML = '<p><b>還沒有錄音。先去「上台練習」錄一次。</b></p><a class="b p" href="#stage">上台練習</a>'; return; }
-  L.forEach(function (r) {
+  if (!L.length) { $('#hm').hidden = true; $('#ls').innerHTML = '<p><b>還沒有錄音。先去「上台練習」錄一次，再按「把錄音交給老師」。</b></p><a class="b p" href="#stage">說故事上台練習</a> <a class="b p" href="#read">朗讀抽題上台</a>'; return; }
+  var api = await hello(); if (view !== 'hand') return;
+  $('#hm').textContent = api ? '按「傳給老師」，老師的 LINE 就會收到。' : '按「傳給老師」，選 LINE，再選老師。錄音只存在這台裝置，你按了才會傳出去。';
+  L.forEach(function (r, i) {
     var b = new Blob([r.buf], { type: r.type }), u = URL.createObjectURL(b), d = new Date(r.at), ext = /webm/.test(r.type) ? 'webm' : 'm4a', day = (d.getMonth() + 1) + '月' + d.getDate() + '日';
-    var e = document.createElement('div'); e.className = 'rec'; e.innerHTML = '<b>' + day + '　' + r.kind + '　' + mmss(r.secs) + '</b><audio controls preload="metadata" src="' + u + '"></audio><button class="b g">傳給老師</button>';
-    e.querySelector('button').onclick = async function () {
-      var f = new File([b], 'english_' + today() + '_' + r.secs + 's.' + ext, { type: r.type.split(';')[0] }), txt = '英語比賽練習：' + r.kind + '，' + mmss(r.secs) + '，' + day;
-      if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], text: txt }); } catch (x) { } }
-      else { var a = document.createElement('a'); a.href = u; a.download = f.name; a.click(); this.textContent = '已下載，請用 LINE 傳'; }
-    };
-    $('#ls').appendChild(e);
+    var e = document.createElement('div'); e.className = 'rec'; e.innerHTML = '<b>' + (r.who ? esc(r.who) + '　' : '') + r.kind + '　' + mmss(r.secs) + '　' + day + '</b><audio controls preload="metadata" src="' + u + '"></audio><button class="b g">' + (r.sent ? '已經交了，再傳一次' : '傳給老師') + '</button>';
+    var bt = e.querySelector('button');
+    async function share() {
+      var f = new File([b], 'english_' + today() + '_' + r.secs + 's.' + ext, { type: r.type.split(';')[0] }), txt = '英語比賽練習：' + (r.who ? r.who + ' ' : '') + r.kind + '，' + mmss(r.secs) + '，' + day;
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], text: txt }); mark(r); bt.textContent = '已經交了，再傳一次'; } catch (x) { } }
+      else { var a = document.createElement('a'); a.href = u; a.download = f.name; a.click(); bt.textContent = '已下載，請用 LINE 傳'; }
+    }
+    async function send() {
+      bt.disabled = true; bt.textContent = '傳送中，請等一下'; $('#hm').textContent = '正在傳給老師，先不要離開這一頁。';
+      try { var q = await call('ec.send', { key: P.meta.key, who: r.who || '', kind: r.kind, secs: r.secs, at: r.at, type: r.type.split(';')[0], data: await toB64(r.buf) }); if (!q || !q.ok) throw new Error(q && q.error || '');
+        await mark(r); if (view !== 'hand') return; bt.textContent = '已經交了，再傳一次'; $('#hm').textContent = q.line ? '老師的 LINE 收到了！' : '已經交給老師了！'; e.classList.add('okk');
+      } catch (x) { if (view !== 'hand') return; bt.textContent = '再傳一次'; $('#hm').textContent = '沒有傳成功' + (x.message && /[\u4e00-\u9fff]/.test(x.message) ? '：' + x.message : '，請檢查網路。') + '錄音還在這台裝置，再按一次就好。'; }
+      bt.disabled = false;
+    }
+    bt.onclick = function () { api ? send() : share(); };
+    $('#ls').appendChild(e); if (api && go1 && i === 0 && !r.sent) send();
   });
 }
 
@@ -236,26 +316,27 @@ function teacher() {
 }
 
 /* ---------- 練習單 ---------- */
+var sheet = 's';
 function print() {
-  head('列印練習單'); var pw = store.get('pw', ''), q = qrcode(0, 'M'); q.addData(URL_FULL + '#k=' + encodeURIComponent(pw)); q.make(); var n = q.getModuleCount(), pth = '';
+  var N = P.meta.names, rd = sheet === 'r'; head('列印練習單'); var pw = store.get('pw', ''), q = qrcode(0, 'M'); q.addData(URL_FULL + '#k=' + encodeURIComponent(pw)); q.make(); var n = q.getModuleCount(), pth = '';
   for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) pth += 'M' + c + ' ' + r + 'h1v1h-1z';
   var d = new Date(), wk = '日一二三四五六';
-  m.innerHTML = '<div class="bar"><button class="b p" id="pr">列印，或存成 PDF</button></div><div class="pv" tabindex="0" aria-label="練習單預覽"><div id="sheet"><div class="h"><img src="../lunch-box-lab/crest.webp" alt=""><h1>英語比賽回家練習單<small>說故事《三隻小豬》和朗讀</small></h1></div>' +
-    '<div class="n"><span>姓名：</span><span>座號：</span><span>日期：' + (d.getFullYear() - 1911) + ' 年 ' + (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日（' + wk[d.getDay()] + '）</span></div>' +
+  m.innerHTML = '<div class="bar"><button class="b' + (rd ? '' : ' on') + '" id="s1" aria-pressed="' + !rd + '">' + esc(N.s || '') + ' 說故事</button><button class="b' + (rd ? ' on' : '') + '" id="s2" aria-pressed="' + rd + '">' + esc(N.r || '') + ' 朗讀</button><button class="b p" id="pr">列印，或存成 PDF</button></div><div class="pv" tabindex="0" aria-label="練習單預覽"><div id="sheet"><div class="h"><img src="../lunch-box-lab/crest.webp" alt=""><h1>英語比賽回家練習單<small>' + (rd ? '朗讀：三篇文章' : '說故事：三隻小豬') + '</small></h1></div>' +
+    '<div class="n"><span>姓名：<b>' + esc((rd ? N.r : N.s) || '') + '</b></span><span>座號：</span><span>日期：' + (d.getFullYear() - 1911) + ' 年 ' + (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日（' + wk[d.getDay()] + '）</span></div>' +
     '<div class="q"><svg viewBox="-2 -2 ' + (n + 4) + ' ' + (n + 4) + '" shape-rendering="crispEdges" role="img" aria-label="QR Code"><rect x="-2" y="-2" width="100%" height="100%" fill="#fff"/><path d="' + pth + '"/></svg><div><p>用手機或平板的相機掃描就能打開。</p><p>也可以打網址：</p><p class="u">' + URL_SHORT + '</p><p style="margin-top:4mm">密碼</p><p class="k">' + esc(pw) + '</p></div></div>' +
-    '<h2>每天練 15 分鐘</h2><ol><li>聽示範：看動作，聽每個角色的聲音。</li><li>跟著說：錄下來，聽聽自己哪裡不一樣。</li><li>背起來：背好一句，網站上就多一塊磚。</li><li>上台練習：站好，從頭說一次，要說 3 到 4 分鐘。</li><li>按「把錄音交給老師」，用 LINE 傳給老師。</li></ol>' +
-    '<h2>這個星期的紀錄（做到了就打勾）</h2><table><tr><th></th>' + '一二三四五六日'.split('').map(function (x) { return '<th>' + x + '</th>'; }).join('') + '</tr>' + ['聽示範', '跟著說', '背起來', '上台練習'].map(function (x) { return '<tr><th>' + x + '</th>' + '<td></td>'.repeat(7) + '</tr>'; }).join('') + '</table>' +
-    '<h2>給家長</h2><ul><li>請用 Safari 或 Chrome 打開，LINE 裡面的瀏覽器不能錄音。</li><li>第一次錄音，畫面會問能不能用麥克風，請按「允許」。</li><li>錄音只存在您的裝置，按了「傳給老師」才會傳出去。</li></ul></div></div>';
-  var z = function () { var p = $('.pv'); if (p) p.style.setProperty('--z', Math.max(.42, Math.min(1, (p.clientWidth - 24) / 718, Math.max(.42, (p.clientHeight - 24) / 1028))).toFixed(3)); }; z(); $('#pr').onclick = function () { window.print(); };
+    '<h2>每天練 15 分鐘</h2><ol>' + (rd ? '<li>三篇練習：每天練一篇，先聽，再跟著唸。</li><li>聲音遊戲：練習大聲、小聲、高音、低音。</li><li>抽題上台：準備 9 分鐘，再站好，看著文章唸 3 分鐘。</li><li>聽自己的錄音，找一個明天要唸得更好的地方。</li>' : '<li>聽示範：看動畫，聽每個角色的聲音。</li><li>學動作、玩聲音遊戲：看著鏡頭裡的自己，跟著做。</li><li>跟著說、背起來：背好一句，網站上就多一塊磚。</li><li>上台練習：站好，從頭說一次，要說 3 到 4 分鐘。</li>') + '<li>按綠色按鈕「把錄音交給老師」。</li></ol>' +
+    '<h2>這個星期的紀錄（做到了就打勾）</h2><table><tr><th></th>' + '一二三四五六日'.split('').map(function (x) { return '<th>' + x + '</th>'; }).join('') + '</tr>' + (rd ? ['三篇練習', '聲音遊戲', '抽題上台', '交錄音'] : ['聽示範', '學動作', '跟著說', '上台練習']).map(function (x) { return '<tr><th>' + x + '</th>' + '<td></td>'.repeat(7) + '</tr>'; }).join('') + '</table>' +
+    '<h2>給家長</h2><ul><li>請用 Safari 或 Chrome 打開，LINE 裡面的瀏覽器不能錄音。</li><li>第一次使用，畫面會問能不能用麥克風和鏡頭，請按「允許」。</li><li>錄音只存在您的裝置，孩子按了「把錄音交給老師」才會傳出去。鏡頭只是鏡子，不會錄影。</li></ul></div></div>';
+  var z = function () { var p = $('.pv'); if (p) p.style.setProperty('--z', Math.max(.42, Math.min(1, (p.clientWidth - 24) / 718, Math.max(.42, (p.clientHeight - 24) / 1028))).toFixed(3)); }; z(); $('#pr').onclick = function () { window.print(); }; $('#s1').onclick = function () { sheet = 's'; print(); }; $('#s2').onclick = function () { sheet = 'r'; print(); };
 }
 
 /* ---------- 換頁 ---------- */
-var V = { home: home, listen: listen, say: sayv, memo: memo, stage: stage, read: read, hand: hand, teacher: teacher, print: print };
+var V = { home: home, listen: listen, mirror: mirror, voice: function () { head('聲音遊戲'); Voice.open(m, { bad: NOMIC, line: P.lines[24], bell: function () { ac(); }, did: function () { did('聲音'); } }); }, say: sayv, memo: memo, stage: stage, read: read, hand: hand, teacher: teacher, print: print };
 function route() {
   var h = location.hash.slice(1), k;
   if ((k = /^m=(.+)/.exec(h))) { try { var x = JSON.parse(unb64(k[1])); store.set('msg', { t: String(x.t || '').slice(0, 80), l: (Array.isArray(x.l) ? x.l : []).filter(Number.isInteger).slice(0, 3) }); } catch (e) { } history.replaceState(null, '', '#home'); h = 'home'; }
   if (!P) { var pw = store.get('pw', null); if (view !== 'gate') gate(); if (pw) tryPw(pw); else getPack().catch(function () { }); return; }
-  stop(); endRec(true); clearInterval(tick); awake(false); view = V[h] ? h : 'home'; V[view]();
+  stop(); endRec(true); clearInterval(tick); awake(false); camOff(); Voice.close(); cmp = null; view = V[h] ? h : 'home'; V[view]();
 }
 window.addEventListener('hashchange', route);
 var k = /^#k=(.+)/.exec(location.hash);
