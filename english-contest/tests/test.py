@@ -37,7 +37,7 @@ with sync_playwright() as p:
         for v in ['listen', 'mirror', 'say', 'memo']:           # 每一句都要放得下
             pg.evaluate("v=>{location.hash='#'+v}", v); pg.wait_for_timeout(150)
             if v == 'memo': pg.click('#op')
-            for i in range(43):
+            for i in range(42):
                 o, _ = pg.evaluate(FIT); ok(not o, f'{name} {v} 第 {i+1} 句 {o}'); pg.click('#nx')
                 if v == 'memo': pg.click('#op')
         if name == 'laptop':
@@ -49,7 +49,7 @@ with sync_playwright() as p:
             pg.evaluate("location.hash='#listen'"); pg.wait_for_timeout(300); ok(st == 'live' and pg.evaluate("window.__c.readyState") == 'ended', '離開就關鏡頭')
             pg.click('#pl'); pg.wait_for_function("document.querySelector('.w.now')", timeout=5000); ok(True, '唸到的字會亮')
             pg.evaluate("location.hash='#say'"); pg.wait_for_timeout(200); pg.click('#rc'); pg.wait_for_timeout(1500); pg.click('#rc'); pg.wait_for_function("!document.querySelector('#me').disabled"); pg.wait_for_timeout(1500); OUT and pg.screenshot(path=f'{OUT}/compare.png')
-            pg.evaluate("location.hash='#memo'"); pg.wait_for_timeout(200); pg.click('#ok'); ok(pg.evaluate("JSON.parse(localStorage['ec.known']).length") == 1, '背好一句')
+            pg.evaluate("location.hash='#memo'"); pg.wait_for_timeout(200); pg.click('#ok'); ok(pg.evaluate("JSON.parse(localStorage['ec.known.hill']).length") == 1, '背好一句')
             # 上台：把時間快轉，看鈴聲與扣分
             for secs, want in [(100, '扣 3 分'), (170, '扣 1 分'), (200, '不扣分'), (237, '不扣分'), (245, '扣 1 分'), (275, '扣 2 分')]:
                 pg.evaluate("location.hash='#home'"); pg.wait_for_timeout(120); pg.evaluate("location.hash='#stage'"); pg.wait_for_timeout(120); pg.click('#st'); pg.wait_for_selector('#fin')
@@ -67,10 +67,10 @@ with sync_playwright() as p:
                 if OUT: pg.screenshot(path=f'{OUT}/prep.png')
             pg.click('#up'); pg.wait_for_selector('#fin'); pg.evaluate("(()=>{const o=Date.now.bind(Date);Date.now=()=>o()+181000})()"); pg.wait_for_selector('#ag'); ok('3 分鐘到了' in pg.inner_text('.stage'), '朗讀 3 分鐘自動停')
             pg.evaluate("location.hash='#teacher'"); pg.wait_for_timeout(150); pg.evaluate("window.__u='';Object.defineProperty(navigator,'share',{value:o=>{window.__u=o.url;return Promise.resolve()},configurable:true})")
-            pg.fill('#tx', '很棒！大野狼再低一點'); pg.locator('select').first.select_option('30'); pg.click('#mk'); u = pg.evaluate('window.__u'); pg.goto('about:blank'); pg.goto(U + u[u.index('#'):]); pg.wait_for_selector('[data-line]', timeout=20000)
-            ok('大野狼再低一點' in pg.inner_text('.note'), '學生看到老師的話'); o, _ = pg.evaluate(FIT); ok(not o, f'有老師的話時 {o}')
+            pg.fill('#tx', '很棒！蟾蜍再低一點'); pg.locator('select').first.select_option('30'); pg.click('#mk'); u = pg.evaluate('window.__u'); pg.goto('about:blank'); pg.goto(U + u[u.index('#'):]); pg.wait_for_selector('[data-line]', timeout=20000)
+            ok('蟾蜍再低一點' in pg.inner_text('.note'), '學生看到老師的話'); o, _ = pg.evaluate(FIT); ok(not o, f'有老師的話時 {o}')
             if OUT: pg.screenshot(path=f'{OUT}/note.png')
-            pg.click('[data-line]'); pg.wait_for_timeout(200); ok('31／43' in pg.inner_text('header'), '跳到指定的句子')
+            pg.click('[data-line]'); pg.wait_for_timeout(200); ok('31／42' in pg.inner_text('header'), '跳到指定的句子')
             pg.evaluate("location.hash='#print'"); pg.wait_for_selector('#sheet')
             for k, nm in (('s1', names[0]), ('s2', names[1])):
                 pg.click('#' + k); pg.wait_for_timeout(200); ok(pg.evaluate("(()=>{const s=document.querySelector('#sheet');return s.scrollHeight<=s.clientHeight})()"), k + ' 練習單一張放得下'); ok(nm in pg.inner_text('#sheet'), '練習單有名字')
