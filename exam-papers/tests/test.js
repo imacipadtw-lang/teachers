@@ -613,7 +613,7 @@ const group = async (name, fn) => { if (ONLY && name.indexOf(ONLY) < 0) return; 
     check('還沒上傳試卷時沒有列印鈕', !(await page.$(btn0)));
     await choose(page, '三年級英語文 試卷：選擇檔案', '三英期末.pdf', await pdf(4, A4)); await waitToast(page, /已收到/);
     const l = await page.$eval(btn0, b => ({ t: b.textContent, a: b.getAttribute('aria-label'), same: b.parentNode.querySelectorAll('button').length }));
-    check('上傳以後，「重新上傳」旁邊多了「列印 A3」「下載」', l.t === '列印 A3' && l.a === '三年級英語文 試卷：列印 A3' && l.same === 3 && await page.textContent('button[data-key="g3-英語文|save"]') === '下載', l);
+    check('上傳以後，「重新上傳」旁邊多了「列印 A3 給審題老師修正用」「下載」', l.t === '列印 A3 給審題老師修正用' && l.a === '三年級英語文 試卷：列印 A3 給審題老師修正用' && l.same === 3 && await page.textContent('button[data-key="g3-英語文|save"]') === '下載', l);
     S.log.length = 0;
     await page.click(btn0); await ready();
     check('只向後端要自己這一份', S.log.filter(x => x.fn).map(x => x.fn + ':' + x.keys).join() === 'print:paperId', S.log);
@@ -1053,10 +1053,10 @@ const group = async (name, fn) => { if (ONLY && name.indexOf(ONLY) < 0) return; 
   });
 
   await group('一個畫面看完（不用往下捲）、字夠大', async () => {
-    // 假名單的形狀照實際：12 位老師、24 份試卷；第 7 位命題 3 份、審題 2 份（最多的那一種）
+    // 假名單的形狀照實際：12 位老師、26 份試卷（115.12.31 起含一、二年級生活）；第 7 位命題 3 份、審題 2 份，第 6 位命題 4 份、審題 4 份（最多的那一種）
     const N12 = ['王曉明', '李大華', '陳小美', '林志豪', '張雅婷', '黃建國', '吳佩珊', '劉家豪', '蔡宜君', '楊淑芬', '許文傑', '鄭美玲'];
     const BIG = [['年級', '領域', '命題教師', '審題教師', '迴避情形']].concat([
-      ['一', '國語文', 0, 1], ['一', '數學', 0, 1], ['二', '國語文', 1, 0], ['二', '數學', 1, 0],
+      ['一', '國語文', 0, 1], ['一', '數學', 0, 1], ['一', '生活', 0, 5], ['二', '國語文', 1, 0], ['二', '數學', 1, 0], ['二', '生活', 5, 1],
       ['三', '國語文', 2, 3], ['三', '數學', 2, 3], ['三', '自然科學', 4, 5], ['三', '社會', 6, 5], ['三', '英語文', 7, 6],
       ['四', '國語文', 3, 2], ['四', '數學', 3, 2], ['四', '自然科學', 8, 4], ['四', '社會', 3, 5], ['四', '英語文', 7, 6],
       ['五', '國語文', 9, 10], ['五', '數學', 9, 10], ['五', '自然科學', 5, 11], ['五', '社會', 5, 8], ['五', '英語文', 6, 7],
@@ -1085,7 +1085,7 @@ const group = async (name, fn) => { if (ONLY && name.indexOf(ONLY) < 0) return; 
         check(`${tag}：設定個人密碼整頁一個畫面，兩格與按鈕都在畫面內`, one(m) && await inView(page, '#mine1, #mine2, #mineBtn, #mineBack'), m);
         await typeMine(page, pwFor(ME));
         await page.waitForSelector('#app:not([hidden])');
-        const NAME = { mine: '我的繳交（命題 3 份、審題 2 份）', all: '繳交進度（12 位老師、24 份試卷）', rules: '繳交說明' };
+        const NAME = { mine: '我的繳交（命題 3 份、審題 2 份）', all: '繳交進度（12 位老師、26 份試卷）', rules: '繳交說明' };
         for (const t of tabs) {
           await page.click('#tab-' + t);
           m = await fitOf(page);
@@ -1100,13 +1100,15 @@ const group = async (name, fn) => { if (ONLY && name.indexOf(ONLY) < 0) return; 
           }
           await page.waitForFunction(() => document.getElementById('toast').hidden, null, { timeout: 9000 });
           m = await fitOf(page);
-          check(`${tag}：三份都交齊以後，整頁仍然一個畫面，「列印 A3」「下載」「重新上傳」都看得到、字沒有被切`, one(m) && await inView(page, '#authorGrid .btns2 button') && await page.$$eval('#authorGrid .btns2 button', bs => bs.length === 9 && bs.every(b => b.scrollWidth <= b.clientWidth + 1)), m);
+          check(`${tag}：三份都交齊以後，整頁仍然一個畫面，「列印 A3」「下載」「重新上傳」都看得到、字沒有被切`, one(m) && await inView(page, '#authorGrid .btns2 button') && await page.$$eval('#authorGrid .btns2 button', bs => bs.length === 9 && bs.every(b => b.scrollWidth <= b.clientWidth + 1 && b.getBoundingClientRect().right <= b.closest('.slot').getBoundingClientRect().right + 1)), m);
         }
         if (tag.startsWith('大螢幕')) check('大螢幕：字跟著放大（20px 以上），不用縮小', m.rem >= 20 && m.z === 1, m);
         if (tag.startsWith('筆電')) {
           await page.click('#tab-mine');
           check('電腦上每一份試卷都展開，沒有「展開／收起」按鈕；六個項目排成一列', !(await page.isVisible('#authorGrid .fold')) && await page.$$eval('#authorGrid .paper', ps => ps.length === 3 && ps.every(p => new Set([...p.querySelectorAll('.slot')].map(s => Math.round(s.getBoundingClientRect().top))).size === 1)));
           await page.click('#tab-all');
+          const cols = await page.$$eval('#matrixHead th', ts => ts.map(t => t.textContent)), row = n => page.$$eval(`#matrix tr:nth-child(${n}) td:nth-child(4) .n`, e => e.map(x => x.textContent).join());
+          check('低年級的「生活」和中高年級的「自然科學」排在同一欄', cols.join() === '年級,國語文,數學,生活／自然,社會,英語文' && await row(1) === N12[0] && await row(2) === N12[5] && await row(3) === N12[4], cols);
           check('繳交進度：每位老師一格，還有哪些項目點開才看', await page.$$eval('#people .person', ps => ps.length === 12 && ps.every(p => { const d = p.querySelector('details'); return d && !d.open && d.querySelector('summary').textContent === '還有哪些項目'; })));
           await page.click('#people .person:first-child summary');
           check('點開以後列出那位老師還有哪些項目', await page.isVisible('#people .person:first-child .todo li') && /一年級國語文/.test(await page.textContent('#people .person:first-child .todo')));
@@ -1124,6 +1126,15 @@ const group = async (name, fn) => { if (ONLY && name.indexOf(ONLY) < 0) return; 
           check('手機：按鈕與打勾的地方高度至少 36px', small.length === 0, small);
         }
         await page.done();
+        // 份數最多的老師：命題 4 份、審題 4 份
+        if (tabs.includes('mine')) {
+          const most = await open({ viewport: vp });
+          await most.waitForSelector('#names button'); await pick(most, N12[5]); await typeMine(most, pwFor(N12[5])); await most.waitForSelector('#app:not([hidden])');
+          m = await fitOf(most);
+          const cnt = await most.$$eval('#authorGrid .paper h3', es => es.map(e => e.textContent.replace(/\s/g, '')));
+          check(`${tag}：命題 4 份、審題 4 份的老師，整頁一個畫面`, one(m) && cnt.length === 4 && /二年級生活/.test(cnt[0]), { m, cnt });
+          await most.done();
+        }
       }
     } finally { S.shared = true; }
   });

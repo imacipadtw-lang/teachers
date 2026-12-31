@@ -197,7 +197,8 @@ h2{font-family:var(--kai);font-weight:700;font-size:1.45rem;line-height:1.35;mar
 .slot.hard .t .d{white-space:normal}
 .slot.filled .t .d{color:var(--leaf)}
 .slot.filled .t .d + .d{color:var(--muted)}
-.btns2{display:flex;gap:6px;grid-column:1 / -1}.btns2 .btn{flex:1 1 auto;padding-left:6px;padding-right:6px;text-align:center;white-space:nowrap}
+.btns2{display:flex;gap:5px;grid-column:1 / -1}.btns2 .btn{flex:1 1 auto;padding-left:4px;padding-right:4px;text-align:center;white-space:nowrap}.btns2 .btn.prbtn{white-space:normal;line-height:1.18}.prbtn span{white-space:nowrap}.prbtn .for{font-size:.8rem}
+@media (max-width:520px){.btns2{flex-wrap:wrap}.btns2 .btn.prbtn{flex:1 0 100%}}      /* 手機：列印自己一列，下載和重新上傳排第二列 */
 #prFrame{position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0}
 .prinfo{font-size:1.1rem;font-weight:700;margin:12px 0 4px}.prtip{margin:0;color:var(--ink-2)}
 .prhow{border:0;margin:10px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -331,11 +332,17 @@ th,td{font-size:.95rem}thead th{font-size:.9rem}td .rv{font-size:.85rem}footer{f
   #authorGrid .ph{grid-row:1;align-content:end;padding-bottom:4px}
   #authorGrid .ph .cnt{display:none}                 /* 交了幾項看右邊的格子就知道 */
   #authorGrid .slots{grid-row:1 / span 2;grid-column:2;align-self:stretch;grid-template-columns:1.15fr 1fr 1.5fr}
-  #authorGrid .slots:has(>:nth-child(4)){grid-template-columns:1.2fr 1fr 1.45fr .8fr}
+  #authorGrid .slots:has(>:nth-child(4)){grid-template-columns:minmax(15rem,1.2fr) 1.15fr 1.35fr .55fr}
   @media (min-width:1180px){      /* 夠寬：放在哪裡那一句排成一行，每一份試卷都一樣高 */
     #authorGrid .putat{white-space:nowrap}
     #authorGrid .slots{grid-template-columns:minmax(8rem,1fr) max-content max-content}
-    #authorGrid .slots:has(>:nth-child(4)){grid-template-columns:minmax(8rem,1fr) max-content max-content minmax(6.6rem,.62fr)}
+    /* 多一格聽力音檔的：卡片夠寬才排得下一行，不夠寬就照比例分、那一句排成兩行 */
+    #authorGrid .slots:has(>:nth-child(4)) .putat{white-space:normal}
+    #authorGrid .paper{container-type:inline-size}
+    @container (min-width:78rem){
+      #authorGrid .slots:has(>:nth-child(4)){grid-template-columns:minmax(15.4rem,1fr) max-content max-content minmax(6.4rem,.4fr)}
+      #authorGrid .slots:has(>:nth-child(4)) .putat{white-space:nowrap}
+    }
   }
   #authorGrid .pf{grid-column:1;grid-row:2;align-self:start;padding:0 8px 8px 12px;border-right:1px dashed var(--line);height:100%}
   #authorGrid .pf .drop{display:none}
@@ -484,7 +491,7 @@ th,td{padding:4px 10px}
   .strip .in{justify-content:flex-end;padding-top:0;transform:translateY(8px);flex-wrap:nowrap;pointer-events:none}      /* 這一塊疊在分頁那一列上面，不可以擋到分頁按鈕 */
   .strip .in>span{white-space:nowrap;flex-wrap:nowrap;pointer-events:auto}
   .top .in{padding-top:6px}.top{padding-bottom:14px}
-  .grid{gap:8px}.person{padding:5px 10px}th,td{padding:3px 10px}
+  .grid{gap:7px}.person{padding:5px 10px}th,td{padding:3px 10px}
   #app main{padding-bottom:2px}footer{padding-bottom:4px}
 }
 /* 橫放的平板、比較窄的電腦視窗：左邊窄一點，六個項目才排得成一列 */
@@ -504,7 +511,7 @@ th,td{padding:4px 10px}
   #authorGrid .paper{display:grid;grid-template-columns:auto minmax(0,1fr)}
   #authorGrid .ph{grid-column:1;grid-row:1}#authorGrid .slots{grid-column:1 / -1;grid-row:2}
   #authorGrid .pf{grid-column:2;grid-row:1;padding:0 10px 0 4px;align-self:stretch;border-bottom:1px dashed var(--line)}
-  #authorGrid .slots{grid-template-columns:1fr 1fr 1.3fr}#authorGrid .slots:has(>:nth-child(4)){grid-template-columns:1.1fr 1fr 1.25fr .8fr}
+  #authorGrid .slots{grid-template-columns:1fr 1fr 1.3fr}#authorGrid .slots:has(>:nth-child(4)){grid-template-columns:minmax(15.7rem,1.1fr) 1.05fr 1.25fr .52fr}
   #p-mine:not([hidden]){display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:center}
   #p-mine>*{grid-column:1 / -1}#p-mine>h2{grid-column:1;margin:0 0 6px}
   .grid{gap:8px}.sect{margin-top:8px}.overall{margin-bottom:8px}
@@ -555,6 +562,63 @@ th,td{padding:4px 10px}
 }
 @media (min-width:901px) and (max-width:1140px) and (max-height:780px){#sExamBox{display:none}}
 @media (max-width:520px) and (max-height:720px){.privacy,.ver{display:none}}      /* 畫面很矮的手機：保密說明在「繳交說明」那一頁 */
+/* 份數多的老師（115.12.31 加上一、二年級生活以後，有一位命題 4 份、審題 4 份）：命題的試卷一列排兩份，審題的一列排兩份或四份。
+   一張卡片裡怎麼排看「卡片有多寬」（@container，fit 縮小以後卡片會變寬）：
+   夠寬＝三個項目一列；不夠寬＝試卷自己一列（名稱在左、按鈕在右），兩張紙本並排。 */
+@media (min-width:521px){
+  #authorGrid.many{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #authorGrid.many .paper{container-type:inline-size;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr}
+  #authorGrid.many .ph{grid-column:1;grid-row:1;flex-wrap:nowrap;align-content:center;white-space:nowrap;border:0;padding:5px 4px 0 12px}
+  #authorGrid.many .ph .cnt,#authorGrid.many .pf .drop,#authorGrid.many .slot .dot,#authorGrid.many .slot.hard .tag{display:none}
+  #authorGrid.many .slot.filled .t b::before{content:"✓ ";color:var(--leaf)}
+  #authorGrid.many .gbadge{width:2.2rem;height:2.2rem;font-size:1.12rem}
+  #authorGrid.many .pf{grid-column:2;grid-row:1;align-self:center;height:auto;border:0;padding:5px 12px 0 6px}
+  #authorGrid.many .slots,#authorGrid.many .slots:has(>:nth-child(4)){grid-column:1 / -1;grid-row:2;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);padding:4px 8px 6px;gap:4px}
+  #authorGrid.many .slot{padding:4px 7px;gap:3px 6px}
+  #authorGrid.many .slot:first-child{grid-column:1 / -1;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto;align-items:center}
+  #authorGrid.many .slot:first-child>.btn,#authorGrid.many .slot:first-child>.btns2{grid-column:2;width:auto}
+  #authorGrid.many .putat{white-space:normal;font-size:.9rem;line-height:1.2;padding:1px 6px}
+  #authorGrid.many .btns2{gap:5px}#authorGrid.many .btns2 .btn{padding-left:4px;padding-right:4px}
+  /* 兩張紙本什麼時候打勾的：方框已經打勾、整格變綠就看得出來，時間給報讀軟體讀；「已交齊」「已完成」也一樣 */
+  #authorGrid.many .slot.hard .t .d{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  #authorGrid.many .ph .stamp,#reviewGrid.many .ph .stamp{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);border:0;padding:0;margin:0;animation:none}
+  #authorGrid.many .paper.done .gbadge{background:var(--leaf);border-color:var(--leaf-d);color:#fff;box-shadow:none;text-shadow:none}
+  /* 審題：年級寫在名稱裡，圓牌收起來；放哪裡寫一次在這一區最上面 */
+  #p-mine .sect:has(#reviewGrid.many){container-type:inline-size}
+  #reviewGrid.many{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #reviewGrid.many .paper{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+  #reviewGrid.many .gbadge,#reviewGrid.many .putat{display:none}
+  #reviewGrid.many .ph{padding:4px 0 4px 12px;white-space:nowrap}
+  #reviewGrid.many .ph h3{font-size:1.08rem;line-height:1.3}
+  #reviewGrid.many .ph>div:nth-child(2){display:flex;align-items:baseline;gap:8px}
+  #reviewGrid.many .slots{padding:4px 7px}#reviewGrid.many .slot{padding:0}
+  #reviewGrid.many .slot>.tick{padding-left:8px;padding-right:8px}
+  @container (min-width:39rem){
+    #authorGrid.many .slots{grid-template-columns:15.3rem minmax(0,1fr) minmax(12.5rem,1.12fr);gap:5px}
+    #authorGrid.many .slot:first-child{grid-column:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto;align-items:start}
+    #authorGrid.many .slot:first-child>.btn,#authorGrid.many .slot:first-child>.btns2{grid-column:1 / -1;width:100%}
+    #authorGrid.many .slots:has(>:nth-child(4)){grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+  }
+  @container (min-width:78rem){
+    #reviewGrid.many{grid-template-columns:repeat(4,minmax(0,1fr))}
+    #reviewGrid.many .ph>div:nth-child(2){display:block}
+  }
+}
+@media (min-width:901px) and (max-height:900px){
+  #p-mine:has(#authorGrid.many)>.lead{display:none}
+  #p-mine .sect:has(#reviewGrid.many){display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:16px;row-gap:4px;align-items:center;margin-top:6px}
+  #p-mine .sect:has(#reviewGrid.many)>h2{margin:0}
+  #p-mine .sect:has(#reviewGrid.many) .lead{display:block;margin:0;font-size:.95rem}
+  #p-mine .sect:has(#reviewGrid.many) #reviewGrid{grid-column:1 / -1}
+  /* 筆電、橫放的平板：試卷名稱和審題老師排成一行，按鈕與方框矮一點 */
+  #authorGrid.many .ph>div:nth-child(2){display:flex;align-items:baseline;gap:8px}
+  #authorGrid.many .gbadge{width:1.8rem;height:1.8rem;font-size:1rem}
+  #authorGrid.many .note input,#authorGrid.many .note .btn{padding-top:2px;padding-bottom:2px}
+  #authorGrid.many .slot .tick,#authorGrid.many .slot>.btn,#reviewGrid.many .tick{padding-top:4px;padding-bottom:4px}
+  .btns2 .btn.prbtn{padding-top:2px;padding-bottom:2px}#authorGrid.many .btns2 .btn:not(.prbtn){padding-top:3px;padding-bottom:3px}
+  #reviewGrid.many .ph{padding-top:2px;padding-bottom:2px}#reviewGrid.many .slots{padding-top:3px;padding-bottom:3px}#reviewGrid.many{gap:6px}
+  #authorGrid.many .slots{padding-top:3px;padding-bottom:4px}
+}
 /* ===================== 115.12.28 管理者：登入按鈕、統計管理分頁 ===================== */
 .btn.adminlink{width:100%;margin-top:2px;border-color:transparent;background:none;color:var(--ink-2);font-weight:500;padding:6px 16px}
 .btn.adminlink:hover{border-color:var(--line)}
@@ -741,7 +805,7 @@ th,td{padding:4px 10px}
     <section id="p-mine" role="tabpanel" aria-labelledby="tab-mine" tabindex="0">
       <div class="overall"><b id="myCount"></b><div class="bar" aria-hidden="true"><i id="myBar"></i></div></div>
       <h2>我命題的試卷</h2>
-      <p class="lead">試卷交 Word 或 PDF 檔都可以：把檔案拖到那一列，或按「選擇檔案」。交了以後可以自己下載；交 PDF 的還可以直接按「列印 A3」。</p>
+      <p class="lead">試卷交 Word 或 PDF 檔都可以：把檔案拖到那一列，或按「選擇檔案」。交了以後可以自己下載；交 PDF 的還可以直接按「列印 A3」，印出來給審題老師修正用。</p>
       <div class="grid" id="authorGrid"></div>
       <div class="sect">
         <h2>我審題的試卷</h2>
@@ -775,7 +839,7 @@ th,td{padding:4px 10px}
         <li id="ruleDeadline"><b>繳交期限：</b><span id="rDeadline"></span><span id="rDeadlineWhy"></span></li>
         <li id="ruleTitle"><b>試卷抬頭：</b><code id="rTitle"></code></li>
         <li><b>版面：</b>以 A3 雙面一張為原則，標示頁碼，圖表在黑白印刷下仍然清楚。需要彩色、特殊紙張或指定份數時，可以寫在卡片下方的「印製備註」。</li>
-        <li><b>檔案格式：</b>試卷交 Word（.doc、.docx）或 PDF 檔都可以，交其中一種就好；交 PDF 的，上傳後可以直接按「列印 A3」。自己交的試卷隨時可以按「下載」拿回原檔。單一檔案上限 <span id="rMax"></span> MB。</li>
+        <li><b>檔案格式：</b>試卷交 Word（.doc、.docx）或 PDF 檔都可以，交其中一種就好；交 PDF 的，上傳後可以直接按「列印 A3」，印出來給審題老師修正用。自己交的試卷隨時可以按「下載」拿回原檔。單一檔案上限 <span id="rMax"></span> MB。</li>
         <li><b>要換檔案：</b>再上傳一次就好，系統會記成新的一版，教務組以最新版為準。紙本若要抽回，取消打勾即可。</li>
         <li><b>保密：</b>檔案由這個頁面直接送進教務組的雲端資料夾，不需要再用 LINE 或 Email 傳送。其他老師只看得到各個項目交了沒有，看不到檔名與內容。這個網址<span id="rSharedWord" hidden>與共用密碼</span>只提供本校同仁使用。</li>
       </ol>
@@ -815,11 +879,11 @@ th,td{padding:4px 10px}
 <script>
 window.__examBoot = function(){
 'use strict';
-var APP_VERSION = '2026.12.30c';
+var APP_VERSION = '2026.12.31a';
 var CFG = window.EXAM_CONFIG || {};
 var $ = function(id){ return document.getElementById(id); };
 var GRADE = ['', '一','二','三','四','五','六'];
-var SUBJECT_ORDER = ['國語文','數學','自然科學','社會','英語文'];
+var SUBJECT_ORDER = ['國語文','數學','生活','自然科學','社會','英語文'];
 // me＝這次登入的老師，由後端依登入憑證告訴網頁；gen 每次登入、登出加一，用來丟掉上一位老師還沒回來的回覆
 var state = { token:null, cfg:null, status:{files:{},notes:{}}, me:null, busy:{}, fresh:{}, drafts:{}, lobby:null, names:[], pick:null, create:false, gen:0, peek:{}, admin:false, ad:null };
 
@@ -1206,6 +1270,7 @@ function renderMine(){
   }
   mine.forEach(function(p){ var g = progress(p); need += g.need; done += g.done; ag.appendChild(card(p, 'author', p.id !== openId)); });
   rev.forEach(function(p){ rg.appendChild(card(p, 'reviewer')); });
+  ag.classList.toggle('many', mine.length > 3); rg.classList.toggle('many', rev.length > 3);      // 份數多的老師：一列排兩份，整頁才放得下
   if (!mine.length) ag.appendChild(el('div', 'empty', '這次沒有安排您命題的試卷。'));
   if (!rev.length) rg.appendChild(el('div', 'empty', '這次沒有安排您審題的試卷。'));
   $('myCount').textContent = need ? '我的命題：已交 ' + done + ' / ' + need + ' 項' : '我的命題：這次沒有';
@@ -1284,7 +1349,7 @@ function fileRow(p, s, hit){
   btn.setAttribute('aria-label', pname(p) + ' ' + s.label + '：' + word); btn.setAttribute('data-key', key);
   btn.addEventListener('click', function(){ pickFile(p, s); });
   if (hit && s.id === 'paper'){
-    var two = el('div', 'btns2'); two.appendChild(printBtn(p, hit, 'btn small primary')); two.appendChild(saveBtn(p, 'btn small')); two.appendChild(btn); li.appendChild(two);
+    var two = el('div', 'btns2'); two.appendChild(printBtn(p, hit, 'btn small primary prbtn')); two.appendChild(saveBtn(p, 'btn small')); two.appendChild(btn); li.appendChild(two);
   } else li.appendChild(btn);
   return li;
 }
@@ -1294,7 +1359,10 @@ function fileRow(p, s, hit){
              one＝一頁放大（或縮小）成一面 A3。原檔本來就是 A3 的照原樣印。 */
 var A3S = 841.89, A3L = 1190.551;
 function printBtn(p, hit, cls){
-  var k = p.id + '|print', b = el('button', cls, state.busy[k] ? '準備中…' : '列印 A3'); b.type = 'button'; b.disabled = !!state.busy[k];
+  var k = p.id + '|print', b = el('button', cls); b.type = 'button'; b.disabled = !!state.busy[k];
+  // 寫清楚印這一張是做什麼用的（115.12.31 管理者：「都在這裡寫列印A3給審題老師修正用」）；位置窄時排成兩行
+  if (state.busy[k]) b.textContent = '準備中…';
+  else { b.appendChild(el('span', '', '列印 A3')); b.appendChild(document.createTextNode(' ')); b.appendChild(el('span', 'for', '給審題老師修正用')); }
   b.setAttribute('aria-label', pname(p) + ' 試卷：' + b.textContent); b.setAttribute('data-key', k);
   b.addEventListener('click', function(){ printPaper(p, hit.name || ''); });
   return b;
@@ -1512,6 +1580,16 @@ function pending(name){
   });
   return mine.concat(rev);
 }
+/* 一覽表的欄位＝名單上有的領域。低年級的「生活」和中高年級的「自然科學」排在同一欄（同一個年級不會兩科都有；真的都有就分成兩欄），表格才不會變寬 */
+function columns(papers){
+  var names = SUBJECT_ORDER.filter(function(s){ return papers.some(function(p){ return p.subject === s; }); });
+  papers.forEach(function(p){ if (names.indexOf(p.subject) < 0) names.push(p.subject); });
+  var has = function(g, s){ return papers.some(function(p){ return p.grade === g && p.subject === s; }); };
+  var one = names.indexOf('生活') >= 0 && names.indexOf('自然科學') >= 0 && !papers.some(function(p){ return p.subject === '生活' && has(p.grade, '自然科學'); });
+  return names.filter(function(s){ return !(one && s === '自然科學'); }).map(function(s){
+    return one && s === '生活' ? { label:'生活／自然', subs:['生活','自然科學'] } : { label:s, subs:[s] };
+  });
+}
 function renderAll(){
   var papers = state.cfg.papers, need = 0, done = 0;
   papers.forEach(function(p){ var g = progress(p); need += g.need; done += g.done; });
@@ -1545,19 +1623,18 @@ function renderAll(){
   if (!teachers().length) box.appendChild(el('div', 'empty', '教務組還沒有放上這次的命審題名單。'));
 
   // 各年級 × 各領域
-  var subjects = SUBJECT_ORDER.filter(function(s){ return papers.some(function(p){ return p.subject === s; }); });
-  papers.forEach(function(p){ if (subjects.indexOf(p.subject) < 0) subjects.push(p.subject); });
+  var cols = columns(papers);
   var grades = []; papers.forEach(function(p){ if (grades.indexOf(p.grade) < 0) grades.push(p.grade); }); grades.sort();
   var head = $('matrixHead'); head.textContent = '';
   var h0 = el('th', '', '年級'); h0.scope = 'col'; head.appendChild(h0);
-  subjects.forEach(function(s){ var th = el('th', '', s); th.scope = 'col'; head.appendChild(th); });
+  cols.forEach(function(c){ var th = el('th', '', c.label); th.scope = 'col'; head.appendChild(th); });
   var reqNames = state.cfg.slots.filter(function(s){ return s.required && !s.only; }).map(function(s){ return s.label; });
   $('matrixLead').textContent = '每一格的小方塊依序是：' + reqNames.join('、') + '；綠色代表已經收到。';
   var tb = $('matrix'); tb.textContent = '';
   grades.forEach(function(g){
     var tr = el('tr'); var th = el('th', '', GRADE[g] + '年級'); th.scope = 'row'; tr.appendChild(th);
-    subjects.forEach(function(sub){
-      var p = papers.filter(function(x){ return x.grade === g && x.subject === sub; })[0];
+    cols.forEach(function(c){
+      var p = papers.filter(function(x){ return x.grade === g && c.subs.indexOf(x.subject) >= 0; })[0];
       if (!p){ tr.appendChild(el('td', 'na', '—')); return; }
       var pr = progress(p), f = filesOf(p);
       var td = el('td', pr.done === pr.need ? 'full' : '');
@@ -1628,17 +1705,16 @@ function renderAdmin(){
   bar.appendChild(actBtn('LINE 通知：' + lineWord(ad.line), openLine, 'adLine'));
 
   // 年級 × 領域：每一格是一份試卷，點了看明細
-  var subjects = SUBJECT_ORDER.filter(function(s){ return papers.some(function(p){ return p.subject === s; }); });
-  papers.forEach(function(p){ if (subjects.indexOf(p.subject) < 0) subjects.push(p.subject); });
+  var cols = columns(papers);
   var grades = []; papers.forEach(function(p){ if (grades.indexOf(p.grade) < 0) grades.push(p.grade); }); grades.sort();
   var hd = $('adHead'); hd.textContent = '';
   var h0 = el('th', '', '年級'); h0.scope = 'col'; hd.appendChild(h0);
-  subjects.forEach(function(sj){ var th = el('th', '', sj); th.scope = 'col'; hd.appendChild(th); });
+  cols.forEach(function(c){ var th = el('th', '', c.label); th.scope = 'col'; hd.appendChild(th); });
   var tb = $('adBody'); tb.textContent = '';
   grades.forEach(function(g){
     var tr = el('tr'); var th = el('th', '', GRADE[g] + '年級'); th.scope = 'row'; tr.appendChild(th);
-    subjects.forEach(function(sub){
-      var p = papers.filter(function(x){ return x.grade === g && x.subject === sub; })[0];
+    cols.forEach(function(c){
+      var p = papers.filter(function(x){ return x.grade === g && c.subs.indexOf(x.subject) >= 0; })[0];
       if (!p){ tr.appendChild(el('td', 'na', '—')); return; }
       var pr = progress(p), f = filesOf(p), td = el('td', pr.done === pr.need ? 'full' : '');
       var b = el('button', 'cellbtn'); b.type = 'button'; b.setAttribute('data-key', 'ad|' + p.id);
