@@ -40,6 +40,16 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .tile .s{margin-top:.5em;font-size:max(.95em,17px);line-height:1.42;overflow:hidden;flex:1 1 0;min-height:0;display:flex;flex-flow:column wrap;align-content:flex-start}   /* 放不下的那一行整行收起來 */
 .tile .s i{display:block;width:100%;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile:hover{filter:brightness(1.12)}
+/* 真實照片：從分類的顏色慢慢淡出來，左邊留給文字 */
+.tile{isolation:isolate}.tile>*{position:relative;z-index:1}
+.tile:has(>.ph)::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55),transparent 46%),linear-gradient(95deg,rgba(0,0,0,.4) 45%,transparent 92%)}
+.tile>.ph{position:absolute;z-index:0;inset:0;width:100%;height:100%;object-fit:cover;-webkit-mask-image:linear-gradient(100deg,transparent 22%,rgba(0,0,0,.5) 55%,#000 82%);mask-image:linear-gradient(100deg,transparent 22%,rgba(0,0,0,.5) 55%,#000 82%)}
+.tile b,.tile .n,.tile .s i,.tile .u{text-shadow:0 1px 2px rgba(0,0,0,.55),0 0 6px var(--c),0 0 12px var(--c)}
+.tile .n{text-shadow:0 0 3px rgba(0,0,0,.7),0 0 8px rgba(0,0,0,.7),0 0 12px var(--c)}
+.src{height:44px;font-size:17px;font-weight:700;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+.cr .card>img{flex:none;width:112px;height:100%;object-fit:cover}
+.cr .card a{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.cr .card a.lic{font-size:17px;font-weight:500;color:#1f4e8c;text-decoration:underline}
 .board .u{flex:none;margin-top:.35em;font-weight:700;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}
 .board .s{margin-top:.4em}
 .list.big b{font-size:1.5em}.list.big .m{padding-left:22px;gap:8px}.list.big span{font-size:1em}.list.big .side{width:76px}.list.big .star svg{width:36px;height:36px}.list.big .alt{font-size:1em}
@@ -78,6 +88,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 #cmd{flex:1;height:48px;padding:0 14px;border:0;border-radius:9px;background:#fff;color:var(--ink)}
 #cmd::placeholder{color:#5d687a}
 .cmd .hb[type=submit]{background:#ffb000}
+.clip{display:flex;align-items:center;gap:6px}.clip::after{content:'附檔'}.clip svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 #say{display:flex;align-items:center;gap:8px;padding-bottom:8px;line-height:1.3}
 #say span{flex:1;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 #say button{height:44px;min-width:44px;padding:0 12px;border-radius:9px;background:#33456a;color:#fff;font-weight:700;white-space:nowrap}
@@ -106,7 +117,12 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
   .tile .s{display:none}.home:not(.board) .top{flex-direction:column;align-items:flex-start;justify-content:space-between;flex:1;gap:0}.tile .n{font-size:1.6em}
   header{padding:8px 10px;gap:8px}header h1{font-size:1.2em}header h1 small{display:none}
   .hb{padding:0 12px}#q{width:auto;flex:1}
-  .athome h1,.athome .sp{display:none}
+  .athome h1,.athome .sp,.src{display:none}
+  .cr .card span{display:block}.cr .card>img{width:88px}
+  .clip{padding:0 11px}.clip::after{content:none}
+  .tile>.ph{-webkit-mask-image:linear-gradient(135deg,transparent 28%,#000 78%);mask-image:linear-gradient(135deg,transparent 28%,#000 78%)}
+  .board>.tile:has(>.ph)::after{background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.42) 62%,transparent)}
+  .board>.tile>.ph{-webkit-mask-image:linear-gradient(170deg,transparent 48%,#000 96%);mask-image:linear-gradient(170deg,transparent 48%,#000 96%)}
   .tabs{padding:8px 10px 0;gap:6px}.tabs button{height:44px;padding:0 10px}
   .list{padding:8px 10px;gap:8px}.pager{padding:0 10px 8px;gap:8px}.pager button{padding:0 14px}
   #foot{padding:6px 10px}.cmd{gap:6px}.cmd .q{padding:0 10px}#say{flex-wrap:wrap;justify-content:flex-end;gap:6px}#say span{flex:1 1 100%}#say button{padding:0 9px}.askh{padding:8px 10px 0}
@@ -116,8 +132,9 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
   :root{--u:17px}header{padding:4px 12px}.hb,#q,.tabs button,.pager button{height:44px}
   .home,.board{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
   .tile{padding:6px 12px}.tile .s{display:none}.tile b{font-size:1.2em}.tile .n{font-size:1.5em}
+  .tile:has(>.ph)::after{background:linear-gradient(180deg,rgba(0,0,0,.62),rgba(0,0,0,.42) 70%,rgba(0,0,0,.1))}
   .tabs{padding-top:4px}.list{padding:6px 12px}.pager{padding-bottom:4px}
-  #foot{padding:4px 12px}#cmd{height:44px}.askh{padding-top:4px}#work .bar{padding:1px 8px}
+  #foot{padding:4px 12px;display:flex;gap:8px}#say{flex:1.5;padding:0}#say span{-webkit-line-clamp:2}.cmd{flex:1}.clip::after{content:none}#cmd{height:44px}.askh{padding-top:4px}#work .bar{padding:1px 8px}
 }
 @media(max-width:600px),(max-height:480px){
   .card span{display:none}.card .m{padding:2px 4px 2px 12px}.card b{font-size:1em}

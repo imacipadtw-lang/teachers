@@ -98,10 +98,12 @@ function build() {
   D.all = D.cats.flatMap(c => c.g.flatMap(g => g.i));
   if (view && view.cat && !view.cat.special) { const c = D.cats.find(c => c.x === view.cat.x); view = c ? { ...view, cat: c, tab: Math.min(view.tab, c.g.length) } : null; }
 }
+let turned = false;
+function nextPicOnce() { if (turned) return; turned = true; if (!picOff()) nextPic(); getPics(); }
 const idle = () => !kept() && Date.now() - seen > IDLE;      // 記住的裝置不會自動上鎖
 async function start(d) {
   base = d; ops = await load(); build();
-  $('#app').replaceChildren(foot());
+  nextPicOnce(); $('#app').replaceChildren(foot());
   document.body.className = ''; $('#gate').hidden = true; $('#app').hidden = false;
   seen = Date.now();
   timer = setInterval(() => { if (idle()) lock(); }, 5000);
@@ -122,6 +124,37 @@ function el(tag, props = {}, ...kids) {
   return n;
 }
 const LATEST = { n: '常用與最近', s: '加星號・剛更新', c: '#16233a', special: true };
+
+/* ---------- 真實照片：對應表在 photos.json（用分類編號，不寫名稱），每次打開換下一張 ---------- */
+let pics = null, turn = 0;
+const PIC = 'mp.pic';                    // 'off'＝這台裝置不放照片；數字＝輪到第幾張
+const picOff = () => { try { return localStorage.getItem(PIC) === 'off'; } catch { return false; } };
+const setPic = v => { try { localStorage.setItem(PIC, v); } catch {} };
+function nextPic() { let n; try { n = parseInt(localStorage.getItem(PIC), 10); } catch {} turn = Number.isFinite(n) ? n + 1 : Math.floor(Math.random() * 3); setPic(turn); }
+async function getPics() {
+  try { const r = await fetch('photos.json', { cache: 'no-cache' }); if (r.ok) pics = await r.json(); } catch {}   // 讀不到就維持純色
+  if (pics && D && !view && !ask) body();
+}
+function photo(k) {
+  const l = pics && !picOff() && pics.map[k]; if (!l || !l.length) return null;
+  const i = el('img', { className: 'ph', alt: '', decoding: 'async', src: `img/${l[turn % l.length]}.webp` });
+  i.onerror = () => i.remove();
+  return i;
+}
+const licUrl = s => { const m = s.match(/^CC (BY(?:-SA)?) ([\d.]+)/); return m ? `https://creativecommons.org/licenses/${m[1].toLowerCase()}/${m[2]}/` : s === 'CC0' ? 'https://creativecommons.org/publicdomain/zero/1.0/' : ''; };
+function credits(m) {
+  const list = el('div', { className: 'list cr' }), pager = el('div', { className: 'pager' }), all = pics ? Object.entries(pics.cred) : [];
+  m.append(el('h2', { className: 'askh' }, '圖片來源（照片都裁切、縮小過）'), list, pager);
+  const u = parseFloat(getComputedStyle(document.body).fontSize), cols = Math.max(1, Math.min(4, Math.floor(list.clientWidth / (u * 17)))), rows = Math.max(1, Math.floor((list.clientHeight - 60) / 92)), per = cols * rows, pages = Math.max(1, Math.ceil(all.length / per));
+  view.page = Math.min(view.page, pages - 1);
+  list.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`; list.style.gridTemplateRows = `repeat(${rows},minmax(0,1fr))`;
+  list.append(...all.slice(view.page * per, (view.page + 1) * per).map(([id, [t, by, lic, url, src]]) => el('div', { className: 'card' }, el('img', { src: `img/${id}.webp`, alt: '' }),
+    el('div', { className: 'm' }, el('a', { href: ok(url), target: '_blank', rel: 'noopener noreferrer', title: `${t}（${src}）` }, t), el('span', {}, by),
+      licUrl(lic) ? el('a', { className: 'lic', href: licUrl(lic), target: '_blank', rel: 'noopener noreferrer' }, lic) : el('span', {}, lic)))));
+  const mv = d => () => { view.page += d; body(); };
+  pager.append(el('button', { disabled: !view.page, onclick: mv(-1) }, '上一頁'), el('span', {}, `${view.page + 1} / ${pages}`), el('button', { disabled: view.page === pages - 1, onclick: mv(1) }, '下一頁'));
+}
+
 const count = c => c.g.reduce((s, g) => s + g.i.length, 0);
 const recent = () => D.all.filter(i => i.c.n !== '舊版備存').sort((a, b) => b.d.localeCompare(a.d)).slice(0, 24);
 
@@ -149,9 +182,9 @@ function draw() {
   const old = $('#q');
   const head = el('header', { className: cat ? 'in' : 'athome' });
   if (cat) head.style.setProperty('--c', cat.c);
-  if (cat || q) head.append(el('button', { className: 'hb', onclick: () => go(null) }, '← 回主頁'));
+  if (cat || q || view && view.cr) head.append(el('button', { className: 'hb', onclick: () => go(null) }, '← 回主頁'));
   if (cat) head.append(el('h1', {}, cat.n, el('small', {}, cat.s)));
-  else if (!q) head.append(el('h1', {}, '個人首頁', el('small', {}, `共 ${D.all.length} 件`)));
+  else if (!q && !(view && view.cr)) head.append(el('h1', {}, '個人首頁', el('small', {}, `共 ${D.all.length} 件`)), !picOff() ? el('button', { className: 'src', onclick: () => go({ cr: 1, page: 0 }) }, '圖片來源') : '');
   head.append(el('div', { className: 'sp' }));
   // 搜尋框一直用同一個，注音輸入到一半才不會被打斷
   const box = old || el('input', { id: 'q', type: 'search', placeholder: '搜尋', 'aria-label': '搜尋名稱', autocomplete: 'off',
@@ -182,6 +215,7 @@ function body() {
   m.replaceChildren();
   if (ask) return drawAsk(m);
   if (!view) return home(m);
+  if (view.cr) return credits(m);
   let items, tabs = null, color = '#1f4e8c', showCat = false, les = null;
   if ('q' in view) {
     const f = x => MP.fold(MP.nk(x)), ws = f(view.q).split(/\s+/);       // 打繁體、簡體都找得到
@@ -245,7 +279,7 @@ const firstTab = c => compact() && !(c && c.board) ? 1 : 0;
 function board(m, c) {
   const w = el('div', { className: 'home board' });
   c.g.forEach((g, k) => {
-    const b = el('button', { className: 'tile', onclick: () => go({ cat: c, tab: k + 1, page: 0 }) },
+    const b = el('button', { className: 'tile', onclick: () => go({ cat: c, tab: k + 1, page: 0 }) }, photo(`${c.x}/${g.n}`),
       el('span', { className: 'top' }, el('b', {}, g.n), el('span', { className: 'n' }, String(g.i.length))),
       g.s ? el('span', { className: 'u' }, g.s) : null,
       el('span', { className: 's' }, ...g.i.map(i => el('i', {}, i.t))));
@@ -258,7 +292,7 @@ function board(m, c) {
 function home(m) {
   const g = el('div', { className: 'home' });
   for (const c of [LATEST, ...D.cats]) {
-    const b = el('button', { className: 'tile', onclick: () => go({ cat: c, tab: c.special ? (fav.size ? 1 : 0) : firstTab(c), page: 0 }) },
+    const b = el('button', { className: 'tile', onclick: () => go({ cat: c, tab: c.special ? (fav.size ? 1 : 0) : firstTab(c), page: 0 }) }, photo(c.special ? 'n' : c.x),
       el('span', { className: 'top' }, el('b', {}, c.n), el('span', { className: 'n' }, String(c.special ? (fav.size || recent().length) : count(c)))),
       el('span', { className: 's' }, ...(c.special ? recent().slice(0, 3).map(i => i.t) : c.g.map(g => g.n)).map(t => el('i', {}, t))));
     b.style.setProperty('--c', c.c);
@@ -325,11 +359,11 @@ async function undo() {
 
 /* ---------- 指令框 ---------- */
 function foot() {
-  const i = el('input', { id: 'cmd', type: 'text', placeholder: '下指令：把 ○○ 移到 ○○', 'aria-label': '下指令', autocomplete: 'off', enterkeyhint: 'go' });
+  const i = el('input', { id: 'cmd', type: 'text', placeholder: '想改什麼都可以打', 'aria-label': '下指令', autocomplete: 'off', enterkeyhint: 'go' });
   i.setAttribute('autocorrect', 'off'); i.setAttribute('spellcheck', 'false');
   return el('form', { id: 'foot', onsubmit: e => { e.preventDefault(); run(i.value); } },
     el('div', { id: 'say', role: 'status', hidden: true }),
-    el('div', { className: 'cmd' }, i, el('button', { className: 'hb', type: 'submit' }, '執行'), el('button', { className: 'hb q', type: 'button', 'aria-label': '指令的寫法', onclick: help }, '？')));
+    el('div', { className: 'cmd' }, i, el('button', { className: 'hb clip', type: 'button', title: '夾帶檔案', 'aria-label': '夾帶檔案', onclick: () => give(i.value.trim(), true) }, icon(CLIP)), el('button', { className: 'hb', type: 'submit' }, '執行'), el('button', { className: 'hb q', type: 'button', 'aria-label': '指令的寫法', onclick: help }, '？')));
 }
 function say(t, btns = []) {
   const b = $('#say'); if (!b) return;
@@ -338,10 +372,31 @@ function say(t, btns = []) {
   if (was !== b.hidden && (view || ask)) body();
 }
 const done = () => { $('#cmd').value = ''; $('#cmd').blur(); };
-const EX = ['把 ○○ 移到 △△', '把 ○○ 移到最前面', '把 ○○ 改名為 △△', '把 ○○ 加到常用', '隱藏 ○○', '看隱藏的', '新增小分類 ○○ 到 △△', '新增分類 ○○', '新增 名稱 網址 到 △△', '找 ○○', '復原', '同步'];
+// 主頁自己不會做的事、要夾帶檔案的事：帶到只有本人能開的收件頁，按「送出」Claude 就開始做
+let last = '';
+function give(t, clip) {
+  if (!base.box) return say('收件頁還沒設定好。');
+  const code = pack62(t), long = code.length > 124;                              // 網址最多只能帶這麼長（約 46 個中文字）
+  if (t) try { navigator.clipboard.writeText(t).catch(() => {}); } catch {}     // 萬一沒有帶過去，可以直接貼上
+  const url = base.box + (code && !long ? '#to-' + code : ''), w = window.open(url, '_blank');
+  if (w) try { w.opener = null; } catch {}
+  done();
+  if (long) $('#cmd').value = t;                 // 萬一沒有複製成功，整句還在框裡
+  if (long) return say('這句比較長，已經複製好：在新開的頁面貼上，再按「送出」。', [['再開一次', () => window.open(url, '_blank', 'noopener')]]);
+  say(clip ? '在新開的頁面選檔案，再按「送出」。' : w ? '這件事交給 Claude 做：在新開的頁面按「送出」就開始。' : '這件事交給 Claude 做：按「打開」，再按「送出」。', [[w ? '再開一次' : '打開', () => window.open(url, '_blank', 'noopener')]]);
+}
+const B62 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+function pack62(t) {
+  if (!t) return '';
+  let n = 1n, s = ''; for (let k = 0; k < Math.min(t.length, 200); k++) n = n * 65536n + BigInt(t.charCodeAt(k));
+  for (; n; n /= 62n) s = B62[Number(n % 62n)] + s;
+  return s;
+}
+const toClaude = () => ['交給 Claude', () => give(last)];
+const EX = ['換圖片', '不要圖片', '圖片來源', '把 ○○ 移到 △△', '把 ○○ 移到最前面', '把 ○○ 改名為 △△', '把 ○○ 加到常用', '隱藏 ○○', '看隱藏的', '新增小分類 ○○ 到 △△', '新增分類 ○○', '新增 名稱 網址 到 △△', '找 ○○', '復原', '同步'];
 function help() {
   say('');
-  pick('可以這樣寫（點一個，再把 ○○、△△ 換成名稱）', EX.map(t => ({ t, v: t })), v => {
+  pick('這些馬上會改；其他的話也直接打，會交給 Claude 做', EX.map(t => ({ t, v: t })), v => {
     ask = null; draw();
     if (!/[○△]/.test(v)) return run(v);
     const c = $('#cmd'); c.value = v; c.focus(); const k = v.search(/○○|△△/); c.setSelectionRange(k, k + 2);
@@ -373,6 +428,7 @@ function drawAsk(m) {
     const mv = d => () => { a.page += d; body(); };
     pager.prepend(el('button', { disabled: !a.page, onclick: mv(-1), 'aria-label': '上一頁' }, '◀'), el('span', {}, `${a.page + 1} / ${pages}`), el('button', { disabled: a.page === pages - 1, onclick: mv(1), 'aria-label': '下一頁' }, '▶'));
   }
+  if (a.none) pager.append(el('button', { onclick: () => { ask = null; draw(); give(last); } }, '都不是，交給 Claude'));
   if (a.multi) { mark(); pager.append(yes); }
 }
 const optI = i => ({ t: i.t, s: `${i.c.n}・${i.g}`, v: { i } });
@@ -382,11 +438,12 @@ const names = l => l.length === 1 ? `「${nm(l[0])}」` : `「${nm(l[0])}」等 
 // 找出指令說的是哪幾個；不只一個可能、或只是有點像，就請本人點選
 function who(x, verb, next, kinds = 'icg') {
   const w = MP.what(D, x), o = [...(kinds.includes('i') ? w.items.map(optI) : []), ...(kinds.includes('c') ? w.cats.map(optC) : []), ...(kinds.includes('g') ? w.groups.map(optG) : [])];
-  if (!o.length) return say(`找不到「${x.replace(/^(?:所有|全部)的?/, '')}」。可以打名稱裡的一段字，或按右邊的「？」看寫法。`);
+  if (!o.length) return say(`找不到「${x.replace(/^(?:所有|全部)的?/, '')}」。可以打名稱裡的一段字，或交給 Claude 做。`, [toClaude(), ['看寫法', help]]);
   if ((w.sure || w.all && !w.guess) && (o.length === 1 || w.many)) return next(o.map(z => z.v));
   const multi = !w.cats.length && !w.groups.length && verb !== '改名';
   say('');
   pick(w.guess ? `沒有完全一樣的名稱，要${verb}的是哪一個？` : `名稱有「${x}」的有 ${o.length} 個，要${verb}${multi ? '哪幾個' : '哪一個'}？`, o, v => { ask = null; next(multi ? v : [v]); }, multi, w.all && !w.guess);
+  if (w.guess) { ask.none = true; body(); }
 }
 function place(y, next) {
   const l = MP.where(D, y);
@@ -402,6 +459,7 @@ const NEW = '新移入';
 
 async function run(raw) {
   raw = raw.trim(); if (!raw || !D) return;
+  last = raw;
   if (/^MP1\./.test(raw)) {               // 另一台裝置的更改碼
     try {
       const b = await MP.unseal(base.k, raw); ops = await load();
@@ -446,6 +504,12 @@ async function run(raw) {
   // 句子有好幾個斷點時，選名稱對得上的那一個
   const best = t => t.map(([x, y]) => [x.replace(/\s*[從从].+$/, '') || x, y]).find(([x]) => { const w = MP.what(D, x); return !w.guess && w.items.length + w.cats.length + w.groups.length; }) || t[0];
   switch (p.a) {
+    case 'pic': {
+      if (p.x === 'src') { done(); say(''); return go({ cr: 1, page: 0 }); }
+      if (p.x === 'off') setPic('off'); else { const was = picOff(); if (was) setPic(''); nextPic(); if (!was && p.x === 'on') { done(); go(null); return say('已經換成另一組照片。每次打開主頁也會自己換。', [['再換一組', () => run('換圖片')], ['不要圖片', () => run('不要圖片')]]); } }
+      done(); go(p.x !== 'off' && view && view.cat && view.cat.board && !view.tab ? view : null);
+      return say(p.x === 'off' ? '這台裝置先不放照片。' : '換好了。', p.x === 'off' ? [['放回照片', () => run('要圖片')]] : [['再換一組', () => run('換圖片')]]);
+    }
     case 'move': { const [x, y] = best(p.t); return mv(x, y); }
     case 'rename': {
       const [x, n] = best(p.t);
@@ -490,7 +554,7 @@ async function run(raw) {
     }
     case 'fav': return star(p.x, true);
     case 'unfav': return star(p.x, false);
-    case 'find': done(); go({ q: p.x, page: 0 }); $('#q').value = p.x; return;
+    case 'find': done(); go({ q: p.x, page: 0 }); $('#q').value = p.x; if (!$('.card')) say(`清單裡沒有「${p.x}」。`, [toClaude()]); return;
     case 'undo': done(); return undo();
     case 'reset': {
       const n = live().length; if (!n) return say('沒有可以復原的更改。');
@@ -499,7 +563,7 @@ async function run(raw) {
     case 'sync': done(); return sync();
     case 'help': done(); return help();
   }
-  say('這句看不懂。可以寫「把 ○○ 移到 △△」或「把 ○○ 改名為 △△」。', [['看寫法', help]]);
+  give(raw);
 }
 async function sync() {
   const l = live(); if (!l.length) return say('這台裝置沒有需要同步的更改。');
@@ -512,9 +576,11 @@ async function sync() {
 }
 
 const STAR = 'M12 3l2.8 5.9 6.2.8-4.6 4.4 1.2 6.4L12 17.4 6.4 20.5l1.2-6.4L3 9.7l6.2-.8z';
-function star() {
+const CLIP = 'M20.5 11.5l-8.6 8.6a5.6 5.6 0 0 1-7.9-7.9l8.9-8.9a3.8 3.8 0 0 1 5.3 5.3l-8.8 8.8a1.9 1.9 0 0 1-2.7-2.7l7.9-7.9';
+const star = () => icon(STAR);
+function icon(d) {
   const ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'), p = document.createElementNS(ns, 'path');
-  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', STAR); s.append(p);
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', d); s.append(p);
   return s;
 }
 const ok = u => /^https:\/\//.test(u) ? u : '#';
