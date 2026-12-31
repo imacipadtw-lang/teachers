@@ -60,7 +60,7 @@ body.em .fbar { padding-right: 130px; }
   var btn = function (v, cls) { return '<button class="cp ' + (cls || '') + '" data-t="' + esc(v) + '" title="' + esc(v) + '">' + (typeof v === 'number' ? fmt(v) : esc(v)) + '</button>'; };
   var TABS = [
     { id: 'm2', zh: '① 附件2 教學材料費', tip: '項次和系統一樣。紅色＝要改；第 11 項按「新增教學材料費項目」。點一下就複製，複製過的變綠色。', rows: list('mat'), old: OLD2 },
-    { id: 'm3', zh: '② 附件3 印刷費', tip: '再改附件3，只有這兩列。系統裡原本的其他列請刪掉。', rows: list('print') },
+    { id: 'm3', zh: '② 附件3 印刷費', tip: '第 1 項按鉛筆改紅色的格子；第 2 項按「新增印刷費項目」。', rows: list('print'), old: { '我的英語繪本': [135, 15], '影印費': null } },
     { id: 'form', zh: '③ 經費申請表', tip: '附件2、附件3 存好後，在系統按「計算鐘點費/教學材料費/印刷費/補充保費」，再照這張改。紅色＝要改；藍色＝可以不動。', rows: ROWS.filter(function (r) { return r.sum > 0; }), form: true, old: OLD }
   ];
   function show(id) {
@@ -70,7 +70,7 @@ body.em .fbar { padding-right: 130px; }
     var h = '<table class="ff"><thead><tr>' + (t.form ? '' : '<th>編號</th>') + '<th>' + (t.form ? '經費項目' : '品名') + '</th><th>單價(元)</th><th>數量</th><th>單位</th><th>總價(元)</th><th>' + (t.form ? '說明' : '用途說明') + '（點一下複製全文）</th></tr></thead><tbody>';
     t.rows.forEach(function (r, k) {
       var o = t.old ? t.old[r.name] : null, isNew = t.old && o === null, c = function (i, v) { var d = o && o[i] !== v; return btn(v, d ? 'chg' : '') + (d && i < 2 ? '<span class="old">原 ' + fmt(o[i]) + '</span>' : ''); };
-      h += '<tr>' + (t.form ? '' : '<td class="no">' + (k + 1) + '</td>') + '<td class="nm">' + (t.form ? esc(r.name) : btn(r.name) + (isNew ? '<span class="old">新增</span>' : '')) + '</td><td>' + c(0, r.price) + '</td><td>' + c(1, r.qty) + '</td><td class="un">' + esc(r.unit) + '</td><td class="sum">' + fmt(r.sum) + '</td><td class="clip">' + btn(r.desc, 'long' + (t.id === 'm2' || o && o[2] != null && o[2] !== r.desc ? ' chg' : '')) + '</td></tr>';
+      h += '<tr>' + (t.form ? '' : '<td class="no">' + (k + 1) + '</td>') + '<td class="nm">' + (t.form ? esc(r.name) : btn(r.name) + (isNew ? '<span class="old">新增</span>' : '')) + '</td><td>' + c(0, r.price) + '</td><td>' + c(1, r.qty) + '</td><td class="un">' + esc(r.unit) + '</td><td class="sum">' + fmt(r.sum) + '</td><td class="clip">' + btn(r.desc, 'long' + (!t.form || o && o[2] != null && o[2] !== r.desc ? ' chg' : '')) + '</td></tr>';
     });
     h += '<tr>' + (t.form ? '' : '<td></td>') + '<td class="nm">合計</td><td></td><td></td><td></td><td class="sum">' + fmt(t.rows.reduce(function (a, r) { return a + r.sum; }, 0)) + '</td><td>' + (t.form ? '其他沒列出的項目維持 0，不用動。' : '<button class="big" id="all">複製整張表（可貼到 Excel）</button>') + '</td></tr></tbody></table>';
     $('#wrap').innerHTML = h; $('#wrap').scrollTop = 0;
