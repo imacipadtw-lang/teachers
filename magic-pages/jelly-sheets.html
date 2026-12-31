@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow, noai, noimageai">
 <title>海底任務單｜Magic Pages @ Tucheng</title>
 <link rel="icon" href="assets/icon.svg">
-<link rel="stylesheet" href="assets/base.css?v=1231a">
+<link rel="stylesheet" href="assets/base.css?v=1231b">
 <style>
 body { background: #e6f2fb; }
 .bar { position: sticky; top: 0; z-index: 9; background: rgba(230, 242, 251, .96); padding: 10px 16px; display: flex; gap: 7px; flex-wrap: wrap; font-size: 16px; align-items: center; }
@@ -36,9 +36,9 @@ table { border-collapse: collapse; } td, th { border: .4mm solid #9cc4e4; text-a
 <body>
 <nav class="bar" id="bar"></nav>
 <main id="m"></main>
-<script src="assets/data.js?v=1231a"></script>
-<script src="assets/jelly.js?v=1231a"></script>
-<script src="assets/book.js?v=1231a"></script>
+<script src="assets/data.js?v=1231b"></script>
+<script src="assets/jelly.js?v=1231b"></script>
+<script src="assets/book.js?v=1231b"></script>
 <script>
 /* 題目由程式產生，亂數種子固定，所以每次開都一樣；解答由同一份資料產生 */
 (function () {
@@ -177,6 +177,6 @@ table { border-collapse: collapse; } td, th { border: .4mm solid #9cc4e4; text-a
   document.getElementById('bar').innerHTML = '<a href="index.html">🏠 首頁</a><a href="sheets.html">📝 其他學習單</a>' + MP.WS.map(function (w, i) { return '<a href="jelly-sheets.html?n=' + (i + 1) + '" title="' + w + '" class="' + (one === i + 1 ? 'on' : '') + '">' + (i + 1) + '</a>'; }).join('') + '<a href="jelly-sheets.html">全部與解答</a><button class="p" onclick="print()">🖨️ 列印' + (one ? '這一張' : '全部') + '</button>';
 })();
 </script>
-<script src="assets/crest.js?v=1231a" data-push="nav.bar"></script>
+<script src="assets/crest.js?v=1231b" data-push="nav.bar"></script>
 </body>
 </html>

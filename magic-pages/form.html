@@ -1,0 +1,92 @@
+<!doctype html>
+<!-- Magic Pages @ Tucheng：經費表單複製頁。數字全部取自 assets/data.js（MP.FORM、MP.MAT），改那一份這裡就跟著變。Copyright © 2026 imacipadtw-lang. All rights reserved. -->
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noai, noimageai">
+<title>經費表單複製｜Magic Pages</title>
+<link rel="icon" href="assets/icon.svg">
+<link rel="stylesheet" href="assets/base.css?v=1231b">
+<style>
+html, body { height: 100%; }
+body { margin: 0; display: flex; flex-direction: column; height: 100dvh; background: #eef6fd; font-size: 17px; }
+.fbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 8px 16px; background: #fff; border-bottom: 2px solid var(--line); }
+.fbar h1 { margin: 0; font-size: 22px; }
+.fbar .tot { font-weight: 700; } .fbar .tot b { font-size: 24px; color: #a3154f; }
+.fbar nav { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+.fbar nav button { font: inherit; font-weight: 700; min-height: 42px; padding: 4px 16px; border-radius: 999px; border: 2px solid #2d6fb3; background: #fff; color: #1f5488; cursor: pointer; }
+.fbar nav button[aria-selected=true] { background: #1f5488; color: #fff; }
+.tip { margin: 0; padding: 5px 16px; font-weight: 700; font-size: 16px; color: #2b3f6b; background: #fff6d6; }
+.wrap { flex: 1; min-height: 0; overflow: auto; padding: 6px 12px 10px; }
+table.ff { width: 100%; border-collapse: collapse; background: #fff; }
+.ff th { background: #1f5488; color: #fff; text-align: left; padding: 4px 8px; font-size: 16px; white-space: nowrap; }
+.ff td { border-bottom: 1px solid #cfdceb; padding: 2px 8px; vertical-align: middle; line-height: 1.3; }
+.ff td.nm { font-weight: 700; } .ff td.sum { text-align: right; white-space: nowrap; font-weight: 700; } .ff td.un { white-space: nowrap; }
+.ff .cp { font: inherit; font-weight: 700; min-height: 32px; padding: 2px 12px; border-radius: 9px; border: 2px solid #2d6fb3; background: #eaf4ff; color: #143c63; cursor: pointer; text-align: left; }
+.ff .cp.chg { border-color: #a3154f; background: #ffe6ef; color: #8a0f41; }
+.ff .cp.ok { border-color: #1c7a4c; background: #1c7a4c; color: #fff; }
+.ff .old { margin-left: 6px; font-size: 14px; color: #8a0f41; font-weight: 700; white-space: nowrap; }
+.ff .cp.long { width: 100%; font-weight: 500; font-size: 16px; } .clip { max-width: 0; width: 46%; } .clip .cp { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+td.no { font-weight: 700; text-align: center; }
+.last { margin: 0; padding: 6px 16px; background: #143c63; color: #fff; font-size: 16px; line-height: 1.4; min-height: 34px; }
+.big { font: inherit; font-weight: 700; min-height: 40px; padding: 4px 18px; border-radius: 999px; border: 0; background: #a3154f; color: #fff; cursor: pointer; }
+body.em .fbar { padding-right: 130px; }
+@media (min-width: 761px) and (max-height: 640px) { .fbar { padding-top: 4px; padding-bottom: 4px; } .fbar nav button { min-height: 36px; } .tip { padding: 2px 16px; } .wrap { padding: 4px 12px; } .ff th { padding: 1px 8px; } .ff td { padding: 1px 8px; } .ff .cp { min-height: 27px; padding: 0 12px; } .big { min-height: 28px; padding: 0 16px; } }
+@media (max-width: 760px) { body { height: auto; } .ff thead { display: none; } .ff tr { display: block; padding: 8px 0; border-bottom: 3px solid #cfdceb; } .ff td { display: inline-block; border: 0; } .ff td.nm, .clip { display: block; width: auto; max-width: none; } .clip .cp { white-space: normal; } }
+</style>
+</head>
+<body>
+<div class="fbar"><h1>📋 經費表單複製</h1><span class="tot">合計 <b id="tot"></b> 元（上限 <span id="cap"></span>）</span><nav role="tablist" aria-label="選表單" id="tabs"></nav></div>
+<p class="tip" id="tip"></p>
+<div class="wrap" id="wrap"></div>
+<p class="last" id="last" aria-live="polite">點任何一格，這裡會顯示複製到的全文。</p>
+<script src="assets/data.js?v=1231b"></script>
+<script>
+(function () {
+  var MP = window.MP, $ = function (s) { return document.querySelector(s); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var fmt = function (n) { return Number(n).toLocaleString('en-US'); };
+  /* 申請系統上目前的值：[單價, 數量, 說明]（取自 115.12.31 的畫面），只用來標出要改的格子 */
+  var OLD = { '鐘點費C（一般師資）': [486, 60], '鐘點費D（助理講師）': [243, 120, '(60)節'], '補充保費': [1231, 1], '保險費': [30, 15, '戶外踏查保險費(一天26人)'], '代理教師或非公教人員保險費': [33, 2, '帶學生校外教學(2位皆非代理教師或公教人員)'], '教學材料費': [18480, 1], '印刷費': [2025, 1], '非偏遠地區學校弱勢學生午餐費': [120, 90, '(15)天 6位弱勢生*15天*120元'], '講師(含助教)午餐費': [120, 45], '學生獎勵品': [4100, 1, ''], '雜支': [2616, 1] };
+  /* 附件2 在系統上目前的 [單價, 數量]；null＝系統上還沒有，要新增 */
+  var OLD2 = { '兒童耳機麥克風': [500, 8], 'iPad 繪圖觸控筆': [900, 10], '平板俯拍支架': [600, 2], 'LED 補光燈': [600, 2], '厚畫紙 A4 300 磅': [6, 80], '四開圖畫紙': [4, 20], '粉蠟筆 24 色': [130, 5], '色鉛筆 24 色': [160, 5], '彩色筆 24 色': [150, 5], '黑色防水簽字筆組': [40, 8], '觸控筆替換筆尖': null };
+  var sum = function (c) { return MP.MAT.filter(function (m) { return m.cat === c; }).reduce(function (a, m) { return a + m.sum; }, 0); };
+  var hr = MP.FORM.filter(function (r) { return /鐘點費/.test(r[0]); }).reduce(function (a, r) { return a + r[1] * r[2]; }, 0);
+  var AUTO = { '補充保費': Math.round(hr * 0.0211), '教學材料費': sum('mat'), '印刷費': sum('print'), '學生獎勵品': sum('prize'), '雜支': sum('misc') };
+  var ROWS = MP.FORM.map(function (r) { var p = r[1] == null ? AUTO[r[0]] : r[1]; return { name: r[0], price: p, qty: r[2], unit: r[3], desc: r[4], sum: p * r[2] }; });
+  var total = ROWS.reduce(function (a, r) { return a + r.sum; }, 0);
+  var list = function (c) { return MP.MAT.filter(function (m) { return m.cat === c; }).map(function (m) { return { name: m.name.replace(/（.*）$/, ''), price: m.price, qty: m.qty, unit: m.unit, sum: m.sum, desc: '單元 ' + MP.unitText(MP.MATUNITS[m.name]) + '：' + m.spec + '。' }; }); };
+  var btn = function (v, cls) { return '<button class="cp ' + (cls || '') + '" data-t="' + esc(v) + '" title="' + esc(v) + '">' + (typeof v === 'number' ? fmt(v) : esc(v)) + '</button>'; };
+  var TABS = [
+    { id: 'm2', zh: '① 附件2 教學材料費', tip: '項次和系統一樣。紅色＝要改；第 11 項按「新增教學材料費項目」。點一下就複製，複製過的變綠色。', rows: list('mat'), old: OLD2 },
+    { id: 'm3', zh: '② 附件3 印刷費', tip: '再改附件3，只有這兩列。系統裡原本的其他列請刪掉。', rows: list('print') },
+    { id: 'form', zh: '③ 經費申請表', tip: '附件2、附件3 存好後，在系統按「計算鐘點費/教學材料費/印刷費/補充保費」，再照這張改。紅色＝要改；藍色＝可以不動。', rows: ROWS.filter(function (r) { return r.sum > 0; }), form: true, old: OLD }
+  ];
+  function show(id) {
+    var t = TABS.filter(function (x) { return x.id === id; })[0] || TABS[2];
+    $('#tabs').innerHTML = TABS.map(function (x) { return '<button role="tab" data-id="' + x.id + '" aria-selected="' + (x === t) + '">' + x.zh + '</button>'; }).join('');
+    $('#tip').textContent = t.tip;
+    var h = '<table class="ff"><thead><tr>' + (t.form ? '' : '<th>編號</th>') + '<th>' + (t.form ? '經費項目' : '品名') + '</th><th>單價(元)</th><th>數量</th><th>單位</th><th>總價(元)</th><th>' + (t.form ? '說明' : '用途說明') + '（點一下複製全文）</th></tr></thead><tbody>';
+    t.rows.forEach(function (r, k) {
+      var o = t.old ? t.old[r.name] : null, isNew = t.old && o === null, c = function (i, v) { var d = o && o[i] !== v; return btn(v, d ? 'chg' : '') + (d && i < 2 ? '<span class="old">原 ' + fmt(o[i]) + '</span>' : ''); };
+      h += '<tr>' + (t.form ? '' : '<td class="no">' + (k + 1) + '</td>') + '<td class="nm">' + (t.form ? esc(r.name) : btn(r.name) + (isNew ? '<span class="old">新增</span>' : '')) + '</td><td>' + c(0, r.price) + '</td><td>' + c(1, r.qty) + '</td><td class="un">' + esc(r.unit) + '</td><td class="sum">' + fmt(r.sum) + '</td><td class="clip">' + btn(r.desc, 'long' + (t.id === 'm2' || o && o[2] != null && o[2] !== r.desc ? ' chg' : '')) + '</td></tr>';
+    });
+    h += '<tr>' + (t.form ? '' : '<td></td>') + '<td class="nm">合計</td><td></td><td></td><td></td><td class="sum">' + fmt(t.rows.reduce(function (a, r) { return a + r.sum; }, 0)) + '</td><td>' + (t.form ? '其他沒列出的項目維持 0，不用動。' : '<button class="big" id="all">複製整張表（可貼到 Excel）</button>') + '</td></tr></tbody></table>';
+    $('#wrap').innerHTML = h; $('#wrap').scrollTop = 0;
+    if ($('#all')) $('#all').onclick = function () { var b = this; copy(['品名\t單價(元)\t數量\t單位\t總價(元)\t用途說明'].concat(t.rows.map(function (r) { return [r.name, r.price, r.qty, r.unit, r.sum, r.desc].join('\t'); })).join('\n')).then(function () { b.textContent = '✓ 已複製整張表'; }); };
+  }
+  function copy(t) {
+    var old = function () { var a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select(); var ok = document.execCommand('copy'); a.remove(); return ok ? Promise.resolve() : Promise.reject(); };
+    return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t).catch(old) : old();
+  }
+  $('#tot').textContent = fmt(total); $('#cap').textContent = fmt(MP.FORMCAP);
+  $('#tabs').onclick = function (e) { var b = e.target.closest('button'); if (b) show(b.dataset.id); };
+  $('#wrap').addEventListener('click', function (e) { var b = e.target.closest('.cp'); if (!b) return; copy(b.dataset.t).then(function () { b.classList.add('ok'); $('#last').textContent = '✓ 已複製：' + b.dataset.t; }, function () { $('#tip').textContent = '這台裝置不能自動複製，請長按文字選取後複製。'; }); });
+  if (self !== top) document.body.classList.add('em');
+  show(location.hash === '#form' ? 'form' : 'm2');
+})();
+</script>
+<script src="assets/crest.js?v=1231b" data-push=".fbar"></script>
+</body>
+</html>

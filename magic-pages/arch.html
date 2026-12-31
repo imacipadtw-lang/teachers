@@ -6,135 +6,66 @@
 <meta name="robots" content="noindex">
 <title>課程架構圖｜Magic Pages 土城魔法書城</title>
 <style>
-  @page { size: A4 landscape; margin: 0; }
-  :root { --ink: #24324f; --sub: #5d6a85; --en: #ff7f9c; --art: #ffa63d; --code: #22b8a0; --pub: #5b8cff; --vio: #9b6cff; }
+  @page { size: A3 landscape; margin: 0; }
+  :root { --ink: #1d2a45; --sub: #46536e; --en: #d63864; --art: #c96a00; --code: #0d8571; --pub: #2f63d6; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { background: #fff; }
   body { font-family: 'Noto Sans TC', 'Noto Sans CJK TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif; color: var(--ink); }
-  .page { width: 1600px; height: 1131px; padding: 34px 40px 28px; display: grid; grid-template-rows: auto auto auto auto auto auto 1fr; gap: 12px;
-    background: radial-gradient(circle at 8% 0%, #fff1f5 0, rgba(255,241,245,0) 38%), radial-gradient(circle at 100% 100%, #eaf1ff 0, rgba(234,241,255,0) 42%), #fffdf9; }
-  header { display: flex; align-items: center; gap: 22px; }
-  .logo { width: 86px; height: 86px; border-radius: 26px; background: linear-gradient(135deg, #ff7f9c, #ffa63d 55%, #5b8cff); display: grid; place-items: center; font-size: 50px; box-shadow: 0 8px 18px rgba(255,127,156,.3); flex: none; }
-  header h1 { font-size: 40px; font-weight: 900; letter-spacing: .5px; line-height: 1.15; }
-  header h1 small { display: block; font-size: 19px; font-weight: 700; color: var(--sub); letter-spacing: 0; margin-bottom: 4px; }
-  header .goal { margin-left: auto; background: #24324f; color: #fff; border-radius: 22px; padding: 12px 22px; font-size: 19px; font-weight: 800; line-height: 1.4; max-width: 640px; }
-  header .goal b { color: #ffd166; }
-  .row1 { display: grid; grid-template-columns: 330px 1fr; gap: 14px; }
-  .card { background: #fff; border: 2px solid #eef0f6; border-radius: 20px; padding: 14px 18px; box-shadow: 0 4px 12px rgba(36,50,79,.06); }
-  .who h3, .box h3 { font-size: 18px; font-weight: 900; margin-bottom: 6px; }
-  .who ul { list-style: none; font-size: 16px; line-height: 1.6; }
-  .who li::before { content: '● '; color: var(--en); }
-  .phases { display: grid; grid-template-columns: 1fr 34px 1fr 34px 1fr; align-items: stretch; }
-  .ph { border-radius: 18px; padding: 12px 16px; color: #fff; }
-  .ph small { font-size: 15px; font-weight: 800; opacity: .95; }
-  .ph b { display: block; font-size: 22px; font-weight: 900; margin: 2px 0 4px; }
-  .ph span { font-size: 15px; line-height: 1.45; display: block; }
-  .ar { display: grid; place-items: center; font-size: 26px; color: #c2c8d6; font-weight: 900; }
+  .page { width: 1587px; height: 1122px; padding: 26px 34px 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; background: #fff; overflow: hidden; }
+  header { display: flex; align-items: center; gap: 20px; }
+  .logo { width: 104px; height: 104px; flex: none; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px #f4c542; padding: 4px; overflow: hidden; } .logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  header h1 { font-size: 45px; font-weight: 900; line-height: 1.15; white-space: nowrap; }
+  header h1 small { display: block; font-size: 24px; font-weight: 800; color: var(--sub); margin-bottom: 2px; }
+  .goal { margin-left: auto; background: #1d2a45; color: #fff; border-radius: 18px; padding: 12px 20px; font-size: 24px; font-weight: 900; line-height: 1.4; } .goal b { color: #ffd166; }
+  .row1 { display: grid; grid-template-columns: 372px 1fr; gap: 14px; }
+  .who { border: 3px solid #1d2a45; border-radius: 18px; padding: 12px 18px; } .who h3 { font-size: 27px; font-weight: 900; } .who p { font-size: 23px; font-weight: 700; line-height: 1.42; }
+  .phases { display: grid; grid-template-columns: 1fr 30px 1fr 30px 1fr; }
+  .ph { border-radius: 18px; padding: 12px 18px; color: #fff; } .ph small { font-size: 22px; font-weight: 900; } .ph b { display: block; font-size: 32px; font-weight: 900; line-height: 1.25; } .ph span { display: block; font-size: 23px; font-weight: 700; line-height: 1.4; margin-top: 4px; }
+  .ar { display: grid; place-items: center; font-size: 26px; font-weight: 900; color: #5a6784; }
   .strands { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-  .st { border-radius: 20px; padding: 12px 14px; border: 2px solid; background: #fff; }
-  .st .hd { display: flex; align-items: baseline; gap: 8px; font-size: 20px; font-weight: 900; }
-  .st .hd i { font-style: normal; font-size: 15px; font-weight: 800; padding: 2px 9px; border-radius: 99px; color: #fff; margin-left: auto; }
-  .st .help { font-size: 14px; color: var(--sub); margin: 3px 0 8px; font-weight: 700; }
-  .unit { border-radius: 14px; padding: 8px 10px; margin-top: 7px; font-size: 14.5px; line-height: 1.45; }
-  .unit b { display: block; font-size: 16.5px; font-weight: 900; }
-  .unit b em { font-style: normal; font-size: 13.5px; font-weight: 800; opacity: .8; margin-left: 4px; }
-  .journey { display: grid; grid-template-columns: 150px repeat(7, 1fr); gap: 8px; align-items: stretch; }
-  .journey .lab { font-size: 18px; font-weight: 900; line-height: 1.3; display: flex; align-items: center; }
-  .journey .lab small { display: block; font-size: 13px; color: var(--sub); font-weight: 700; }
-  .stn { background: #fff; border: 2px solid #e3e7f1; border-radius: 16px; padding: 8px 10px; position: relative; }
-  .stn .n { position: absolute; top: -10px; left: 10px; width: 26px; height: 26px; border-radius: 50%; background: var(--vio); color: #fff; font-weight: 900; font-size: 15px; display: grid; place-items: center; }
-  .stn b { display: block; font-size: 16px; font-weight: 900; margin-top: 6px; }
-  .stn span { font-size: 13.5px; color: var(--sub); line-height: 1.35; display: block; }
-  .stn small { display: block; font-size: 12px; color: #8a93a8; margin-top: 3px; }
-  .ribbons { display: grid; grid-template-columns: 1.05fr 1.2fr 1fr 1.25fr; gap: 14px; }
-  .box ul { list-style: none; font-size: 15px; line-height: 1.55; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chip { font-size: 14px; font-weight: 800; padding: 3px 10px; border-radius: 99px; color: #fff; }
-  .out { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 10px; margin-top: 4px; }
-  .out div { background: #fff7e6; border-radius: 14px; padding: 8px 10px; font-size: 14.5px; line-height: 1.4; }
-  .out div b { display: block; font-size: 16px; }
-  footer { display: flex; justify-content: space-between; align-items: end; font-size: 13px; color: #8a93a8; }
-  @media screen { body { padding: 20px; background: #eef1f7; } .page { margin: 0 auto; border-radius: 18px; box-shadow: 0 10px 30px rgba(36,50,79,.12); } }
-  @media print { body { padding: 0; } }
-.logo.crest{background:#fff;box-shadow:0 0 0 4px #f4c542,0 6px 16px rgba(0,0,0,.12);border-radius:50%;padding:4px;overflow:hidden}.logo.crest img{width:100%;height:100%;object-fit:contain;display:block}
+  .st { border: 4px solid; border-radius: 18px; padding: 10px 14px 14px; }
+  .hd { display: flex; align-items: center; font-size: 32px; font-weight: 900; } .hd i { font-style: normal; font-size: 23px; color: #fff; border-radius: 99px; padding: 1px 14px; margin-left: auto; }
+  .help { font-size: 20px; font-weight: 700; color: var(--sub); line-height: 1.35; margin-top: 2px; }
+  .unit { border-radius: 14px; padding: 9px 12px; margin-top: 9px; font-size: 21.5px; font-weight: 500; line-height: 1.38; } .unit b { display: block; font-size: 24.5px; font-weight: 900; white-space: nowrap; letter-spacing: -.3px; }
+  .journey { display: grid; grid-template-columns: 170px repeat(7, 1fr); gap: 8px; align-items: stretch; }
+  .journey .lab { font-size: 26px; font-weight: 900; display: flex; align-items: center; }
+  .stn { background: #ece6ff; border-radius: 14px; padding: 8px 4px; text-align: center; font-size: 22.5px; font-weight: 900; line-height: 1.3; white-space: nowrap; } .stn small { display: block; font-size: 20px; font-weight: 700; color: #54418f; }
+  .low { display: grid; grid-template-columns: 1fr 1.08fr 1.12fr; gap: 14px; }
+  .box { border: 3px solid #c3cbdc; border-radius: 18px; padding: 10px 18px 12px; } .box h3 { font-size: 27px; font-weight: 900; margin-bottom: 2px; } .box p { font-size: 22px; font-weight: 500; line-height: 1.45; } .box p b { font-weight: 900; }
+  footer { display: flex; justify-content: space-between; font-size: 19px; font-weight: 700; color: var(--sub); }
+  @media screen { body:not(.shot) { padding: 20px; background: #eef1f7; } body:not(.shot) .page { margin: 0 auto; box-shadow: 0 10px 30px rgba(36,50,79,.12); } }
 </style>
 </head>
 <body>
+<script>if (/[?&](shot|print)=/.test(location.search)) document.body.classList.add('shot');</script>
 <div class="page">
   <header>
-    <div class="logo crest"><img src="assets/crest.webp" alt="土城國小校徽"></div>
-    <h1><small>116 年夏日樂學　方案三　英語主題式課程｜課程架構圖</small>Magic Pages @ Tucheng 土城魔法書城</h1>
-    <div class="goal">🎯 每一位小作家出版一本自己的英語繪本<br><b>會說話、會動的電子書 ＋ 書後的 Scratch 小遊戲 ＋ 每人一冊紙本書</b></div>
+    <div class="logo"><img src="assets/crest.webp" alt="土城國小校徽"></div>
+    <h1><small>116 年夏日樂學　方案三　英語主題式課程　課程架構圖</small>Magic Pages 土城魔法書城</h1>
+    <div class="goal">每一位學生出版一本自己的英語繪本<br><b>有聲電子書 ＋ 英語小遊戲 ＋ 精裝紙本書</b></div>
   </header>
-
   <div class="row1">
-    <div class="card who"><h3>👧🧒 對象與規模</h3><ul>
-      <li>國小一至六年級混齡，共 16 人</li>
-      <li>一班 16 人，5 個編輯部，共 60 節</li>
-      <li>15 天 × 每天 4 節 × 40 分鐘</li>
-      <li>每節 1 位主教 ＋ 2 位副教</li>
-      <li>每人一本書，也可以兩人合寫一本</li></ul></div>
+    <div class="who"><h3>對象與規模</h3><p>一至六年級混齡，一班 20 人<br>15 天 × 每天 4 節，共 60 節<br>5 個編輯部，每部 4 人<br>每節 1 位講師、2 位助理講師</p></div>
     <div class="phases">
-      <div class="ph" style="background:#ff7f9c"><small>DAY 1–5</small><b>🔎 探索與寫作</b><span>看真實照片學單字、讀孤單小水母的故事，做六個決定，畫縮圖、摺小假書，請讀者測試</span><span style="margin-top:6px;opacity:.9">英語單元 1、2・美術單元 3、4</span></div>
-      <div class="ar">➜</div>
-      <div class="ph" style="background:#ffa63d"><small>DAY 6–8</small><b>🎨 畫圖與發聲</b><span>一步一步畫完 8 頁原畫與封面，錄下自己有表情的朗讀，走進 Scratch</span><span style="margin-top:6px;opacity:.9">英語、美術收尾，程式與出版開工</span></div>
-      <div class="ar">➜</div>
-      <div class="ph" style="background:#5b8cff"><small>DAY 9–15</small><b>📱 製作與出版</b><span>做成會說話、會動、會唱的電子書，完成英語小遊戲，故事散步後出版，紙本送印</span><span style="margin-top:6px;opacity:.9">程式單元 5、6・數位出版單元 7、8</span></div>
+      <div class="ph" style="background:#d63864"><small>第 1 至 5 天</small><b>探索與寫作</b><span>看真實照片學單字，讀小水母的故事，寫出英文故事</span></div><div class="ar">▶</div>
+      <div class="ph" style="background:#c25f00"><small>第 6 至 8 天</small><b>畫圖與發聲</b><span>畫完 8 頁原畫與封面，錄下自己的英語朗讀</span></div><div class="ar">▶</div>
+      <div class="ph" style="background:#2f63d6"><small>第 9 至 15 天</small><b>製作與出版</b><span>做成有聲電子書與英語小遊戲，校對後出版</span></div>
     </div>
   </div>
-
   <div class="strands">
-    <div class="st" style="border-color:#ffc6d3"><div class="hd" style="color:var(--en)">🗣️ 英語<i style="background:var(--en)">15 節</i></div><div class="help">英語教師主教；資訊、數位出版副教｜Day 1–8</div>
-      <div class="unit" style="background:#ffe3ea"><b>單元 1　魔法書開箱與英雄單字<em>8 節</em></b>每節 20 分鐘 PPT＋20 分鐘遊戲：真實照片學海洋動物、大海、心情、垃圾，共讀小水母的故事</div>
-      <div class="unit" style="background:#ffe3ea"><b>單元 2　寫我的魔法書與錄音棚<em>7 節</em></b>用故事骨架寫 8 頁英文故事，編輯部互評、會談修改，練朗讀並錄下自己的聲音</div></div>
-    <div class="st" style="border-color:#ffd8a8"><div class="hd" style="color:var(--art)">🎨 美術<i style="background:var(--art)">15 節</i></div><div class="help">美術教師主教；資訊、數位出版副教｜Day 1–8</div>
-      <div class="unit" style="background:#fff0d9"><b>單元 3　角色設計與小假書<em>8 節</em></b>設計自己的小水母，六個決定、縮圖、小假書、翻頁測試；不想畫就做海底任務單</div>
-      <div class="unit" style="background:#fff0d9"><b>單元 4　繪本原畫與封面<em>7 節</em></b>打稿、描邊，海一頁比一頁暗，藏好真正的朋友，最後畫封面</div></div>
-    <div class="st" style="border-color:#a8e6da"><div class="hd" style="color:var(--code)">🧩 程式<i style="background:var(--code)">15 節</i></div><div class="help">資訊教師主教；英語、美術副教｜Day 8–15</div>
-      <div class="unit" style="background:#d8f5ef"><b>單元 5　英雄進遊戲<em>7 節</em></b>把自己畫的小水母放進 Scratch，加上自己的英語錄音、得分、計時與轉折</div>
-      <div class="unit" style="background:#d8f5ef"><b>單元 6　我的英語小遊戲<em>8 節</em></b>聽英語挑戰、英文說明畫面，交換試玩除錯，做成 QR Code 放進書的後頁</div></div>
-    <div class="st" style="border-color:#bcd0ff"><div class="hd" style="color:var(--pub)">📱 數位出版<i style="background:var(--pub)">15 節</i></div><div class="help">數位出版教師主教；英語、美術副教｜Day 8–15</div>
-      <div class="unit" style="background:#e2ebff"><b>單元 7　會說話的電子書<em>7 節</em></b>翻拍原畫，放進英文句子與自己的錄音，小水母動起來，編輯部的書會唱歌</div>
-      <div class="unit" style="background:#e2ebff"><b>單元 8　校對與出版<em>8 節</em></b>作者頁與版權頁、紙本打樣、新書預告、故事散步與校對，出版電子書、紙本送印</div></div>
+<div class="st" style="border-color:#d63864"><div class="hd" style="color:#d63864">🗣️ 英語<i style="background:#d63864">15 節</i></div><div class="help">英語教師主教　第 1 至 8 天<br>資訊、數位出版教師協同</div><div class="unit" style="background:#ffe8ee"><b>1 魔法書開箱與英雄單字</b>8 節　每節 20 分鐘教單字句型、20 分鐘遊戲</div><div class="unit" style="background:#ffe8ee"><b>2 寫我的魔法書與錄音棚</b>7 節　寫 8 頁英文故事，互評、朗讀、錄音</div></div>
+<div class="st" style="border-color:#c25f00"><div class="hd" style="color:#c25f00">🎨 美術<i style="background:#c25f00">15 節</i></div><div class="help">美術教師主教　第 1 至 8 天<br>資訊、數位出版教師協同</div><div class="unit" style="background:#fff0dc"><b>3 角色設計與小假書</b>8 節　設計自己的小水母，畫分鏡、摺小假書</div><div class="unit" style="background:#fff0dc"><b>4 繪本原畫與封面</b>7 節　打稿、描邊、上色，完成原畫與封面</div></div>
+<div class="st" style="border-color:#0d8571"><div class="hd" style="color:#0d8571">🧩 程式<i style="background:#0d8571">15 節</i></div><div class="help">資訊教師主教　第 8 至 15 天<br>英語、美術教師協同</div><div class="unit" style="background:#dcf5ef"><b>5 英雄進遊戲</b>7 節　把自己畫的角色與錄音放進 Scratch</div><div class="unit" style="background:#dcf5ef"><b>6 我的英語小遊戲</b>8 節　設計聽英語挑戰，試玩除錯，做成 QR Code</div></div>
+<div class="st" style="border-color:#2f63d6"><div class="hd" style="color:#2f63d6">📱 數位出版<i style="background:#2f63d6">15 節</i></div><div class="help">數位出版教師主教　第 8 至 15 天<br>英語、美術教師協同</div><div class="unit" style="background:#e4ecff"><b>7 會說話的電子書</b>7 節　翻拍原畫，配上英文與錄音，製作動畫</div><div class="unit" style="background:#e4ecff"><b>8 校對與出版</b>8 節　作者頁、校對、試讀，出版電子書與紙本書</div></div>
   </div>
-
-  <div class="journey">
-    <div class="lab"><div>✍️ 小作家旅程<small>國際寫作工作坊與繪本創作的做法</small></div></div>
-    <div class="stn"><span class="n">1</span><b>像作家一樣讀</b><span>讀示範書與繪本，看作者怎麼做</span><small>Day 1–2</small></div>
-    <div class="stn"><span class="n">2</span><b>說出來、演出來</b><span>跟著錄音演小水母</span><small>Day 1–4</small></div>
-    <div class="stn"><span class="n">3</span><b>換一換</b><span>換水母、換垃圾、換真朋友</span><small>Day 3–4</small></div>
-    <div class="stn"><span class="n">4</span><b>縮圖與小假書</b><span>三個小縮圖、翻頁測試</span><small>Day 4–5</small></div>
-    <div class="stn"><span class="n">5</span><b>寫、會談、修改</b><span>寫英文、和老師與夥伴會談</span><small>Day 6–7</small></div>
-    <div class="stn"><span class="n">6</span><b>圖和字一起說</b><span>光的亮暗、藏起來的朋友、聲音</span><small>Day 6–10</small></div>
-    <div class="stn"><span class="n">7</span><b>出版與分享</b><span>讀給真正的讀者聽，出版</span><small>Day 11–15</small></div>
+  <div class="journey"><div class="lab">小作家旅程</div><div class="stn">讀示範書<small>第 1–2 天</small></div><div class="stn">說與演<small>第 1–4 天</small></div><div class="stn">換角色情節<small>第 3–4 天</small></div><div class="stn">畫縮圖<small>第 4–5 天</small></div><div class="stn">寫與修改<small>第 6–7 天</small></div><div class="stn">圖文合一<small>第 6–10 天</small></div><div class="stn">出版分享<small>第 11–15 天</small></div></div>
+  <div class="low">
+    <div class="box"><h3>🔍 核心理念</h3><p><b>媒體與 AI 素養（MAIL）</b>：分辨真實與 AI 生成的圖片，標示 AI 協助之處<br><b>共同題目</b>：孤單的小水母把垃圾當成朋友</p></div>
+    <div class="box"><h3>💗 社會情緒學習（SEL）</h3><p>自我覺察、自我管理、社會覺察、人際技巧、承擔決定<br><b>做法</b>：讀出角色心情、同儕互評、每天自評與反思</p></div>
+    <div class="box"><h3>🏆 成果與評量</h3><p><b>成果</b>：每人一本 8 頁英語電子繪本、一個英語小遊戲、一冊精裝紙本書<br><b>評量</b>：學習紀錄、互評、朗讀與作品</p></div>
   </div>
-
-  <div class="ribbons">
-    <div class="card box"><h3>🔍 核心理念：媒體與 AI 素養 MAIL</h3><p style="margin:2px 0 0;font-size:13px;font-weight:700;line-height:1.45">共同題目：孤單的小水母把垃圾當成朋友。看起來像朋友的，不一定是朋友；真的照片還是 AI 做的，也要看證據。每個孩子自己做六個決定</p><ul style="margin-top:4px"><li>SEL 為主題、英語為媒介、數位繪本為成果；預想、行動、反思</li></ul></div>
-    <div class="card box"><h3>💗 SEL 五大能力（長在做書的每一步）</h3><ul>
-      <li>🪞 自我覺察：比大拇指回顧、聽自己的錄音</li>
-      <li>🧭 自我管理：8 頁一步一步完成、錄錯再錄</li>
-      <li>🌏 社會覺察：讀出角色心情、想到讀者</li>
-      <li>🤝 人際技巧・🌱 承擔決定：先送一顆星再給願望、自己做決定</li></ul></div>
-    <div class="card box"><h3>🤖 AI 素養與工具</h3><ul>
-      <li>學生只用因材網 AI 學習夥伴 e度、翻譯軟體</li>
-      <li>小水母動畫、主題曲由教師操作，學生當導演</li>
-      <li>作品標註：哪些是我做的、哪些是 AI 協助</li></ul></div>
-    <div class="card box"><h3>🎮 受歡迎的遊戲模式</h3><div class="chips">
-      <span class="chip" style="background:#ff7f9c">🎰 故事轉盤</span><span class="chip" style="background:#ffa63d">🫧 單字抓寶</span><span class="chip" style="background:#22b8a0">🕵️ 猜猜我是誰</span><span class="chip" style="background:#5b8cff">✏️ 只看圖猜故事</span><span class="chip" style="background:#9b6cff">🔍 找找看</span><span class="chip" style="background:#e85d75">🚨 真朋友，假朋友</span><span class="chip" style="background:#f08c00">🃏 水母卡牌</span><span class="chip" style="background:#2f9e44">🕹️ 闖關遊戲</span><span class="chip" style="background:#1c7ed6">🔐 校對密室</span><span class="chip" style="background:#ae3ec9">⭐ 等級升級</span></div></div>
-  </div>
-
-  <div class="card">
-    <h3 style="font-size:18px;font-weight:900">🏆 成果與評量</h3>
-    <div class="out">
-      <div><b>📕 紙本書</b>每位小作家一冊（兩人合寫各一冊），A5 橫式全彩精裝 12 頁</div>
-      <div><b>📱 電子繪本</b>每頁有孩子的原畫、英文句子與自己的朗讀；小水母會動、編輯部有自己的主題曲</div>
-      <div><b>🧩 Scratch 小遊戲</b>自己畫的小水母、自己錄的英語；QR Code 印在書的後頁</div>
-      <div><b>📋 評量</b>QPP 學習紀錄、四顆星互評、朗讀自評、試玩回饋、SEL 觀察（不列入成績）</div>
-    </div>
-  </div>
-  <footer><span>準預測性繪本（QPP）：一個魔法句重複五次、第 7 頁轉折、每頁藏一個小祕密，讓一到六年級在同一頁各有挑戰。</span><span>土城國小 Magic Pages 課程團隊</span></footer>
+  <footer><span>準預測性繪本（QPP）：重複句型搭配第 7 頁的轉折，讓一至六年級都能參與</span><span>南投縣草屯鎮土城國小</span></footer>
 </div>
-<script src="assets/crest.js?v=1231a" data-push="header"></script>
+<script src="assets/crest.js?v=1231b"></script>
 </body>
 </html>

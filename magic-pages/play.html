@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Magic Games 遊戲樂園｜Magic Pages</title>
 <link rel="icon" href="assets/icon.svg">
-<link rel="stylesheet" href="assets/base.css?v=1231a">
+<link rel="stylesheet" href="assets/base.css?v=1231b">
 <style>
 #stage { z-index: 5; pointer-events: none; }
 #app { position: relative; z-index: 2; max-width: 1000px; margin: 0 auto; padding: 14px 16px 110px; min-height: 100vh; display: flex; flex-direction: column; gap: 14px; }
@@ -138,15 +138,15 @@
 <body>
 <div id="app"></div>
 <canvas id="stage" aria-hidden="true"></canvas>
-<script src="assets/voices.js?v=1231a"></script>
-<script src="assets/data.js?v=1231a"></script>
-<script src="assets/common.js?v=1231a"></script>
-<script src="assets/photos.js?v=1231a"></script>
-<script src="assets/clips.js?v=1231a"></script>
-<script src="assets/jelly.js?v=1231a"></script>
-<script src="assets/book.js?v=1231a"></script>
+<script src="assets/voices.js?v=1231b"></script>
+<script src="assets/data.js?v=1231b"></script>
+<script src="assets/common.js?v=1231b"></script>
+<script src="assets/photos.js?v=1231b"></script>
+<script src="assets/clips.js?v=1231b"></script>
+<script src="assets/jelly.js?v=1231b"></script>
+<script src="assets/book.js?v=1231b"></script>
 <script type="module">
-import { createStage } from './assets/stage3d.js?v=1231a';
+import { createStage } from './assets/stage3d.js?v=1231b';
 const MP = window.MP, U = window.MPU, app = document.getElementById('app'), $ = (s, r = app) => r.querySelector(s), $$ = (s, r = app) => [...r.querySelectorAll(s)];
 const qs = new URLSearchParams(location.search), G = qs.get('g'), SK = qs.get('s') || 's1';
 let stage = null; try { stage = createStage(document.getElementById('stage'), { pose: 'play', maxDpr: 2 }); } catch (e) { document.getElementById('stage').style.display = 'none'; }
@@ -395,6 +395,6 @@ if (!G || !MP.GAMES[G]) hub();
 else { document.title = MP.GAMES[G].zh + '｜Magic Pages'; ({ cards, match, listen: () => listen('listen'), quiz: () => listen('quiz'), build, sdg, voice, story, book, order, pair, who, catch: catchGame })[G](); }
 window.__play = { end };
 </script>
-<script src="assets/crest.js?v=1231a" data-push=".top"></script>
+<script src="assets/crest.js?v=1231b" data-push=".top"></script>
 </body>
 </html>
