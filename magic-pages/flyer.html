@@ -7,7 +7,7 @@
 <!-- © 2026 imacipadtw-lang 保留一切權利 -->
 <meta name="robots" content="noindex, noai, noimageai">
 <link rel="icon" href="assets/icon.svg">
-<link rel="stylesheet" href="assets/base.css?v=1229m">
+<link rel="stylesheet" href="assets/base.css?v=1231a">
 <style>
 body { overflow: hidden; background: linear-gradient(180deg, #ffe4ec, #e7f3ff 60%, #fff4de) fixed; }
 #bar { position: fixed; right: 14px; top: 12px; z-index: 40; display: flex; gap: 10px; }
@@ -25,7 +25,7 @@ body { overflow: hidden; background: linear-gradient(180deg, #ffe4ec, #e7f3ff 60
 .body { flex: 1; min-height: 0; padding: 12px 30px 0; display: flex; flex-direction: column; gap: 9px; }
 .books { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding: 0 70px; }
 .books figure { margin: 0; background: #fff; border-radius: 14px; padding: 6px; box-shadow: 0 6px 16px rgba(60, 80, 120, .14); transform: rotate(var(--r, 0deg)); }
-.books svg { display: block; width: 100%; height: auto; border-radius: 10px; }
+
 .books figcaption { font-size: 13px; text-align: center; color: var(--sub); font-weight: 700; margin-top: 3px; }
 h3 { margin: 0; font-size: 22px; font-weight: 900; color: #2b3f6b; display: flex; align-items: center; gap: 8px; }
 h3::before { content: ''; width: 8px; height: 24px; border-radius: 4px; background: var(--pink); }
@@ -73,19 +73,19 @@ h3::before { content: ''; width: 8px; height: 24px; border-radius: 4px; backgrou
     <div class="books" id="books"></div>
     <h3>15 天，你會做到這些事</h3>
     <div class="do">
-      <div><i>🦸</i><p style="margin:0"><b>畫出自己的英雄</b><span>用蠟筆、顏料、撕貼來畫</span></p></div>
+      <div><i>🪼</i><p style="margin:0"><b>畫出自己的小水母</b><span>用蠟筆、顏料、撕貼來畫</span></p></div>
       <div><i>✍️</i><p style="margin:0"><b>寫一本英文書</b><span>寫好再錄音，書會唸給你聽</span></p></div>
       <div><i>🔍</i><p style="margin:0"><b>當 AI 小偵探</b><span>真的，還是 AI 做的？</span></p></div>
-      <div><i>🎬</i><p style="margin:0"><b>英雄會動起來</b><span>你當導演，決定英雄怎麼動</span></p></div>
+      <div><i>🎬</i><p style="margin:0"><b>小水母會動起來</b><span>你當導演，決定牠怎麼動</span></p></div>
       <div><i>🎵</i><p style="margin:0"><b>書會唱歌</b><span>用你寫的句子變成主題曲</span></p></div>
       <div><i>🎮</i><p style="margin:0"><b>做一個英語小遊戲</b><span>QR Code 印在書的後頁</span></p></div>
     </div>
     <h3>每天都有好玩的關卡</h3>
-    <div class="games"><span>⭐ 作家護照闖關升級</span><span>🎰 故事扭蛋</span><span>🫧 單字抓寶</span><span>🕵️ 猜猜我是誰</span><span>🔐 校對密室</span></div>
+    <div class="games"><span>⭐ 作家護照闖關升級</span><span>🎰 故事轉盤</span><span>🫧 單字抓寶</span><span>🕵️ 猜猜我是誰</span><span>🔐 校對密室</span></div>
     <div class="easy">🐣 剛開始學英文也能做到！低年級用畫的、跟著唸；高年級寫句子、當學弟妹的小幫手。最後，你會拿到一冊印出來的、自己的英語繪本。</div>
     <div class="info">
       <table>
-        <tr><th>故事主題</th><td>AI 可以當我的朋友嗎？我的情緒有顏色、寫給未來自己的信，或自己想</td></tr>
+        <tr><th>故事主題</th><td>孤單的小水母想找朋友，卻把垃圾當成朋友！牠會遇到誰？由你決定</td></tr>
         <tr><th>對象</th><td>土城國小一到六年級學生，預計招收 16 人</td></tr>
         <tr><th>時間</th><td>116 年 7 月，共 15 天，下午 13:10–16:30（日期以學校公告為準）</td></tr>
         <tr><th>地點</th><td>土城國小（每人使用一台學校 iPad）</td></tr>
@@ -102,22 +102,22 @@ h3::before { content: ''; width: 8px; height: 24px; border-radius: 4px; backgrou
   <div class="foot">Magic Pages @ Tucheng 土城魔法書城．土城國小教務處</div>
 </div></div>
 <script src="vendor/qrcode.js"></script>
-<script src="assets/data.js?v=1229n"></script>
-<script src="assets/voices.js?v=1229m"></script>
-<script src="assets/common.js?v=1229m"></script>
-<script src="assets/samples.js?v=1229m"></script>
+<script src="assets/data.js?v=1231a"></script>
+<script src="assets/voices.js?v=1231a"></script>
+<script src="assets/common.js?v=1231a"></script>
+<script src="assets/jelly.js?v=1231a"></script>
+<script src="assets/book.js?v=1231a"></script>
 <script>
 (function () {
-  var S = window.MPS, U = window.MPU;
-  document.body.insertAdjacentHTML('afterbegin', '<div style="position:absolute;width:0;height:0;overflow:hidden">' + S.defs + '</div>');
-  var pick = [[2, 0, '-2deg'], [0, 0, '1.5deg'], [4, 0, '-1deg']];
-  document.getElementById('books').innerHTML = pick.map(function (x) { var b = S.BOOKS[x[0]]; return '<figure style="--r:' + x[2] + '">' + S.page(b, x[1]) + '<figcaption class="en">' + b.title + '</figcaption></figure>'; }).join('');
+  var U = window.MPU;
+  var pick = [[2, 2, '-2deg', '你好，袋子！你是我的朋友嗎？'], [6, 6, '1.5deg', '網子好大……'], [8, 8, '-1deg', '你也是我的朋友嗎？']];
+  document.getElementById('books').innerHTML = pick.map(function (x) { return '<figure style="--r:' + x[2] + '">' + MPB.scene(MP.BOOK.pages[x[1] - 1]) + '<figcaption>' + x[3] + '</figcaption></figure>'; }).join('');
   try { U.qr(document.getElementById('qr'), U.abs('index.html')); } catch (e) {}
   var sh = document.getElementById('sheet');
   function fit() { var k = Math.min(innerWidth / 820, (innerHeight - 10) / 1140); sh.style.transform = 'scale(' + Math.min(1.4, k) + ')'; }
   addEventListener('resize', fit); fit();
 })();
 </script>
-<script src="assets/crest.js?v=1229m"></script>
+<script src="assets/crest.js?v=1231a"></script>
 </body>
 </html>

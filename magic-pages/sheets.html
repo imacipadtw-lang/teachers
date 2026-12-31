@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow, noai, noimageai">
 <title>學習單｜Magic Pages @ Tucheng</title>
 <link rel="icon" href="assets/icon.svg">
-<link rel="stylesheet" href="assets/base.css?v=1229b">
+<link rel="stylesheet" href="assets/base.css?v=1231a">
 <style>
 body { background: #eef3f9; }
 .bar { position: sticky; top: 0; z-index: 5; background: rgba(238, 243, 249, .95); padding: 10px 16px; display: flex; gap: 8px; flex-wrap: wrap; font-size: 15px; }
@@ -34,6 +34,8 @@ table { border-collapse: collapse; width: 100%; font-size: 11.5pt; } th, td { bo
 .cut { border: .4mm dashed #9fb0c8; border-radius: 3mm; padding: 1.5mm; }
 .strips { display: grid; grid-template-columns: 1fr; gap: 1.6mm; margin-top: 1mm; }
 .strip { font: 700 14pt 'Fredoka'; padding: 1.6mm 4mm; }
+.trs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3mm; } .trs small { font-weight: 700; font-size: 10pt; } .trs .draw { min-height: 22mm; } .trs .wl { height: 9mm; }
+.six { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5mm; flex: 1; } .six .draw { min-height: 12mm; } .six .bx { padding: 2.5mm 4mm; gap: 1.5mm; } .six .trs .draw { min-height: 17mm; }
 .b8 { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; flex: 1; }
 .sb8 { padding: 2.5mm 3mm; gap: 1.5mm; } .sb8 h2 small, .dr h2 small { font-size: 9.5pt; color: var(--sub); margin-left: 2mm; } .sb8 .draw { min-height: 22mm; font: 700 22pt 'Fredoka'; }
 .sb8 .mini { display: grid; grid-template-columns: 1fr 1fr; gap: .8mm 3mm; font-size: 9.5pt; font-weight: 700; color: #5b6b86; } .sb8 .mini span { border-bottom: .3mm solid #c5cfdd; padding-bottom: .6mm; }
@@ -44,37 +46,28 @@ table { border-collapse: collapse; width: 100%; font-size: 11.5pt; } th, td { bo
 </style>
 </head>
 <body>
-<nav class="bar"><a href="index.html">🏠 首頁</a><a href="plan.html">📘 教案</a><a href="#p1">1 魔法句單</a><a href="#p2">2 示範書圖卡</a><a href="#p3">3 分鏡單</a><a href="#p4">4 草稿單</a><a href="#p5">5 四顆星互評</a><a href="#p6">6 三層提問</a><a href="#p7">7 朗讀自評</a><a href="#p8">8 校對清單</a><a href="#p9">9 營隊自評</a><button onclick="print()">🖨️ 列印全部</button></nav>
+<nav class="bar"><a href="index.html">🏠 首頁</a><a href="plan.html">📘 教案</a><a href="jelly-sheets.html" style="background:#fff3c4">🪼 海底任務單（15 張）</a><a href="#p1">1 六個決定單</a><a href="#p2">2 示範書圖卡</a><a href="#p3">3 縮圖單</a><a href="#p4">4 草稿單</a><a href="#p5">5 四顆星互評</a><a href="#p6">6 三層提問</a><a href="#p7">7 朗讀自評</a><a href="#p8">8 校對清單</a><a href="#p9">9 營隊自評</a><button onclick="print()">🖨️ 列印全部</button></nav>
 
-<section class="pg" id="p1"><div class="hd"><span class="n">DAY 3–4</span><h1>Magic Sentence Plan<small>魔法句單</small></h1></div>
-  <div class="who"><span>Writer 作者：</span><span>Co-writer 合寫的夥伴（可不填）：</span></div>
-  <div class="g3">
-    <div class="bx"><h2><b>1</b>Who? 英雄</h2><div class="ln">Our hero is <u></u>.</div></div>
-    <div class="bx"><h2><b>2</b>Where? 地點</h2><div class="ln">in the <u></u></div></div>
-    <div class="bx"><h2><b>3</b>Problem? 遇到什麼問題（畫或寫）</h2><div class="wl"></div></div>
-  </div>
-  <div class="bx"><h2><b>4</b>Magic Sentence 我的魔法句（全書只用這一句，重複五次）</h2><div class="pats" id="pats"></div>
-    <div class="ln">魔法句：<u></u></div><div class="ln">回應句：<u></u></div></div>
-  <div class="bx"><h2><b>5</b>Old Friend Words 老朋友單字（每頁換一個）＋新字（最多 5 個）</h2>
-    <div class="ln" style="font-size:13pt">老朋友：<u></u><u></u><u></u><u></u><u></u></div><div class="ln" style="font-size:13pt">新　字：<u></u><u></u><u></u><u></u><u></u></div></div>
-  <div class="bx" style="flex:1"><h2><b>6</b>Surprise! 第 7 頁的轉折：10 分鐘寫五個點子，再圈一個</h2>
-    <p class="tip">🖼️ 圖文落差　💗 情感轉折　🔄 角色反轉　｜　選之前問：會讓人想開口嗎？不用新句型也成立嗎？</p>
-    <div id="tw"></div></div>
+<section class="pg" id="p1"><div class="hd"><span class="n">DAY 4</span><h1>Six Decisions<small>我的書：六個決定單</small></h1></div>
+  <div class="who"><span>Writer 作者：</span><span>Co-writer 合寫的同學（可不填）：</span></div>
+  <p class="tip">題目一樣：孤單的小水母把垃圾當成朋友。答案都不一樣：由你決定。可以畫，也可以寫。</p>
+  <div class="six" id="six"></div>
+  <div class="bx"><h2><b>★</b>我的魔法句（選一種開場白，五頁都用同一種，後面都接 Are you my friend?）</h2><div class="pats" id="pats"></div></div>
   <div class="ft"><span>Magic Pages @ Tucheng 土城魔法書城・準預測性繪本（QPP）</span><span>學習單 1</span></div></section>
 
 <section class="pg" id="p2"><div class="hd"><span class="n">DAY 3–4</span><h1>Story Cards<small>示範書圖卡：剪開後排順序、配句子</small></h1></div>
   <p class="tip">沿虛線剪成 8 張圖卡和 7 條句子條。先把圖卡照故事順序排好，再把句子條放到對的圖下面。</p>
   <div class="cards" id="cards"></div>
   <div class="strips" id="strips"></div>
-  <div class="ft"><span>Magic Pages @ Tucheng 土城魔法書城・示範書 Are You a Fish?</span><span>學習單 2</span></div></section>
+  <div class="ft"><span>Magic Pages @ Tucheng 土城魔法書城・示範書 Jelly's New Friends</span><span>學習單 2</span></div></section>
 
-<section class="pg" id="p3"><div class="hd"><span class="n">DAY 4</span><h1>Storyboard<small>8 頁分鏡單</small></h1></div>
+<section class="pg" id="p3"><div class="hd"><span class="n">DAY 4–5</span><h1>Tiny Sketches<small>8 頁縮圖單</small></h1></div>
   <div class="who"><span>Writer 作者：</span><span>Magic sentence 魔法句：</span></div>
-  <p class="tip">每一格先想：誰最大？看哪裡？下方留一條空白放英文。第 7、8 格先打問號，下一節再畫。每一格都寫上要藏的小祕密，再挑一頁放一個讓讀者笑的地方。</p>
+  <p class="tip">每一格三十秒，只畫大形狀。越後面：垃圾越大、小水母越小、光越暗、真正的朋友越近。第 7 頁要和前面完全不一樣。</p>
   <div class="b8" id="board"></div>
   <div class="ft"><span>Magic Pages @ Tucheng 土城魔法書城</span><span>學習單 3</span></div></section>
 
-<section class="pg" id="p4"><div class="hd"><span class="n">DAY 5–6</span><h1>My Magic Book<small>魔法書草稿單（故事骨架；草稿／定稿）</small></h1></div>
+<section class="pg" id="p4"><div class="hd"><span class="n">DAY 6</span><h1>My Magic Book<small>魔法書草稿單（故事骨架；草稿／定稿）</small></h1></div>
   <div class="who"><span>Writer 作者：</span><span>Title 書名：</span></div>
   <p class="tip">句子開頭大寫，句尾加上 . ? 或 !　全書只用一個魔法句。　□ 草稿　□ 定稿（作者：　　　　　夥伴看過：　　　　　）</p>
   <div class="g5" id="draft"></div>
@@ -88,13 +81,13 @@ table { border-collapse: collapse; width: 100%; font-size: 11.5pt; } th, td { bo
   <div class="bx"><div class="ln">⭐ I like <u></u>.</div><div class="ln">⭐ I like <u></u>.</div><div class="ln">💫 I wish <u></u>.</div></div>
   <div class="ft"><span>Magic Pages @ Tucheng 土城魔法書城・準預測性繪本（QPP）四大指標</span><span>學習單 5</span></div></section>
 
-<section class="pg" id="p6"><div class="hd"><span class="n">DAY 8・15</span><h1>Three-Level Questions<small>三層提問卡</small></h1></div>
+<section class="pg" id="p6"><div class="hd"><span class="n">DAY 14・15</span><h1>Three-Level Questions<small>三層提問卡</small></h1></div>
   <div class="who"><span>Writer 作者：</span><span>Title 書名：</span></div>
   <p class="tip">👉 指認層：用手指回答（Where is …?）　🔤 單字層：用一個字回答（What is it?）　💬 句子層：用整句回答（What does … say?）</p>
   <table id="q3"></table>
   <div class="ft"><span>Magic Pages @ Tucheng 土城魔法書城</span><span>學習單 6</span></div></section>
 
-<section class="pg" id="p7"><div class="hd"><span class="n">DAY 6–9</span><h1>Reading Stars<small>朗讀自評表</small></h1></div>
+<section class="pg" id="p7"><div class="hd"><span class="n">DAY 7–8</span><h1>Reading Stars<small>朗讀自評表</small></h1></div>
   <div class="who"><span>Name 名字：</span><span>Title 書名：</span></div>
   <p class="tip">讀完之後，把星星塗上顏色。先自己評，再請夥伴評。</p>
   <table><tr><th class="l">我的朗讀</th><th>我自己</th><th>我的夥伴</th></tr>
@@ -106,7 +99,7 @@ table { border-collapse: collapse; width: 100%; font-size: 11.5pt; } th, td { bo
   <div class="bx" style="flex:1"><h2>🎙️ 錄音三規則</h2><p style="font-size:13pt;font-weight:700;margin:0;line-height:2">1. 安靜：別人在錄音時不說話<br>2. 等手勢：看到開始的手勢再讀<br>3. 一次一個人：聽完、滿意了才留下</p></div>
   <div class="ft"><span>Magic Pages @ Tucheng 土城魔法書城</span><span>學習單 7</span></div></section>
 
-<section class="pg" id="p8"><div class="hd"><span class="n">DAY 14</span><h1>Proofreading<small>校對清單</small></h1></div>
+<section class="pg" id="p8"><div class="hd"><span class="n">DAY 13–14</span><h1>Proofreading<small>校對清單</small></h1></div>
   <div class="who"><span>我校對的是　　　　　　的書</span><span>校對員：</span></div>
   <p class="tip">沒問題畫 ✓，要修改畫 ○ 並在下面寫出來。</p>
   <table id="proof"></table>
@@ -117,27 +110,28 @@ table { border-collapse: collapse; width: 100%; font-size: 11.5pt; } th, td { bo
   <div class="who"><span>Name 名字：</span><span>Editors 編輯部：</span></div>
   <table><tr><th class="l">這十五天，我……</th><th>做得很好</th><th>做到了</th><th>還在努力</th></tr>
     <tr><td class="l"><b>英語</b>　能讀出自己的句子，說出我們的故事</td><td class="fc">😄</td><td class="fc">🙂</td><td class="fc">🤔</td></tr>
-    <tr><td class="l"><b>故事</b>　我的書有一個魔法句、一個轉折、小祕密和一個笑點</td><td class="fc">😄</td><td class="fc">🙂</td><td class="fc">🤔</td></tr>
-    <tr><td class="l"><b>美感</b>　能畫完 8 頁和封面，英雄每一頁都一樣</td><td class="fc">😄</td><td class="fc">🙂</td><td class="fc">🤔</td></tr>
+    <tr><td class="l"><b>故事</b>　我的書有一個魔法句、一個轉折，每一頁都躲著真正的朋友</td><td class="fc">😄</td><td class="fc">🙂</td><td class="fc">🤔</td></tr>
+    <tr><td class="l"><b>美感</b>　能完成自己的 8 頁和封面，光有亮暗的變化</td><td class="fc">😄</td><td class="fc">🙂</td><td class="fc">🤔</td></tr>
     <tr><td class="l"><b>數位</b>　能把圖、字、聲音放進電子書</td><td class="fc">😄</td><td class="fc">🙂</td><td class="fc">🤔</td></tr>
     <tr><td class="l"><b>合作</b>　能幫夥伴、先說優點再給建議；錄錯了願意再試</td><td class="fc">😄</td><td class="fc">🙂</td><td class="fc">🤔</td></tr></table>
   <div class="bx"><h2>✨ 換一個字，說一句書裡沒有的新句子</h2><div class="wl"></div></div>
-  <div class="bx"><h2>🌍 我的故事幫到的目標（寫號碼或畫出來）</h2><div class="wl"></div></div>
+  <div class="bx"><h2>🌊 我的書想告訴讀者什麼</h2><div class="wl"></div></div>
   <div class="bx"><h2>🍃 我的承諾</h2><div class="ln">I can <u></u>.</div></div>
   <div class="bx" style="flex:1"><h2>💛 我最喜歡的一件事（可以畫圖）</h2><div class="draw" style="min-height:14mm">畫在這裡</div></div>
   <div class="ft"><span>Magic Pages @ Tucheng 土城魔法書城</span><span>學習單 9</span></div></section>
 
-<script src="assets/data.js?v=1229n"></script>
-<script src="assets/book.js?v=1229b"></script>
+<script src="assets/data.js?v=1231a"></script>
+<script src="assets/jelly.js?v=1231a"></script>
+<script src="assets/book.js?v=1231a"></script>
 <script>
 (function () {
   var MP = window.MP, $ = function (q) { return document.querySelector(q); }, esc = MPB.esc;
   var fr = function (t) { return esc(t).replace(/_{3}/g, '<u></u>'); };
-  $('#pats').innerHTML = MP.QPAT.map(function (r) { return '<span>□ ' + r.e + ' ' + esc([r.q, r.a].filter(Boolean).join(' / ')).replace(/_{3}/g, '＿＿＿') + '</span>'; }).join('');
-  $('#tw').innerHTML = [1, 2, 3, 4, 5].map(function (n) { return '<div class="twl"><b>' + n + '</b><span>○</span><div class="wl" style="flex:1"></div><small>🖼️ 💗 🔄</small></div>'; }).join('');
+  $('#six').innerHTML = MP.THEMES.map(function (r, i) { return '<div class="bx" style="' + (i < 2 ? 'grid-column:span 2' : '') + '"><h2><b>' + (i + 1) + '</b>' + esc(r.zh) + '</h2><p class="tip">' + esc(r.tag) + '</p>' + (i === 1 ? '<div class="trs">' + [1, 2, 3, 4, 5].map(function (n) { return '<div><small>第 ' + (n + 1) + ' 頁</small><div class="draw"></div><div class="wl"></div></div>'; }).join('') + '</div>' : i === 5 ? '<div class="wl"></div>' : '<div class="draw">畫或寫</div>') + '</div>'; }).join('');
+  $('#pats').innerHTML = MP.QPAT.map(function (r) { return '<span>□ ' + r.e + ' ' + esc(r.q).replace(/_{3}/g, '＿＿＿') + '</span>'; }).join('');
   $('#cards').innerHTML = MP.BOOK.pages.map(function (g) { return '<div class="cut">' + MPB.scene(g) + '</div>'; }).join('');
   $('#strips').innerHTML = MP.BOOK.pages.filter(function (g) { return g.lines.length; }).map(function (g) { return '<div class="cut strip">' + g.lines.map(function (l) { return esc(l[1]); }).join('　') + '</div>'; }).join('');
-  $('#board').innerHTML = MP.QPP.pages.map(function (r) { return '<div class="bx sb8"><h2><b>' + r.p + '</b>' + r.zh + '<small>' + r.kid + '</small></h2><div class="draw">' + (r.p >= 7 ? '?' : '') + '</div><div class="mini"><span>換的字：</span><span>😆 笑點：</span><span style="grid-column:span 2">🔍 小祕密：</span></div></div>'; }).join('');
+  $('#board').innerHTML = MP.QPP.pages.map(function (r) { return '<div class="bx sb8"><h2><b>' + r.p + '</b>' + r.zh + '<small>' + r.kid + '</small></h2><div class="draw">' + '' + '</div><div class="mini"><span>這一頁的垃圾：</span><span>💡 光有多亮：1 2 3 4 5</span><span style="grid-column:span 2">🔍 真正的朋友躲在：</span></div></div>'; }).join('');
   var SP = { 2: 'Once upon a time…', 3: 'Every day…', 4: 'Every day…', 5: 'Every day…', 6: 'Every day…', 7: 'But one day…', 8: 'Until finally…' };
   $('#draft').innerHTML = MP.QPP.pages.map(function (r) { return '<div class="bx dr"><h2><b>' + r.p + '</b>' + r.zh + '<small>' + r.kid + '</small><span style="margin-left:auto;font-size:10pt" class="en">' + (SP[r.p] || '') + '</span><span style="margin-left:12px;font-size:10pt">□ 定稿</span></h2><div class="wl"></div></div>'; }).join('');
   $('#stars').innerHTML = '<tr><th class="l">四顆星</th><th>是</th><th>部分</th><th>否</th><th class="l">一句理由</th></tr>' + MP.QPP.stars.map(function (r) { return '<tr><td class="l"><b>' + r.e + ' ' + r.zh + '</b><br>' + esc(r.q) + '</td><td>□</td><td>□</td><td>□</td><td style="width:34%"></td></tr>'; }).join('');
@@ -147,6 +141,6 @@ table { border-collapse: collapse; width: 100%; font-size: 11.5pt; } th, td { bo
   MPB.fit();
 })();
 </script>
-<script src="assets/crest.js?v=1229m" data-push="nav.bar"></script>
+<script src="assets/crest.js?v=1231a" data-push="nav.bar"></script>
 </body>
 </html>

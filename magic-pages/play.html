@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Magic Games 遊戲樂園｜Magic Pages</title>
 <link rel="icon" href="assets/icon.svg">
-<link rel="stylesheet" href="assets/base.css?v=1229b">
+<link rel="stylesheet" href="assets/base.css?v=1231a">
 <style>
 #stage { z-index: 5; pointer-events: none; }
 #app { position: relative; z-index: 2; max-width: 1000px; margin: 0 auto; padding: 14px 16px 110px; min-height: 100vh; display: flex; flex-direction: column; gap: 14px; }
@@ -125,18 +125,28 @@
 @keyframes drift { 0% { transform: translate(0, 0); } 50% { transform: translate(var(--dx, 30px), var(--dy, -40px)); } 100% { transform: translate(calc(var(--dx, 30px) * -1), 20px); } }
 @keyframes caught { 60% { transform: scale(1.3); } 100% { transform: scale(0); opacity: 0; } }
 .dex { font: 700 20px Fredoka, sans-serif; color: #2b3f6b; }
+.pho { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit; }
+.jart { display: inline-block; } .mc .ft { overflow: hidden; } .opt { overflow: hidden; padding: 0; } .bub { padding: 0; } .bub .pho { width: 88%; height: 88%; border-radius: 50%; box-shadow: inset 0 0 0 3px #fff; }
+.flip .f { overflow: hidden; } .flip .b .pho { width: 58%; height: 46%; border-radius: 26px; }
+.wcard { overflow: hidden; padding: 0; position: relative; } .wcard .pho { position: absolute; inset: 0; } .wcard b { position: absolute; left: 6px; right: 6px; bottom: 6px; background: rgba(255, 255, 255, .9); border-radius: 99px; }
+.shadow.pic { width: clamp(110px, 16vw, 170px); aspect-ratio: 1; border-radius: 28px; overflow: hidden; } .bigpic { width: min(420px, 74vw, 46vh); aspect-ratio: 4/3; border-radius: 28px; overflow: hidden; box-shadow: 0 8px 0 #cfdcec; font-size: min(30vh, 220px); display: grid; place-items: center; }
+.setrow .ths { display: flex; gap: 5px; margin-top: 6px; } .setrow .ths img { width: 40px; height: 40px; border-radius: 10px; flex: none; }
+.reels.six { grid-template-columns: repeat(5, 1fr); } .reel .jart svg { width: 1em; height: 1em; } .reel .emoji { display: grid; place-items: center; } .five { display: flex; justify-content: center; flex-wrap: wrap; font-size: clamp(24px, 3.4vw, 38px); min-height: 1.1em; }
+@media (max-width: 760px) { .reels.six { grid-template-columns: repeat(2, 1fr); } }
 </style>
 </head>
 <body>
 <div id="app"></div>
 <canvas id="stage" aria-hidden="true"></canvas>
-<script src="assets/voices.js?v=1229b"></script>
-<script src="assets/data.js?v=1229n"></script>
-<script src="assets/common.js?v=1229b"></script>
-<script src="assets/clips.js?v=1229b"></script>
-<script src="assets/book.js?v=1229b"></script>
+<script src="assets/voices.js?v=1231a"></script>
+<script src="assets/data.js?v=1231a"></script>
+<script src="assets/common.js?v=1231a"></script>
+<script src="assets/photos.js?v=1231a"></script>
+<script src="assets/clips.js?v=1231a"></script>
+<script src="assets/jelly.js?v=1231a"></script>
+<script src="assets/book.js?v=1231a"></script>
 <script type="module">
-import { createStage } from './assets/stage3d.js?v=1229b';
+import { createStage } from './assets/stage3d.js?v=1231a';
 const MP = window.MP, U = window.MPU, app = document.getElementById('app'), $ = (s, r = app) => r.querySelector(s), $$ = (s, r = app) => [...r.querySelectorAll(s)];
 const qs = new URLSearchParams(location.search), G = qs.get('g'), SK = qs.get('s') || 's1';
 let stage = null; try { stage = createStage(document.getElementById('stage'), { pose: 'play', maxDpr: 2 }); } catch (e) { document.getElementById('stage').style.display = 'none'; }
@@ -162,7 +172,7 @@ function hub() {
   const wg = ['cards', 'match', 'listen', 'voice'];
   app.innerHTML = `<div class="top"><a class="home" href="index.html" aria-label="回首頁">📖</a><h1>Magic Games<small style="font-family:var(--font)">遊戲樂園</small></h1><span class="stars">⭐ ${U.stars()}</span></div>
     <div class="specials">${['book', 'order', 'pair', 'story', 'who', 'catch', 'build', 'sdg', 'quiz'].map((g) => `<a class="sp card" href="${MP.gameUrl(g === 'quiz' ? 'quiz:all' : g === 'catch' ? 'catch:s2' : g === 'who' ? 'who:s1' : g)}"><span class="emoji">${MP.GAMES[g].e}</span><span><b>${MP.GAMES[g].zh}</b><span>${MP.GAMES[g].en}</span></span></a>`).join('')}</div>
-    <div class="hub">${Object.keys(MP.SETS).map((k) => { const s = MP.SETS[k]; return `<div class="setrow card"><div><h3>${s.name}</h3><p>${s.zh}・${s.pat.replace(/_{3}/g, '＿＿')}</p><div class="em emoji">${s.words.map((w) => w.e).join(' ')}</div></div><div class="gbtns">${wg.map((g) => `<a class="gb" href="${MP.gameUrl(g + ':' + k)}"><span class="emoji">${MP.GAMES[g].e}</span>${{ cards: '單字卡', match: '配對', listen: '聽音', voice: '說說看' }[g]}</a>`).join('')}</div></div>`; }).join('')}</div>`;
+    <div class="hub">${Object.keys(MP.SETS).map((k) => { const s = MP.SETS[k]; return `<div class="setrow card"><div><h3>${s.name}</h3><p>${s.zh}・${s.pat.replace(/_{3}/g, '＿＿')}</p><div class="ths">${s.words.map((w) => U.photo(w.w, 1)).join('')}</div></div><div class="gbtns">${wg.map((g) => `<a class="gb" href="${MP.gameUrl(g + ':' + k)}"><span class="emoji">${MP.GAMES[g].e}</span>${{ cards: '單字卡', match: '配對', listen: '聽音', voice: '說說看' }[g]}</a>`).join('')}</div></div>`; }).join('')}</div>`;
 }
 
 /* ── 魔法單字卡 ── */
@@ -170,7 +180,7 @@ function cards() {
   const W = words(SK); let i = 0; const seen = new Set(); U.preload(W.map((w) => w.w));
   const draw = () => {
     const w = W[i];
-    app.innerHTML = top('cards', setName(SK)) + prog(W.length, i) + `<div class="board"><div class="flipwrap"><button class="flip" aria-label="翻面"><div class="f"><span class="emoji">${w.e}</span></div><div class="b"><span class="emoji">${w.e}</span><span class="big">${w.w}</span><span class="zh" style="font-size:28px">${w.zh}</span></div></button></div>
+    app.innerHTML = top('cards', setName(SK)) + prog(W.length, i) + `<div class="board"><div class="flipwrap"><button class="flip" aria-label="翻面"><div class="f">${U.photo(w.w, 1)}</div><div class="b">${U.photo(w.w, 2)}<span class="big">${w.w}</span><span class="zh" style="font-size:28px">${w.zh}</span></div></button></div>
       <div class="navrow"><button class="btn" id="pv">‹</button><button class="spk sm" id="sp" aria-label="再聽一次">🔊</button><button class="btn sun" id="nx">${i === W.length - 1 ? '✓' : '›'}</button></div></div>`;
     const f = $('.flip'), hear = () => { seen.add(i); U.say(w.w); S.hop(); };
     f.onclick = () => { f.classList.toggle('on'); U.sfx('flip'); if (f.classList.contains('on')) hear(); };
@@ -184,9 +194,9 @@ function cards() {
 /* ── 翻牌配對 ── */
 function match() {
   const W = words(SK); U.preload(W.map((w) => w.w));
-  const deck = U.shuffle(W.flatMap((w) => [{ k: w.w, h: `<span class="emoji">${w.e}</span>` }, { k: w.w, h: w.w }]));
+  const deck = U.shuffle(W.flatMap((w) => [{ k: w.w, h: U.photo(w.w) }, { k: w.w, h: w.w }]));
   let open = [], lock = false, done = 0, moves = 0;
-  app.innerHTML = top('match', setName(SK)) + `<div class="round">翻兩張牌，圖和字配成一對　<span class="en">Moves: <b id="mv">0</b></span></div><div class="board" style="padding:6px"><div class="grid4">${deck.map((c, i) => `<button class="mc" data-i="${i}" aria-label="牌"><span class="bk">✨</span><span class="ft">${c.h}</span></button>`).join('')}</div></div>`;
+  app.innerHTML = top('match', setName(SK)) + `<div class="round">翻兩張牌，照片和字配成一對　<span class="en">Moves: <b id="mv">0</b></span></div><div class="board" style="padding:6px"><div class="grid4">${deck.map((c, i) => `<button class="mc" data-i="${i}" data-k="${c.k}" aria-label="牌"><span class="bk">✨</span><span class="ft">${c.h}</span></button>`).join('')}</div></div>`;
   $$('.mc').forEach((b) => (b.onclick = async () => {
     if (lock || b.classList.contains('on') || b.classList.contains('ok')) return;
     b.classList.add('on'); U.sfx('flip'); open.push(b);
@@ -204,7 +214,7 @@ function listen(g) {
   const W = words(SK), n = SK === 'all' ? 12 : W.length, Q = U.shuffle(W).slice(0, n); let i = 0, score = 0; U.preload(Q.map((w) => w.w));
   const draw = () => {
     const w = Q[i], opts = U.shuffle([w].concat(U.shuffle(W.filter((x) => x.w !== w.w)).slice(0, 3))); let first = true;
-    app.innerHTML = top(g, setName(SK)) + prog(n, i) + `<div class="board"><button class="spk pulse" id="sp" aria-label="聽一聽">🔊</button><div class="opts">${opts.map((o) => `<button class="opt emoji" data-w="${o.w}" aria-label="選項">${o.e}</button>`).join('')}</div></div>`;
+    app.innerHTML = top(g, setName(SK)) + prog(n, i) + `<div class="board"><button class="spk pulse" id="sp" aria-label="聽一聽">🔊</button><div class="opts">${opts.map((o) => `<button class="opt emoji" data-w="${o.w}" aria-label="選項">${U.photo(o.w)}</button>`).join('')}</div></div>`;
     $('#sp').onclick = () => U.say(w.w); setTimeout(() => U.say(w.w), 350);
     $$('.opt').forEach((b) => (b.onclick = async () => {
       if (b.dataset.w === w.w) { b.classList.add('ok'); good(b); if (first) score++; $$('.opt').forEach((x) => (x.onclick = null)); await sleep(950); if (++i >= n) return end(g, score >= n * 0.9 ? 3 : score >= n * 0.6 ? 2 : 1, () => listen(g)); draw(); }
@@ -220,7 +230,7 @@ function build() {
   const draw = () => {
     const q = Q[i], toks = q.en.split(' '); let pick = [], pool = U.shuffle(toks.map((t, k) => ({ t, k })));
     if (pool.map((p) => p.t).join(' ') === q.en && toks.length > 1) pool.reverse();
-    app.innerHTML = top('build') + prog(Q.length, i) + `<div class="board card"><span class="emoji" style="font-size:70px">${q.e}</span><div class="round">${q.zh}</div><div class="slots" id="sl"></div><div class="tiles" id="tl"></div></div>`;
+    app.innerHTML = top('build') + prog(Q.length, i) + `<div class="board card"><div class="bigpic" style="width:min(300px,60vw,30vh);font-size:min(22vh,150px)">${q.w ? U.photo(q.w) : U.art(q.e)}</div><div class="round">${q.zh}</div><div class="slots" id="sl"></div><div class="tiles" id="tl"></div></div>`;
     const paint = () => {
       $('#sl').innerHTML = pick.map((p, x) => `<button class="tile" data-x="${x}">${U.esc(p.t)}</button>`).join('');
       $('#tl').innerHTML = pool.map((p, x) => `<button class="tile" data-x="${x}">${U.esc(p.t)}</button>`).join('');
@@ -257,7 +267,7 @@ function voice() {
   const W = words(SK); let i = 0, micOK = null; U.preload(W.map((w) => w.w));
   const draw = () => {
     const w = W[i]; let hot = 0, done = false;
-    app.innerHTML = top('voice', setName(SK)) + `<div class="board card"><div class="pages">${W.map((_, k) => `<span class="${k < i ? 'on' : ''}">📖</span>`).join('')}</div><span class="emoji" style="font-size:clamp(80px,16vw,130px)">${w.e}</span><div class="big">${w.w}</div><div class="zh" style="font-size:24px">${w.zh}</div>
+    app.innerHTML = top('voice', setName(SK)) + `<div class="board card"><div class="pages">${W.map((_, k) => `<span class="${k < i ? 'on' : ''}">📖</span>`).join('')}</div><div class="bigpic" style="width:min(340px,70vw,26vh)">${U.photo(w.w)}</div><div class="big">${w.w}</div><div class="zh" style="font-size:24px">${w.zh}</div>
       <div class="navrow"><button class="spk sm" id="sp" aria-label="聽一聽">🔊</button><div class="ring" id="ring"><button id="mic" aria-label="按下後大聲說">🎤</button></div><button class="btn sun" id="said" style="font-size:20px;visibility:hidden">✋ 我說了</button></div></div>`;
     const ring = $('#ring'), pass = async () => { if (done) return; done = true; U.mic.stop(); S.setGlow(1); U.sfx('magic'); good(ring); $$('.pages span')[i].classList.add('on'); await sleep(1100); S.setGlow(0); if (++i >= W.length) return end('voice', 3, voice); draw(); };
     $('#sp').onclick = () => U.say(w.w); setTimeout(() => U.say(w.w), 350);
@@ -324,35 +334,26 @@ function pair() {
   draw();
 }
 
-/* ── 魔法書轉盤：英雄＋地點＋魔法句＋轉折 → 一本 8 頁小書的骨架 ── */
+/* ── 故事轉盤：水母的樣子＋地點＋五樣垃圾＋認錯的理由＋真正的朋友 → 一個 8 頁故事的靈感 ── */
 function story() {
-  const R = MP.SPIN, PAT = MP.QPAT.map((p) => [p.k, p.zh, p.e]), TW = MP.QPP.twists.map((t) => [t.k, t.zh, t.e]);
-  const REELS = { hero: R.hero, place: R.place, pat: PAT, tw: TW }, keys = ['hero', 'place', 'pat', 'tw'], lab = { hero: '英雄 Hero', place: '地點 Place', pat: '魔法句 Sentence', tw: '轉折 Twist' };
-  const art = (w) => (/^[aeiou]/.test(w) ? 'an ' : 'a ') + w;
-  const pick = (arr, n, not) => U.shuffle(arr.filter((x) => x !== not)).slice(0, n);
-  function pages(v) {
-    const h = v.hero[0], pl = v.place[0], k = v.pat[0]; let L = [], last = 'Can you help?';
-    if (k === 'are') { const t = pick(R.hero.map((x) => x[0]), 1, h)[0]; L = ['bag', 'bottle', 'light', 'bike', 'bus'].map((w) => `Are you ${art(t)}? — No, I am ${art(w)}.`); }
-    else if (k === 'see') { L = pick(R.hero.map((x) => x[0]), 5, h).map((w) => `What do you see? — I see ${art(w)}.`); last = 'What do you see?'; }
-    else if (k === 'feel') { L = pick(R.feel.map((x) => x[0]), 4, 'sad').concat(['happy']).map((w) => `How do you feel? — I feel ${w}.`); last = 'How do you feel?'; }
-    else if (k === 'oh') { L = R.prob.map((x) => `Oh no! ${x[0]} in the ${pl}!`); }
-    else { L = MP.PHRASES.slice(0, 5).map((x) => `Let's ${x.en}! — OK!`); last = 'What can you do?'; }
-    const tw = MP.QPP.twists.find((t) => t.k === v.tw[0]);
-    return [['1', `封面：${art(h)} in the ${pl}`, `英雄：${v.hero[1]}，地點：${v.place[1]}`]].concat(L.map((l, i) => [String(i + 2), l, i === 4 ? '為轉折鋪路' : '換一個老朋友單字'])).concat([['7', `${tw.e} ${tw.zh}`, tw.kid + '（不用新句型）'], ['8', last, '留一個問題給讀者']]);
-  }
+  const R = MP.SPIN, keys = ['kind', 'place', 'trash', 'why', 'friend'], lab = { kind: '我的水母', place: '在哪裡', trash: '五個「朋友」', why: '為什麼認錯', friend: '真正的朋友' };
+  const rnd = (a) => a[Math.floor(Math.random() * a.length)];
+  const roll = { kind: () => rnd(R.kind), place: () => rnd(R.place), why: () => rnd(R.why), friend: () => rnd(R.friend), trash: () => { const t = U.shuffle(R.trash.filter((x) => x[0] !== 'net')).slice(0, 4); return t.concat([R.trash.find((x) => x[0] === 'net')]); } };
   let val = {}, n = 0;
-  app.innerHTML = top('story') + `<div class="board card" style="justify-content:flex-start"><div class="reels">${keys.map((k) => `<div class="reel" id="r_${k}"><small>${lab[k]}</small><span class="emoji">❔</span><b>&nbsp;</b><i>&nbsp;</i></div>`).join('')}</div>
-    <div class="navrow"><button class="btn pink" id="go" style="font-size:28px">🎰 Spin!</button><button class="spk sm" id="rd" aria-label="聽骨架" style="visibility:hidden">🔊</button></div><div class="storyout" id="out"></div></div>`;
-  const set = (k, v) => { const el = $('#r_' + k); el.querySelector('.emoji').textContent = v[2]; el.querySelector('b').textContent = k === 'pat' || k === 'tw' ? v[1] : v[0]; el.querySelector('i').textContent = k === 'pat' || k === 'tw' ? '' : v[1]; };
+  app.innerHTML = top('story') + `<div class="board card" style="justify-content:flex-start"><div class="reels six">${keys.map((k) => `<div class="reel" id="r_${k}"><small>${lab[k]}</small><span class="emoji">❔</span><b>&nbsp;</b><i>&nbsp;</i></div>`).join('')}</div>
+    <div class="navrow"><button class="btn pink" id="go" style="font-size:28px">🎰 Spin!</button><button class="spk sm" id="rd" aria-label="聽魔法句" style="visibility:hidden">🔊</button></div><div class="storyout" id="out"></div></div>`;
+  const set = (k, v) => { const el = $('#r_' + k); if (k === 'trash') { el.querySelector('.emoji').innerHTML = `<span class="five">${v.map((x) => U.art(x[2])).join('')}</span>`; el.querySelector('b').textContent = ''; el.querySelector('i').textContent = v.map((x) => x[1]).join('、'); return; } el.querySelector('.emoji').innerHTML = U.art(v[2]); el.querySelector('b').textContent = v[0]; el.querySelector('i').textContent = v[1]; };
   $('#go').onclick = async () => {
     const go = $('#go'); go.disabled = true; $('#out').innerHTML = ''; $('#rd').style.visibility = 'hidden';
     keys.forEach((k) => $('#r_' + k).classList.add('spin'));
-    const iv = setInterval(() => { keys.forEach((k) => { if ($('#r_' + k).classList.contains('spin')) set(k, REELS[k][Math.floor(Math.random() * REELS[k].length)]); }); U.sfx('tick'); }, 90);
-    for (const k of keys) { await sleep(520); val[k] = REELS[k][Math.floor(Math.random() * REELS[k].length)]; $('#r_' + k).classList.remove('spin'); set(k, val[k]); U.sfx('pop'); }
-    clearInterval(iv); S.cheer(); U.sfx('magic');
-    const L = pages(val);
-    $('#out').innerHTML = L.map((l) => `<p><span>${l[0]}. ${U.esc(l[1])}</span><i>${U.esc(l[2])}</i></p>`).join('');
-    $('#rd').style.visibility = 'visible'; $('#rd').onclick = async () => { for (const l of L.slice(1, 6)) await U.say(l[1].replace(' — ', ' ')); await U.say(L[7][1]); };
+    const iv = setInterval(() => { keys.forEach((k) => { if ($('#r_' + k).classList.contains('spin')) set(k, roll[k]()); }); U.sfx('tick'); }, 110);
+    for (const k of keys) { await sleep(480); val[k] = roll[k](); $('#r_' + k).classList.remove('spin'); set(k, val[k]); U.sfx('pop'); }
+    clearInterval(iv); S.cheer(); U.sfx('magic'); val.end = rnd(R.end);
+    const an = (w) => (/^[aeiou]/.test(w) ? 'an ' : 'a ') + w;
+    const L = [['1', '封面', `${val.kind[1]}，在${val.place[1]}，好孤單`]].concat(val.trash.map((x, i) => [String(i + 2), `Hello, ${x[0]}! Are you my friend?`, i === 0 ? '牠以為：' + val.why[1] : i === 4 ? '最大、最危險，光快熄了' : '沒有人回答，光又暗了一點']))
+      .concat([['7', `Help! — I can help! I am ${an(val.friend[0])}.`, val.friend[1] + '第一次回答牠'], ['8', val.end[0], val.end[1] + '（光又亮起來）']]);
+    $('#out').innerHTML = L.map((l) => `<p><span>${l[0]}. ${U.esc(l[1])}</span><i>${U.esc(l[2])}</i></p>`).join('') + '<div class="round zh">喜歡的留下來，不喜歡的就換成自己的點子。</div>';
+    $('#rd').style.visibility = 'visible'; $('#rd').onclick = async () => { for (const x of val.trash) { await U.say(`Hello, ${x[0]}!`); await U.say('Are you my friend?'); } };
     go.disabled = false; if (++n === 3) { U.stars(2); $('#stn').textContent = U.stars(); }
   };
 }
@@ -362,11 +363,11 @@ function who() {
   const W = words(SK === 's1' || !qs.get('s') ? 's1' : SK), R = 3; let round = 0, tries = 0; U.preload(W.map((w) => w.w));
   const draw = () => {
     const secret = W[Math.floor(Math.random() * W.length)], cards = U.shuffle(W); let wrong = 0;
-    app.innerHTML = top('who', setName(W === MP.SETS.s1.words ? 's1' : SK)) + prog(R, round) + `<div class="board"><div class="whotop"><span class="shadow emoji" id="sh">${secret.e}</span><div class="bubble2" id="bb">Who am I? 點一張卡問問看</div></div><div class="whog">${cards.map((w) => `<button class="wcard" data-w="${w.w}"><span class="emoji">${w.e}</span><b>${w.w}</b></button>`).join('')}</div></div>`;
-    const shade = () => { $('#sh').style.filter = `brightness(${wrong >= 4 ? 1 : 0}) blur(${Math.max(0, 6 - wrong * 1.5)}px)`; };
+    app.innerHTML = top('who', setName(W === MP.SETS.s1.words ? 's1' : SK)) + prog(R, round) + `<div class="board"><div class="whotop"><span class="shadow pic" id="sh">${U.photo(secret.w)}</span><div class="bubble2" id="bb">Who am I? 點一張卡問問看</div></div><div class="whog">${cards.map((w) => `<button class="wcard" data-w="${w.w}">${U.photo(w.w, 1)}<b>${w.w}</b></button>`).join('')}</div></div>`;
+    const shade = () => { $('#sh').style.filter = `blur(${Math.max(3, 22 - wrong * 4)}px)`; };
     shade();
     $$('.wcard').forEach((b) => (b.onclick = async () => {
-      tries++; const w = b.dataset.w; $('#bb').textContent = `Are you a${/^[aeiou]/.test(w) ? 'n' : ''} ${w}?`; U.say(w); await sleep(700);
+      tries++; const w = b.dataset.w; $('#bb').textContent = `Are you a${/^[aeiou]/.test(w) ? 'n' : ''} ${w}?`; U.say($('#bb').textContent); await sleep(900);
       if (w === secret.w) { b.classList.add('ok'); $('#bb').textContent = `Yes! I am a${/^[aeiou]/.test(w) ? 'n' : ''} ${w}!`; $('#sh').style.filter = 'none'; good(b); $$('.wcard').forEach((x) => (x.onclick = null)); await sleep(1300); if (++round >= R) return end('who', tries <= 9 ? 3 : tries <= 15 ? 2 : 1, who); draw(); }
       else { b.classList.add('down'); $('#bb').textContent = 'No!'; wrong++; shade(); bad(); }
     }));
@@ -380,7 +381,7 @@ function catchGame() {
   const total = Object.values(MP.SETS).reduce((a, x) => a + x.words.length, 0);
   const draw = () => {
     const w = Q[i], opts = U.shuffle([w].concat(U.shuffle(W.filter((x) => x.w !== w.w)).slice(0, 3))); let first = true;
-    app.innerHTML = top('catch', setName(SK)) + prog(Q.length, i) + `<div class="board"><div class="whotop"><button class="spk sm pulse" id="sp" aria-label="聽一聽">🔊</button><span class="dex">📒 我的圖鑑 ${caught().length} / ${total}</span></div><div class="pond">${opts.map((o, k) => `<button class="bub emoji" data-w="${o.w}" aria-label="泡泡" style="left:${8 + k * 22}%;top:${20 + (k % 2) * 34}%;--t:${4 + k * .9}s;--dx:${(k % 2 ? -1 : 1) * (20 + k * 8)}px;--dy:${-30 - k * 6}px">${o.e}</button>`).join('')}</div></div>`;
+    app.innerHTML = top('catch', setName(SK)) + prog(Q.length, i) + `<div class="board"><div class="whotop"><button class="spk sm pulse" id="sp" aria-label="聽一聽">🔊</button><span class="dex">📒 我的圖鑑 ${caught().length} / ${total}</span></div><div class="pond">${opts.map((o, k) => `<button class="bub emoji" data-w="${o.w}" aria-label="泡泡" style="left:${8 + k * 22}%;top:${20 + (k % 2) * 34}%;--t:${4 + k * .9}s;--dx:${(k % 2 ? -1 : 1) * (20 + k * 8)}px;--dy:${-30 - k * 6}px">${U.photo(o.w)}</button>`).join('')}</div></div>`;
     $('#sp').onclick = () => U.say(w.w); setTimeout(() => U.say(w.w), 350);
     $$('.bub').forEach((b) => (b.onclick = async () => {
       if (b.dataset.w === w.w) { b.classList.add('ok'); good(b); caught(w.w); if (first) score++; $$('.bub').forEach((x) => (x.onclick = null)); await sleep(900); if (++i >= Q.length) return end('catch', score >= Q.length * 0.9 ? 3 : score >= Q.length * 0.6 ? 2 : 1, catchGame); draw(); }
@@ -394,6 +395,6 @@ if (!G || !MP.GAMES[G]) hub();
 else { document.title = MP.GAMES[G].zh + '｜Magic Pages'; ({ cards, match, listen: () => listen('listen'), quiz: () => listen('quiz'), build, sdg, voice, story, book, order, pair, who, catch: catchGame })[G](); }
 window.__play = { end };
 </script>
-<script src="assets/crest.js?v=1229m" data-push=".top"></script>
+<script src="assets/crest.js?v=1231a" data-push=".top"></script>
 </body>
 </html>

@@ -36,7 +36,7 @@ def data_checks():
     ok(q['pages'] == 8, '示範書 8 頁'); ok(q['miss'] == [], '示範書的字都在單字組裡：%s' % q['miss'])
     ok(q['mat'] <= q['cap'], '教學材料費 %s 不超過上限 %s' % (q['mat'], q['cap'])); ok(q['stars'] == 4 and q['pats'] == 0, 'QPP 四大指標與魔法句選單')
     ok(q['sel'] == '自我覺察、自我管理、社會覺察、人際技巧、承擔決定', 'SEL 五大能力的名稱：%s' % q['sel']); ok(q['selBad'] == 0 and q['selLast'], '每節的 SEL 標記都對得上，每天最後一節有大拇指回顧')
-    ok(q['selStd'] == [], 'SEL 對應的課綱代碼都在 MP.STD（核對過原文）：%s' % q['selStd']); ok(q['hero'] == '讓英雄動起來' and q['song'] == '我們的書會唱歌', 'Day 10 第 4 節讓英雄動起來、Day 11 第 3 節我們的書會唱歌（甲班順序）')
+    ok(q['selStd'] == [], 'SEL 對應的課綱代碼都在 MP.STD（核對過原文）：%s' % q['selStd']); ok(q['hero'] == '讓小水母動起來' and q['song'] == '我們的書會唱歌', 'Day 10 第 4 節讓小水母動起來、Day 11 第 3 節我們的書會唱歌（甲班順序）')
     ok(q['staff'] == {k: {'lead': 15, 'help': 30} for k in ('EN', 'ART', 'PUB', 'CODE')}, '四位教師各主教 15 節、副教 30 節：%s' % q['staff'])
     ok(q['slotOk'], '每一節一位主教、兩位副教（16 人，至多 2 位助理講師），三位不同，而且有英語教師在場'); ok(q['size'] == 16 and q['groups'] == 5 and q['cls'] == 1, '一班 16 人、5 個編輯部')
     ok(q['modeBad'] == 0 and q['games'], '遊戲模式都對得到節次與步驟；猜猜我是誰、單字抓寶都在遊戲清單')
@@ -45,8 +45,27 @@ def data_checks():
     ok(q['odn'] >= 7 and q['maxRun'] <= 2, '戶外或走廊 %s 節；同一位老師最多連上 %s 節' % (q['odn'], q['maxRun']))
 
 
+def jelly_checks():
+    js = r'''global.window={};const A=process.argv[1];['data','voices','clips','photos'].forEach(f=>require(A+'/'+f+'.js'));const M=window.MP,V=window.MP_VOICES,fs=require('fs');
+    const en=M.DAYS.flatMap(d=>d.periods.filter(p=>p.t==='EN'));const say=new Set();
+    M.DAYS.forEach(d=>d.periods.forEach(p=>p.steps.forEach(s=>[s.x.pat,s.x.en].forEach(t=>t&&(M.PATEX[t]||t).split('|').forEach(q=>say.add(q))))));
+    Object.values(M.DRILL).forEach(L=>L.forEach(d=>{say.add(d[1]);d[2]&&say.add(d[2])}));M.BOOK.pages.forEach(p=>p.lines.forEach(l=>say.add(l[1])));M.SENT.forEach(q=>say.add(q.en));M.QPAT.forEach(q=>q.ex.forEach(t=>say.add(t)));
+    const W=Object.values(M.SETS).flatMap(s=>s.words.map(w=>w.w));W.forEach(w=>say.add(w));
+    const all=(k,a,b)=>M.DAYS.filter(d=>d.d>=a&&d.d<=b).every(d=>d.periods.every(p=>M.HELP[p.t].by.includes(k)));
+    console.log(JSON.stringify({en:en.length,ppt:en.filter(p=>p.steps.map(s=>s.m).join()==='10,10,10,10'&&p.steps.slice(0,2).every(s=>s.k==='learn'&&/^PPT/.test(s.n))&&p.steps.slice(2).every(s=>/^遊戲/.test(s.n))).length,
+      art:M.DAYS.flatMap(d=>d.periods.filter(p=>p.t==='ART')).map(p=>p.steps.map(s=>s.x.ws).filter(Boolean).join()).join(),noclip:[...say].filter(t=>!V[t.toLowerCase()]),
+      files:Object.values(V).filter(v=>/^voice\//.test(v.u)&&!fs.existsSync(A+'/../'+v.u)).length,pho:W.filter(w=>![1,2].every(n=>fs.existsSync(A+'/../photos/'+w+n+'.jpg'))||window.MP_PHOTOS[w].length!==2),
+      h1:all('CODE',1,7)&&all('PUB',1,7),h2:all('EN',9,15)&&all('ART',9,15)}))'''
+    r = json.loads(subprocess.run(['node', '-e', js, os.path.join(HERE, '..', 'assets')], capture_output=True, text=True).stdout)
+    ok(r['en'] == 15 and r['ppt'] == 15, '英語 15 節都是 PPT 20 分鐘＋遊戲 20 分鐘：%s' % r['ppt'])
+    ok(r['art'] == ','.join(str(n) for n in range(1, 16)), '美術 15 節各有一張海底任務單：%s' % r['art'])
+    ok(r['noclip'] == [], '單字、句型、課堂英語都有錄音：%s' % r['noclip']); ok(r['files'] == 0, '錄音檔都在')
+    ok(r['pho'] == [], '48 個單字各有兩張真實照片：%s' % r['pho'])
+    ok(r['h1'] and r['h2'], 'Day 1–7 資訊、數位出版教師整天四節副教；Day 9–15 英語、美術教師整天四節副教')
+
+
 def main():
-    data_checks()
+    data_checks(); jelly_checks()
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'),
                               args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'])
@@ -67,7 +86,7 @@ def main():
             for i in range(n):
                 r = pg.evaluate('''(i) => { window.__deck.show(i); const f = document.querySelector('#frame'); const sl = window.__deck.slides[i];
                     const st = sl.t === 'step' ? window.MP.DAYS[%d].periods[sl.i].steps[sl.j] : null; const g = st ? [st.x.g, st.x.g2].filter(Boolean).length : 0;
-                    return { len: f.textContent.trim().length, qr: f.querySelectorAll('.qr svg').length, g, over: [...f.querySelectorAll('.panel')].some(p => p.scrollHeight > 690) }; }''' % (d - 1), i)
+                    return { len: f.textContent.trim().length, qr: f.querySelectorAll('.qr svg').length, g, over: [...f.querySelectorAll('.panel')].some(p => p.scrollHeight > p.clientHeight + 2 && p.scrollHeight > 672) }; }''' % (d - 1), i)
                 total += 1
                 ok(r['len'] > 5, 'Day %d 第 %d 頁是空的' % (d, i)); ok(r['qr'] == r['g'], 'Day %d 第 %d 頁 QR Code 數量不對（%s／%s）' % (d, i, r['qr'], r['g']))
                 ok(not r['over'], 'Day %d 第 %d 頁內容超出畫面' % (d, i))
@@ -83,7 +102,7 @@ def main():
         ok(g.locator('.end').count() == 1, '單字卡可以玩到結束'); g.close()
         g = play('?g=match&s=s1')
         g.evaluate('''async () => { const sleep = (m) => new Promise(r => setTimeout(r, m)); const cs = [...document.querySelectorAll('.mc')]; const key = (c) => c.querySelector('.ft').textContent.trim() || c.querySelector('.ft').innerHTML;
-            const E = {}; window.MP.SETS.s1.words.forEach(w => { E[w.e] = w.w; }); const by = {}; cs.forEach(c => { const t = c.querySelector('.ft').textContent.trim(); const k = E[t] || t; (by[k] = by[k] || []).push(c); });
+            const E = {}; window.MP.SETS.s1.words.forEach(w => { E[w.e] = w.w; }); const by = {}; cs.forEach(c => { const k = c.dataset.k; (by[k] = by[k] || []).push(c); });
             for (const k in by) { by[k][0].click(); await sleep(80); by[k][1].click(); await sleep(1100); } await sleep(1500); }''')
         ok(g.locator('.end').count() == 1, '翻牌配對可以玩到結束'); g.close()
         for q, name, rounds in [('?g=listen&s=s3', '聽音點圖', 8), ('?g=quiz&s=all', '總複習', 12)]:
@@ -109,7 +128,7 @@ def main():
             n = g.evaluate('(en) => window.MP.SDGQ.find(q => q.en === en).ok', en); g.click('.so[data-n="%d"]' % n); g.wait_for_timeout(2500)
         ok(g.locator('.end').count() == 1, 'SDG 任務分類可以玩到結束'); g.close()
         g = play('?g=story'); g.click('#go'); g.wait_for_timeout(3200)
-        ok(g.locator('#out p').count() == 8, '魔法書轉盤轉出 8 頁骨架'); g.close()
+        ok(g.locator('#out p').count() == 8, '故事轉盤轉出 8 頁故事'); g.close()
         g = play('?g=book')
         for _ in range(8): g.click('#nx'); g.wait_for_timeout(80)
         ok(g.locator('.end').count() == 1, '魔法書共讀可以翻到結束'); g.close()
@@ -159,11 +178,11 @@ def main():
         ok(plan.count('SEL：') >= 15 and 'Durlak' in plan and 'CASEL' in plan and '教育部（2025b）' in plan, '教案：每天的評量欄有 SEL 標記，參考資料有 SEL 文獻')
         pg.goto(BASE + '/sheets.html'); ok(pg.locator('.pg').count() == 9, '學習單 9 張'); ok(pg.evaluate("[...document.querySelectorAll('.pg')].every(e => e.offsetHeight <= 1125)"), '學習單每張都在一頁 A4 內')
         pg.goto(BASE + '/flyer.html'); pg.wait_for_timeout(800); txt_fly = pg.inner_text('body')
-        ok(pg.locator('#books svg').count() == 3 and pg.locator('#qr svg').count() == 1, '宣傳單有三張範例書與 QR Code')
+        ok(pg.locator('#books .bk-scene').count() == 3 and pg.locator('#qr svg').count() == 1, '宣傳單有三張示範書畫面與 QR Code')
         ok(pg.evaluate("(() => { const b = document.querySelector('.body'), sl = document.querySelector('.slip').getBoundingClientRect(), i = document.querySelector('.info').getBoundingClientRect(); return b.scrollHeight <= b.clientHeight + 1 && i.bottom <= sl.top; })()"), '宣傳單一張 A4 放得下，回條沒有被蓋住')
         pg.goto(BASE + '/plan.html'); pg.wait_for_timeout(500)
         ok(pg.locator('.pd .op3').count() == 60 and pg.locator('.pd table.team').count() == 60 and pg.locator('#opsT > div').count() == 10, '教案：每一節有目標、準備、下課前要看到三格與分工表，第十節有 10 項掌控做法')
-        ok(pg.evaluate("[...document.querySelectorAll('.pd td.clk')].length === 240 && document.querySelector('.pd td.clk').textContent.indexOf('13:10–13:15') === 0"), '教案：每一步都寫出時鐘時間')
+        ok(pg.evaluate("[...document.querySelectorAll('.pd td.clk')].length === 240 && document.querySelector('.pd td.clk').textContent.indexOf('13:10–13:20') === 0"), '教案：每一步都寫出時鐘時間')
         ok('Emmer, E. T.' in pg.inner_text('#s12') and 'Simonsen, B.' in pg.inner_text('#s12'), '教案：參考資料有班級經營文獻')
         ok('預計招收 16 人' in txt_fly, '宣傳單：預計招收 16 人')
         for vw, vh in ((1366, 650), (1280, 551), (1920, 1080)):
@@ -181,7 +200,15 @@ def main():
             cp.close()
         ok(pg.locator('#coreT tr').count() == 4 and pg.locator('#themeT tr').count() == 6 and pg.locator('#aarT tr').count() == 3, '教案有四個面向、六個主題、預想行動反思')
         ok('SDG' not in pg.locator('#s2').inner_text(), '設計理念不再以 SDGs 為主軸')
-        pg.goto(BASE + '/credits.html'); ok(pg.locator('#t tbody tr').count() == 48, '授權頁列出 48 個單字的錄音')
+        pg.goto(BASE + '/credits.html'); ok(pg.locator('#t tbody tr').count() == 40 and pg.locator('#ph tbody tr').count() == 96, '授權頁列出 40 個真人錄音與 96 張照片')
+        pg.goto(BASE + '/jelly-sheets.html'); pg.wait_for_timeout(600)
+        ok(pg.locator('.pg').count() == 15 and pg.evaluate("[...document.querySelectorAll('.pg')].every(e => e.scrollHeight <= e.clientHeight + 1 && [...e.querySelectorAll('.f')].every(f => f.querySelector('svg[viewBox=\"8 6 86 96\"]') || f.scrollHeight <= f.clientHeight + 2))"), '海底任務單 15 張，每張都在一頁 A4 內')
+        ok(pg.evaluate("window.__maze.ok && window.__cw === 8 && window.__ws === 10 && document.querySelectorAll('#key .kg > div').length === 15"), '海底任務單：迷宮走得通、填字 8 個、單字搜尋 10 個、15 題解答')
+        pg.goto(BASE + '/class.html?d=1#3'); pg.wait_for_function('window.__deck'); pg.wait_for_timeout(500)
+        w0 = pg.locator('.pv-word b').inner_text(); a = pg.locator('.pv-pic img').get_attribute('src'); pg.click('[data-pv=alt]'); b1 = pg.locator('.pv-pic img').get_attribute('src'); pg.keyboard.press('ArrowRight')
+        ok(a != b1 and pg.locator('.pv-word b').inner_text() != w0, 'PPT：可以換一張真實照片、按 → 換下一個字')
+        for _ in range(7): pg.keyboard.press('ArrowRight')
+        ok(pg.evaluate('window.__deck.cur') == 4, 'PPT：最後一張再按 → 到下一個活動')
         pg.close()
         ok(errs == [], '頁面錯誤：%s' % errs[:5])
         b.close()

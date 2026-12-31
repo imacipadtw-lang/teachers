@@ -60,12 +60,19 @@
       try { speechSynthesis.cancel(); speechSynthesis.speak(u); showBadge(); } catch (e) { fin(); }
     });
   }
+  /* 句型裡有空格（___）時唸一個例句；多句用 | 分開，一句一句唸 */
   U.say = function (text) {
+    text = (window.MP && MP.PATEX && MP.PATEX[text]) || String(text);
+    if (text.indexOf('|') >= 0) return text.split('|').reduce(function (p, t) { return p.then(function (r) { return r === 'blocked' ? r : U.say(t); }); }, Promise.resolve());
     var v = V[String(text).toLowerCase()];
     if (v && navigator.onLine !== false) return playUrl(v.u).then(function () { return 'human'; }, function (why) { if (why === 'blocked') return 'blocked'; return tts(text).then(function () { return 'tts'; }); });
     return tts(text).then(function () { return 'tts'; });
   };
   U.preload = function (words) { words.forEach(function (w) { var v = V[w.toLowerCase()]; if (v && !cache[v.u]) { var a = (cache[v.u] = new Audio()); a.preload = 'auto'; a.src = v.u; } }); };
+
+  /* ── 真實照片（photos/，每個字兩張）與自畫插圖 ── */
+  U.photo = function (w, n, cls) { return '<img class="pho' + (cls ? ' ' + cls : '') + '" src="photos/' + w + (n || (Math.random() < .5 ? 1 : 2)) + '.jpg" alt="" draggable="false">'; };
+  U.art = function (e) { return String(e).charAt(0) === '@' && window.MPJ ? '<span class="jart">' + MPJ.art(e.slice(1)) + '</span>' : e; };
 
   /* ── QR Code（vendor/qrcode.js，MIT） ── */
   U.abs = function (rel) { return new URL(rel, location.href).href; };

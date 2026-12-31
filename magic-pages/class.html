@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Magic Pages 上課簡報</title>
 <link rel="icon" href="assets/icon.svg">
-<link rel="stylesheet" href="assets/base.css?v=1229b">
+<link rel="stylesheet" href="assets/base.css?v=1231a">
 <style>
 html, body { overflow: hidden; }
 #stage { z-index: 5; pointer-events: none; }
@@ -61,7 +61,7 @@ html, body { overflow: hidden; }
 .flow .chip small { font: 500 .8em 'Fredoka'; opacity: .9; margin-left: .3em; }
 
 /* 活動步驟 */
-.step header { position: absolute; left: 60px; right: 60px; top: 40px; height: 104px; display: flex; align-items: center; gap: 22px; }
+.step header { position: absolute; left: 128px; right: 60px; top: 40px; height: 104px; display: flex; align-items: center; gap: 22px; }
 .step .kind { font-size: 34px; color: #fff; padding: .35em .9em; box-shadow: 0 6px 0 rgba(0, 0, 0, .15); }
 .step header h2 { font-size: 58px; font-weight: 700; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .step .where { font-size: 24px; color: var(--sub); font-weight: 700; }
@@ -182,6 +182,33 @@ html, body { overflow: hidden; }
 #guideTab:hover { background: #3b5590; } #notes.on ~ #guideTab { display: none; }
 #notes .gflow, #notes .gtips { margin: 4px 0 0; padding-left: 1.4em; font-size: 17px; line-height: 1.55; } #notes .gsrc { font-size: 14px; color: var(--sub); margin-top: 4px; }
 @media print { #guideTab { display: none; } }
+/* PPT：真實照片單字、句型代換 */
+.panel.tight.sy .bkv-scene { width: 560px; } .panel.tight.sy { gap: 16px; padding-top: 28px; padding-bottom: 28px; } .panel.tight.sy .say { font-size: 38px; padding: 6px 22px; } .panel.tight.sy .kid { font-size: 36px; } .panel.tight.sy .qpat { gap: 8px; }
+.panel.wide { width: 1420px; height: 660px; padding: 26px 34px; overflow: hidden; }
+.pv { display: grid; grid-template-columns: 770px 1fr; gap: 28px; flex: 1; min-height: 0; }
+.pv-pic { position: relative; width: 770px; height: 600px; align-self: center; border-radius: 30px; overflow: hidden; box-shadow: 0 10px 0 #cfdcec, 0 20px 34px rgba(60, 100, 150, .22); background: #dfe9f5; padding: 0; }
+.pv-pic img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .8s cubic-bezier(.2, .8, .3, 1); }
+.pv-pic.zm img { transform: scale(4.2); transition: none; }
+.pv-pic .cnt { position: absolute; left: 18px; bottom: 16px; font: 700 26px 'Fredoka'; color: #2b3f6b; background: rgba(255, 255, 255, .88); border-radius: 99px; padding: 4px 18px; }
+.pv-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.pv-kid { font-size: 32px; font-weight: 700; line-height: 1.3; color: var(--sub); }
+.pv-word { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 10px; text-align: left; border-radius: 28px; background: #f1f6ff; padding: 12px 28px; }
+.pv-word b { font: 700 88px/1.05 'Fredoka'; color: #2b3f6b; } .pv-word b.sm { font-size: 68px; } .pv-word small { font-size: 34px; font-weight: 700; color: var(--sub); }
+.pv-word .st1 { font: 700 54px/1.18 'Fredoka'; color: #2b3f6b; } .pv-word .st1 u { text-decoration: none; color: #d6336c; border-bottom: 6px solid #ffb3c6; }
+.pv-word .st2 { font: 700 44px/1.2 'Fredoka'; color: #3f6bd6; }
+.pv-word.hid b, .pv-word.hid small, .pv-word.hid .st1, .pv-word.hid .st2 { visibility: hidden; } .pv-word.hid { background: #fff7d6 center / 110px no-repeat; }
+.pv-word.hid::before { content: '？'; position: static; font: 700 110px/1 'Fredoka'; color: #e0a92e; margin-bottom: -110px; }
+.pv-btns { display: grid; grid-template-columns: 74px 1fr 1fr 1fr 74px; gap: 10px; }
+.pv-btns button { background: #fff; border-radius: 20px; box-shadow: 0 5px 0 #d5e2f2; font-size: 24px; font-weight: 700; padding: 14px 4px; white-space: nowrap; }
+.pv-btns .ar { font: 700 40px 'Fredoka'; color: #fff; background: var(--blue); box-shadow: 0 5px 0 #3f6bd6; } .pv-btns .sp { background: var(--sun); box-shadow: 0 5px 0 #e0a92e; }
+.pv-th { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; } .pv-th button { aspect-ratio: 1; border-radius: 14px; overflow: hidden; padding: 0; opacity: .6; } .pv-th button.on { opacity: 1; outline: 5px solid var(--sun); } .pv-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.phs { display: grid; gap: 14px; flex: 1; min-height: 0; } .phs.n2 { grid-template-columns: 1fr 1fr; } .phs.n5 { grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; }
+.phs button { position: relative; border-radius: 24px; overflow: hidden; padding: 0; min-height: 0; } .phs img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .phs span { position: absolute; left: 12px; bottom: 10px; font: 700 28px 'Fredoka'; background: rgba(255, 255, 255, .9); border-radius: 99px; padding: 2px 16px; }
+.lts { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; flex: 1; min-height: 0; align-items: stretch; } .lts div { border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; font-size: 112px; overflow: hidden; color: #fff; } .lts b { font: 700 28px 'Fredoka'; } .lts small { font-size: 24px; font-weight: 700; }
+.jls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; flex: 1; } .jls button { border-radius: 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; font-size: 200px; background: linear-gradient(180deg, #8fd0f3, #3a8fd0); color: #fff; } .jls b { font: 700 40px 'Fredoka'; }
+.six { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; flex: 1; } .six div { background: #fff; border-radius: 24px; box-shadow: 0 6px 0 #d5e2f2; border-top: 10px solid var(--c); padding: 14px 18px; display: flex; flex-direction: column; gap: 6px; } .six b { font-size: 31px; line-height: 1.25; } .six i { font: 700 25px 'Fredoka'; font-style: normal; color: var(--c); } .six span { font-size: 24px; font-weight: 700; color: var(--sub); line-height: 1.35; }
+.wsc { padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; background: #fffbe8; text-decoration: none; color: inherit; } .wsc .code { width: 210px; height: 210px; background: #fff; border-radius: 16px; padding: 6px; } .wsc b { font-size: 28px; } .wsc span { font-size: 22px; font-weight: 700; color: var(--sub); line-height: 1.3; }
+.sidecol.two .wsc { flex-direction: row; text-align: left; } .sidecol.two .wsc .code { width: 130px; height: 130px; flex: none; }
 </style>
 </head>
 <body>
@@ -205,13 +232,15 @@ html, body { overflow: hidden; }
 <button id="guideTab" aria-label="教學指引">👩‍🏫<span>教學指引</span></button>
 
 <script src="vendor/qrcode.js"></script>
-<script src="assets/voices.js?v=1229b"></script>
-<script src="assets/data.js?v=1229n"></script>
-<script src="assets/common.js?v=1229b"></script>
-<script src="assets/clips.js?v=1229b"></script>
-<script src="assets/book.js?v=1229b"></script>
+<script src="assets/voices.js?v=1231a"></script>
+<script src="assets/data.js?v=1231a"></script>
+<script src="assets/common.js?v=1231a"></script>
+<script src="assets/photos.js?v=1231a"></script>
+<script src="assets/clips.js?v=1231a"></script>
+<script src="assets/jelly.js?v=1231a"></script>
+<script src="assets/book.js?v=1231a"></script>
 <script type="module">
-import { createStage } from './assets/stage3d.js?v=1229b';
+import { createStage } from './assets/stage3d.js?v=1231a';
 const MP = window.MP, U = window.MPU, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const qs = new URLSearchParams(location.search);
 const dn = Math.max(1, Math.min(15, +qs.get('d') || 1)), day = MP.DAYS[dn - 1], phase = MP.PHASES[day.phase];
@@ -244,23 +273,43 @@ function qppHtml(k) {
   if (k === 'stars') return `<div class="qg c2">${Q.stars.map((r, i) => `<div class="qc" style="--c:${QC[i]}"><div class="qh"><span class="emoji">${r.e}</span><b>${r.zh}</b><i>${r.en}</i></div><span>${esc(r.kid)}</span><small>${esc(r.t)}</small></div>`).join('')}</div>`;
   if (k === 'pages') return `<div class="qg c4">${Q.pages.map((r, i) => `<div class="qc" style="--c:${i === 0 ? '#ffa63d' : i === 6 ? '#ff7f9c' : i === 7 ? '#b07bff' : '#5b8cff'}"><span class="pn">${r.p}</span><span class="emoji">${r.e}</span><b>${r.zh}</b><span>${esc(r.kid)}</span></div>`).join('')}</div>`;
   if (k === 'twist' || k === 'q3') { const L = Q[k === 'twist' ? 'twists' : 'q3']; return `<div class="qg c3">${L.map((r, i) => `<button class="qc" data-say="${esc(r.ex.replace(/（.*?）/g, '').split('：').pop().split(' — ')[0])}" style="--c:${QC[i]}"><span class="emoji">${r.e}</span><b>${r.zh}</b><span>${esc(r.kid)}</span><small>${esc(r.ex)}</small></button>`).join('')}</div>`; }
-  if (k === 'pat') return `<div class="qpat">${MP.QPAT.map((r) => `<button class="qp" data-say="${esc(r.ex.join(' '))}"><span class="emoji">${r.e}</span><i>${r.zh}</i><span>${fill([r.q, r.a].filter(Boolean).join(' / '))}<small>${esc(r.tip)}</small></span></button>`).join('')}</div>`;
+  if (k === 'pat') return `<div class="qpat">${MP.QPAT.map((r) => `<button class="qp" data-say="${esc(r.ex.join('|'))}"><span class="emoji">${r.e}</span><i>${r.zh}</i><span>${fill([r.q, r.a].filter(Boolean).join('　'))}<small>${esc(r.tip)}</small></span></button>`).join('')}</div>`;
   return '';
 }
 /* 讓讀者笑、想翻頁的方法；故事骨架 */
 function funHtml() { return `<div class="qg c4 fun">${MP.FUN.map((r, i) => `<div class="qc" style="--c:${QC[i % 5]}"><div class="qh"><span class="emoji">${r.e}</span><b>${esc(r.zh)}</b></div><span>${esc(r.kid)}</span></div>`).join('')}</div>`; }
-function frameHtml() { const L = [['Once upon a time…', '第 2 頁', '英雄出場、第一次說魔法句'], ['Every day…', '第 3–6 頁', '魔法句一直重複，每頁換一個字'], ['But one day…', '第 7 頁', '意想不到的事'], ['Until finally…', '第 8 頁', '問讀者一個問題']]; return `<div class="qg c4">${L.map((r, i) => `<button class="qc" data-say="${esc(r[0])}" style="--c:${QC[i]}"><span class="pn">${r[1]}</span><b class="en">${esc(r[0])}</b><span>${esc(r[2])}</span></button>`).join('')}</div>`; }
+function frameHtml() { const L = [['Once upon a time…', '第 2 頁', '小水母遇到第一樣垃圾'], ['Every day…', '第 3–6 頁', '魔法句一直重複，每頁換一樣垃圾'], ['But one day…', '第 7 頁', '第一次有人回答'], ['Until finally…', '第 8 頁', '問讀者一個問題']]; return `<div class="qg c4">${L.map((r, i) => `<button class="qc" data-say="${esc(r[0])}" style="--c:${QC[i]}"><span class="pn">${r[1]}</span><b class="en">${esc(r[0])}</b><span>${esc(r[2])}</span></button>`).join('')}</div>`; }
+/* PPT 單字與句型：大張真實照片。data-i 第幾張、data-v 照片 1／2、data-h 遮字、data-z 放大一角 */
+const pvList = (v) => (v.dataset.set ? MP.SETS[v.dataset.set].words.map((w) => ({ w: w.w, zh: w.zh, say: [w.w] })) : MP.DRILL[v.dataset.dr].map((d) => ({ w: d[0], s: d[1], s2: d[2], say: [d[1], d[2]].filter(Boolean) })));
+/* 每一句標出「換掉的字」：is not a friend 標前面的字、I can 標後面整段，其他標最後一個字 */
+const pvMark = (d) => { const h = esc(d.s); return / is not a friend/.test(h) ? h.replace(/(\w+)( is not a friend)/, '<u>$1</u>$2') : /^I can /.test(h) ? h.replace(/^I can ([^.!]+)/, 'I can <u>$1</u>') : /[ ,]/.test(h) ? h.replace(/(\w+)([.!?])$/, '<u>$1</u>$2') : h; };
+function pvPaint(v) {
+  const L = pvList(v), i = +v.dataset.i, d = L[i], n = +v.dataset.v, z = v.dataset.z === '1', o = ['50% 50%', '30% 45%', '66% 40%', '45% 62%'][i % 4];
+  v.innerHTML = `<button class="pv-pic${z ? ' zm' : ''}" data-pv="say" aria-label="聽發音"><img src="photos/${d.w}${n}.jpg" alt="" style="transform-origin:${o}"><span class="cnt">${i + 1} / ${L.length}</span></button>
+    <div class="pv-side"><div class="pv-kid">${esc(v.dataset.kid)}</div>
+    <div class="pv-word${v.dataset.h === '1' ? ' hid' : ''}">${d.s ? `<span class="st1">${pvMark(d)}</span>${d.s2 ? `<span class="st2">${esc(d.s2)}</span>` : ''}` : `<b class="${d.w.length > 7 ? 'sm' : ''}">${d.w}</b><small>${d.zh}</small>`}</div>
+    <div class="pv-btns"><button class="ar" data-pv="prev" aria-label="上一張">‹</button><button class="sp" data-pv="say">🔊 聽</button><button data-pv="alt">🖼️ 換一張</button><button data-pv="hide">${v.dataset.h === '1' ? '👁 看字' : '🙈 遮字'}</button><button class="ar" data-pv="next" aria-label="下一張">›</button></div>
+    <div class="pv-th">${L.map((x, k) => `<button data-pv="to" data-k="${k}" class="${k === i ? 'on' : ''}" aria-label="第 ${k + 1} 張"><img src="photos/${x.w}1.jpg" alt=""></button>`).join('')}</div></div>`;
+}
+async function pvDo(v, k, to) {
+  const L = pvList(v), n = L.length; let i = +v.dataset.i;
+  if (k === 'say') { v.dataset.z = '0'; const p = v.querySelector('.pv-pic'); const zo = p.classList.contains('zm'); p.classList.remove('zm'); if (zo) { v.dataset.h = '0'; v.querySelector('.pv-word').classList.remove('hid'); } S.hop(); for (const t of L[i].say) await U.say(t); return; }
+  if (k === 'alt') { v.dataset.v = v.dataset.v === '1' ? '2' : '1'; v.dataset.z = '0'; }
+  else if (k === 'hide') v.dataset.h = v.dataset.h === '1' ? '0' : '1';
+  else { v.dataset.i = k === 'to' ? to : k === 'next' ? (i + 1) % n : (i + n - 1) % n; v.dataset.v = '1'; v.dataset.h = v.dataset.h0 || '0'; v.dataset.z = v.dataset.z0 || '0'; }
+  U.sfx('flip'); pvPaint(v);
+}
 /* 示範書檢視器：翻頁、只看圖、找小魚 */
 function bkPaint(v) {
   const B = MP.BOOK, n = +v.dataset.pg, pg = B.pages[n - 1], mode = v.dataset.mode, found = v.dataset.found ? v.dataset.found.split(',').filter(Boolean) : [];
-  const show = mode !== 'pic' || v.dataset.peek === String(n);
+  const show = !(mode === 'pic' || mode === 'look') || v.dataset.peek === String(n);
   const side = mode === 'find'
     ? `<div class="bkv-find">🔍 小魚躲在哪裡？點點看！　找到 ${found.length}／8</div>${found.includes(String(n)) ? `<div class="bkv-find" style="background:#dff7e6">${esc(pg.hide)}</div>` : ''}`
     : (pg.kind === 'cover' ? `<div class="bkv-hide" style="font-family:Fredoka;font-size:44px;color:#2b3f6b">${esc(B.title)}</div>` : show ? MPB.lines(pg) : `<div class="bkv-hide">👀 看圖說說看：這一頁在說什麼？</div>`);
   v.innerHTML = `<div class="bkv-scene">${MPB.scene(pg, { find: mode === 'find', num: true })}</div>
     <div class="bkv-side"><div class="bkv-no">Page <b>${n}</b> / 8${pg.kind === 'twist' ? '　😮' : ''}</div>${side}
     <div class="bkv-btns"><button class="bkn" data-bk="prev" aria-label="上一頁">‹</button><button data-bk="play">🔊 聽</button><button class="bkn" data-bk="next" aria-label="下一頁">›</button>
-    <button data-bk="pic" class="${mode === 'pic' ? 'on' : ''}">👀 只看圖</button><button data-bk="read" class="${mode === 'read' ? 'on' : ''}">📖 有字</button><button data-bk="find" class="${mode === 'find' ? 'on' : ''}">🔍 找小魚</button></div></div>`;
+    <button data-bk="pic" class="${mode === 'pic' || mode === 'look' ? 'on' : ''}">👀 只看圖</button><button data-bk="read" class="${mode === 'read' ? 'on' : ''}">📖 有字</button><button data-bk="find" class="${mode === 'find' ? 'on' : ''}">🔍 找小魚</button></div></div>`;
   if (found.includes(String(n))) { const h = v.querySelector('.bk-it.hid'); if (h) h.classList.add('found'); }
   MPB.fit(v);
 }
@@ -276,6 +325,7 @@ function bkClick(e, v) {
   if (hid && v.dataset.mode === 'find') { const f = new Set(v.dataset.found.split(',').filter(Boolean)); if (!f.has(String(n))) { f.add(String(n)); v.dataset.found = [...f].join(','); U.sfx('ding'); S.cheer(); const r = hid.getBoundingClientRect(); U.confetti(r.left + r.width / 2, r.top + r.height / 2, 12); bkPaint(v); } return; }
   if (v.dataset.mode === 'pic' && e.target.closest('.bkv-hide')) { v.dataset.peek = String(n); bkPaint(v); }
 }
+const tightOf = (x) => !!(x.sdg || x.book || x.qpp || x.fun || x.frame || x.ph || x.li || x.jel || x.th);
 function render(sl) {
   if (sl.t === 'cover') return `<section class="s cover"><div class="box">
     <div class="kicker"><span class="chip" style="background:${phase.color}">DAY ${dn}</span><span class="chip">${phase.e} ${phase.zh}</span></div>
@@ -301,10 +351,16 @@ function render(sl) {
     <div class="flow">${p.steps.map((s) => { const k = MP.KIND[s.k]; return `<span class="chip" style="background:${k.c}">${k.e} ${k.zh}<small>${s.m}′</small></span>`; }).join('<i>➜</i>')}</div></section>`;
   if (sl.t === 'step') {
     const s = p.steps[sl.j], k = MP.KIND[s.k], x = s.x, games = [x.g, x.g2].filter(Boolean);
-    const tight = !!(x.w || x.sdg || x.book || x.qpp || x.fun || x.frame), md = MP.modeAt(p.zh, sl.j);
+    const wide = !!(x.w || x.dr), tight = tightOf(x), md = MP.modeAt(p.zh, sl.j);
+    if (wide) return `<section class="s step"><header><span class="chip kind" style="background:${k.c}">🖥️ PPT</span><h2>${esc(s.n)}</h2><span class="where">第 ${sl.i + 1} 節・${sl.j + 1}／4</span>
+      <button class="timer" data-m="${s.m}" aria-label="計時 ${s.m} 分鐘"><i></i><span>⏱</span><span class="tt">${s.m}:00</span></button></header>
+      <div class="panel card wide"><div class="pv" ${x.w ? `data-set="${x.w}"` : `data-dr="${x.dr}"`} data-i="0" data-v="1" data-h="${x.hide ? 1 : 0}" data-h0="${x.hide ? 1 : 0}" data-z="${x.zoom ? 1 : 0}" data-z0="${x.zoom ? 1 : 0}" data-kid="${esc(s.kid)}"></div></div></section>`;
     let body = `<span class="deco emoji">${k.e}</span><p class="kid">${esc(s.kid)}</p>`;
     const say = x.pat || x.en; if (say) body += `<button class="say en" data-say="${esc(say)}">${fill(say)}</button>`;
-    if (x.w) body += `<div class="words">${MP.SETS[x.w].words.map((w) => `<button class="wd" data-w="${w.w}"><span class="emoji">${w.e}</span><b>${w.w}</b><small>${w.zh}</small></button>`).join('')}</div>`;
+    if (x.ph) body += `<div class="phs n${x.ph.length > 2 ? 5 : 2}">${x.ph.map((q) => { const m = /2$/.test(q), w = q.replace(/2$/, ''); return `<button data-w="${w}"><img src="photos/${w}${m ? 2 : 1}.jpg" alt=""><span>${w}</span></button>`; }).join('')}</div>`;
+    if (x.li) body += `<div class="lts">${MP.LIGHTS.map((r) => { const bg = { 8: '#5fb9ee,#2f8fd3', 7: '#0e2347,#091833', 6: '#1f4271,#0f2a54', 5: '#2f6299,#17437a', 4: '#3f86c0,#1f5f9e', 3: '#5fb0e2,#2b83c4', 2: '#7fd0f5,#3a9ddb' }[r[0]]; return `<div style="background:linear-gradient(180deg,${bg})">${MPJ.jelly(r[1], r[2])}<b>p.${r[0]}</b><small>${r[3]}</small></div>`; }).join('')}</div>`;
+    if (x.jel) body += `<div class="jls">${[['lonely', .7], ['happy', 1], ['scared', .1]].map((r) => `<button data-say="Jelly is ${r[0]}.">${MPJ.jelly(r[1], r[0])}<b>Jelly is ${r[0]}.</b></button>`).join('')}</div>`;
+    if (x.th) body += `<div class="six">${MP.THEMES.map((r, i) => `<div style="--c:${QC[i % 5]}"><i>${i + 1} ${esc(r.en)}</i><b>${esc(r.zh)}</b><span>${esc(r.tag)}</span></div>`).join('')}</div>`;
     if (x.book) body += `<div class="bkv" data-mode="${x.book}" data-pg="${x.at || 1}" data-found=""></div>`;
     if (x.qpp) body += qppHtml(x.qpp);
     if (x.fun) body += funHtml();
@@ -314,8 +370,8 @@ function render(sl) {
     if (x.mic) body += `<div class="micbox"><button class="micbtn" aria-label="聲音魔法">🎤</button><div class="meter"><i></i><span class="emoji">✨</span></div></div>`;
     return `<section class="s step"><header><span class="chip kind" style="background:${k.c}">${k.e} ${k.zh}</span>${md ? `<span class="chip mode">${md.e} ${esc(md.zh)}</span>` : ''}<h2>${esc(s.n)}</h2><span class="where">第 ${sl.i + 1} 節・${sl.j + 1}／4</span>
       <button class="timer" data-m="${s.m}" aria-label="計時 ${s.m} 分鐘"><i></i><span>⏱</span><span class="tt">${s.m}:00</span></button></header>
-      <div class="panel card${tight ? ' tight' : ''}">${body}</div>
-      <div class="sidecol${games.length > 1 ? ' two' : ''}">${games.map(qrCard).join('')}</div></section>`;
+      <div class="panel card${tight ? ' tight' : ''}${tight && say ? ' sy' : ''}">${body}</div>
+      <div class="sidecol${games.length + (x.ws ? 1 : 0) > 1 ? ' two' : ''}">${games.map(qrCard).join('')}${x.ws ? `<a class="wsc card" href="jelly-sheets.html?n=${x.ws}" target="_blank" rel="noopener"><div class="code" data-u="jelly-sheets.html?n=${x.ws}"></div><div><b>📝 海底任務單 ${x.ws}</b><br><span>今天不想畫？來寫這一張：${esc(MP.WS[x.ws - 1])}</span></div></a>` : ''}</div></section>`;
   }
   return '';
 }
@@ -338,11 +394,12 @@ function show(i, dir) {
   cur = Math.max(0, Math.min(slides.length - 1, i)); const sl = slides[cur];
   stopTimer(); if (U.mic.on) { U.mic.stop(); S.setGlow(0); }
   $('#frame').innerHTML = render(sl); history.replaceState(null, '', '#' + cur);
+  $$('.wsc .code').forEach((c) => U.qr(c, U.abs(c.dataset.u)));
   $$('.qr .code').forEach((c) => U.qr(c, U.abs(c.parentElement.dataset.qr)));
   const games = sl.t === 'step' ? [PER[sl.i].steps[sl.j].x.g, PER[sl.i].steps[sl.j].x.g2].filter(Boolean).length : 0;
-  const xx = sl.t === 'step' ? PER[sl.i].steps[sl.j].x : {}, tightS = !!(xx.w || xx.sdg || xx.book || xx.qpp || xx.fun || xx.frame);
-  $$('.bkv').forEach(bkPaint);
-  S.setPose(sl.t === 'cover' ? 'cover' : sl.t === 'exit' ? 'cheer' : sl.t === 'map' ? 'low' : games ? (games > 1 ? 'sideQR2' : 'sideQR') : sl.t === 'step' && !tightS ? 'plain' : 'side');
+  const xx = sl.t === 'step' ? PER[sl.i].steps[sl.j].x : {}, tightS = tightOf(xx), wideS = !!(xx.w || xx.dr);
+  $$('.bkv').forEach(bkPaint); $$('.pv').forEach(pvPaint); $('#stage').style.visibility = wideS ? 'hidden' : '';
+  S.setPose(sl.t === 'cover' ? 'cover' : sl.t === 'exit' ? 'cheer' : sl.t === 'map' ? 'low' : games || xx.ws ? (games + (xx.ws ? 1 : 0) > 1 ? 'sideQR2' : 'sideQR') : sl.t === 'step' && !tightS ? 'plain' : 'side');
   if (sl.t === 'exit') setTimeout(() => S.cheer(), 500); else S.hop();
   if (sl.t === 'step') { const x = PER[sl.i].steps[sl.j].x; if (x.w) U.preload(MP.SETS[x.w].words.map((w) => w.w)); }
   U.sfx('flip');
@@ -364,6 +421,8 @@ function notes() {
     const sx = sl.t === 'step' ? p.steps[sl.j].x : {};
     if (sx.fun) h += `<h3>八種笑點與範例電子書</h3><table>${MP.FUN.map((r) => `<tr><td>${r.e} ${esc(r.zh)}</td><td>${esc(r.kid)}<br>範例：${esc(r.ex)}</td></tr>`).join('')}</table>`;
     const md = sl.t === 'step' ? MP.modeAt(p.zh, sl.j) : null; if (md) h += `<h3>遊戲模式：${md.e} ${esc(md.zh)}</h3><p>${esc(md.kid)}。${esc(md.why)}</p>`;
+    if (sx.w || sx.dr) h += '<h3>PPT 操作</h3><p>按 →（或空白鍵、簡報筆）換下一張照片，最後一張再按就到下一個活動；點照片聽發音；「換一張」換成另一張真實照片；「遮字」考考孩子。</p>';
+    if (sx.ws) h += `<h3>今天不想畫的孩子</h3><p>海底任務單 ${sx.ws}：${esc(MP.WS[sx.ws - 1])}。寫完的點子可以放進自己的書；想畫了隨時加入。<a href="jelly-sheets.html" target="_blank" rel="noopener">🖨️ 開啟任務單與解答</a></p>`;
     if (sx.book) h += `<h3>示範書 ${esc(MP.BOOK.title)}：每頁的小祕密與三層提問</h3><table>${MP.BOOK.pages.map((g) => `<tr><td>第 ${g.p} 頁</td><td>${g.lines.length ? esc(g.lines.map((l) => l[1]).join(' ')) + '<br>' : ''}🔍 ${esc(g.hide)}<br>👉 ${esc(g.q3[0])}　🔤 ${esc(g.q3[1])}　💬 ${esc(g.q3[2])}</td></tr>`).join('')}</table>`;
     if (sx.qpp) h += `<h3>QPP 四大指標（檢核時問自己）</h3><table>${MP.QPP.stars.map((r) => `<tr><td>${r.e} ${esc(r.zh)}</td><td>${esc(r.t)}：${esc(r.q)}</td></tr>`).join('')}</table>`;
   } else {
@@ -393,12 +452,13 @@ $('#deck').addEventListener('click', (e) => {
   if (skip) { skip = false; return; }
   const t = e.target, bv = t.closest('.bkv');
   if (bv) { if (!t.closest('.bk-ln')) return bkClick(e, bv); }
+  const pq = t.closest('[data-pv]'); if (pq) return pvDo(t.closest('.pv'), pq.dataset.pv, pq.dataset.k); if (t.closest('.pv')) return;
   const b = t.closest('button,a');
   if (!b) { show(cur + 1); return; }
   if (b.dataset.go) return show(+b.dataset.go);
   if (b.classList.contains('timer')) return toggleTimer(b);
   if (b.dataset.w) { b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 220); S.hop(); return U.say(b.dataset.w); }
-  if (b.dataset.say) { U.sfx('pop'); return U.say(b.dataset.say.replace(/_{3}/g, '')); }
+  if (b.dataset.say) { U.sfx('pop'); return U.say(MP.PATEX[b.dataset.say] || b.dataset.say.replace(/_{3}/g, '')); }
   if (b.dataset.all) { $$('.sg[data-c]').forEach((g, i) => setTimeout(() => { g.classList.add('on'); g.style.background = g.dataset.c; }, i * 90)); U.sfx('win'); S.cheer(); return; }
   if (b.classList.contains('sg')) { const on = b.classList.toggle('on'); b.style.background = on ? b.dataset.c : ''; U.sfx(on ? 'ding' : 'flip'); if (on) S.hop(); return; }
   if (b.classList.contains('micbtn')) return toggleMic(b);
@@ -415,8 +475,8 @@ const full = () => { const d = document.documentElement; if (document.fullscreen
 $('#mFull').onclick = full; $('#mMute').onclick = () => { U.mute = !U.mute; $('#mMute').textContent = U.mute ? '🔇 音效已關' : '🔈 音效開／關'; };
 $('#days').innerHTML = MP.DAYS.map((d) => `<a href="class.html?d=${d.d}${cls === 'B' ? '&c=B' : ''}" class="${d.d === dn ? 'on' : ''}" title="${esc(d.zh)}">${d.d}</a>`).join('');
 addEventListener('keydown', (e) => {
-  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); show(cur + 1); }
-  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(cur - 1); }
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); const v = $('.pv'); if (v && +v.dataset.i < pvList(v).length - 1) pvDo(v, 'next'); else show(cur + 1); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); const v = $('.pv'); if (v && +v.dataset.i > 0) pvDo(v, 'prev'); else show(cur - 1); }
   else if (e.key === 'n' || e.key === 'N') toggleNotes(); else if (e.key === 'f' || e.key === 'F') full();
   else if (e.key === 't' || e.key === 'T') { const t = $('.timer'); if (t) toggleTimer(t); }
   else if (/^[1-4]$/.test(e.key)) show(slides.findIndex((x) => x.t === 'period' && x.i === +e.key - 1));
@@ -426,6 +486,6 @@ function fit() { const k = Math.min(innerWidth / 1600, innerHeight / 900); $('#f
 addEventListener('resize', fit); fit(); show(cur);
 window.__deck = { slides, show, get cur() { return cur; } };
 </script>
-<script src="assets/crest.js?v=1229m"></script>
+<script src="assets/crest.js?v=1231a"></script>
 </body>
 </html>

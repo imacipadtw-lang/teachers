@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Magic Pages">
 <title>Magic Pages @ Tucheng 土城魔法書城</title>
 <link rel="icon" href="assets/icon.svg">
-<link rel="stylesheet" href="assets/base.css?v=1229b">
+<link rel="stylesheet" href="assets/base.css?v=1231a">
 <style>
 .hero { position: relative; height: 100vh; min-height: 560px; overflow: hidden; }
 #stage { position: absolute; z-index: 1; touch-action: pan-y; }
@@ -79,10 +79,11 @@ dialog .row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 1
   <section><h3><span class="en">Toolbox</span>老師的工具箱</h3><div class="links">
     <a class="lk card" href="plan.html"><span class="emoji">📘</span><span><b>完整教案</b><span>理念、QPP、小作家旅程、遊戲化設計、主教與副教配課、60 節流程、評量、教材清單</span></span></a>
     <a class="lk card" href="cards.html"><span class="emoji">🗂️</span><span><b>每日操作卡</b><span>一天一張 A4：四節課的時間、主教與副教、每一步做什麼、準備與下課前要看到，印出來照著上</span></span></a>
-    <a class="lk card" href="play.html?g=book"><span class="emoji">📖</span><span><b>示範魔法書</b><span>Are You a Fish?：一個魔法句、一個轉折、每頁一條小魚</span></span></a>
-    <a class="lk card" href="class.html?d=1"><span class="emoji">🖥️</span><span><b>每日上課簡報</b><span>每天 23 頁，含計時器與 QR Code</span></span></a>
-    <a class="lk card" href="play.html"><span class="emoji">🎮</span><span><b>iPad 小遊戲</b><span>十三種遊戲：六組單字＋示範書＋猜猜我是誰、單字抓寶</span></span></a>
-    <a class="lk card" href="sheets.html"><span class="emoji">📝</span><span><b>學習單</b><span>魔法句單、8 頁分鏡單、四顆星互評卡等九張，可直接列印</span></span></a>
+    <a class="lk card" href="play.html?g=book"><span class="emoji">📖</span><span><b>示範魔法書</b><span>Jelly's New Friends：孤單的小水母把垃圾當朋友，每頁躲著一條小魚</span></span></a>
+    <a class="lk card" href="class.html?d=1"><span class="emoji">🖥️</span><span><b>每日上課簡報</b><span>每天 23 頁；英語課用大張真實照片教單字、句型，含計時器與 QR Code</span></span></a>
+    <a class="lk card" href="play.html"><span class="emoji">🎮</span><span><b>iPad 小遊戲</b><span>十三種遊戲：六組單字都用真實照片，加上示範書、猜猜我是誰、單字抓寶</span></span></a>
+    <a class="lk card" href="jelly-sheets.html"><span class="emoji">🪼</span><span><b>海底任務單</b><span>今天不想畫的孩子寫這個：迷宮、密碼、填字、找不同等 15 張，附解答</span></span></a>
+    <a class="lk card" href="sheets.html"><span class="emoji">📝</span><span><b>學習單</b><span>六個決定單、8 頁縮圖單、四顆星互評卡等九張，可直接列印</span></span></a>
     <a class="lk card" href="samples.html"><span class="emoji">🎨</span><span><b>五本範例電子書</b><span>五種畫法、笑點示範、每一本要準備的材料與道具</span></span></a>
     <a class="lk card" href="flyer.html"><span class="emoji">📣</span><span><b>招生宣傳單</b><span>A4 一張：給孩子和家長看，附 QR Code 與報名回條，可直接列印</span></span></a>
     <a class="lk card" href="download/magic-pages-full.pdf" target="_blank" rel="noopener"><span class="emoji">🖨️</span><span><b>整份資料 PDF（列印用）</b><span>課程架構圖、完整教案與經費、五本範例書、學習單、招生宣傳單合成一份，開啟後可直接列印或下載給其他人參閱</span></span></a>
@@ -92,11 +93,11 @@ dialog .row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 1
 <footer>© 2026 imacipadtw-lang　保留一切權利<br><a href="credits.html">聲音與程式授權</a></footer>
 <dialog id="dlg"><h4>老師設定</h4><p>姓名只存在這台裝置的瀏覽器裡，不會上傳，也不會出現在別人的畫面上。留空就只顯示角色。</p><form method="dialog" id="frm"></form></dialog>
 
-<script src="assets/voices.js?v=1229b"></script>
-<script src="assets/data.js?v=1229n"></script>
-<script src="assets/common.js?v=1229b"></script>
+<script src="assets/voices.js?v=1231a"></script>
+<script src="assets/data.js?v=1231a"></script>
+<script src="assets/common.js?v=1231a"></script>
 <script type="module">
-import { createStage } from './assets/stage3d.js?v=1229b';
+import { createStage } from './assets/stage3d.js?v=1231a';
 const MP = window.MP, U = window.MPU, $ = (s) => document.querySelector(s);
 let stage = null; try { stage = createStage($('#stage'), { pose: 'cover' }); stage.onLumi = () => U.sfx('magic'); } catch (e) { $('#stage').style.display = 'none'; }
 function fitPose() { if (stage) stage.setPose(innerWidth < 760 ? 'center' : 'cover'); } addEventListener('resize', fitPose); fitPose();
@@ -112,6 +113,6 @@ paint();
 $('#setBtn').onclick = () => { const n = U.names(); $('#frm').innerHTML = Object.keys(MP.T).map((k) => `<label>${MP.T[k].icon} ${MP.T[k].role}<input name="${k}" value="${U.esc(n[k] || '')}" autocomplete="off"></label>`).join('') + '<div class="row"><button class="btn" value="cancel">取消</button><button class="btn blue" value="ok">儲存</button></div>'; $('#dlg').showModal(); };
 $('#dlg').addEventListener('close', () => { if ($('#dlg').returnValue !== 'ok') return; const o = {}; new FormData($('#frm')).forEach((v, k) => { if (String(v).trim()) o[k] = String(v).trim(); }); try { localStorage.setItem('mp.names', JSON.stringify(o)); } catch (e) {} paint(); });
 </script>
-<script src="assets/crest.js?v=1229m"></script>
+<script src="assets/crest.js?v=1231a"></script>
 </body>
 </html>
