@@ -142,29 +142,9 @@ button:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
   </div>
 </section>
 
+<script src="lists/grade3-action-words.js"></script>
 <script>
-const W=[
- ['reuse','再利用','♻️','把東西再拿起來用一次'],
- ['rest','休息','😴','雙手合十放臉頰旁'],
- ['repeat','重複','🔁','手在空中畫圈圈'],
- ['run','跑','🏃','原地跑步'],
- ['put','放','📥','把東西輕輕放下'],
- ['prepare','準備','🎒','收拾書包'],
- ['pick','挑選','👆','手指點一點選一個'],
- ['pay','付','💰','把錢遞出去'],
- ['write','寫','✏️','在空中寫字'],
- ['clean','清潔','🧹','掃地'],
- ['find','找到','🔍','手當望遠鏡找一找'],
- ['hurt','傷害','🤕','摸摸受傷的手臂'],
- ['help','幫助','🤝','伸手拉人一把'],
- ['miss','想念','💭','手放心口嘆氣'],
- ['need','需要','🙏','雙手合十要東西'],
- ['want to','想要','⭐','舉手大喊「我要！」'],
- ['try','嘗試','💪','握拳加油'],
- ['have to','必須','⏰','指著手錶'],
- ['wash hands','洗手','🧼','搓搓手'],
- ['wear a mask','戴口罩','😷','把口罩戴上']
-];
+/* W → lists/grade3-action-words.js */
 const COLORS=['var(--yellow)','var(--green)','var(--blue)','var(--pink)','var(--purple)','var(--red)'];
 const col=i=>COLORS[i%COLORS.length];
 const shuffleArr=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};

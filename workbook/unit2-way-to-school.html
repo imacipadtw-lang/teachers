@@ -125,21 +125,10 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   </div>
 </section>
 
+<script src="lists/unit2-way-to-school.js"></script>
 <script>
-const MODES=[
-  {k:'bus',label:'by bus',ic:'🚌',c:'var(--bus)',tpr:'拉吊環'},
-  {k:'mrt',label:'by MRT (by metro)',short:'by metro',ic:'🚇',c:'var(--mrt)',tpr:'抓扶桿'},
-  {k:'car',label:'by car',ic:'🚗',c:'var(--car)',tpr:'轉方向盤'},
-  {k:'foot',label:'on foot',ic:'🚶',c:'var(--foot)',tpr:'原地走路'},
-  {k:'bike',label:'by bike',ic:'🚲',c:'var(--bike)',tpr:'踩踏板'}
-];
-const DAYS=[
-  {d:'Mon.',full:'Monday',w:'sunny ☀️',c:[2,3,4,7,9]},
-  {d:'Tue.',full:'Tuesday',w:'windy and cloudy 🌬️',c:[8,5,9,2,1]},
-  {d:'Wed.',full:'Wednesday',w:'rainy 🌧️',c:[9,7,8,1,0]},
-  {d:'Thur.',full:'Thursday',w:'? Guess!',c:[8,5,7,3,2]},
-  {d:'Fri.',full:'Friday',w:'sunny ☀️',c:[0,4,3,10,8]}
-];
+/* MODES → lists/unit2-way-to-school.js */
+/* DAYS → lists/unit2-way-to-school.js */
 let cur=0;
 const tabs=[...document.querySelectorAll('.tab')];
 function go(n){
@@ -195,7 +184,7 @@ DAYS.forEach((day,di)=>{
 });
 
 /* fill in */
-const WORDS=['on foot','by bus','by car','by bike','by metro','five','six','eight','one','two','nine'];
+/* WORDS → lists/unit2-way-to-school.js */
 const bank=document.getElementById('bank'),hintbox=document.getElementById('hintbox');
 const blanks=[...document.querySelectorAll('.blank')];
 let sel=null;

@@ -1,0 +1,25 @@
+/* 第 2 關　家庭·代名詞·冠詞：聽力單字。要加或改這一關，只改這個檔。 */
+(window.LIST_PASSPORT=window.LIST_PASSPORT||[])[1]={"n":2,"en":"Family · Pronouns · Articles","zh":"家庭·代名詞·冠詞","items":[
+[24,"sister","姐妹","My sister is kind.","我的姐姐很善良。"],
+[25,"brother","兄弟","He has a brother.","他有一個兄弟。"],
+[26,"father","父親","My father is tall.","我的父親很高。"],
+[27,"mother","母親","My mother is beautiful.","我的母親很美麗。"],
+[28,"family","家庭","We are a happy family.","我們是一個幸福的家庭。"],
+[29,"mom","媽媽","My mom is cooking.","我的媽媽在煮飯。"],
+[30,"grandpa","爺爺","Grandpa tells stories.","爺爺講故事。"],
+[31,"dad","爸爸","My dad works hard.","我的爸爸很努力工作。"],
+[32,"grandma","奶奶","Grandma bakes cookies.","奶奶烤餅乾。"],
+[33,"she","她","She is my sister.","她是我的姐姐。"],
+[34,"you","你","You are my friend.","你是我的朋友。"],
+[35,"it","它","It is a dog.","它是一隻狗。"],
+[36,"he","他","He is my brother.","他是我的哥哥。"],
+[37,"I'm","我是","I'm happy.","我很開心。"],
+[38,"I","我","I am a student.","我是一個學生。"],
+[39,"your","你的","Your hat is nice.","你的帽子很好看。"],
+[40,"we","我們","We are friends.","我們是朋友。"],
+[41,"they","他們","They are playing.","他們在玩。"],
+[42,"my","我的","My bag is blue.","我的包包是藍色的。"],
+[43,"the","這","The cat is sleeping.","那隻貓在睡覺。"],
+[44,"a","一個","I have a car.","我有一輛車。"],
+[45,"an","一個（字首母音時）","She eats an apple.","她吃了一個蘋果。"]
+]};

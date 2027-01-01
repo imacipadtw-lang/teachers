@@ -359,6 +359,7 @@ canvas#fx{position:absolute;inset:0;pointer-events:none;z-index:40}
 <canvas id="fx" width="1280" height="720"></canvas>
 </div></div>
 
+<script src="lists/family-slides.js"></script>
 <script>
 const stage=document.getElementById('stage');
 function fit(){stage.style.transform='scale('+Math.min(innerWidth/1280,innerHeight/720)*0.98+')'}
@@ -389,24 +390,7 @@ function sayWeb(txt,pitch=1,rate=.95){if(!('speechSynthesis' in window))return;s
 
 const CH={'小宇':['🥋','#6ea8ff'],'阿哲':['🧑‍🦱','#ffa94d'],'奶奶':['👵','#e6a6d9'],'爸爸':['👨','#6ea8ff'],'媽媽':['👩','#ff8fb8'],'哥哥':['👦','#8ad66b'],'弟弟':['🧒','#ffd166'],'旁白':['📖','#b68cff']};
 const PITCH={'小宇':1.2,'阿哲':1.1,'奶奶':1.3,'爸爸':.8,'媽媽':1.2,'哥哥':1.05,'弟弟':1.4,'旁白':1};
-const SCENES={
- s2:{t:'開場劇場・下課了！',zh:'柔道課結束，奶奶來接小宇',bg:'linear-gradient(#ffe0b0,#ffd0e0)',deco:['🥋','🏫','🌤️','🎒'],cast:['小宇','阿哲','奶奶'],L:[
-  ['小宇','奶奶，等我一下！'],
-  ['奶奶','慢慢來，奶奶在門口等你喔！'],
-  ['阿哲','每天可以看見奶奶真好……'],
-  ['阿哲','我要等到寒假，才能跟她相聚……'],
-  ['旁白','有的家人住在一起，有的住得比較遠。家，是陪伴我們成長的地方。']]},
- s9:{t:'漫畫劇場①・爬山還是玩水？',zh:'連假要去哪裡呢？',bg:'linear-gradient(#cdeccf,#bfe9ff)',deco:['⛰️','🌊','☀️','🎒'],cast:['爸爸','媽媽','弟弟'],L:[
-  ['爸爸','我決定了，這次連假我們全家一起去爬山吧！'],
-  ['媽媽','不知道體力夠不夠……'],
-  ['弟弟','但我更想玩水……'],
-  ['旁白','如果堅持己見，就無法滿足每一位家人的喜好。']]},
- s10:{t:'漫畫劇場②・大家一起討論',zh:'這次換個方法！',bg:'linear-gradient(#d8c8ff,#c6f3ff)',deco:['🚲','🧺','🌳','🌙'],cast:['媽媽','爸爸','弟弟'],L:[
-  ['媽媽','這週末要不要一起去公園騎腳踏車呢？'],
-  ['爸爸','好啊，還能在草地上野餐呢！'],
-  ['弟弟','我晚上想去夜市打彈珠！'],
-  ['旁白','安排前先考量每位家人的時間和喜好，再透過充分討論、共同規劃，就能安排彼此都滿意的家庭活動！']]}
-};
+/* SCENES → lists/family-slides.js */
 const state={};
 for(const id in SCENES){const S=SCENES[id],el=document.getElementById(id);
  el.innerHTML=`<h2>🎬 ${S.t} <small>${S.zh}</small></h2>
@@ -426,13 +410,13 @@ function revealLine(id){const S=SCENES[id],i=state[id];if(i>=S.L.length)return f
 let thT=null;function think(){clearInterval(thT);let n=30;const e=document.getElementById('tm');e.textContent=n;thT=setInterval(()=>{n--;e.textContent=n;if(n<=5&&n>0)sfx('tick');if(n<=0){clearInterval(thT);sfx('win');e.textContent='⏰'}},1000)}
 
 /* importance cards */
-const IMP=[['💼','家人努力工作賺錢','生活所需','讓我們不用為生活擔心','#ff8fb8'],['🤒','生病的時候','照顧','家人會細心照顧我們','#6ea8ff'],['📚','放學後寫功課','學習','家人提供課業指導，陪伴我們學習','#8ad66b'],['🎲','一起玩遊戲','感情','透過休閒活動，增進彼此的感情','#ffa94d']];
+/* IMP → lists/family-slides.js */
 document.getElementById('imp').innerHTML=IMP.map(c=>`<div class="ic4"><div><div class="f">${c[0]}<span>${c[1]}</span></div><div class="b" style="background:${c[4]}"><b>${c[2]}</b>${c[3]}</div></div></div>`).join('');
 document.querySelectorAll('.ic4').forEach((c,i)=>c.onclick=()=>{c.classList.toggle('flip');sfx('pop');if(c.classList.contains('flip'))say(IMP[i][1]+'，'+IMP[i][3])});
 
 /* help game */
-const HC=[['💰','生活所需'],['🩹','照顧'],['📖','學習'],['💞','感情']];
-const HQ=[['🛒','家裡要買米、買菜，還要繳水電費。',0,'家人努力工作賺錢，提供我們日常生活所需。'],['🤒','小宇發燒了，躺在床上。',1,'生病時，家人會細心照顧我們。'],['✏️','數學作業有一題不會寫。',2,'放學後，家人可以提供課業指導、陪伴學習。'],['🎲','週末晚上全家一起玩桌遊。',3,'透過休閒活動，增進彼此的感情。'],['👕','冬天到了，需要新的外套。',0,'家人工作賺錢，提供我們生活所需。'],['📚','媽媽陪我一起讀故事書。',2,'家人陪伴我們學習，也能和家人共同學習。']];
+/* HC → lists/family-slides.js */
+/* HQ → lists/family-slides.js */
 let hi=0,hs=0,hlock=false;
 function hRender(){hlock=false;const q=HQ[hi];document.getElementById('hq').innerHTML=`<span class="e">${q[0]}</span>${q[1]}`;
  document.getElementById('hexp').textContent='家人是怎麼幫助我們的？選一個！';
@@ -445,8 +429,8 @@ function hNext(){hi=(hi+1)%HQ.length;if(hi===0)hs=0;hRender()}
 hRender();
 
 /* sorting */
-const BINS=[['🧹','做家事'],['🧧','慶祝節日'],['🏕️','規劃旅遊'],['🪶','參與文化活動']];
-const ITEMS=[['洗碗',0],['過年圍爐',1],['去露營',2],['參加部落豐年祭',3],['晒衣服',0],['中秋節賞月',1],['全家去花蓮玩',2],['倒垃圾',0],['端午節包粽子',1],['參加客家文化節',3]];
+/* BINS → lists/family-slides.js */
+/* ITEMS → lists/family-slides.js */
 let selItem=null,sortOk=0;
 document.getElementById('items').innerHTML=ITEMS.map((t,i)=>`<div class="item" data-i="${i}">${t[0]}</div>`).join('');
 document.getElementById('bins').innerHTML=BINS.map((b,i)=>`<div class="bin" data-i="${i}"><h3>${b[0]} ${b[1]}</h3><div class="in"></div></div>`).join('');
@@ -458,7 +442,7 @@ document.querySelectorAll('.bin').forEach(b=>b.onclick=()=>{if(selItem===null){d
  else{sfx('bad');fb.textContent=`🤔「${it[0]}」不是「${BINS[bi][1]}」，再試一次！`}});
 
 /* chores */
-const CHO=[['🍽️','洗碗'],['🗑️','倒垃圾'],['👕','摺衣服'],['🧹','掃地'],['🪴','澆花'],['🛏️','整理床鋪']];
+/* CHO → lists/family-slides.js */
 let choreN=0;
 document.getElementById('chores').innerHTML=CHO.map(c=>`<div class="chore"><span class="e">${c[0]}</span>${c[1]}<div class="who"></div></div>`).join('');
 document.querySelectorAll('.chore').forEach(c=>c.onclick=()=>{const w=c.querySelector('.who');if(w.textContent)return;w.textContent='👨👩👦🧒';sfx('ok');choreN++;
@@ -480,15 +464,7 @@ function evalPlan(){if(pt===null||pa===null){document.getElementById('pres').tex
  else{r.innerHTML=`😅 ${ok} / 4 位家人滿意。看看誰不開心，再調整一下！`;sfx('bad')}}
 
 /* quiz */
-const Q=[
- {q:'家人努力工作賺錢，主要是為了什麼？',o:['提供全家日常生活所需','因為工作很好玩','只是為了買玩具','讓小孩不用上學'],a:0,e:'家人努力工作賺錢，讓我們不用為生活擔心。'},
- {q:'小宇生病發燒時，家人會怎麼做？',o:['叫他自己去看醫生','細心照顧他','不理他','罵他不小心'],a:1,e:'生病時，家人會細心照顧我們，讓我們感受到關心。'},
- {q:'下面哪一個是「做家事」的家庭活動？',o:['過年圍爐','全家去露營','洗碗、晒衣服','參加豐年祭'],a:2,e:'洗碗、晒衣服都是家事。圍爐是慶祝節日，露營是旅遊，豐年祭是文化活動。'},
- {q:'做家事是誰的責任？',o:['只有媽媽','只有大人','每一位家庭成員','請別人做就好'],a:2,e:'做家事是每一位家庭成員應盡的責任，小朋友也可以幫忙！'},
- {q:'全家一起參加家庭活動，有什麼好處？',o:['可以增進家人的情感','一定要花很多錢','只有小孩會開心','會讓家人吵架'],a:0,e:'家庭活動能增進家人情感、提升向心力，讓氣氛更和樂。'},
- {q:'安排家庭活動之前，要先考量什麼？',o:['只看自己喜歡什麼','每位家人的時間和喜好','哪裡最貴','聽最大聲的人'],a:1,e:'要先考量每位家人的時間、喜好等。'},
- {q:'爸爸想爬山、弟弟想玩水，怎麼做最好？',o:['爸爸說了算','弟弟哭了就聽弟弟的','大家說出想法，一起討論、共同規劃','乾脆都不要出門'],a:2,e:'透過充分討論、共同規劃，才能安排彼此都滿意的家庭活動。'}
-];
+/* Q → lists/family-slides.js */
 let qi=0,qs=0,qstreak=0,qlock=false;
 function qRender(){const b=document.getElementById('qbody');qlock=false;
  if(qi>=Q.length){b.innerHTML=`<div style="text-align:center;margin-top:30px"><div style="font-size:110px">${qs>=60?'🏆':'🎖️'}</div><h1>${qs} 分！</h1><div class="sub" style="font-size:26px;margin:12px 0">${qs>=60?'你是家庭小專家！🌟':'再挑戰一次拿滿分吧！'}</div><button class="btn gold" onclick="qi=0;qs=0;qstreak=0;qRender()">↺ 再玩一次</button></div>`;document.getElementById('qbar').style.width='100%';if(qs>=60){confetti(150);sfx('win')}return}
@@ -504,22 +480,7 @@ const fx=document.getElementById('fx'),fc=fx.getContext('2d');let P=[];
 function confetti(n=80){const s=P.length;for(let i=0;i<n;i++)P.push({x:640+(Math.random()-.5)*300,y:420,vx:(Math.random()-.5)*16,vy:-8-Math.random()*12,c:`hsl(${Math.random()*360},90%,60%)`,r:6+Math.random()*8,a:Math.random()*6,l:90+Math.random()*50});if(!s)loop()}
 function loop(){fc.clearRect(0,0,1280,720);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.45;p.a+=.2;p.l--;fc.save();fc.translate(p.x,p.y);fc.rotate(p.a);fc.fillStyle=p.c;fc.fillRect(-p.r,-p.r/2,p.r*2,p.r);fc.restore()});P=P.filter(p=>p.l>0&&p.y<760);if(P.length)requestAnimationFrame(loop);else fc.clearRect(0,0,1280,720)}
 
-const NT={
- 0:['開場 2 分鐘','播放開場動畫，問學生：「你家有哪些人？」引起動機。'],
- 1:['學習目標','三個任務對應課本第 52–55 頁：家庭的重要性、家庭活動的安排。'],
- 2:['開場劇場（課本 p.52 情境）','逐句播放，請學生觀察：有的家人同住、有的住得遠。提問：「阿哲為什麼要等到寒假？」'],
- 3:['思考小站 3 分鐘','先個人思考 30 秒，再兩兩分享，最後揭曉課本說法。可鼓勵學生舉自己家的例子。'],
- 4:['家庭的重要性（p.53）','四張卡對應課本四張圖：工作賺錢、生病照顧、課業指導、休閒活動。翻卡後請學生說出關鍵詞。'],
- 5:['家人幫幫我 5 分鐘','情境判斷，把生活例子連結到家庭的功能。可請學生補充自己家的例子。'],
- 6:['家庭活動（p.54）','四類活動：做家事、慶祝節日、規劃旅遊、參與文化活動；好處：增進情感、提升向心力、氣氛和樂。'],
- 7:['活動分類機 5 分鐘','可分組上台操作。注意：中秋節、端午節屬於「慶祝節日」；部落豐年祭、客家文化節屬於「參與文化活動」。'],
- 8:['家事是誰的工作','澄清常見迷思「家事是媽媽的工作」。課本 p.54：做家事是每一位家庭成員應盡的責任。'],
- 9:['漫畫劇場①（p.55）','提問：「爸爸這樣決定，家人的感受是什麼？」帶出：堅持己見無法滿足每位家人的喜好。'],
- 10:['漫畫劇場②（p.55）','比較兩種做法的差別。重點：先考量每位家人的時間、喜好，再充分討論、共同規劃。'],
- 11:['家庭活動規劃師 6 分鐘','素養導向模擬：答案是「週六下午或週日下午」＋「公園騎車＋野餐」。讓學生說明為什麼其他選項不行。'],
- 12:['闖關測驗 6 分鐘','涵蓋本課重點與情境判斷，答錯可再試。'],
- 13:['回家任務','與學習單 EP.5「家庭活動規劃表」呼應，可請家長協助完成。'],
- 14:['總結','請學生說一件今天回家可以做的事。']};
+/* NT → lists/family-slides.js */
 const TXT='<b>課綱對應（請依學校課程計畫核對）：</b>社-E-A1；學習內容 Aa-Ⅱ-1 個人在家庭、學校與社會中有各種不同的角色、Ac-Ⅱ-1 兒童的權利與責任、Bc-Ⅱ-2 每個家庭所重視的價值有其異同；學習表現 2c-Ⅱ-2 澄清及珍視自己的角色與權利，並具備責任感、3c-Ⅱ-1 聆聽他人的意見，並表達自己的看法；議題：家 E1 了解家庭的意義與功能。';
 function renderNotes(){const n=NT[ci];document.getElementById('notes').innerHTML=`<h4>📋 ${n[0]}</h4><ul><li>${n[1]}</li></ul><hr style="margin:8px 0;border:none;border-top:2px dashed #ffb703"><div style="font-size:14px">${TXT}</div>`}
 function toggleNotes(){document.getElementById('notes').classList.toggle('show');renderNotes()}

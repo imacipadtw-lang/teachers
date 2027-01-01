@@ -125,15 +125,10 @@ td.c.hit{outline:4px solid var(--gold);outline-offset:-4px}
   </div>
 </section>
 
+<script src="lists/unit2-class-schedule.js"></script>
 <script>
-const SUBJ={chinese:['Chinese','📖'],math:['math','➗'],music:['music','🎵'],english:['English','🔤'],science:['science','🔬'],art:['art','🎨'],social:['social studies','🗺️'],pe:['PE','⚽']};
-const SLOTS=[
-  {t:'8:40 ~ 9:20',s:520,e:560,p:'chinese',a:'math'},
-  {t:'9:30 ~ 10:10',s:570,e:610,p:'music',a:'english'},
-  {t:'10:10 ~ 10:30',s:610,e:630,clean:true},
-  {t:'10:30 ~ 11:10',s:630,e:670,p:'science',a:'art'},
-  {t:'11:20 ~ 12:00',s:680,e:720,p:'social',a:'pe'}
-];
+/* SUBJ → lists/unit2-class-schedule.js */
+/* SLOTS → lists/unit2-class-schedule.js */
 let cur=0;
 const tabs=[...document.querySelectorAll('.tab')];
 function go(n){if(n<0||n>3)return;cur=n;tabs.forEach(t=>t.setAttribute('aria-selected',String(+t.dataset.step===n)));document.querySelectorAll('.step').forEach((s,i)=>s.classList.toggle('on',i===n));}
@@ -179,12 +174,7 @@ document.getElementById('revTime').addEventListener('click',()=>{
 showTime();
 
 /* quiz */
-const Q=[
-  ["What day is today? It's ______.",['Tuesday','Wednesday','Thursday'],2,'"<b>Tomorrow is Friday.</b>" So today is Thursday.'],
-  ['Does Annie have social studies class on Friday?',['Yes, she does.',"No, she doesn't.","We don't know."],1,"Annie's Friday: math, English, art, PE. No social studies."],
-  ['Does Peter have PE class on Friday?',['Yes, he does.',"We don't know.","No, he doesn't."],2,"Peter's Friday: Chinese, music, science, social studies. No PE."],
-  ["It's nine forty on Friday. Annie is in ______ class.",['music','English','math'],1,'9:40 is in 9:30 ~ 10:10. Annie has <b>English</b> then. (Peter has music.)']
-];
+/* Q → lists/unit2-class-schedule.js */
 const quiz=document.getElementById('quiz');let done={};
 function renderQuiz(){
   quiz.innerHTML='';done={};

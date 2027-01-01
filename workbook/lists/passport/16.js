@@ -1,0 +1,26 @@
+/* 第 16 關　文具·時間·活動：聽力單字。要加或改這一關，只改這個檔。 */
+(window.LIST_PASSPORT=window.LIST_PASSPORT||[])[15]={"n":16,"en":"Stationery · Time · Activities","zh":"文具·時間·活動","items":[
+[408,"pencil","鉛筆","I use a pencil.","我用鉛筆。"],
+[409,"pen","筆","I write with a pen.","我用筆寫字。"],
+[410,"eraser","橡皮擦","I have an eraser.","我有一個橡皮擦。"],
+[411,"spoon","湯匙","I eat with a spoon.","我用湯匙吃飯。"],
+[412,"scissors","剪刀","I cut paper with scissors.","我用剪刀剪紙。"],
+[413,"ruler","尺","I measure with a ruler.","我用尺量。"],
+[414,"year","年","It is a new year.","這是一個新的一年。"],
+[415,"Monday","星期一","Yesterday was Monday.","昨天是星期一。"],
+[416,"Tuesday","星期二","Today is Tuesday.","今天是星期二。"],
+[417,"Wednesday","星期三","We go to school on Wednesday.","我們星期三上學。"],
+[418,"Thursday","星期四","Tomorrow is Thursday.","明天是星期四。"],
+[419,"Friday","星期五","Friday is a fun day!","星期五是好玩的一天！"],
+[420,"Saturday","星期六","We play on Saturday.","我們星期六玩耍。"],
+[421,"Sunday","星期日","Sunday is a rest day.","星期天是休息日。"],
+[422,"weekend","週末","The weekend is here!","週末來了！"],
+[423,"morning","早晨","I wake up in the morning.","我早上起床。"],
+[424,"today","今天","Today is a good day.","今天是好日子。"],
+[425,"tomorrow","明天","I will go tomorrow.","我明天會去。"],
+[426,"yesterday","昨天","Yesterday was fun.","昨天很好玩。"],
+[427,"night","夜晚","We sleep at night.","我們晚上睡覺。"],
+[428,"afternoon","下午","I eat lunch in the afternoon.","我下午吃午餐。"],
+[429,"week","週","I go to school this week.","這週我去上學。"],
+[430,"noon","中午","We eat lunch at noon.","我們中午吃午餐。"]
+]};

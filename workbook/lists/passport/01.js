@@ -1,0 +1,26 @@
+/* 第 1 關　動物·交通工具：聽力單字。要加或改這一關，只改這個檔。 */
+(window.LIST_PASSPORT=window.LIST_PASSPORT||[])[0]={"n":1,"en":"Animals · Transportation","zh":"動物·交通工具","items":[
+[1,"bird","鳥","The bird is singing.","鳥在唱歌。"],
+[2,"bear","熊","The bear is big.","熊很大。"],
+[3,"cat","貓","The cat is cute.","貓很可愛。"],
+[4,"dog","狗","The dog is barking.","狗在叫。"],
+[5,"duck","鴨","The duck is swimming.","鴨子在游泳。"],
+[6,"elephant","大象","The elephant is large.","大象很大。"],
+[7,"horse","馬","The horse is running.","馬在跑。"],
+[8,"monkey","猴子","The monkey is eating bananas.","猴子在吃香蕉。"],
+[9,"pig","豬","The pig is pink.","豬是粉紅色的。"],
+[10,"rabbit","兔子","The rabbit has long ears.","兔子有長耳朵。"],
+[11,"tiger","老虎","The tiger is strong.","老虎很強壯。"],
+[12,"turtle","烏龜","The turtle is slow.","烏龜很慢。"],
+[13,"zebra","斑馬","The zebra has stripes.","斑馬有條紋。"],
+[14,"lion","獅子","The lion is the king.","獅子是國王。"],
+[15,"boat","船","This is a small boat.","這是一艘小船。"],
+[16,"bike","腳踏車","I ride my bike to school.","我騎腳踏車上學。"],
+[17,"train","火車","The train is fast.","火車很快。"],
+[18,"taxi","計程車","We take a taxi home.","我們搭計程車回家。"],
+[19,"plane","飛機","The plane is in the sky.","飛機在天上。"],
+[20,"bus","公車","I wait for the bus every day.","我每天等公車。"],
+[21,"scooter","摩托車","He rides a scooter.","他騎機車。"],
+[22,"MRT","捷運","The MRT is very convenient.","捷運很方便。"],
+[23,"truck","卡車","The truck is big.","卡車很大。"]
+]};

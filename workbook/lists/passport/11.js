@@ -1,0 +1,26 @@
+/* 第 11 關　名詞·地點：聽力單字。要加或改這一關，只改這個檔。 */
+(window.LIST_PASSPORT=window.LIST_PASSPORT||[])[10]={"n":11,"en":"Nouns · Places","zh":"名詞·地點","items":[
+[268,"question","問題","I have a question.","我有個問題。"],
+[269,"test","測驗","We have a test.","我們有考試。"],
+[270,"social","社會","We have social studies.","我們有社會課。"],
+[271,"season","季節","Summer is a hot season.","夏天是一個炎熱的季節。"],
+[272,"sea","海","The sea is blue.","海是藍色的。"],
+[273,"road","道路","The road is long.","路很長。"],
+[274,"tower","塔","The tower is tall.","塔很高。"],
+[275,"Tokyo","東京","Tokyo is a big city.","東京是個大城市。"],
+[276,"school","學校","We go to school.","我們上學。"],
+[277,"room","房間","This is my room.","這是我的房間。"],
+[278,"museum","博物館","We visit the museum.","我們參觀博物館。"],
+[279,"supermarket","超市","Let's go to the supermarket.","我們去超市吧。"],
+[280,"library","圖書館","I go to the library.","我去圖書館。"],
+[281,"home","家","She stays at home.","她待在家裡。"],
+[282,"zoo","動物園","We visit the zoo.","我們參觀動物園。"],
+[283,"post office","郵局","He goes to the post office.","他去郵局。"],
+[284,"city","城市","Taipei is a big city.","臺北是一個大城市。"],
+[285,"restaurant","餐廳","We eat at the restaurant.","我們在餐廳吃飯。"],
+[286,"office","辦公室","Dad works in an office.","爸爸在辦公室工作。"],
+[287,"bookstore","書店","I buy books at the bookstore.","我在書店買書。"],
+[288,"hospital","醫院","She visits the hospital.","她去醫院。"],
+[289,"bank","銀行","Mom works at a bank.","媽媽在銀行工作。"],
+[290,"theater","劇院","We watch a movie at the theater.","我們在劇院看電影。"]
+]};

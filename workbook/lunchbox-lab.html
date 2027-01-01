@@ -301,24 +301,11 @@
 
 <div class="modal" id="modal"><div class="card"><h3 id="mTitle"></h3><p id="mBody" class="muted"></p><div class="row"><button class="rose" id="mYes">Yes</button><button id="mNo">Cancel</button></div></div></div>
 
+<script src="lists/lunchbox-lab.js"></script>
 <script>
 (function(){
 'use strict';
-const WORDS=[
- {w:'rice',zh:'米飯',e:'🍚',type:'uncount',act:'scoop with a spoon',tw:true},
- {w:'noodles',zh:'麵條',e:'🍜',type:'plural',act:'slurp!',tw:true},
- {w:'dumplings',zh:'餃子',e:'🥟',type:'plural',act:'pinch, pinch',tw:true},
- {w:'chicken',zh:'雞肉',e:'🍗',type:'uncount',act:'flap your wings'},
- {w:'fish',zh:'魚',e:'🐟',type:'uncount',act:'swim, swim',tw:true},
- {w:'egg',zh:'蛋',e:'🥚',type:'count',pl:'eggs',act:'crack it'},
- {w:'apple',zh:'蘋果',e:'🍎',type:'count',pl:'apples',act:'crunch!'},
- {w:'hamburger',zh:'漢堡',e:'🍔',type:'count',pl:'hamburgers',act:'big bite'},
- {w:'cake',zh:'蛋糕',e:'🍰',type:'count',pl:'cakes',act:'blow the candle'},
- {w:'cream',zh:'奶油',e:'🥛',type:'uncount',act:'lick your lips'},
- {w:'naan',zh:'印度烤餅',e:'🫓',type:'uncount',act:'tear and dip',india:true},
- {w:'curry',zh:'咖哩',e:'🍛',type:'uncount',act:'stir the pot',india:true},
- {w:'samosa',zh:'咖哩餃',e:'🥙',type:'count',pl:'samosas',act:'fold a triangle',india:true},
-];
+/* WORDS → lists/lunchbox-lab.js */
 const byW=Object.fromEntries(WORDS.map(x=>[x.w,x]));
 const likeForm=x=>x.type==='count'?x.pl:x.w;            // apples / rice / noodles
 const wrongForm=x=>x.type==='count'?x.w:(x.type==='uncount'?'a '+x.w:x.w.replace(/s$/,''));
@@ -394,7 +381,7 @@ $('copySent').onclick=()=>copyText('Seat '+seat+' · Group '+grp+'\n'+sentences(
 $('redo').onclick=()=>{S.picked=[];S.like={};S.want={};S.firstTry={};save();$('finalCard').style.display='none';$('pickCard').style.display='';renderFoods();};
 
 /* ---------- check ---------- */
-const CK=['I reached my goal 我達成目標','I can tell which foods take -s 我能分辨可數／不可數食物','I can say I like ___. and I want some ___.','I spoke English in my group 我在小組用英語說話','I fixed one sentence after feedback 我依回饋修正了一句','I know one Indian food or festival custom 我知道一個印度飲食或節慶習俗'];
+/* CK → lists/lunchbox-lab.js */
 function renderCheck(){$('ckGoal').textContent=S.goal?'My goal: “'+S.goal+'”':'No goal yet — go to 🎯 Goal.';const l=$('ckList');l.innerHTML='';CK.forEach((t,i)=>{const d=document.createElement('div');d.className='ck';d.innerHTML='<span class="grow">'+(i+1)+'. '+esc(t)+'</span>';const y=document.createElement('button');y.textContent='Yes';y.className=S.checks[i]?'on':'';y.onclick=()=>{S.checks[i]=!S.checks[i];save();renderCheck();};d.appendChild(y);l.appendChild(d);});const e=$('exitChips');e.innerHTML='';const ss=sentences();if(!ss.length)e.innerHTML='<span class="muted">Build your lunch box first. 先完成便當。</span>';ss.forEach(s=>{const b=document.createElement('button');b.className='chip'+(S.exit===s?' on':'');b.textContent=s;b.onclick=()=>{S.exit=s;save();renderCheck();say(s);};e.appendChild(b);});$('resultCard').value=resultCard();}
 function firstTryStats(){const v=Object.values(S.firstTry);return v.length?v.filter(Boolean).length+'/'+v.length:'–';}
 function resultCard(){const weak=WORDS.filter(x=>(S.boxes[x.w]||1)===1).map(x=>x.w);return['🍱 Lunch Box Lab · Seat '+seat+' · Group '+grp,'🎯 Goal: '+(S.goal||'—')+(S.checks[0]?' ✔':''),'🎡 Word Spin: mastery '+mastery()+'% · '+S.retr+' retrievals · '+S.hints+' hints'+(weak.length?' · practice: '+weak.join(', '):' · all words in Box 2–3!'),'🎧 Catch: '+(S.catch.played?S.catch.right+'/'+S.catch.played+' · best '+S.catch.best:'—')+' · 🕵️ Impostor: '+(S.imp.played?S.imp.right+'/'+S.imp.played:'—'),'🍱 Build It: '+(sentences().join(' ')||'—')+' (first-try grammar '+firstTryStats()+')','🎫 Exit ticket: '+(S.exit||'—'),'✅ Self-check: '+S.checks.filter(Boolean).length+'/6'].join('\n');}

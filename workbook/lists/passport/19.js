@@ -1,0 +1,28 @@
+/* 第 19 關　運動·顏色·食物：聽力單字。要加或改這一關，只改這個檔。 */
+(window.LIST_PASSPORT=window.LIST_PASSPORT||[])[18]={"n":19,"en":"Sports · Colors · Food","zh":"運動·顏色·食物","items":[
+[499,"and","和","I have a pen and an eraser.","我有一支筆和橡皮擦。"],
+[500,"or","或","Do you want tea or juice?","你想要茶還是果汁？"],
+[501,"basketball","籃球","We play basketball.","我們打籃球。"],
+[502,"baseball","棒球","They play baseball.","他們打棒球。"],
+[503,"tennis","網球","She plays tennis.","她打網球。"],
+[504,"song","歌曲","You sing a song.","你們唱一首歌。"],
+[505,"red","紅色","The apple is red.","蘋果是紅色的。"],
+[506,"green","綠色","His pants are green.","他的長褲是綠色的。"],
+[507,"blue","藍色","The sky is blue.","天空是藍色的。"],
+[508,"yellow","黃色","The sun is yellow.","太陽是黃色的。"],
+[509,"white","白色","The snow is white.","雪是白色的。"],
+[510,"pink","粉色","The flower is pink.","花是粉色的。"],
+[511,"black","黑色","The cat is black.","貓是黑色的。"],
+[512,"purple","紫色","The grape is purple.","葡萄是紫色的。"],
+[513,"rice","米","I eat rice.","我吃米飯。"],
+[514,"cream","奶油","I like cream on my cake.","我喜歡蛋糕上的奶油。"],
+[515,"egg","蛋","She cooks an egg.","她煮了一個蛋。"],
+[516,"hamburger","漢堡","He eats a hamburger.","他吃漢堡。"],
+[517,"cake","蛋糕","We have cake for dessert.","我們有蛋糕作為甜點。"],
+[518,"apple","蘋果","An apple a day keeps the doctor away.","一天一蘋果，醫生遠離我。"],
+[519,"noodles","麵條","She likes noodles.","她喜歡麵條。"],
+[520,"fish","魚","We eat fish for dinner.","我們晚餐吃魚。"],
+[521,"dumplings","餃子","I love dumplings.","我喜歡餃子。"],
+[522,"chicken","雞肉","He eats chicken.","他吃雞肉。"],
+[523,"brown","棕色","The bear is brown.","熊是棕色的。"]
+]};

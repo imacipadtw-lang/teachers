@@ -119,6 +119,7 @@ button:focus-visible { outline: 4px solid var(--sea); outline-offset: 3px; }
 <canvas id="fx" aria-hidden="true"></canvas>
 <div class="wrap" id="app"></div>
 
+<script src="lists/social3-quest.js"></script>
 <script>
 // ---------- 注音破音字：在需要第二讀音的字後面加異體字選擇子（Bpmf IVS 規格） ----------
 const VS2 = String.fromCodePoint(0xE01E1);
@@ -154,54 +155,7 @@ const ICON = {
 const MASCOT = '<svg class="mascot" id="mascot" viewBox="0 0 140 140" role="img" aria-label="闖關小幫手：圓圓鳥"><ellipse cx="70" cy="128" rx="38" ry="6" fill="#26324A" opacity=".12"/><path d="M24 70c0-30 20-50 46-50s46 20 46 50-20 52-46 52-46-22-46-52z" fill="#FFC93C" stroke="#26324A" stroke-width="4"/><path d="M58 22c4-12 14-14 18-6" fill="none" stroke="#26324A" stroke-width="4" stroke-linecap="round"/><ellipse cx="70" cy="92" rx="26" ry="20" fill="#FFF3C4"/><circle cx="54" cy="62" r="11" fill="#fff" stroke="#26324A" stroke-width="3"/><circle cx="86" cy="62" r="11" fill="#fff" stroke="#26324A" stroke-width="3"/><circle cx="56" cy="64" r="5" fill="#26324A"/><circle cx="84" cy="64" r="5" fill="#26324A"/><path d="M62 76l8 8 8-8z" fill="#FF8A3D" stroke="#26324A" stroke-width="3" stroke-linejoin="round"/><ellipse cx="40" cy="80" rx="7" ry="4" fill="#FF9FB0"/><ellipse cx="100" cy="80" rx="7" ry="4" fill="#FF9FB0"/><path d="M26 82c-10 2-14 10-10 16 8-2 12-6 14-10M114 82c10 2 14 10 10 16-8-2-12-6-14-10" fill="#FFC93C" stroke="#26324A" stroke-width="4" stroke-linejoin="round"/><path d="M58 122v8M82 122v8" stroke="#FF8A3D" stroke-width="5" stroke-linecap="round"/></svg>';
 
 // ---------- 關卡內容（觀念複習，題目與考卷不同） ----------
-const STATIONS = [
-  { id: 'learn', name: '學習好習慣', icon: 'book', c: '#B7791F', cbg: '#FFF6DA',
-    cards: [
-      { icon: 'ear', f: '上課專心聽', b: '專心聽，才知道老師在教什麼，回家寫功課也比較順利。' },
-      { icon: 'ask', f: '不懂就問', b: '有不懂的地方，可以問老師、同學或家人，問了就學會了！' },
-      { icon: 'pencil', f: '先完成功課', b: '回家先把功課寫完，再去玩，玩起來更放心。' },
-      { icon: 'repeat', f: '常常練習', b: '跳繩、寫字都一樣，每天練一點，就會越來越厲害。' } ],
-    qs: [
-      { q: '小傑想知道「怎麼照顧小烏龜」，哪一個方法比較好？', o: ['問寵物店的店員，或查有關的書', '自己隨便亂餵', '等小烏龜生病再說'], a: 0, tip: '想知道答案，可以問懂的人，或是查書。' },
-      { q: '老師在說明今天的作業時，你應該怎麼做？', o: ['趴在桌上休息', '專心聽，有問題再舉手問', '玩自己的鉛筆盒'], a: 1, tip: '專心聽，才知道作業要寫什麼。' } ] },
-  { id: 'school', name: '學校生活', icon: 'school', c: '#2F76C9', cbg: '#E6F2FF',
-    cards: [
-      { icon: 'drop', f: '大家一起用', b: '飲水機、廁所、遊戲場，是全校同學一起用的。' },
-      { icon: 'smile', f: '用完保持乾淨', b: '用完收拾好，下一個人用起來也很舒服。' },
-      { icon: 'wrench', f: '壞了告訴老師', b: '看到設備壞了，不要自己亂修，要告訴老師。' },
-      { icon: 'team', f: '分工合作', b: '每個人都分到工作，一起完成，事情做得又快又好。' } ],
-    qs: [
-      { q: '洗手台的水龍頭一直漏水，你可以怎麼做？', o: ['用力轉到壞掉', '假裝沒看到', '告訴老師'], a: 2, tip: '設備壞了，要讓老師知道，才能修好。' },
-      { q: '小組要一起布置教室，哪一個做法最好？', o: ['每個人都分到工作', '一個人全部做完', '大家都不要做'], a: 0, tip: '分工合作，每個人都有事做。' } ] },
-  { id: 'class', name: '班級自治', icon: 'hand', c: '#3FA36C', cbg: '#E3F6EA',
-    cards: [
-      { icon: 'mic', f: '主席', b: '主持會議，請想說話的同學發言。' },
-      { icon: 'note', f: '記錄', b: '把會議中大家說的重點寫下來。' },
-      { icon: 'hand', f: '舉手發言', b: '想說話先舉手，等主席請你說。' },
-      { icon: 'heart', f: '尊重不同意見', b: '先聽別人說完，再說自己的想法；多數人的意見，也要尊重少數人。' } ],
-    qs: [
-      { q: '班會時，同學說的想法和你不一樣，你應該怎麼做？', o: ['大聲打斷他', '先聽他說完，再說自己的想法', '生氣不理他'], a: 1, tip: '每個人的想法都可以說出來，要互相尊重。' },
-      { q: '班會中，負責主持會議的人是誰？', o: ['主席', '校長', '家長'], a: 0, tip: '主席負責主持會議。' } ] },
-  { id: 'safe', name: '安全友善', icon: 'shield', c: '#E5546C', cbg: '#FDE7EB',
-    cards: [
-      { icon: 'stairs', f: '樓梯靠右走', b: '上下樓梯靠右邊，慢慢走，不推擠。' },
-      { icon: 'ball', f: '球在操場玩', b: '玩球要去操場，不在教室或走廊丟球。' },
-      { icon: 'shield', f: '什麼是霸凌', b: '故意、一再的欺負別人，例如打人、罵人、故意不讓人一起玩。' },
-      { icon: 'ask', f: '勇敢說出來', b: '遇到欺負，或看到別人被欺負，要告訴老師或家長。' } ],
-    qs: [
-      { q: '下課時，哪裡最適合玩球？', o: ['樓梯間', '教室裡', '操場'], a: 2, tip: '操場空間大，玩球最安全。' },
-      { q: '小華的作業本常常被同一位同學故意撕破，這是什麼？', o: ['開玩笑', '霸凌', '幫忙'], a: 1, tip: '故意、一再的欺負別人，就是霸凌。' },
-      { q: '看到別人被欺負，你可以怎麼做？', o: ['告訴老師或大人', '跟著一起笑', '拍照傳給別人'], a: 0, tip: '告訴大人，才能幫助被欺負的人。' } ] },
-  { id: 'me', name: '了解自己', icon: 'smile', c: '#7A5CC4', cbg: '#EFEAFB',
-    cards: [
-      { icon: 'mic', f: '自我介紹', b: '可以說名字、興趣、專長和個性。' },
-      { icon: 'smile', f: '說話的樣子', b: '看著大家、說話清楚、面帶微笑。' },
-      { icon: 'heart', f: '每個人都不一樣', b: '有人喜歡畫畫，有人喜歡跑步，我們要互相尊重。' },
-      { icon: 'clock', f: '安排時間', b: '先做該做的事，再做想做的事；作息規律，上課更有精神。' } ],
-    qs: [
-      { q: '小美放學回家，要寫功課，也想看卡通，怎麼安排比較好？', o: ['一直看卡通到很晚', '先寫功課，再看卡通', '功課明天再說'], a: 1, tip: '先做該做的事，再做想做的事。' },
-      { q: '同學喜歡的事和你不一樣，你應該怎麼做？', o: ['取笑他', '互相尊重', '不跟他說話'], a: 1, tip: '每個人都不一樣，要互相尊重。' } ] },
-];
+/* STATIONS → lists/social3-quest.js */
 
 // ---------- 狀態 ----------
 const KEY = 'social3-trail-v1';
