@@ -49,6 +49,7 @@ main{min-height:0;display:grid;grid-template-columns:minmax(20em,27%) minmax(0,1
 .tabs .n{font-weight:500;opacity:.8;margin-left:.25em}
 .list{flex:1;min-height:0;display:flex;flex-direction:column;gap:.26em;overflow:hidden}
 .list.over{overflow-y:auto}
+.list.over li{flex:0 0 auto!important}.list.over button{min-height:2.9em}
 .list button{width:100%;flex:1 1 0;min-height:2.25em;max-height:3.5em;display:grid;grid-template-columns:1.7em minmax(0,1fr) auto;align-items:center;gap:.5em;text-align:left;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:.15em .7em .15em .5em}
 .list .no{font-weight:900;color:var(--navy2);text-align:center;font-variant-numeric:tabular-nums}
 .list .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -179,7 +180,7 @@ main{min-height:0;display:grid;grid-template-columns:minmax(20em,27%) minmax(0,1
 </div>
 <noscript><p style="padding:1em">這一頁需要開啟 JavaScript 才能顯示作品清單。</p></noscript>
 
-<script src="data.js?v=5"></script>
+<script src="data.js?v=6"></script>
 <script>
 (function(){
   var D = window.PF, $ = function(s){ return document.querySelector(s); };
@@ -258,7 +259,7 @@ main{min-height:0;display:grid;grid-template-columns:minmax(20em,27%) minmax(0,1
     var low = function(){ var b = l.querySelector('button'); return l.scrollHeight > l.clientHeight + 1 || (b && b.scrollHeight > b.clientHeight + 1); };
     if(getComputedStyle(l).display !== 'none' && l.clientHeight){
       while(low() && ka > 0.86){ ka = Math.round((ka - 0.02) * 100) / 100; r.style.setProperty('--ka', ka); }
-      if(low()) l.classList.add('over');
+      if(low()){ ka = 1; r.style.setProperty('--ka', 1); l.classList.add('over'); }   /* 縮到最小還是放不下：字恢復原來大小，清單改成可以捲 */
     }
     var d = $('#detail'); d.classList.remove('over'); var k = 1, kmin = Math.max(0.86, 0.86 / ka); d.style.setProperty('--k', k);
     if(getComputedStyle(d).display !== 'none'){
