@@ -66,6 +66,13 @@ window.PF = {
       img: "img/s7.webp",
       links: [["開啟作品", "https://imacipadtw-lang.github.io/teachers/submit/"]] },
 
+    { id: "v12", g: "video", tag: "大型活動", t: "全校 iPad 英語闖關活動",
+      title: "全校 iPad 英語闖關活動",
+      meta: "南投縣中原國小（前一服務學校）｜115 年母親節戶外平板英語親子闖關｜片長 3 分 58 秒",
+      ai: "以生成式 AI 創作中英雙語歌曲，歌詞呼應平板英語闖關與親師陪伴，搭配活動影像與雙語歌詞字幕。",
+      edu: "記錄全校學生與家長參與的戶外 iPad 英語闖關活動，以及學生舞台展演與母親節手作作品。",
+      yt: "5pApioLWEyg", max: 1 },
+
     { id: "v1", g: "video", tag: "英語教學", t: "英語歌曲 Boxy 音樂影片",
       title: "英語歌曲音樂影片 Boxy The Lost Lunch Box",
       meta: "片長 2 分鐘｜五年級公開授課使用",
@@ -81,13 +88,6 @@ window.PF = {
       edu: "用於說課，呈現學生自學、組內共學、組間互學各段使用的數位工具與留下的學習證據。",
       img: "img/v2.webp",
       mp4: "https://imacipadtw-lang.github.io/teachers/diwali-party/video/demo.mp4" },
-
-    { id: "v12", g: "video", tag: "英語教學", t: "母親節英語 iPad 闖關",
-      title: "母親節英語 iPad 親子闖關：雙語歌曲影片",
-      meta: "南投縣中原國小（前一服務學校）｜115 年母親節戶外平板英語親子闖關活動｜片長 3 分 58 秒",
-      ai: "以生成式 AI 創作中英雙語歌曲，歌詞呼應平板英語闖關與親師陪伴，搭配活動影像與雙語歌詞字幕。",
-      edu: "記錄母親節戶外平板英語親子闖關活動，以及學生舞台展演與母親節手作作品。",
-      yt: "5pApioLWEyg", max: 1 },
 
     { id: "v11", g: "video", tag: "英語教學", t: "英語話劇 格林的奇幻旅程",
       title: "英語話劇《格林的奇幻旅程》：完整演出",
