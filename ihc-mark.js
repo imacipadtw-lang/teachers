@@ -22,6 +22,27 @@
     'letter-spacing:.06em;color:#3b3b3b;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 5px #fff,0 0 5px #fff;' +
     'white-space:nowrap;pointer-events:none;user-select:none;-webkit-user-select:none;opacity:.92';
 
+  /* 深色背景用淺色字、淺色背景用深色字（看小字底下那一塊的背景色；看不出來就用深色字加白邊） */
+  var LIGHT = 'color:#3b3b3b;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 5px #fff,0 0 5px #fff', DARK = 'color:#f3f3f3;text-shadow:0 0 2px #000,0 0 2px #000,0 0 5px #000,0 0 5px #000';
+  function tone() {
+    var dark = null;
+    try {
+      var r = m.getBoundingClientRect(), list = document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      for (var i = 0; i < list.length && dark === null; i++) {
+        var cs = getComputedStyle(list[i]), c = cs.backgroundColor.match(/[\d.]+/g);
+        if (c && (c.length < 4 || +c[3] > 0.5)) { dark = 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2] < 115; break; }
+        var g = /gradient\(/.test(cs.backgroundImage) ? cs.backgroundImage.match(/rgba?\([^)]*\)/g) : null;
+        if (g) {
+          var sum = 0, n = 0;
+          for (var j = 0; j < g.length; j++) { var k = g[j].match(/[\d.]+/g); if (k.length < 4 || +k[3] > 0.5) { sum += 0.299 * k[0] + 0.587 * k[1] + 0.114 * k[2]; n++; } }
+          if (n) dark = sum / n < 115;
+        }
+      }
+    } catch (e) {}
+    var want = dark ? DARK : LIGHT;
+    if (m.getAttribute('data-tone') !== want) { m.setAttribute('data-tone', want); m.style.color = dark ? '#f3f3f3' : '#3b3b3b'; m.style.textShadow = want.split('text-shadow:')[1]; }
+  }
+
   function place() {
     var d = document.documentElement, b = document.body;
     var full = Math.max(d.scrollHeight, b ? b.scrollHeight : 0), y = window.pageYOffset || d.scrollTop || 0, lock = false;
@@ -30,6 +51,7 @@
       lock = /hidden|clip/.test(oh) || (oh === 'visible' && /hidden|clip/.test(ob));
     } catch (e) {}
     m.style.visibility = (lock || window.innerHeight + y >= full - 30) ? 'visible' : 'hidden';
+    tone();
   }
   function add() {
     if (!document.body) return;
