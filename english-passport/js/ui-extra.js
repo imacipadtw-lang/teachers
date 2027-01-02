@@ -11,7 +11,8 @@
     const total = EP.words.length; const seen = Object.keys(EP.me.words).length; const mastered = Object.values(EP.me.words).filter((x) => x.b >= 4).length;
     const head = el('div', { class: 'panel', style: { marginBottom: '12px' } },
       el('div', { class: 'row', style: { justifyContent: 'space-between' } }, el('b', {}, `Collected 收集 ${seen}/${total} · Mastered 精熟 ${mastered}/${total}`),
-        el('span', { class: 'muted zh' }, '⬜ 未見過  🟥 要加油  🟨 快學會  🟩 精熟')),
+        el('span', { class: 'muted zh' }, '⬜ 未見過  🟥 要加油  🟨 快學會  🟩 精熟'),
+        el('a', { href: '#', class: 'muted', style: { fontSize: '.8rem' }, onclick: (e) => { e.preventDefault(); ui.show('credits'); } }, 'Credits 授權')),
       el('div', { class: 'meter', style: { marginTop: '6px' } }, el('i', { style: { width: (mastered / total) * 100 + '%' } })));
     const search = el('input', { type: 'text', placeholder: '🔍 Search 搜尋 (English / 中文)', oninput: (e) => { q = e.target.value.trim().toLowerCase(); render(); } });
     const chips = el('div', { class: 'row', style: { margin: '8px 0' } }, [0].concat(EP.levels.map((l) => l.level)).map((n) => el('button', { class: 'btn small' + (n === lv ? ' primary' : ''), onclick: () => { lv = n; chips.querySelectorAll('button').forEach((b, i) => b.classList.toggle('primary', i === n)); render(); } }, n ? `${n}` : 'All')));

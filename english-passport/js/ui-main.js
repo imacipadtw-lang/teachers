@@ -73,7 +73,7 @@
       el('div', { style: { flex: 1, minWidth: '180px' } }, el('b', { class: 'zh' }, q.zh), ' ', el('span', { class: 'muted' }, q.en), el('div', { class: 'meter', style: { marginTop: '4px' } }, el('i', { style: { width: (q.n / q.goal) * 100 + '%' } }))),
       el('span', { class: 'chip light' }, `${q.n}/${q.goal}`),
       q.claimed ? el('span', { class: 'chip light' }, '✅') : el('button', { class: 'btn small ' + (q.done ? 'primary' : ''), disabled: !q.done, onclick: () => { const dq = EP.me.daily.quests.find((x) => x.id === q.id); dq.claimed = true; EP.addCoins(q.coins); EP.save(); EP.sfx.coin(); ui.toast(`+${q.coins} 🪙`, '🎯'); ui.show('home'); } }, `🪙 ${q.coins}`))));
-    s.append(head, hero, vh.banner, menu, quests, el('p', { class: 'muted', style: { textAlign: 'center', color: 'rgba(255,255,255,.8)', marginTop: '16px' } }, '🔊 Real human voices from Wikimedia Commons · 真人發音來源：維基共享資源（CC 授權）· ', el('a', { href: '#', style: { color: '#fff' }, onclick: (e) => { e.preventDefault(); ui.show('credits'); } }, 'Credits 授權與來源')));
+    s.append(head, hero, vh.banner, menu, quests);
     return s;
   };
 
