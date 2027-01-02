@@ -33,10 +33,12 @@ a{color:inherit}
 /* 標題 */
 .top{display:flex;align-items:flex-end;gap:1em;padding:.7em 0 .5em;border-bottom:3px solid var(--navy)}
 .top .ttl{flex:1;min-width:0}
+.top .crest{flex:none;align-self:center;width:4.4em;height:4.4em}   /* 申請學校的校徽（管理者提供的圖檔，著作權屬該校） */
 .kicker{font-weight:700;letter-spacing:.1em;color:var(--gold);line-height:1.35}
 h1{font-size:1.5em;font-weight:900;line-height:1.25;color:var(--navy);text-wrap:balance}
 .by{font-weight:500;color:var(--mute);line-height:1.4}
-.by span,h1 span,.detail h2 span{display:inline-block}
+.by span,h1 span,.detail h2 span,.kicker span{display:inline-block}
+.kicker span+span{margin-left:.5em}
 #qrBtn{flex:none;border:2px solid var(--navy);background:var(--paper);color:var(--navy);font-weight:700;border-radius:999px;padding:.2em .9em;min-height:44px}
 .lead{color:var(--ink);line-height:1.5;padding:.4em 0 .5em}
 
@@ -109,10 +111,12 @@ main{min-height:0;display:grid;grid-template-columns:minmax(20em,27%) minmax(0,1
 @media (max-width:820px){
   #app{padding:0 12px 20px}
   h1{font-size:1.24em}
-  .top{padding:.4em 0 .4em;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:.6em}
+  .top{padding:.4em 0 .4em;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:.6em}
+  .top .crest{grid-column:1;grid-row:1;width:44px;height:44px}
   .top .ttl{display:contents}
-  .kicker{grid-column:1;grid-row:1}
-  #qrBtn{grid-column:2;grid-row:1}
+  .kicker{grid-column:2;grid-row:1;letter-spacing:.03em;font-size:.94em;line-height:1.3}
+  .kicker span+span{margin-left:0}
+  #qrBtn{grid-column:3;grid-row:1}
   h1,.by{grid-column:1 / -1}
   .lead{padding:.3em 0 .4em}
   #qrBtn{padding:0 .7em;min-height:40px}
@@ -153,6 +157,7 @@ main{min-height:0;display:grid;grid-template-columns:minmax(20em,27%) minmax(0,1
 <body>
 <div id="app">
   <header class="top">
+    <img class="crest" src="img/ntcu-emblem.webp" alt="國立臺中教育大學校徽（申請學校）" width="250" height="250">
     <div class="ttl">
       <p class="kicker" id="kicker"></p>
       <h1 id="ttl"></h1>
@@ -180,7 +185,7 @@ main{min-height:0;display:grid;grid-template-columns:minmax(20em,27%) minmax(0,1
 </div>
 <noscript><p style="padding:1em">這一頁需要開啟 JavaScript 才能顯示作品清單。</p></noscript>
 
-<script src="data.js?v=6"></script>
+<script src="data.js?v=7"></script>
 <script>
 (function(){
   var D = window.PF, $ = function(s){ return document.querySelector(s); };
@@ -188,7 +193,7 @@ main{min-height:0;display:grid;grid-template-columns:minmax(20em,27%) minmax(0,1
   var cur = { g: D.groups[0].id, id: null };
   var narrow = function(){ return matchMedia('(max-width:820px)').matches; };
 
-  $('#kicker').textContent = D.kicker; $('#lead').textContent = D.lead;
+  D.kicker.split(' ').forEach(function(t){ $('#kicker').append(el('span', null, t)); }); $('#lead').textContent = D.lead;
   [['#ttl', D.title, '：'], ['#by', D.by, '｜']].forEach(function(a){ var box = $(a[0]), parts = a[1].split(a[2]); parts.forEach(function(t, i){ box.append(el('span', null, t + (i < parts.length - 1 ? a[2] : ''))); }); });
   $('#qrU').textContent = (D.short || D.page).replace(/^https?:\/\//, '');
   $('#qrU2').textContent = D.short ? D.page.replace(/^https?:\/\//, '') : '';
