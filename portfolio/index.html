@@ -185,7 +185,7 @@ main{min-height:0;display:grid;grid-template-columns:minmax(20em,27%) minmax(0,1
 </div>
 <noscript><p style="padding:1em">這一頁需要開啟 JavaScript 才能顯示作品清單。</p></noscript>
 
-<script src="data.js?v=9"></script>
+<script src="data.js?v=10"></script>
 <script>
 (function(){
   var D = window.PF, $ = function(s){ return document.querySelector(s); };
@@ -199,6 +199,9 @@ main{min-height:0;display:grid;grid-template-columns:minmax(20em,27%) minmax(0,1
   $('#qrU2').textContent = D.short ? D.page.replace(/^https?:\/\//, '') : '';
 
   function items(g){ return D.items.filter(function(x){ return x.g === g; }); }
+  /* 置頂：D.pin 那一件在每個分頁都排最上面（在別的分頁用 ★ 標示，不算進那個分頁的件數），打開網頁時先顯示它 */
+  var pinned = D.pin ? D.items.filter(function(x){ return x.id === D.pin; })[0] : null;
+  function rows(g){ var a = items(g); return pinned && pinned.g !== g ? [pinned].concat(a) : a; }
 
   function tabs(){
     var box = $('#tabs'); box.textContent = '';
@@ -213,11 +216,12 @@ main{min-height:0;display:grid;grid-template-columns:minmax(20em,27%) minmax(0,1
 
   function list(){
     var ol = $('#list'); ol.textContent = '';
-    items(cur.g).forEach(function(x, i){
+    var off = pinned && pinned.g !== cur.g ? 1 : 0;
+    rows(cur.g).forEach(function(x, i){
       var li = el('li'); li.style.cssText = 'display:flex;flex:1 1 0;min-height:0';
       var b = el('button'); b.type = 'button'; b.dataset.id = x.id;
       b.setAttribute('aria-current', String(x.id === cur.id));
-      b.append(el('span','no', String(i + 1)), el('span','nm', x.t), el('span','tg', x.tag));
+      b.append(el('span','no', off && i === 0 ? '★' : String(i + 1 - off)), el('span','nm', x.t), el('span','tg', x.tag));
       b.onclick = function(){ cur.id = x.id; draw(true); };
       li.append(b); ol.append(li);
     });
@@ -308,16 +312,16 @@ main{min-height:0;display:grid;grid-template-columns:minmax(20em,27%) minmax(0,1
     if(e.key === 'Escape'){ if(!$('#player').hidden) stop(); else if(!$('#qr').hidden) $('#qr').hidden = true; else close(); return; }
     if(!$('#player').hidden || !$('#qr').hidden) return;
     if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){
-      var a = items(cur.g), i = a.map(function(x){ return x.id; }).indexOf(cur.id) + (e.key === 'ArrowDown' ? 1 : -1);
+      var a = rows(cur.g), i = a.map(function(x){ return x.id; }).indexOf(cur.id) + (e.key === 'ArrowDown' ? 1 : -1);
       if(i >= 0 && i < a.length){ cur.id = a[i].id; draw(false); var b = document.querySelector('.list button[aria-current="true"]'); if(b && !narrow()) b.focus(); e.preventDefault(); }
     }
   });
 
   var h = location.hash.slice(1), first = D.items.filter(function(x){ return x.id === h; })[0];
-  if(first){ cur.g = first.g; cur.id = first.id; } else cur.id = items(cur.g)[0].id;
+  if(first){ if(first !== pinned) cur.g = first.g; cur.id = first.id; } else cur.id = rows(cur.g)[0].id;
   draw(!!first);
   addEventListener('resize', function(){ if(!narrow()) document.body.classList.remove('open'); fit(); });
-  addEventListener('hashchange', function(){ var id = location.hash.slice(1), x = D.items.filter(function(i){ return i.id === id; })[0]; if(x && id !== cur.id){ cur.g = x.g; cur.id = id; draw(true); } });
+  addEventListener('hashchange', function(){ var id = location.hash.slice(1), x = D.items.filter(function(i){ return i.id === id; })[0]; if(x && id !== cur.id){ if(x !== pinned) cur.g = x.g; cur.id = id; draw(true); } });
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   addEventListener('load', fit);
 })();
