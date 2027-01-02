@@ -3099,7 +3099,7 @@ function tickClock(){
 }
 tickClock(); setInterval(tickClock, 20000);
 /* 版本號：看到這個日期＝最新版本（粉色、深色兩種模式都一樣） */
-const APP_VERSION = "專業版 2026.12.29b";
+const APP_VERSION = "專業版 2027.01.02";
 // 115.12.17：管理員（教務組＋管理者指定的第二位管理員）的名字後面標「（管理員）」。名單由後端給（names、data 的 admins），姓名不寫進程式（公開倉庫）
 const adminTag = n => (state.admins || []).includes(n) ? n + "（管理員）" : n;
 { const v = document.getElementById("appVer"); if(v) v.textContent = APP_VERSION; document.querySelectorAll(".appfoot .ver").forEach(x => x.textContent = "代課・調課查詢 " + APP_VERSION); }
@@ -9688,5 +9688,6 @@ document.addEventListener("keydown", e => {
 /* Mac 顯示 ⌘K */
 try{ if(/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)){ const h = document.querySelector("#cmdBtn .kbd-hint"); if(h) h.textContent = "⌘K"; } }catch(e){}
 </script>
+<script src=../ihc-mark.js defer></script>
 </body>
 </html>

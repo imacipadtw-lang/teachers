@@ -488,7 +488,7 @@ def build():
  <label><input type="checkbox" id="bw">黑白省墨</label>
 </div></div>
 <main class="pages">'''
-    doc = head_ + page1() + page2() + '</main>' + NOTES + PAGE_JS + '<script src="offlinekit.js"></script></body></html>'
+    doc = head_ + page1() + page2() + '</main>' + NOTES + PAGE_JS + '<script src="offlinekit.js"></script><script src=../ihc-mark.js defer></script>\n</body></html>'
     with open(OUT, 'w', encoding='utf-8') as f:
         f.write(doc)
     print('wrote', os.path.relpath(OUT), f'{len(doc)//1024} KB')

@@ -154,6 +154,7 @@ def build_site():
 <script>
 {PLAYER_JS}
 </script>
+<script src=../ihc-mark.js defer></script>
 </body>
 </html>
 """

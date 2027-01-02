@@ -92,5 +92,6 @@ $("#full").innerHTML = L.full.map(f => `<p><b>${f.name}</b>（${f.len}）<span c
 const line = tok => tok.map(t => t.length === 1 ? `<i>${t[0] === 2 ? "‖" : "｜"}</i>` : (t[1] === 2 ? `<strong>${esc(t[0])}</strong>` : t[1] ? `<b>${esc(t[0])}</b>` : esc(t[0])) + (t[2] ? `<u>${t[2]}</u>` : "")).join(" ");
 $("#score").innerHTML = `<p style="text-align:center;font-weight:800">${line(L.title)}</p>` + L.paras.map(p => `<p>${p.map(s => line(s.tok) + ` <span class="l-tag">${s.tip}</span>`).join("<br>")}</p>`).join("");
 </script>
+<script src=../ihc-mark.js defer></script>
 </body>
 </html>

@@ -589,6 +589,7 @@ navigator.serviceWorker.register('sw.js').catch(function(){});navigator.serviceW
 <script src="seatnames.js"></script>
 <script src="crestmark.js" data-push=".wrap>.top>h1" data-size="34" data-label="0" data-home="index.html" data-home-side="1"></script>
 <script src="offlinekit.js"></script>
+<script src=../ihc-mark.js defer></script>
 </body></html>
 """
 

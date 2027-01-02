@@ -118,5 +118,6 @@ $('#setBtn').onclick = () => { const n = U.names(); $('#frm').innerHTML = Object
 $('#dlg').addEventListener('close', () => { if ($('#dlg').returnValue !== 'ok') return; const o = {}; new FormData($('#frm')).forEach((v, k) => { if (String(v).trim()) o[k] = String(v).trim(); }); try { localStorage.setItem('mp.names', JSON.stringify(o)); } catch (e) {} paint(); });
 </script>
 <script src="assets/crest.js?v=1231c"></script>
+<script src=../ihc-mark.js defer></script>
 </body>
 </html>
