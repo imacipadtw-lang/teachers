@@ -36,7 +36,7 @@ a{color:inherit}
 .kicker{font-weight:700;letter-spacing:.1em;color:var(--gold);line-height:1.35}
 h1{font-size:1.5em;font-weight:900;line-height:1.25;color:var(--navy);text-wrap:balance}
 .by{font-weight:500;color:var(--mute);line-height:1.4}
-.by span,h1 span{display:inline-block}
+.by span,h1 span,.detail h2 span{display:inline-block}
 #qrBtn{flex:none;border:2px solid var(--navy);background:var(--paper);color:var(--navy);font-weight:700;border-radius:999px;padding:.2em .9em;min-height:44px}
 .lead{color:var(--ink);line-height:1.5;padding:.4em 0 .5em}
 
@@ -179,7 +179,7 @@ main{min-height:0;display:grid;grid-template-columns:minmax(20em,27%) minmax(0,1
 </div>
 <noscript><p style="padding:1em">這一頁需要開啟 JavaScript 才能顯示作品清單。</p></noscript>
 
-<script src="data.js?v=2"></script>
+<script src="data.js?v=3"></script>
 <script>
 (function(){
   var D = window.PF, $ = function(s){ return document.querySelector(s); };
@@ -223,7 +223,8 @@ main{min-height:0;display:grid;grid-template-columns:minmax(20em,27%) minmax(0,1
     var back = el('button', null, '← 回作品一覽'); back.id = 'back'; back.type = 'button'; back.onclick = close; d.append(back);
 
     var hd = el('div','hd');
-    hd.append(el('span','chip', x.tag), el('h2', null, x.title), el('p','meta', x.meta)); d.append(hd);
+    var h2 = el('h2'); x.title.split(/(?<=[：、])/).forEach(function(t){ h2.append(el('span', null, t)); });
+    hd.append(el('span','chip', x.tag), h2, el('p','meta', x.meta)); d.append(hd);
 
     var bd = el('div','bd');
     bd.append(el('h3', null, g.labels[0]), el('p', null, x.ai), el('h3', null, g.labels[1]), el('p', null, x.edu)); d.append(bd);

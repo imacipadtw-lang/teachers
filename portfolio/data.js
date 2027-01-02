@@ -51,7 +51,7 @@ window.PF = {
               ["教案", "https://imacipadtw-lang.github.io/teachers/diwali-party/plan.html"],
               ["教學遊戲", "https://imacipadtw-lang.github.io/teachers/lunch-box-lab/"]] },
 
-    { id: "s5", g: "site", tag: "課程設計", t: "Magic Pages 暑期繪本課程",
+    { id: "s5", g: "site", tag: "課程設計", t: "Magic Pages 繪本課程",
       title: "Magic Pages 土城魔法書城：跨領域英語創作與數位出版課程",
       meta: "116 年夏日樂學計畫（申請中）｜一至六年級混齡 20 人｜15 天 60 節｜四位教師協同",
       ai: "課程計畫與 60 節教學活動設計、15 天互動上課簡報、平板小遊戲、學習單與示範電子書。",
