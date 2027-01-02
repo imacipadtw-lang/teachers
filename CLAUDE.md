@@ -782,3 +782,5 @@
     - 後端、授權、`lineTick` 都已經好了，**只差 token 與使用者 ID**：這兩樣只有登入 LINE Developers 才看得到，LINE 沒有提供查詢的 API；**不要按 Reissue**（官方文件：重新發行會讓使用中的那一組失效，代課系統的 LINE 會停）。當時的工作階段連不到管理者的電腦，沒有代貼。連得到她的 Chrome 時：開 LINE Developers 停在那兩個分頁，複製與貼上由她本人按（Claude 不輸入金鑰）。
 - `exam-papers/files/`：管理者自己用的檔案下載頁（115.12.31 管理者要求放 GitHub、要密碼）。檔案、檔名、清單全部加密，更新用 `exam-papers/files/tools/pack.mjs`，見該資料夾的 README。**密碼、檔名、解開的檔案都不可以寫進倉庫或 commit 訊息；其他頁面不要放連到這裡的連結。**
 - `my-pages/`：管理者個人首頁（115.12.29，網址 https://imacipadtw-lang.github.io/teachers/my-pages/ ，只給她本人看）。清單整份加密在 `data.enc.json`，更新方式見 `my-pages/README.md`。**密碼、解開的清單、裡面的名稱都不可以寫進倉庫或 commit 訊息**；其他頁面不要放連到這裡的連結。 115.12.29 管理者指示：日後有新的作品都要加進去——做了新網頁或文件，就用 `my-pages/tools/add.mjs` 加入（不需要密碼）。115.12.31 管理者指示「要隨時更新，每次有新東西就要放上去」：做好的當下就加，不要等；白天每小時的排程只是補漏。
+
+- `portfolio/`：管理者申請博士班用的線上附件（116.1.2，網址 https://imacipadtw-lang.github.io/teachers/portfolio/ ）。把用生成式 AI 做的大型、有代表性的作品（運動會英語闖關、英語護照、公開授課、Magic Pages、競賽培訓、教務組繳交主頁、代課調課示範模式）和影片放在同一頁，每一件用教育專業用語說明。**改內容只改 `portfolio/data.js`，網址不可以換**（印在紙本附件的 QR Code 上）。**代課調課只放示範模式，正式密碼不可以寫進去。** 說明見 `portfolio/README.md`。同一天管理者要求把運動會英語闖關恢復上線（`imacipadtw-lang/123456` 的 `english-quest/`，見那個倉庫的 CLAUDE.md）。
