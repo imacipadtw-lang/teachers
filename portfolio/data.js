@@ -5,7 +5,7 @@ window.PF = {
   by: "陳怡璇｜南投縣草屯鎮土城國民小學 教務組長",
   lead: "各項作品由申請人訂定學習目標、內容範圍與評量方式，運用生成式 AI 協作產出程式、圖像、語音與歌曲，經逐項審核修正後用於教學現場。",
   page: "https://imacipadtw-lang.github.io/teachers/portfolio/",
-  short: "",
+  short: "https://tinyurl.com/chen-ai-english",
   groups: [
     { id: "site", name: "教學網站", labels: ["AI 生成內容", "課程與活動設計"] },
     { id: "video", name: "影片", labels: ["AI 生成內容", "教學或活動用途"] }

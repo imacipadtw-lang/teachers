@@ -179,7 +179,7 @@ main{min-height:0;display:grid;grid-template-columns:minmax(20em,27%) minmax(0,1
 </div>
 <noscript><p style="padding:1em">這一頁需要開啟 JavaScript 才能顯示作品清單。</p></noscript>
 
-<script src="data.js?v=1"></script>
+<script src="data.js?v=2"></script>
 <script>
 (function(){
   var D = window.PF, $ = function(s){ return document.querySelector(s); };
@@ -310,6 +310,7 @@ main{min-height:0;display:grid;grid-template-columns:minmax(20em,27%) minmax(0,1
   if(first){ cur.g = first.g; cur.id = first.id; } else cur.id = items(cur.g)[0].id;
   draw(!!first);
   addEventListener('resize', function(){ if(!narrow()) document.body.classList.remove('open'); fit(); });
+  addEventListener('hashchange', function(){ var id = location.hash.slice(1), x = D.items.filter(function(i){ return i.id === id; })[0]; if(x && id !== cur.id){ cur.g = x.g; cur.id = id; draw(true); } });
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   addEventListener('load', fit);
 })();

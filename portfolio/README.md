@@ -4,7 +4,7 @@
 
 管理者（115 學年度土城國小教務組長）申請博士班用的作品集：用生成式 AI 做的課程、活動、數位教材和影片，放在同一頁給審查委員看。
 
-- 網址 https://imacipadtw-lang.github.io/teachers/portfolio/ （改內容一律改在這個網址，不要換網址）。短網址與 QR Code 的用法寫在最下面。
+- 網址 https://imacipadtw-lang.github.io/teachers/portfolio/ （改內容一律改在這個網址，不要換網址）。短網址 https://tinyurl.com/chen-ai-english （TinyURL，116.1.2 建立，轉到上面的網址）。
 - 116.1.2 管理者的要求：只放大型、有代表性的作品；每一件用教育專業用語寫「AI 生成了什麼、是怎樣的課程或活動」；有密碼的寫在旁邊；一個畫面看完、字夠大。
 - **改文字、網址、密碼只改 `data.js`**，改完把 `index.html` 裡 `data.js?v=` 的數字加一。`t` 是清單上的短名稱（14 個字以內），`title` 是完整名稱，`ai`、`edu` 是兩段說明，`pw`／`pwNote`／`copy` 是密碼那一格，`links` 第一個是主要按鈕。影片用 `mp4`（本站的檔案）或 `yt`（YouTube 代碼；`max: 1` 表示有大張的封面圖）。
 - 畫面上不寫語音、影片是用哪一家軟體做的，只寫「生成式 AI」「AI 語音合成」。
