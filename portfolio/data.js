@@ -7,7 +7,7 @@ window.PF = {
   page: "https://imacipadtw-lang.github.io/teachers/portfolio/",
   short: "https://tinyurl.com/chen-ai-english",
   groups: [
-    { id: "site", name: "教學網站", labels: ["AI 生成內容", "課程與活動設計"] },
+    { id: "site", name: "AI設計教學網站", labels: ["AI 生成內容", "課程與活動設計"] },
     { id: "video", name: "影片", labels: ["AI 生成內容", "教學或活動用途"] }
   ],
   items: [

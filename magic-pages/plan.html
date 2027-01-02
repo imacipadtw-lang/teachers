@@ -26,6 +26,9 @@ p { margin: 0 0 12px; }
 table { border-collapse: collapse; width: 100%; font-size: 15px; line-height: 1.65; }
 th, td { border: 1px solid #d5e0ee; padding: 7px 10px; vertical-align: top; text-align: left; }
 th { background: #eef4fb; white-space: nowrap; font-weight: 700; }
+@media screen and (max-width: 900px) { thead th { white-space: normal; } }   /* 平板直放時表頭可以換行，表格才不會比畫面寬 */
+@media screen and (max-width: 760px) { th, .nw, .code { white-space: normal; } table { font-size: 14px; display: block; max-width: 100%; overflow-x: auto; } th, td { padding: 6px 7px; } .grid { max-width: 100%; overflow-x: auto; } }   /* 手機：格子裡的字可以換行；還是太寬的表格和日程格子自己左右滑，整頁不會比畫面寬 */
+@media screen { .refs, .refs a { overflow-wrap: anywhere; } }   /* 參考資料的長網址可以換行 */
 td.c, th.c { text-align: center; } .nw { white-space: nowrap; }
 .code { font-family: 'Fredoka', var(--font); font-weight: 700; white-space: nowrap; color: #3f5d99; }
 .sdg { font-size: 13.5px; box-shadow: none; }

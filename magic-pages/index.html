@@ -52,7 +52,8 @@ dialog h4 { margin: 0 0 6px; font-size: 22px; } dialog p { margin: 0 0 14px; col
 dialog label { display: grid; grid-template-columns: 130px 1fr; align-items: center; gap: 10px; margin-bottom: 10px; font-weight: 700; }
 dialog input { font: inherit; padding: 10px 12px; border-radius: 12px; border: 2px solid var(--line); width: 100%; }
 dialog .row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px; }
-@media (max-width: 760px) { .hero .txt { top: 14px; transform: none; width: auto; right: 20px; } .hint span { display: none; } }
+@media (max-width: 760px) { .hero .txt { top: 108px; transform: none; width: auto; right: 20px; }   /* 108px：讓開左上角的校徽和 HOME，標題才不會被蓋住 */
+  .hint span { display: none; } }
 </style>
 </head>
 <body>

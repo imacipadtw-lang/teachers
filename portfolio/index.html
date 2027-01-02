@@ -45,8 +45,8 @@ h1{font-size:1.5em;font-weight:900;line-height:1.25;color:var(--navy);text-wrap:
 /* 主要區 */
 main{min-height:0;display:grid;grid-template-columns:minmax(20em,27%) minmax(0,1fr);gap:clamp(12px,1.4vw,26px)}
 .side{min-height:0;display:flex;flex-direction:column;gap:.5em}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:.4em}
-.tabs button{border:2px solid var(--navy);background:var(--paper);color:var(--navy);font-weight:700;border-radius:10px;min-height:46px;padding:.2em .4em}
+.tabs{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:.4em}
+.tabs button{white-space:nowrap;border:2px solid var(--navy);background:var(--paper);color:var(--navy);font-weight:700;border-radius:10px;min-height:46px;padding:.2em .4em}
 .tabs button[aria-selected="true"]{background:var(--navy);color:#fff}
 .tabs .n{font-weight:500;opacity:.8;margin-left:.25em}
 .list{flex:1;min-height:0;display:flex;flex-direction:column;gap:.26em;overflow:hidden}
@@ -185,7 +185,7 @@ main{min-height:0;display:grid;grid-template-columns:minmax(20em,27%) minmax(0,1
 </div>
 <noscript><p style="padding:1em">這一頁需要開啟 JavaScript 才能顯示作品清單。</p></noscript>
 
-<script src="data.js?v=8"></script>
+<script src="data.js?v=9"></script>
 <script>
 (function(){
   var D = window.PF, $ = function(s){ return document.querySelector(s); };
