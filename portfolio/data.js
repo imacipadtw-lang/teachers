@@ -6,7 +6,6 @@ window.PF = {
   lead: "各項作品由申請人訂定學習目標、內容範圍與評量方式，運用生成式 AI 協作產出程式、圖像、語音與歌曲，經逐項審核修正後用於教學現場。",
   page: "https://imacipadtw-lang.github.io/teachers/portfolio/",
   short: "https://tinyurl.com/chen-ai-english",
-  pin: "v12",   // 置頂：這一件在每個分頁都排最上面，打開網頁先顯示它（116.1.2 管理者：「這一部片最重要放第一個」）
   groups: [
     { id: "site", name: "AI設計教學網站", labels: ["AI 生成內容", "課程與活動設計"] },
     { id: "video", name: "影片", labels: ["AI 生成內容", "教學或活動用途"] }
